@@ -297,12 +297,12 @@ NAFRTU1GAL,Fluids & Lubricants,Coolant,Coolant,,Green Premix (gallon),,,Coolant 
 NAFNPF002,Fluids & Lubricants,DEF,DEF,,Diesel Exhaust Fluid,,,DEF - Diesel Exhaust Fluid,FLUID; DIESEL EXHAUST (DEF),13.49,5
 INT2526831C91,Fluids & Lubricants,DEF,DEF Tank Assembly,,,,International,DEF Tank Assembly,DEF TANK; ASSEMBLY,386.31,1
 INT4157846C91,Fluids & Lubricants,DEF,DEF Tank Header,,,,International,DEF Tank Header,HEAD; DEF TANK,541.8,1
-OIL0W16BULK,Fluids & Lubricants,Engine oil,Engine Oil,0W16,(per quart),,,Engine Oil - 0W16 (per quart),OIL; 0W16 BULK BY THE QUART,5.58,4
-QS0W20BULK,Fluids & Lubricants,Engine oil,Engine Oil,0W20,(per quart),,,Engine Oil - 0W20 (per quart),BULK; 0W20 BY THE QUART,3.85,102
+OIL0W16BULK,Fluids & Lubricants,Engine oil,Engine Oil,0W16,,,,Engine Oil - 0W16,OIL; 0W16 BULK BY THE QUART,5.58,4
+QS0W20BULK,Fluids & Lubricants,Engine oil,Engine Oil,0W20,,,Quaker State,Engine Oil - 0W20,BULK; 0W20 BY THE QUART,3.85,102
 NOL75130,Fluids & Lubricants,Engine oil,Engine Oil,10W30,Conventional,,,Engine Oil - 10W30 Conventional,OIL; 10W30 CONV.,5.43,7
 ,Fluids & Lubricants,Engine oil,Engine Oil,10W40,,,,Engine Oil - 10W40,10w40,5.14,1
-VLV15W40BULK,Fluids & Lubricants,Engine oil,Engine Oil,15W40,(per quart),,,Engine Oil - 15W40 (per quart),OIL; 15W40 QT,4.46,22
-QS5W30BULK,Fluids & Lubricants,Engine oil,Engine Oil,5W30,(per quart),,,Engine Oil - 5W30 (per quart),OIL; 5W30 BULK,3.84,61
+VLV15W40BULK,Fluids & Lubricants,Engine oil,Engine Oil,15W40,,,,Engine Oil - 15W40,OIL; 15W40 QT,4.46,22
+QS5W30BULK,Fluids & Lubricants,Engine oil,Engine Oil,5W30,,,Quaker State,Engine Oil - 5W30,OIL; 5W30 BULK,3.84,61
 M1P13983,Fluids & Lubricants,Engine oil,Pump Oil,,Season All,,,Pump Oil - Season All,OIL; PUMP SEASON ALL,53.7,2
 NOL891350,Fluids & Lubricants,Gear oil,Gear Oil,75W-90,,,,Gear Oil - 75W-90,OIL; GEAR 75W-90,19.08,1
 ,Fluids & Lubricants,Gear oil,Gear Oil,,Differential Fluid,,,Gear Oil - Differential Fluid,differential fluid,13.43,1
