@@ -7,14 +7,14 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - index.html is the whole app, one IIFE of vanilla ES5 JavaScript plus the CSS. Use only ES5 (no arrow functions, let, const or template strings).
 - vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json and equipment_plan.json are the data the app loads.
 - replacement_plan.json holds vehicles only. Fleet Equipment (assets that are not V numbers) and Non Targeted assets (Z then a letter) are not in it, and Non Targeted units are in no replacement plan. It is built from the Collective Data Fleet Plan CSV export with `node tools/build_plan.js path/to/FleetPlan.csv`. The CSV itself is not stored in the repo. Fiscal years run Oct 1 to Sep 30 and are named for the year they end (FY2027 is Oct 1, 2026 to Sep 30, 2027).
-- equipment_plan.json is the published FY 2027 to FY 2036 Fleet Services Critical Equipment Replacement Plan (LTC No. 26-186, Attachment 9), grouped by item type with no unit numbers. It was parsed from the PDF and the totals match the published totals. Replace it when a new version is published.
+- equipment_plan.json is the published FY 2027 to FY 2036 Fleet Services Critical Equipment Replacement Plan (LTC No. 26-186, Attachment 9), grouped by item type with no unit numbers. It was parsed from the PDF and the totals match the published totals. Replace it when a new version is published. Rows can carry a `u` array of unit numbers, and the page shows a Unit Numbers column once any row has them. Unit numbers are for Drew's own use and come out before the plan is shared.
 - parts_catalog.csv is the same parts data as a flat file for Excel.
 - server.js is the later self-hosted version (SQLite). Not in use yet.
 - tests/smoke.js is a fake-DOM test. Run it with `node tests/smoke.js`. Every line should print ok. It stops at the first failure and prints EXC FAIL with the check name.
 
 ## Routes
 
-#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Outlook report, vehicles), #reports/equipment (Equipment Replacement Outlook report), #V10060~Tab (vehicle).
+#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Plan, vehicles), #reports/equipment (Equipment Replacement Plan), #V10060~Tab (vehicle).
 
 ## Rules decided with Drew
 
