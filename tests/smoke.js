@@ -168,7 +168,9 @@ EQR.q='lift';var lr=eqRows();chk('equipment search '+lr.length,lr.length>=5&&lr.
 EQR.q='';EQR.fy=2033;var fr2=eqRows();chk('equipment fy filter '+fr2.length,fr2.length>=4&&fr2.every(function(x){return x.c[6]>0}));
 EQR.fy=0;EQR.sort={k:'uc',dir:-1};var sr2=eqRows();chk('equipment sorts by unit cost',sr2[0].uc>=sr2[1].uc&&sr2[0].uc===103000);
 EQR.sort={k:'ey',dir:1};var ecv=eqCSV(false).split(String.fromCharCode(13,10));chk('equipment csv',ecv.length===EQ.length+2&&ecv[0].indexOf('Programmed Items')===0&&ecv[ecv.length-1].indexOf('Total')===0);
+eqUpdate();var eb2=barsHtml('t',EQY,eqSums(EQ),plCurFY(),0,'FY ');chk('equipment bar chart '+(eb2.match(/data-bar=/g)||[]).length,(eb2.match(/data-bar=/g)||[]).length===10&&eb2.indexOf('$233K')>0&&eb2.indexOf('NaN')<0&&eb2.indexOf('undefined')<0);
 location.hash='reports/replacement';render();chk('vehicle report still renders',PK==='veh'&&app.innerHTML.indexOf('Vehicles only')>=0);
+plUpdate();var vb=barsHtml('t',PLY,PLY.map(function(y,k){return PL.reduce(function(a,x){return a+x.c[k]},0)}),PLCUR,0,'FY');chk('vehicle bar chart',(vb.match(/data-bar=/g)||[]).length===PLY.length&&vb.indexOf('$28.7M')>0&&vb.indexOf('NaN')<0&&vb.indexOf('undefined')<0&&vb.indexOf('bar old')>0&&vb.indexOf('bar cur')>0);
 process.exit(0);
 })();
 `;
