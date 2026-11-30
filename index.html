@@ -1457,8 +1457,14 @@
     document.getElementById('rppick').onchange=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rpc');if(k){RP.on[k]=t.checked?1:0;rpUpdate()}};
     document.getElementById('rpt').onclick=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rps');if(k){RP.sort=RP.sort.k===k?{k:k,dir:-RP.sort.dir}:{k:k,dir:1};rpUpdate()}};
     document.getElementById('rdl').onclick=function(){
-      var m=document.getElementById('rpmsg');
-      try{var b=new Blob(['﻿'+rpCSV(false)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='parts_catalog.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);m.textContent='Downloaded '+rpRows().length+' rows'}catch(e){m.textContent='Download is blocked here. Use Copy for Excel instead.'}
+      var m=document.getElementById('rpmsg'),txt='\ufeff'+rpCSV(false),n=rpRows().length;
+      function plain(){try{var b=new Blob([txt],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='parts_catalog.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);m.textContent='Downloaded '+n+' rows'}catch(e){m.textContent='Download is blocked here. Use Copy for Excel instead.'}}
+      if(window.claude&&claude.use){
+        claude.use('downloads').then(function(d){
+          if(!d){plain();return}
+          d.save({filename:'parts_catalog.csv',data:txt}).then(function(){m.textContent='Saved '+n+' rows'},function(e){m.textContent=e&&e.code==='declined'?'Download cancelled':'Download is not available here. Use Copy for Excel instead.'});
+        },plain);
+      }else plain();
     };
     document.getElementById('rcopy').onclick=function(){
       var m=document.getElementById('rpmsg'),t=rpCSV(true);
