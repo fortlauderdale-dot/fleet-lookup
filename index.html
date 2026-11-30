@@ -171,12 +171,27 @@
   .ar b{font-weight:650}.ar span{color:var(--muted);font-size:12px;display:block}
   .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
   .mini div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.mini b{display:block;font-size:18px}.mini span{font-size:11px;color:var(--muted)}
+
+  .shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+  @media (max-width:900px){.shgrid{grid-template-columns:1fr}}
+  .shcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.shcol h2{margin:0;font-size:16px}.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
+  .shcard{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px}.shcard.me{border-color:var(--accent);background:var(--accent-soft)}
+  .shname{font-weight:650;font-size:15px;cursor:pointer;padding:4px 0}.shon{color:var(--ink)}.shoff{color:var(--muted);font-size:13px}
+  .shwo{font-size:13px;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}.shwo:first-of-type{margin-top:6px}.sm{color:var(--muted);font-size:12px}
+  .shq{margin-top:10px;padding-top:6px}
+  .shpanel{background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:12px;max-width:380px}.shpanel.wide{max-width:none}
+  .pt{font-size:16px;margin-bottom:8px;text-align:center}.pdots{display:flex;justify-content:center;gap:12px;margin:8px 0 12px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}.pdots i.f{background:var(--accent)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk{min-height:56px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.pk:active{background:var(--accent-soft)}
+  .perr{color:var(--crit);text-align:center;margin:6px 0;font-size:13px}
+  .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.shpanel h3{margin:12px 0 4px;font-size:14px}
+  .shrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.shrow .btn{min-height:44px;min-width:96px}
+  .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand" id="brand">Fort Lauderdale Fleet<small>Asset lookup</small></div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Shop</button></nav>
   <div class="searchwrap">
     <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
   </div>
@@ -485,6 +500,7 @@
     document.getElementById('navd').className=m==='d'?'on':'';
     document.getElementById('navv').className=m==='v'?'on':'';
     document.getElementById('navw').className=m==='w'?'on':'';
+    document.getElementById('navs').className=m==='s'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
       q.placeholder=m==='w'?'Search work orders: WO #, vehicle, repair, complaint, technician, shop...':'Type a vehicle number (V10060), plate, VIN, make, model, contact, notes...'}
@@ -493,6 +509,7 @@
     var id=decodeURIComponent(location.hash.slice(1));
     var wm=/^wo(\/|$)/.test(id);
     if(id==='dash'){setMode('d');renderDash();return}
+    if(id==='shop'){renderShop();return}
     setMode(wm?'w':'v');
     if(wm){ if(id.length>3) renderWODetail(id.slice(3)); else renderWO(); return }
     var tp=id.split('~');if(tp.length>1){id=tp[0];if(TABS.indexOf(tp[1])>=0)tab=tp[1]}
@@ -969,6 +986,7 @@
   }
 
   q.addEventListener('input',function(){
+    if(curMode==='s')return;
     if(curMode==='d'){query=q.value;page=0;applyFilters();location.hash='';return}
     if(curMode==='w'){
       wq=q.value;wpage=0;
@@ -995,6 +1013,135 @@
   });
   document.getElementById('brand').onclick=function(){location.hash=''};
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
+  /* ---------------- Shop board ---------------- */
+  var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
+  var KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{}}}, SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+  function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
+  function kvPush(op,c,id,o){
+    try{
+      if(KV.mode==='db'){var d=KV.db.doc(c+'/'+id),p=op==='set'?d.set(o):d.delete();if(p&&p.catch)p.catch(function(){})}
+      else if(KV.mode==='api'){fetch('api/kv/'+c+'/'+encodeURIComponent(id),{method:op==='set'?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:op==='set'?JSON.stringify(o):undefined}).catch(function(){})}
+      else if(KV.mode==='local'){localStorage.setItem('fleetkv:'+c,JSON.stringify(KV.cache[c]))}
+    }catch(e){}
+  }
+  function kvSet(c,id,o){KV.cache[c][id]=o;kvPush('set',c,id,o);shopRefresh()}
+  function kvDel(c,id){delete KV.cache[c][id];kvPush('del',c,id);shopRefresh()}
+  function kvInit(){
+    function viaApi(){
+      fetch('api/ping').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){KV.mode='api';poll();setInterval(poll,4000)}).catch(function(){
+        KV.mode='local';['techs','clocks','timelog'].forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh()});
+    }
+    function poll(){['techs','clocks'].forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
+    if(window.claude&&window.claude.use){
+      window.claude.use('db').then(function(db){
+        if(!db){viaApi();return}
+        KV.db=db;KV.mode='db';
+        ['techs','clocks'].forEach(function(c){db.collection(c).onSnapshot(function(snap){
+          var docs=snap.docs?snap.docs.slice():[];if(!docs.length&&snap.forEach)snap.forEach(function(d){docs.push(d)});
+          var o={};docs.forEach(function(d){o[d.id]=d.data?d.data():d});KV.cache[c]=o;shopRefresh()},function(){})});
+        shopRefresh();
+      }).catch(viaApi);
+    }else viaApi();
+  }
+  function techList(w){return w.t?String(w.t).split(';').map(function(x){return x.trim()}).filter(Boolean):[]}
+  function roster(){
+    if(ROST||!WOLOADED)return ROST||[];
+    var from=new Date(Date.now()-120*864e5).toISOString().slice(0,10),T={};
+    WO.forEach(function(w){if(w.d<from)return;techList(w).forEach(function(n){var o=T[n]||(T[n]={n:n,g:{}});var gi=-1;GROUPS.forEach(function(g,i){if(g.shop===w.l)gi=i});if(gi>=0)o.g[gi]=(o.g[gi]||0)+1})});
+    ROST=[];Object.keys(T).forEach(function(n){var best=-1,bc=0;for(var i in T[n].g)if(T[n].g[i]>bc){bc=T[n].g[i];best=+i}if(best>=0&&bc>=2)ROST.push({n:n,g:best})});
+    ROST.sort(function(a,b){return a.n.localeCompare(b.n)});return ROST;
+  }
+  function openMine(){var m={};WO.forEach(function(w){if(w.s==='Closed')return;techList(w).forEach(function(n){(m[n]=m[n]||[]).push(w)})});for(var n in m)m[n].sort(function(a,b){return b.days-a.days});return m}
+  function dur(ms){var m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'}
+  function woLine(w){var d=w.x||w.cx||'';return '<b>'+esc(w.a||'')+'</b>'+(d?' <span class="sm">'+esc(d.length>46?d.slice(0,46)+'...':d)+'</span>':'')}
+  function groupOf(name){var o=KV.cache.techs[slug(name)];if(o&&o.group)return o.group;var r=roster().filter(function(x){return x.n===name})[0];return r?GROUPS[r.g].k:''}
+  function queueFor(gk){var sh=GROUPS.filter(function(g){return g.k===gk})[0];if(!sh)return[];return WO.filter(function(w){return w.s!=='Closed'&&w.l===sh.shop&&!w.t&&!isEq(w.a)}).sort(function(a,b){return b.days-a.days})}
+  function renderShop(){
+    setMode('s');
+    if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
+    var warn=KV.mode==='local'?'<div class="prebar">No shared database is connected, so clock events save on this device only.</div>':'';
+    app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
+    bindShop();shopSess();shopBoard();
+  }
+  function shopRefresh(){if(curMode==='s'&&document.getElementById('shboard')){shopBoard();if(SESS)shopSess()}}
+  function shopBoard(){
+    var el=document.getElementById('shboard');if(!el)return;
+    var R=roster(),mine=openMine(),now=Date.now(),cl=KV.cache.clocks;
+    el.innerHTML='<div class="shgrid">'+GROUPS.map(function(g,gi){
+      var T=R.filter(function(r){return groupOf(r.n)===g.k||(!KV.cache.techs[slug(r.n)]&&r.g===gi)});
+      var on=T.filter(function(r){return cl[slug(r.n)]}).length,q=queueFor(g.k);
+      return '<section class="shcol"><h2>'+esc(g.k)+'</h2><div class="sub">'+T.length+' techs, '+on+' clocked in</div>'+
+        T.map(function(r){
+          var c=cl[slug(r.n)],my=mine[r.n]||[];
+          var st=c?'<div class="shon"><b>'+esc(c.asset)+'</b> on WO '+esc(c.wo)+' for <b>'+dur(now-c.since)+'</b></div>':'<div class="shoff">Not clocked in'+(my.length?', '+my.length+' open':'')+'</div>';
+          var lst=my.filter(function(w){return !c||w.n!==c.wo}).slice(0,5).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('');
+          return '<div class="shcard'+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="tech:'+esc(r.n)+'">'+esc(r.n)+'</div>'+st+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>'}).join('')+
+        '<div class="shq"><div class="sub">Waiting for a tech ('+q.length+')</div>'+q.slice(0,6).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('')+(q.length>6?'<div class="sm">+'+(q.length-6)+' more</div>':'')+'</div></section>'}).join('')+'</div>';
+  }
+  function dots(){var s='';for(var i=0;i<4;i++)s+='<i class="'+(i<PINST.buf.length?'f':'')+'"></i>';return '<div class="pdots">'+s+'</div>'}
+  function shopSess(){
+    var el=document.getElementById('shsess');if(!el)return;
+    if(PINST){
+      var t=PINST.step==='enter'?'Enter your PIN':PINST.step==='new'?'Choose a 4 digit PIN':'Enter the PIN again';
+      var keys='';[1,2,3,4,5,6,7,8,9].forEach(function(k){keys+='<button class="pk" data-sh="key:'+k+'">'+k+'</button>'});
+      el.innerHTML='<div class="shpanel"><div class="pt"><b>'+esc(PINST.name)+'</b><br>'+t+'</div>'+dots()+(SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
+        '<div class="pad">'+keys+'<button class="pk" data-sh="pincancel">Cancel</button><button class="pk" data-sh="key:0">0</button><button class="pk" data-sh="pinback">Back</button></div></div>';return}
+    if(!SESS){el.innerHTML='';return}
+    var s=slug(SESS.name),c=KV.cache.clocks[s],now=Date.now(),my=(openMine()[SESS.name]||[]);
+    var q=queueFor(groupOf(SESS.name)).slice(0,8);
+    function row(w){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+'</span></div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>'}
+    el.innerHTML='<div class="shpanel wide"><div class="shtop"><div><b>'+esc(SESS.name)+'</b> '+(c?'<span class="shon">on <b>'+esc(c.asset)+'</b> (WO '+esc(c.wo)+') for '+dur(now-c.since)+'</span>':'<span class="shoff">not clocked in</span>')+'</div><div>'+
+      (c?'<button class="btn pri" data-sh="out">Clock out</button> ':'')+'<button class="btn" data-sh="signout">Sign out</button></div></div>'+
+      (SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
+      '<h3>My work orders</h3>'+(my.length?my.slice(0,12).map(row).join(''):'<div class="sm">Nothing assigned</div>')+
+      '<h3>Waiting for a tech</h3>'+(q.length?q.map(row).join(''):'<div class="sm">Nothing waiting</div>')+
+      '<h3>Another work order</h3><div class="shrow"><input id="shother" class="tagin" style="width:160px" inputmode="numeric" placeholder="WO number"><button class="btn" data-sh="other">Clock in</button></div></div>';
+  }
+  function signIn(name){SESS={name:name,last:Date.now()};PINST=null;SHMSG='';shopSess();shopBoard()}
+  function pinKey(k){
+    var P=PINST;if(!P||P.buf.length>=4)return;P.buf+=k;SHMSG='';
+    if(P.buf.length<4){shopSess();return}
+    var rec=KV.cache.techs[slug(P.name)];
+    if(P.step==='enter'){
+      if(rec&&rec.pin===pinHash(P.name,P.buf))signIn(P.name);else{P.buf='';SHMSG='That PIN did not match';shopSess()}
+    }else if(P.step==='new'){P.first=P.buf;P.buf='';P.step='confirm';shopSess()}
+    else{
+      if(P.buf===P.first){var o=KV.cache.techs[slug(P.name)]||{};o.name=P.name;o.pin=pinHash(P.name,P.buf);kvSet('techs',slug(P.name),o);signIn(P.name)}
+      else{P.buf='';P.first='';P.step='new';SHMSG='The PINs did not match. Start again.';shopSess()}
+    }
+  }
+  function endClock(name){var s=slug(name),c=KV.cache.clocks[s];if(!c)return;kvSet('timelog',s+'-'+c.since,{name:name,wo:c.wo,asset:c.asset,start:c.since,end:Date.now()});kvDel('clocks',s)}
+  function clockIn(name,n){
+    var w=WOIDX[n];if(!w){SHMSG='Work order '+n+' was not found';shopSess();return}
+    if(w.s==='Closed'){SHMSG='Work order '+n+' is closed';shopSess();return}
+    var s=slug(name),c=KV.cache.clocks[s];if(c&&String(c.wo)===String(n))return;
+    if(c)endClock(name);SHMSG='';kvSet('clocks',s,{name:name,wo:w.n,asset:w.a||'',since:Date.now()});
+  }
+  function bindShop(){
+    if(SHBOUND)return;SHBOUND=true;
+    app.addEventListener('click',function(e){
+      var n=e.target,a=null;while(n&&n!==app){if(n.getAttribute&&n.getAttribute('data-sh')!=null){a=n.getAttribute('data-sh');break}n=n.parentNode}
+      if(a==null)return;if(SESS)SESS.last=Date.now();
+      var i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
+      if(k==='tech'){SHMSG='';if(SESS&&SESS.name===v)return;PINST={name:v,buf:'',first:'',step:KV.cache.techs[slug(v)]&&KV.cache.techs[slug(v)].pin?'enter':'new'};SESS=null;shopSess();shopBoard()}
+      else if(k==='key')pinKey(v);
+      else if(k==='pinback'){if(PINST){PINST.buf=PINST.buf.slice(0,-1);shopSess()}}
+      else if(k==='pincancel'){PINST=null;SHMSG='';shopSess()}
+      else if(k==='signout'){SESS=null;SHMSG='';shopSess();shopBoard()}
+      else if(k==='out'&&SESS){endClock(SESS.name);shopSess()}
+      else if(k==='in'&&SESS){clockIn(SESS.name,+v);shopSess()}
+      else if(k==='other'&&SESS){var f=document.getElementById('shother'),nn=parseInt(f&&f.value,10);if(nn)clockIn(SESS.name,nn);else{SHMSG='Enter a work order number';}shopSess()}
+      else if(k==='wo')openNew('wo/'+v);
+    });
+  }
+  setInterval(function(){
+    if(curMode!=='s')return;
+    if(SESS&&Date.now()-SESS.last>IDLE){SESS=null;SHMSG='';shopSess()}
+    shopBoard();
+  },15000);
+  kvInit();
+
   document.getElementById('navd').onclick=function(){location.hash='dash'};
   var tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
   app.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t){tip.textContent=t.getAttribute('data-tip');tip.style.display='block'}else{tip.style.display='none'}});
@@ -1006,6 +1153,7 @@
     var rv=e.target.closest&&e.target.closest('.apanel tr[data-v]');if(rv){openNew(encodeURIComponent(rv.getAttribute('data-v')));return}
     var g=e.target.closest&&e.target.closest('[data-go]');if(g){var fn=gos[+g.getAttribute('data-go')];if(fn){tip.style.display='none';fn()}}});
   document.getElementById('navw').onclick=function(){location.hash='wo'};
+  document.getElementById('navs').onclick=function(){location.hash='shop'};
   window.addEventListener('hashchange',render);
 
   fetch('workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
