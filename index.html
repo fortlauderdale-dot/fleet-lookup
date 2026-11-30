@@ -187,6 +187,8 @@
   .shpi{color:#0a7a4f;font-weight:650;font-size:13px;margin-top:4px}.psec{margin-bottom:16px}.psec h3{margin:8px 0 6px;font-size:15px}
   .perr{color:var(--crit);text-align:center;margin:6px 0;font-size:13px}
   .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.shpanel h3{margin:12px 0 4px;font-size:14px}
+  .pcats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.pcats .btn{min-height:34px;padding:4px 12px}.psec{display:flex;justify-content:space-between;align-items:center;margin:14px 0 0;padding:7px 12px;background:var(--nav);color:var(--nav-ink);border-radius:8px 8px 0 0;font-size:15px;font-weight:700}.psec .pct{font-weight:600;opacity:.75;font-size:13px}.ptab{width:100%!important;table-layout:fixed;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;background:var(--panel)}.ptab th{position:static;font-size:12px;text-align:left;padding:6px 12px;background:var(--accent-soft);cursor:default}.ptab td{padding:9px 12px;border-top:1px solid var(--line);font-size:16px;vertical-align:middle}.ptab .pd{font-weight:600;overflow-wrap:anywhere}.ptab .pn{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.ptab .pp{text-align:right;white-space:nowrap}.ptab .pa{text-align:right}.ptab .btn{min-height:40px;min-width:64px}.ptab tr:nth-child(even) td{background:rgba(127,127,127,.06)}
+  .rpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpbar select{font:inherit;font-size:13px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}.rpcols{position:relative}.rpcols summary{list-style:none;cursor:pointer}.rppick{position:absolute;z-index:5;top:100%;left:0;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:190px}.rppick label{display:block;padding:3px 0;font-size:13px;white-space:nowrap}.rpwrap{max-height:none}.rpwrap th{cursor:pointer}.rpwrap td,.rpwrap th{padding:7px 12px;font-size:13px;text-align:left;white-space:nowrap}.rpwrap td.num,.rpwrap th.num{text-align:right}
   .mine{background:var(--accent-soft);border:2px solid var(--accent);border-radius:12px;padding:4px 12px 10px;margin:10px 0}.mine h3{margin:8px 0 2px!important;font-size:16px!important}.mine .shrow:first-of-type{border-top:0}.mine .sm{font-size:13px}.mh{font-size:18px}.md{font-size:14px;color:var(--muted);margin:2px 0 6px;max-width:640px}.mst{font-size:14px;margin:4px 0}.mchip{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-right:6px}.mpart{font-size:15px;margin-top:6px;padding:6px 10px;border-left:4px solid var(--accent);background:rgba(255,255,255,.55);border-radius:4px}.mpl{font-weight:700;margin-bottom:2px}.mpart.ready{border-left-color:#1a7f37;background:#e6f4ea;color:#14532d}.mine .mwo{padding:12px 0}.waitq{opacity:.85}
   .shrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.shrow .btn{min-height:44px;min-width:96px}
   .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
@@ -195,7 +197,7 @@
 <body>
 <header class="top">
   <div class="brand" id="brand">Fort Lauderdale Fleet<small>Asset lookup</small></div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts View</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts View</button><button id="navr">Reports</button></nav>
   <div class="searchwrap">
     <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
   </div>
@@ -508,6 +510,7 @@
     document.getElementById('navs').className=m==='s'?'on':'';
     document.getElementById('navm').className=m==='m'?'on':'';
     document.getElementById('navp').className=m==='p'?'on':'';
+    document.getElementById('navr').className=m==='r'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
       q.placeholder=m==='w'?'Search work orders: WO #, vehicle, repair, complaint, technician, shop...':'Type a vehicle number (V10060), plate, VIN, make, model, contact, notes...'}
@@ -517,6 +520,7 @@
     var wm=/^wo(\/|$)/.test(id);
     if(id==='dash'){setMode('d');renderDash();return}
     if(id==='parts'){renderParts();return}
+    if(id==='reports'){renderReports();return}
     if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
     setMode(wm?'w':'v');
     if(wm){ if(id.length>3) renderWODetail(id.slice(3)); else renderWO(); return }
@@ -1306,20 +1310,20 @@
     if(w.s!==st)setWO(wo,st,st==='In Shop'?'Assigned':'',who,'Parts update');
   }
   function catList(){var m={},o=[];(CAT||[]).forEach(function(c){if(!m[c.cat]){m[c.cat]=1;o.push(c.cat)}});return o.sort()}
-  function partRow(c){return '<tr><td class="nw">'+esc(c.t||'')+'</td><td class="nw"><b>'+esc(c.sp||'')+'</b></td><td>'+esc([c.v,c.pos].filter(Boolean).join(', '))+'</td><td>'+esc(c.br||'')+'</td><td class="nw sm">'+esc(c.pn)+'</td><td class="num nw">'+money2(c.cost)+'</td><td><button class="btn pri" data-sh="rqadd:'+CAT.indexOf(c)+'">Add</button></td></tr>'}
-  var PHEAD='<tr><th>Type</th><th>Size / Spec</th><th>Variant</th><th>Brand</th><th>Part #</th><th>Price</th><th></th></tr>';
+  function catList(){var m={},o=[];(CAT||[]).forEach(function(c){if(!m[c.cat]){m[c.cat]=1;o.push(c.cat)}});return o.sort()}
+  function partRow(c){return '<tr><td class="pd">'+esc(c.d||c.name)+'</td><td class="pn">'+esc(c.pn)+'</td><td class="pp">'+money2(c.cost)+'</td><td class="pa"><button class="btn pri" data-sh="rqadd:'+CAT.indexOf(c)+'">Add</button></td></tr>'}
   function resHtml(){
     if(!CAT)return '<div class="sm">Loading parts list...</div>';
     var cats=catList(),cur=TREQ.cat||'';
-    var chips='<div class="chips" style="margin:6px 0">'+['All'].concat(cats).map(function(n,i){var on=(i===0&&!cur)||n===cur;return '<button class="btn'+(on?' pri':'')+'" data-sh="rqcat:'+(i-1)+'">'+esc(n)+'</button>'}).join(' ')+'</div>';
+    var chips='<div class="pcats">'+['All'].concat(cats).map(function(n,i){var on=(i===0&&!cur)||n===cur;return '<button class="btn'+(on?' pri':'')+'" data-sh="rqcat:'+(i-1)+'">'+esc(n)+'</button>'}).join('')+'</div>';
     var toks=norm(TREQ.q).split(/\s+/).filter(Boolean);
-    if(!toks.length&&!cur)return chips+'<div class="sm">Pick a category or type to search '+CAT.length+' parts</div>';
+    if(!toks.length&&!cur)return chips+'<div class="sm" style="margin-top:8px">Pick a category or type to search '+CAT.length+' parts</div>';
     var pool=CAT.filter(function(c){return (!cur||c.cat===cur)&&toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0})});
-    if(!pool.length)return chips+'<div class="sm">No match. Type the part in the box below.</div>';
-    var lim=cur&&!toks.length?60:12,shown=pool.slice(0,lim),subs={},ord=[];
+    if(!pool.length)return chips+'<div class="sm" style="margin-top:8px">No match. Type the part in the box below.</div>';
+    var lim=cur&&!toks.length?80:14,shown=pool.slice(0,lim),subs={},ord=[];
     shown.forEach(function(c){var k=(cur?'':c.cat+': ')+c.sub;if(!subs[k]){subs[k]=[];ord.push(k)}subs[k].push(c)});
     ord.sort();
-    return chips+ord.map(function(k){return '<div class="sm" style="margin:8px 0 2px"><b>'+esc(k)+'</b></div><table class="mtab"><thead>'+PHEAD+'</thead><tbody>'+subs[k].map(partRow).join('')+'</tbody></table>'}).join('')+(pool.length>lim?'<div class="sm">Showing '+lim+' of '+pool.length+'. Type to narrow.</div>':'');
+    return chips+ord.map(function(k){var L=subs[k].sort(function(a,b){return String(a.d).localeCompare(String(b.d))});return '<div class="psec"><span>'+esc(k)+'</span><span class="pct">'+L.length+'</span></div><table class="ptab"><colgroup><col><col style="width:150px"><col style="width:80px"><col style="width:84px"></colgroup><thead><tr><th>What you need</th><th>Part #</th><th class="pp">Price</th><th></th></tr></thead><tbody>'+L.map(partRow).join('')+'</tbody></table>'}).join('')+(pool.length>lim?'<div class="sm" style="margin-top:6px">Showing '+lim+' of '+pool.length+'. Type to narrow.</div>':'');
   }
   function reqPanel(){
     var T=TREQ,tot=0;T.lines.forEach(function(l){tot+=l.qty*(l.cost||0)});
@@ -1399,6 +1403,70 @@
   }
   function signInP(name){PSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PPICK=false;if(PPEND){var pe=PPEND;PPEND=null;doPQ(pe.op,pe.id)}else{partsSess();partsBoard()}}
 
+
+  /* ---------------- Reports ---------------- */
+  var RPCOLS=[['cat','Category'],['sub','Subcategory'],['t','Type'],['sp','Size / Spec'],['v','Variant'],['pos','Position'],['br','Brand'],['pn','Part #'],['d','Display Name'],['cost','Unit Cost'],['uses','Times Used (Nov)']];
+  var RP={q:'',cat:'',t:'',br:'',sort:{k:'cat',dir:1},on:{cat:1,t:1,sp:1,v:1,pos:1,br:1,pn:1,cost:1,uses:1}};
+  function rpRows(){
+    var toks=norm(RP.q).split(/\s+/).filter(Boolean);
+    var r=(CAT||[]).filter(function(c){
+      if(RP.cat&&c.cat!==RP.cat)return false;if(RP.t&&c.t!==RP.t)return false;if(RP.br&&c.br!==RP.br)return false;
+      return toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0||norm([c.t,c.sp,c.v,c.pos,c.br].join(' ')).indexOf(t)>=0});
+    });
+    var k=RP.sort.k,num=(k==='cost'||k==='uses');
+    r.sort(function(a,b){var x=a[k],y=b[k],o=num?(x||0)-(y||0):String(x||'').localeCompare(String(y||''),undefined,{numeric:true});if(o===0)o=String(a.d).localeCompare(String(b.d),undefined,{numeric:true});return o*RP.sort.dir});
+    return r;
+  }
+  function rpVis(){return RPCOLS.filter(function(c){return RP.on[c[0]]})}
+  function rpCell(c,k){return k==='cost'?money2(c.cost):k==='uses'?String(c.uses||0):esc(c[k]||'')}
+  function rpTable(){
+    var rows=rpRows(),cols=rpVis();
+    var h='<thead><tr>'+cols.map(function(c){var on=RP.sort.k===c[0];return '<th data-rps="'+c[0]+'"'+((c[0]==='cost'||c[0]==='uses')?' class="num"':'')+'>'+esc(c[1])+(on?(RP.sort.dir>0?' &#9650;':' &#9660;'):'')+'</th>'}).join('')+'</tr></thead>';
+    var b='<tbody>'+rows.map(function(c){return '<tr>'+cols.map(function(k){return '<td'+((k[0]==='cost'||k[0]==='uses')?' class="num"':'')+'>'+rpCell(c,k[0])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+    return {n:rows.length,html:'<table>'+h+b+'</table>'};
+  }
+  function rpUpdate(){
+    var t=rpTable(),el=document.getElementById('rpt'),n=document.getElementById('rpn');
+    if(el)el.innerHTML=t.html;if(n)n.textContent=t.n+' of '+CAT.length+' parts';
+  }
+  function rpCSV(tab){
+    var cols=rpVis(),rows=rpRows(),sep=tab?'\t':',';
+    function q(v){v=String(v==null?'':v);return tab?v.replace(/[\t\r\n]+/g,' '):(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}
+    return [cols.map(function(c){return q(c[1])}).join(sep)].concat(rows.map(function(r){return cols.map(function(c){return q(c[0]==='cost'?(r.cost||0).toFixed(2):r[c[0]])}).join(sep)})).join('\r\n');
+  }
+  function renderReports(){
+    setMode('r');document.title='Reports | Fleet';
+    if(!CAT){app.innerHTML='<div class="empty">Loading parts list...</div>';loadCat(function(){if(curMode==='r')renderReports()});return}
+    function opts(key,cur,all){var m={};CAT.forEach(function(c){if(c[key])m[c[key]]=1});return '<option value="">'+all+'</option>'+Object.keys(m).sort().map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
+    var types={},brands={},cats={};CAT.forEach(function(c){if(c.t)types[c.t]=1;if(c.br)brands[c.br]=1;cats[c.cat]=1});
+    var tiles=[['Parts in the catalog',CAT.length],['Categories',Object.keys(cats).length],['Part types',Object.keys(types).length],['Brands identified',Object.keys(brands).length]];
+    app.innerHTML='<div class="dhead"><h1>Reports</h1></div>'+
+      '<div class="dsec">Parts Catalog</div><div class="sm" style="margin-bottom:8px">Every part with its own columns, so you can filter or sort on size, variant or brand without reading the name. Built from the November 2026 work order part usage.</div>'+
+      '<div class="dtiles">'+tiles.map(function(t){return dtile(t[0],t[1])}).join('')+'</div>'+
+      '<div class="rpbar"><input id="rq" class="tagin" style="width:240px;border-radius:8px;padding:8px 10px" placeholder="Search the report" value="'+esc(RP.q)+'" autocomplete="off">'+
+      '<select id="rcat">'+opts('cat',RP.cat,'All categories')+'</select><select id="rtype">'+opts('t',RP.t,'All types')+'</select><select id="rbr">'+opts('br',RP.br,'All brands')+'</select>'+
+      '<details class="rpcols"><summary class="btn">Columns</summary><div class="rppick" id="rppick">'+RPCOLS.map(function(c){return '<label><input type="checkbox" data-rpc="'+c[0]+'"'+(RP.on[c[0]]?' checked':'')+'> '+esc(c[1])+'</label>'}).join('')+'</div></details>'+
+      '<button class="btn" id="rclr">Clear</button><span class="sm" id="rpn"></span><span style="flex:1"></span>'+
+      '<button class="btn" id="rcopy">Copy for Excel</button><button class="btn pri" id="rdl">Download CSV</button></div>'+
+      '<div id="rpmsg" class="sm"></div><div class="tablewrap static rpwrap" id="rpt"></div>';
+    document.getElementById('rq').oninput=function(){RP.q=this.value;rpUpdate()};
+    document.getElementById('rcat').onchange=function(){RP.cat=this.value;rpUpdate()};
+    document.getElementById('rtype').onchange=function(){RP.t=this.value;rpUpdate()};
+    document.getElementById('rbr').onchange=function(){RP.br=this.value;rpUpdate()};
+    document.getElementById('rclr').onclick=function(){RP.q='';RP.cat='';RP.t='';RP.br='';renderReports()};
+    document.getElementById('rppick').onchange=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rpc');if(k){RP.on[k]=t.checked?1:0;rpUpdate()}};
+    document.getElementById('rpt').onclick=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rps');if(k){RP.sort=RP.sort.k===k?{k:k,dir:-RP.sort.dir}:{k:k,dir:1};rpUpdate()}};
+    document.getElementById('rdl').onclick=function(){
+      var m=document.getElementById('rpmsg');
+      try{var b=new Blob(['﻿'+rpCSV(false)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='parts_catalog.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);m.textContent='Downloaded '+rpRows().length+' rows'}catch(e){m.textContent='Download is blocked here. Use Copy for Excel instead.'}
+    };
+    document.getElementById('rcopy').onclick=function(){
+      var m=document.getElementById('rpmsg'),t=rpCSV(true);
+      function ok(){m.textContent='Copied '+rpRows().length+' rows. Paste into Excel.'}
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){m.textContent='Copy is blocked here. Use Download CSV.'})}else throw 0}catch(e){m.textContent='Copy is blocked here. Use Download CSV.'}
+    };
+    rpUpdate();window.scrollTo(0,0);
+  }
   document.getElementById('navd').onclick=function(){location.hash='dash'};
   var tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
   app.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t){tip.textContent=t.getAttribute('data-tip');tip.style.display='block'}else{tip.style.display='none'}});
@@ -1413,6 +1481,7 @@
   document.getElementById('navs').onclick=function(){location.hash='shop'};
   document.getElementById('navm').onclick=function(){location.hash='mgr'};
   document.getElementById('navp').onclick=function(){location.hash='parts'};
+  document.getElementById('navr').onclick=function(){location.hash='reports'};
   window.addEventListener('hashchange',render);
 
   fetch('workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
