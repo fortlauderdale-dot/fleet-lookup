@@ -1452,7 +1452,6 @@
     var types={},brands={},cats={};CAT.forEach(function(c){if(c.t)types[c.t]=1;if(c.br)brands[c.br]=1;cats[c.cat]=1});
     var tiles=[['Parts in the catalog',CAT.length],['Categories',Object.keys(cats).length],['Part types',Object.keys(types).length],['Brands identified',Object.keys(brands).length]];
     app.innerHTML='<div class="dhead"><h1>Parts Catalog</h1></div><div style="margin-bottom:6px"><a href="#reports" class="btn">&larr; All Reports</a></div>'+
-      '<div class="sm" style="margin-bottom:8px">Every part with its own columns, so you can filter or sort on size, variant or brand without reading the name. Built from the November 2026 work order part usage.</div>'+
       '<div class="dtiles">'+tiles.map(function(t){return dtile(t[0],t[1])}).join('')+'</div>'+
       '<div class="rpbar"><input id="rq" class="tagin" style="width:240px;border-radius:8px;padding:8px 10px" placeholder="Search the report" value="'+esc(RP.q)+'" autocomplete="off">'+
       '<select id="rcat">'+opts('cat',RP.cat,'All categories')+'</select><select id="rtype">'+opts('t',RP.t,'All types')+'</select><select id="rbr">'+opts('br',RP.br,'All brands')+'</select>'+
