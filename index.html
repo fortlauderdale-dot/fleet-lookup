@@ -187,6 +187,7 @@
   .shpi{color:#0a7a4f;font-weight:650;font-size:13px;margin-top:4px}.psec{margin-bottom:16px}.psec h3{margin:8px 0 6px;font-size:15px}
   .perr{color:var(--crit);text-align:center;margin:6px 0;font-size:13px}
   .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.shpanel h3{margin:12px 0 4px;font-size:14px}
+  .mine{background:var(--accent-soft);border:2px solid var(--accent);border-radius:12px;padding:4px 12px 10px;margin:10px 0}.mine h3{margin:8px 0 2px!important;font-size:16px!important}.mine .shrow:first-of-type{border-top:0}.mine .sm{font-size:13px}.mpart{font-size:13px;margin-top:3px}.mpart.ready{color:#1a7f37;font-weight:700}.waitq{opacity:.85}
   .shrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.shrow .btn{min-height:44px;min-width:96px}
   .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
 </style>
@@ -1195,13 +1196,19 @@
     var s=slug(SESS.name),c=KV.cache.clocks[s],now=Date.now(),my=(openMine()[SESS.name]||[]);
     var q=queueFor(groupOf(SESS.name)).slice(0,8);
     var rp=readyFor(SESS.name),pin=rp.length?'<h3>My parts are in</h3>'+rp.map(function(r){return '<div class="shrow"><div><b>'+esc(r.asset)+'</b> WO '+r.wo+' <span class="sm">'+esc(itemsText(r))+'</span></div><button class="btn pri" data-sh="pick:'+r.id+'">Picked up</button></div>'}).join(''):'';
+    function plabel(r){return r.status==='Ready'?'Parts available':r.status==='Ordered'?'Parts on order':r.status==='Pending Approval'?'Parts waiting for approval':r.status==='Approved'?'Parts approved, to be ordered':'Parts requested'}
+    function mrow(w){
+      var rs=woReqs(w.n).filter(function(r){return r.status!=='Picked Up'&&r.status!=='Denied'});
+      var pl=rs.map(function(r){var t=itemsText(r);return '<div class="mpart'+(r.status==='Ready'?' ready':'')+'">'+esc(plabel(r))+': '+esc(t.length>110?t.slice(0,110)+'...':t)+'</div>'}).join('');
+      return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+'</span><div class="sm"><b>'+esc(w.s)+(w.ss?' ('+esc(w.ss)+')':'')+'</b>, open '+fdays(w.days)+' days</div>'+pl+'</div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>';
+    }
     function row(w){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+'</span></div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>'}
     el.innerHTML='<div class="shpanel wide"><div class="shtop"><div><b>'+esc(SESS.name)+'</b> '+(c?'<span class="shon">on <b>'+esc(c.asset)+'</b> (WO '+esc(c.wo)+') for '+dur(now-c.since)+'</span>':'<span class="shoff">not clocked in</span>')+'</div><div>'+
       (c?'<button class="btn pri" data-sh="out">Clock out</button> <button class="btn" data-sh="parts">Need parts</button> <button class="btn" data-sh="finish">Finished</button> ':'')+'<button class="btn" data-sh="signout">\u2715 Close</button></div></div>'+
       (c?'<textarea id="shnote" class="shnote" rows="3" placeholder="What did you do on this vehicle? (optional)"></textarea><div style="margin:6px 0"><button class="btn pri" data-sh="note">Save note</button></div>':'')+
       (SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
-      pin+'<h3>My work orders</h3>'+(my.length?my.slice(0,12).map(row).join(''):'<div class="sm">Nothing assigned</div>')+
-      '<h3>Waiting for a tech</h3>'+(q.length?q.map(row).join(''):'<div class="sm">Nothing waiting</div>')+
+      pin+'<div class="mine"><h3>My work orders ('+my.length+')</h3>'+(my.length?my.slice(0,12).map(mrow).join(''):'<div class="sm">Nothing assigned</div>')+'</div>'+
+      '<div class="waitq"><h3>Waiting for a tech</h3>'+(q.length?q.map(row).join(''):'<div class="sm">Nothing waiting</div>')+'</div>'+
       '<h3>Another work order</h3><div class="shrow"><input id="shother" class="tagin" style="width:160px" inputmode="numeric" placeholder="WO number"><button class="btn" data-sh="other">Clock in</button></div></div>';
   }
   function signInM(name){MSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PICK=false;if(PEND){var pe=PEND;if(pe.tech)doAssign(pe.wo,pe.tech);else doStatus(pe.wo,pe.idx)}else{shopBoard();mgrPanel()}}
