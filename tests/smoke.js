@@ -135,7 +135,7 @@ location.hash='#wo/'+wP.n;render();chk('wo detail shows parts requests',htmlOut.
 location.hash='#parts';render();chk('finished section',document.getElementById('shboard').innerHTML.indexOf('Recently finished')>=0);
 chk('local persisted',!!store0['fleetkv:clocks']);
 
-location.hash='reports';render();var hub=app.innerHTML;chk('reports hub lists reports',hub.indexOf('Available Reports')>=0&&hub.indexOf('#reports/parts')>=0&&hub.indexOf('Download CSV')<0&&curMode==='r');location.hash='reports/parts';render();var rh1=app.innerHTML;chk('report column order',rh1.indexOf('data-rpc="t"')>0&&rh1.indexOf('data-rpc="t"')<rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('data-rpc="sp"')>0&&rh1.indexOf('data-rpc="v"')>0&&rh1.indexOf('data-rpc="sub"')>rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('All Reports')>0);
+location.hash='reports';render();var hub=app.innerHTML;chk('reports hub lists reports',hub.indexOf('Available Reports')>=0&&hub.indexOf('#reports/parts')>=0&&hub.indexOf('Download CSV')<0&&curMode==='r');location.hash='reports/parts';render();var rh1=app.innerHTML;chk('report column order',rh1.indexOf('data-rpc="t"')>0&&rh1.indexOf('data-rpc="t"')<rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('data-rpc="sp"')>0&&rh1.indexOf('data-rpc="v"')>0&&rh1.indexOf('data-rpc="sub"')>rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('Back to Reports')>0);
 RP.t='Battery';RP.q='94r';var rr=rpRows();chk('report filters 94R batteries '+rr.length,rr.length>=4&&rr.every(function(x){return x.t==='Battery'}));
 var csv=rpCSV(false);chk('csv has header and rows',csv.split(String.fromCharCode(13,10)).length===rr.length+1&&csv.indexOf('Size / Spec')>=0&&csv.indexOf('Interstate')>=0);
 RP.t='';RP.q='';RP.sort={k:'cost',dir:-1};var rs=rpRows();chk('report sorts by cost',rs[0].cost>=rs[1].cost&&rs[0].cost>=rs[rs.length-1].cost);RP.on.sp=0;chk('column picker hides a column',rpVis().every(function(c){return c[0]!=='sp'})&&rpTable().html.indexOf('Size / Spec')<0);
@@ -145,7 +145,7 @@ chk('plan loaded '+PL.length,PL.length>1800&&PL.every(function(x){return /^V\\d+
 chk('fiscal year starts Oct 1',(function(){var R=Date;var out=[];[[2026,8,30],[2026,9,1],[2026,10,30],[2027,0,15],[2027,8,30]].forEach(function(d){Date=function(){return new R(d[0],d[1],d[2])};out.push(plCurFY())});Date=R;return out.join()==='2026,2027,2027,2027,2027'})());
 var pcsum=PLY.map(function(y,k){return PL.reduce(function(a,x){return a+x.c[k]},0)});chk('plan totals match export within rounding',Math.abs(pcsum[0]-28713475)<5&&Math.abs(pcsum[11]-19759295)<5);
 location.hash='reports';render();chk('hub lists replacement plan',app.innerHTML.indexOf('#reports/replacement')>=0&&app.innerHTML.indexOf('Replacement Plan')>=0);
-location.hash='reports/replacement';render();var ph=app.innerHTML;chk('replacement report renders',ph.indexOf('Replacement Plan')>=0&&ph.indexOf('All Reports')>0&&ph.indexOf('Exported')>0&&curMode==='r');
+location.hash='reports/replacement';render();var ph=app.innerHTML;chk('replacement report renders',ph.indexOf('Replacement Plan')>=0&&ph.indexOf('Back to Reports')>0&&ph.indexOf('Exported')>0&&curMode==='r');
 plUpdate();var mx=htmlOut;
 var base=plRows(true);chk('summary builds',plMatrix(base).indexOf('FY2027')>0&&plMatrix(base).indexOf('NaN')<0&&plMatrix(base).indexOf('undefined')<0&&plTiles(base).indexOf('NaN')<0&&plTiles(base).indexOf('undefined')<0);
 chk('table builds',plTable(plRows(false)).indexOf('NaN')<0&&plTable(plRows(false)).indexOf('undefined')<0);
@@ -162,7 +162,7 @@ chk('equipment plan loaded '+EQ.length,EQ.length===29&&EQY[0]===2027&&EQY[EQY.le
 chk('equipment totals match published',eqSums(EQ).join()==='97410,72368,132751,97318,185300,176314,233151,89327,153355,148161');
 chk('non targeted and equipment out of vehicle plan',!PLANS.veh.PL.some(function(x){return isEq(x.a)||isNT(x.a)}));
 location.hash='reports';render();chk('hub lists equipment plan',app.innerHTML.indexOf('#reports/equipment')>=0&&app.innerHTML.indexOf('Equipment Replacement Plan')>=0);
-location.hash='reports/equipment';render();var eh=app.innerHTML;chk('equipment report renders',eh.indexOf('Equipment Replacement Plan')>=0&&eh.indexOf('inflation')>=0&&eh.indexOf('All Reports')>0);
+location.hash='reports/equipment';render();var eh=app.innerHTML;chk('equipment report renders',eh.indexOf('Equipment Replacement Plan')>=0&&eh.indexOf('inflation')>=0&&eh.indexOf('Back to Reports')>0);
 var er=eqRows(),et=eqTable(er);chk('equipment table builds',et.indexOf('Vehicle Lift')>0&&et.indexOf('Gates/Motors*')>0&&et.indexOf('$97,410')>0&&et.indexOf('NaN')<0&&et.indexOf('undefined')<0&&eqTiles(er).indexOf('undefined')<0&&eqTiles(er).indexOf('NaN')<0);
 EQR.q='lift';var lr=eqRows();chk('equipment search '+lr.length,lr.length>=5&&lr.every(function(x){return /lift/i.test(x.n)})&&eqTable(lr).indexOf('$97,410')<0);
 EQR.q='';EQR.fy=2033;var fr2=eqRows();chk('equipment fy filter '+fr2.length,fr2.length>=4&&fr2.every(function(x){return x.c[6]>0}));
