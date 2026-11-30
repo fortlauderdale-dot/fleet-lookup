@@ -43,4 +43,4 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Drew will supply better parts data (PO number, vendor, ordered and received dates), a parts staff list, the 10-year replacement plan and Chelsy's DMV reports.
 - Parts flow ideas not decided: vendor and PO field, stock-parts list that skips requests, required price estimates on typed parts, partial receipts, parts totals in work order cost, editable tech notes.
 - Later: corrected downtime calculation, supervisor views, EJ Ward meter feed, Parts Requests, Downtime and Replacement Outlook reports, server.js login for outside access.
-- The public GitHub repo must come down in a couple of weeks (Drew's reminder).
+- The city attorney extended the public GitHub repo until January 31, 2027. It must come down by then. Plan where the app lives next (private artifact or self-hosted server.js) before that date.
