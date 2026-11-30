@@ -173,7 +173,7 @@
 
   .shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
   @media (max-width:900px){.shgrid{grid-template-columns:1fr}}
-  .shcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.shcol h2{margin:0;font-size:16px}.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
+  .shname{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.shtm{display:flex;gap:14px;font-size:13px;color:var(--muted);white-space:nowrap}.shtm b{color:var(--ink);font-size:15px}.shcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.shcol h2{margin:0;font-size:16px}.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
   .shcard{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px}.shcard.me{border-color:var(--accent);background:var(--accent-soft)}
   .shcard.g{border-left:6px solid var(--s3);background:rgba(0,184,148,.08)}.shcard.y{border-left:6px solid var(--s4);background:rgba(242,166,0,.12)}.shcard.r{border-left:6px solid var(--crit);background:rgba(220,50,50,.07)}
   .shname{font-weight:650;font-size:15px;cursor:pointer;padding:4px 0}.shon{color:var(--ink)}.shoff{color:var(--muted);font-size:13px}
@@ -1135,10 +1135,11 @@
     function card(r){
       var c=cl[slug(r.n)],my=mine[r.n]||[],ov=KV.cache.techs[slug(r.n)],sh=(ov&&ov.shift)||r.sh,ts=tstats(r.n,c?c.wo:0,now);
       var cls=c?'g':!sh?'':sh===cs?'y':'r',pi=readyFor(r.n);
-      var st=c?'<div class="shon"><b>'+esc(c.asset)+'</b> on WO '+esc(c.wo)+' for <b>'+dur(now-c.since)+'</b></div><div class="sm">This ticket '+hm(ts.tickToday)+' today, '+hm(ts.tickTotal)+' total. All tickets today '+hm(ts.dayTotal)+'</div>':
-        '<div class="shoff">Not clocked in'+(my.length?', '+my.length+' open':'')+(ts.dayTotal?'. On tickets today '+hm(ts.dayTotal):'')+'</div>';
+      var st=c?'<div class="shon"><b>'+esc(c.asset)+'</b> on WO '+esc(c.wo)+' for <b>'+dur(now-c.since)+'</b></div>':
+        '<div class="shoff">Not clocked in'+(my.length?', '+my.length+' open':'')+'</div>';
+      var tm=c?'<span class="shtm"><span title="Time on this ticket"><b>'+hm(ts.tickTotal)+'</b> job</span><span title="All tickets today"><b>'+hm(ts.dayTotal)+'</b> today</span></span>':(ts.dayTotal?'<span class="shtm"><span title="All tickets today"><b>'+hm(ts.dayTotal)+'</b> today</span></span>':'');
       var lst=my.filter(function(w){return !c||w.n!==c.wo}).slice(0,5).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('');
-      return '<div class="shcard '+cls+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="'+(curMode==='m'?'mtech':'tech')+':'+esc(r.n)+'">'+esc(r.n)+(sh?' <span class="shift">'+sh+'</span>':'')+'</div>'+st+(pi.length?'<div class="shpi">Parts are in for '+pi.map(function(x){return esc(x.asset)}).join(', ')+'</div>':'')+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>';
+      return '<div class="shcard '+cls+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="'+(curMode==='m'?'mtech':'tech')+':'+esc(r.n)+'">'+'<span>'+esc(r.n)+(sh?' <span class="shift">'+sh+'</span>':'')+'</span>'+tm+'</div>'+st+(pi.length?'<div class="shpi">Parts are in for '+pi.map(function(x){return esc(x.asset)}).join(', ')+'</div>':'')+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>';
     }
     el.innerHTML='<div class="shgrid">'+GROUPS.map(function(g,gi){
       var T=groupTechs(gi);
