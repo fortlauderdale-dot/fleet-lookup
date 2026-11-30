@@ -1408,13 +1408,13 @@
 
 
   /* ---------------- Reports ---------------- */
-  var RPCOLS=[['cat','Category'],['t','Type'],['sp','Size / Spec'],['v','Variant'],['pos','Position'],['br','Brand'],['pn','Part #'],['sub','Subcategory'],['d','Display Name'],['cost','Unit Cost'],['uses','Times Used (Nov)']];
-  var RP={q:'',cat:'',t:'',br:'',sort:{k:'cat',dir:1},on:{cat:1,t:1,sp:1,v:1,pos:1,br:1,pn:1,sub:0,d:0,cost:1,uses:1}};
+  var RPCOLS=[['cat','Category'],['t','Type'],['sp','Size / Spec'],['v','Variant'],['pos','Position'],['br','Brand'],['w','Warranty'],['pn','Part #'],['sub','Subcategory'],['d','Display Name'],['cost','Unit Cost'],['uses','Times Used (Nov)']];
+  var RP={q:'',cat:'',t:'',br:'',sort:{k:'cat',dir:1},on:{cat:1,t:1,sp:1,v:1,pos:1,br:1,w:1,pn:1,sub:0,d:0,cost:1,uses:1}};
   function rpRows(){
     var toks=norm(RP.q).split(/\s+/).filter(Boolean);
     var r=(CAT||[]).filter(function(c){
       if(RP.cat&&c.cat!==RP.cat)return false;if(RP.t&&c.t!==RP.t)return false;if(RP.br&&c.br!==RP.br)return false;
-      return toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0||norm([c.t,c.sp,c.v,c.pos,c.br].join(' ')).indexOf(t)>=0});
+      return toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0||norm([c.t,c.sp,c.v,c.pos,c.br,c.w].join(' ')).indexOf(t)>=0});
     });
     var k=RP.sort.k,num=(k==='cost'||k==='uses');
     r.sort(function(a,b){var x=a[k],y=b[k],o=num?(x||0)-(y||0):String(x||'').localeCompare(String(y||''),undefined,{numeric:true});if(o===0)o=String(a.d).localeCompare(String(b.d),undefined,{numeric:true});return o*RP.sort.dir});
