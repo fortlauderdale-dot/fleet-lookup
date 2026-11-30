@@ -1,4 +1,4 @@
-# Fleet lookup
+# Fleet Command
 
 Single page app for the City fleet. Open `index.html` through a web server, not by double clicking.
 
