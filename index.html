@@ -749,10 +749,12 @@
       '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
       '<div class="dsec">Right Now</div><div class="dtiles">'+now+'</div>'+
       '<div class="dgrid attwrap">'+card('Needs attention','','<div class="att">'+att+'</div>')+'</div>'+
-      '<div class="dsec">'+esc(tc(perName))+'</div><div class="dtiles">'+pt+'</div>'+
       '<div class="dgrid">'+
         card('Open work orders by status','',hbars(stItems))+
         card('How long open work orders have been open','',hbars(agItems))+
+      '</div>'+
+      '<div class="dsec">'+esc(tc(perName))+'</div><div class="dtiles">'+pt+'</div>'+
+      '<div class="dgrid">'+
         card('Maintenance cost by month and shop','Average '+cm(avgCost)+'/month',cols(months,mser,{fmt:cm,tfmt:money,go:mgo,h:190,avg:avgCost,tipCol:function(i){return wotip(opened[i],costTot[i])},tipSeg:function(i,si){return wotip(ccount[si][i],mser[si].v[i])}}),'wide')+
         card('Work orders opened per month','Average '+cnt(Math.round(avgOpened))+'/month',cols(months,[{n:'Work orders',c:'var(--s1)',v:opened}],{go:mgo,avg:avgOpened}))+
         card('Road calls per month','Average '+cnt(Math.round(avgRoads))+'/month',cols(months,[{n:'Road calls',c:'var(--s2)',v:roads}],{go:rgo,avg:avgRoads}))+
