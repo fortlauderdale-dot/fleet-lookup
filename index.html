@@ -188,7 +188,7 @@
   .perr{color:var(--crit);text-align:center;margin:6px 0;font-size:13px}
   .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.shpanel h3{margin:12px 0 4px;font-size:14px}
   .pcats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.pcats .btn{min-height:34px;padding:4px 12px}.psec{display:flex;justify-content:space-between;align-items:center;margin:14px 0 0;padding:7px 12px;background:var(--nav);color:var(--nav-ink);border-radius:8px 8px 0 0;font-size:15px;font-weight:700}.psec .pct{font-weight:600;opacity:.75;font-size:13px}.ptab{width:100%!important;table-layout:fixed;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;background:var(--panel)}.ptab th{position:static;font-size:12px;text-align:left;padding:6px 12px;background:var(--accent-soft);cursor:default}.ptab td{padding:9px 12px;border-top:1px solid var(--line);font-size:16px;vertical-align:middle}.ptab .pd{font-weight:600;overflow-wrap:anywhere}.ptab .pn{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.ptab .pp{text-align:right;white-space:nowrap}.ptab .pa{text-align:right}.ptab .btn{min-height:40px;min-width:64px}.ptab tr:nth-child(even) td{background:rgba(127,127,127,.06)}
-  .rpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpbar select{font:inherit;font-size:13px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}.rpcols{position:relative}.rpcols summary{list-style:none;cursor:pointer}.rppick{position:absolute;z-index:5;top:100%;left:0;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:190px}.rppick label{display:block;padding:3px 0;font-size:13px;white-space:nowrap}.rpwrap{max-height:none}.rpwrap th{cursor:pointer}.rpwrap td,.rpwrap th{padding:7px 12px;font-size:13px;text-align:left;white-space:nowrap}.rpwrap td.num,.rpwrap th.num{text-align:right}
+  .rpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpbar select{font:inherit;font-size:13px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}.rpcols{position:relative}.rpcols summary{list-style:none;cursor:pointer}.rppick{position:absolute;z-index:5;top:100%;left:0;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:190px}.rppick label{display:block;padding:3px 0;font-size:13px;white-space:nowrap}.rplist{display:grid;gap:8px;margin-bottom:14px}.rpitem{display:grid;grid-template-columns:200px 1fr auto;gap:14px;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}a.rpitem:hover{border-color:var(--accent,#338ced)}.rpitem.off{opacity:.55}.rpt1{font-weight:650}.rpt2{color:var(--muted);font-size:13px}.rpgo{font-size:13px;font-weight:600}@media (max-width:700px){.rpitem{grid-template-columns:1fr}}.rpwrap{max-height:none}.rpwrap th{cursor:pointer}.rpwrap td,.rpwrap th{padding:7px 12px;font-size:13px;text-align:left;white-space:nowrap}.rpwrap td.num,.rpwrap th.num{text-align:right}
   .mine{background:var(--accent-soft);border:2px solid var(--accent);border-radius:12px;padding:4px 12px 10px;margin:10px 0}.mine h3{margin:8px 0 2px!important;font-size:16px!important}.mine .shrow:first-of-type{border-top:0}.mine .sm{font-size:13px}.mh{font-size:18px}.md{font-size:14px;color:var(--muted);margin:2px 0 6px;max-width:640px}.mst{font-size:14px;margin:4px 0}.mchip{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-right:6px}.mpart{font-size:15px;margin-top:6px;padding:6px 10px;border-left:4px solid var(--accent);background:rgba(255,255,255,.55);border-radius:4px}.mpl{font-weight:700;margin-bottom:2px}.mpart.ready{border-left-color:#1a7f37;background:#e6f4ea;color:#14532d}.mine .mwo{padding:12px 0}.waitq{opacity:.85}
   .shrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.shrow .btn{min-height:44px;min-width:96px}
   .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
@@ -521,6 +521,7 @@
     if(id==='dash'){setMode('d');renderDash();return}
     if(id==='parts'){renderParts();return}
     if(id==='reports'){renderReports();return}
+    if(id==='reports/parts'){renderRpParts();return}
     if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
     setMode(wm?'w':'v');
     if(wm){ if(id.length>3) renderWODetail(id.slice(3)); else renderWO(); return }
@@ -1405,8 +1406,8 @@
 
 
   /* ---------------- Reports ---------------- */
-  var RPCOLS=[['cat','Category'],['sub','Subcategory'],['t','Type'],['sp','Size / Spec'],['v','Variant'],['pos','Position'],['br','Brand'],['pn','Part #'],['d','Display Name'],['cost','Unit Cost'],['uses','Times Used (Nov)']];
-  var RP={q:'',cat:'',t:'',br:'',sort:{k:'cat',dir:1},on:{cat:1,t:1,sp:1,v:1,pos:1,br:1,pn:1,cost:1,uses:1}};
+  var RPCOLS=[['cat','Category'],['t','Type'],['sp','Size / Spec'],['v','Variant'],['pos','Position'],['br','Brand'],['pn','Part #'],['sub','Subcategory'],['d','Display Name'],['cost','Unit Cost'],['uses','Times Used (Nov)']];
+  var RP={q:'',cat:'',t:'',br:'',sort:{k:'cat',dir:1},on:{cat:1,t:1,sp:1,v:1,pos:1,br:1,pn:1,sub:0,d:0,cost:1,uses:1}};
   function rpRows(){
     var toks=norm(RP.q).split(/\s+/).filter(Boolean);
     var r=(CAT||[]).filter(function(c){
@@ -1436,12 +1437,20 @@
   }
   function renderReports(){
     setMode('r');document.title='Reports | Fleet';
-    if(!CAT){app.innerHTML='<div class="empty">Loading parts list...</div>';loadCat(function(){if(curMode==='r')renderReports()});return}
+    var soon=[['Parts Requests','Requests by tech, vehicle and status, with approval and wait times.'],['Downtime by Vehicle','Days down per vehicle using the corrected downtime calculation.'],['Replacement Outlook','The 10-year replacement plan by year, once the plan is loaded.']];
+    app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Available Reports</div>'+
+      '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpt2">Every part with its own columns for type, size, variant, position and brand. Filter, sort, pick columns, download.</span><span class="rpgo">Open</span></a></div>'+
+      '<div class="dsec">Not Built Yet</div><div class="rplist">'+soon.map(function(r){return '<div class="rpitem off"><span class="rpt1">'+esc(r[0])+'</span><span class="rpt2">'+esc(r[1])+'</span></div>'}).join('')+'</div>';
+    window.scrollTo(0,0);
+  }
+  function renderRpParts(){
+    setMode('r');document.title='Parts Catalog | Reports';
+    if(!CAT){app.innerHTML='<div class="empty">Loading parts list...</div>';loadCat(function(){if(curMode==='r')renderRpParts()});return}
     function opts(key,cur,all){var m={};CAT.forEach(function(c){if(c[key])m[c[key]]=1});return '<option value="">'+all+'</option>'+Object.keys(m).sort().map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
     var types={},brands={},cats={};CAT.forEach(function(c){if(c.t)types[c.t]=1;if(c.br)brands[c.br]=1;cats[c.cat]=1});
     var tiles=[['Parts in the catalog',CAT.length],['Categories',Object.keys(cats).length],['Part types',Object.keys(types).length],['Brands identified',Object.keys(brands).length]];
-    app.innerHTML='<div class="dhead"><h1>Reports</h1></div>'+
-      '<div class="dsec">Parts Catalog</div><div class="sm" style="margin-bottom:8px">Every part with its own columns, so you can filter or sort on size, variant or brand without reading the name. Built from the November 2026 work order part usage.</div>'+
+    app.innerHTML='<div class="dhead"><h1>Parts Catalog</h1></div><div style="margin-bottom:6px"><a href="#reports" class="btn">&larr; All Reports</a></div>'+
+      '<div class="sm" style="margin-bottom:8px">Every part with its own columns, so you can filter or sort on size, variant or brand without reading the name. Built from the November 2026 work order part usage.</div>'+
       '<div class="dtiles">'+tiles.map(function(t){return dtile(t[0],t[1])}).join('')+'</div>'+
       '<div class="rpbar"><input id="rq" class="tagin" style="width:240px;border-radius:8px;padding:8px 10px" placeholder="Search the report" value="'+esc(RP.q)+'" autocomplete="off">'+
       '<select id="rcat">'+opts('cat',RP.cat,'All categories')+'</select><select id="rtype">'+opts('t',RP.t,'All types')+'</select><select id="rbr">'+opts('br',RP.br,'All brands')+'</select>'+
@@ -1453,7 +1462,7 @@
     document.getElementById('rcat').onchange=function(){RP.cat=this.value;rpUpdate()};
     document.getElementById('rtype').onchange=function(){RP.t=this.value;rpUpdate()};
     document.getElementById('rbr').onchange=function(){RP.br=this.value;rpUpdate()};
-    document.getElementById('rclr').onclick=function(){RP.q='';RP.cat='';RP.t='';RP.br='';renderReports()};
+    document.getElementById('rclr').onclick=function(){RP.q='';RP.cat='';RP.t='';RP.br='';renderRpParts()};
     document.getElementById('rppick').onchange=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rpc');if(k){RP.on[k]=t.checked?1:0;rpUpdate()}};
     document.getElementById('rpt').onclick=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rps');if(k){RP.sort=RP.sort.k===k?{k:k,dir:-RP.sort.dir}:{k:k,dir:1};rpUpdate()}};
     document.getElementById('rdl').onclick=function(){
