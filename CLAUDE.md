@@ -1,0 +1,46 @@
+# Fleet Lookup
+
+City of Fort Lauderdale Public Works fleet management app, built by Drew Newstrom (Fleet Division Manager) to replace Collective Data. Anthony Casale collaborates through GitHub. Do not rebuild anything from scratch. Everything lives in this repo.
+
+## Files
+
+- index.html is the whole app, one IIFE of vanilla ES5 JavaScript plus the CSS. Use only ES5 (no arrow functions, let, const or template strings).
+- vehicles.json, workorders.json, tags.json and parts.json are the data the app loads.
+- parts_catalog.csv is the same parts data as a flat file for Excel.
+- server.js is the later self-hosted version (SQLite). Not in use yet.
+- tests/smoke.js is a fake-DOM test. Run it with `node tests/smoke.js`. Every line should print ok. It stops at the first failure and prints EXC FAIL with the check name.
+
+## Routes
+
+#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #V10060~Tab (vehicle).
+
+## Rules decided with Drew
+
+- One clock at a time per tech, several techs per vehicle.
+- Anthony approves parts over $1000.
+- Techs share computers or tablets.
+- Vector sees exactly what the City sees.
+
+## Publishing the live page
+
+A chat can only change an artifact it created itself. Do not look for the old artifact. Create a new one from the files in this repo.
+
+1. Before the first publish, declare capabilities with db, user and downloads (declare_capabilities with {db:{},user:{},downloads:true}). Reports download needs downloads.
+2. Call publish_files with no slug, a title, and these five files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json.
+3. For later updates in the same chat, call get_artifact for the current version, then publish_files in patch mode with that base_version and only the files that changed.
+4. Never share the artifact. It stays private to Drew.
+5. A new artifact starts with empty saved data (clocks, assignments, parts requests, statuses). That is expected.
+
+## Working style
+
+- Run `node tests/smoke.js` before every commit and publish. Say plainly what is untested, since nothing has been checked in a real browser.
+- Commit to main and push. End every commit message with the attribution lines the session gives you.
+- Replies to Drew are short and direct. No filler, no stock AI phrases, no em dashes, no mid-sentence colons, no all-caps words except acronyms, title-case headers. Do not narrate tool use.
+
+## Open items
+
+- 236 parts have no brand. Prefixes still unidentified: FIL, BK, LIT, TR, NCP, OWINP, PBCAR, PBC, ECHAR, NOL, QTBBC. Guessed and awaiting confirmation: ACD, IB, CAR, ANC, MPR, MBZ, TYT, KIA, HND, INT, MCB, GAT, FEL, MOG, LUC.
+- Drew will supply better parts data (PO number, vendor, ordered and received dates), a parts staff list, the 10-year replacement plan and Chelsy's DMV reports.
+- Parts flow ideas not decided: vendor and PO field, stock-parts list that skips requests, required price estimates on typed parts, partial receipts, parts totals in work order cost, editable tech notes.
+- Later: corrected downtime calculation, supervisor views, EJ Ward meter feed, Parts Requests, Downtime and Replacement Outlook reports, server.js login for outside access.
+- The public GitHub repo must come down in a couple of weeks (Drew's reminder).
