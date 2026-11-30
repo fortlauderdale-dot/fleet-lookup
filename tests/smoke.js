@@ -157,13 +157,14 @@ PR.sort={k:'tot',dir:-1};var st=plRows(false);chk('sorts by total',st[0].tot>=st
 PR.dp='Fire';PR.sort={k:'a',dir:1};var cv=plCSV(false).split(String.fromCharCode(13,10));chk('plan csv rows',cv.length===plRows(false).length+1&&cv[0].indexOf('FY2027')>0&&cv[0].indexOf('Total FY'+PLCUR+' On')>0);
 PR.dp='';
 PR.fy=0;PR.q='';
-var EJ=JSON.parse(require('fs').readFileSync(path.join(ROOT,'equipment_plan.json'),'utf8'));EQY=EJ.years;EQT=EJ.tot;EQTITLE=EJ.title;EQINF=EJ.inflation;EQ=EJ.rows.map(function(x){var t=0;x.c.forEach(function(v){t+=v});x.tot=t;x._h=norm(x.n);return x});
+var EJ=JSON.parse(require('fs').readFileSync(path.join(ROOT,'equipment_plan.json'),'utf8'));EQY=EJ.years;EQT=EJ.tot;EQTITLE=EJ.title;EQINF=EJ.inflation;EQ=EJ.rows.map(function(x){var t=0;x.c.forEach(function(v){t+=v});x.tot=t;x.u=x.u||[];x._h=norm(x.n+' '+x.u.join(' '));return x});
 chk('equipment plan loaded '+EQ.length,EQ.length===29&&EQY[0]===2027&&EQY[EQY.length-1]===2036&&EQ.every(function(x){return !x.a&&x.c.length===10}));
+var eu=[];EQ.forEach(function(x){(x.u||[]).forEach(function(u){eu.push(u)});if(x.u&&x.u.length&&x.u.length!==x.inv)throw new Error('FAIL unit count '+x.n)});chk('equipment units assigned '+eu.length,eu.length===28&&eu.every(function(u,i){return eu.indexOf(u)===i&&BY[u]&&isEq(u)&&!isNT(u)})&&EQ.filter(function(x){return x.n==='Vehicle Lift'}).every(function(x){return x.u&&x.u.length===2}));
 chk('equipment totals match published',eqSums(EQ).join()==='97410,72368,132751,97318,185300,176314,233151,89327,153355,148161');
 chk('non targeted and equipment out of vehicle plan',!PLANS.veh.PL.some(function(x){return isEq(x.a)||isNT(x.a)}));
 location.hash='reports';render();chk('hub lists equipment plan',app.innerHTML.indexOf('#reports/equipment')>=0&&app.innerHTML.indexOf('Equipment Replacement Plan')>=0);
 location.hash='reports/equipment';render();var eh=app.innerHTML;chk('equipment report renders',eh.indexOf('Equipment Replacement Plan')>=0&&eh.indexOf('inflation')>=0&&eh.indexOf('Back to Reports')>0);
-var er=eqRows(),et=eqTable(er);chk('equipment table builds',et.indexOf('Vehicle Lift')>0&&et.indexOf('Gates/Motors*')>0&&et.indexOf('$97,410')>0&&et.indexOf('NaN')<0&&et.indexOf('undefined')<0&&eqTiles(er).indexOf('undefined')<0&&eqTiles(er).indexOf('NaN')<0);
+var er=eqRows(),et=eqTable(er);chk('unit numbers column shows',et.indexOf('Unit Numbers')>0&&et.indexOf('0110, 0112')>0);EQR.q='0239';var uq=eqRows();chk('search by unit number',uq.length===1&&uq[0].n==='Wheel Alignment Machine');EQR.q='';var ucv=eqCSV(false);chk('csv has unit numbers',ucv.indexOf('Unit Numbers')>0&&ucv.indexOf('0110, 0112')>0);chk('equipment table builds',et.indexOf('Vehicle Lift')>0&&et.indexOf('Gates/Motors*')>0&&et.indexOf('$97,410')>0&&et.indexOf('NaN')<0&&et.indexOf('undefined')<0&&eqTiles(er).indexOf('undefined')<0&&eqTiles(er).indexOf('NaN')<0);
 EQR.q='lift';var lr=eqRows();chk('equipment search '+lr.length,lr.length>=5&&lr.every(function(x){return /lift/i.test(x.n)})&&eqTable(lr).indexOf('$97,410')<0);
 EQR.q='';EQR.fy=2033;var fr2=eqRows();chk('equipment fy filter '+fr2.length,fr2.length>=4&&fr2.every(function(x){return x.c[6]>0}));
 EQR.fy=0;EQR.sort={k:'uc',dir:-1};var sr2=eqRows();chk('equipment sorts by unit cost',sr2[0].uc>=sr2[1].uc&&sr2[0].uc===103000);
