@@ -654,7 +654,7 @@
     var pt=
       dtile('Maintenance cost',cm(perCost),cnt(per.length)+' work orders opened',goWO(perName.toLowerCase()+', all work orders',inPer))+
       dtile('Average cost per work order',per.length?money(perCost/per.length).replace(/\.\d\d$/,''):'',per.length?'Median '+money(median(per.map(function(w){return w.k||0}))).replace(/\.\d\d$/,''):'')+
-      dtile('Average days down',dd.length?fdays(dsum/dd.length):'—',dd.length?'Median '+fdays(median(dd))+' · '+cnt(dd.length)+' closed':'',goWO('work orders closed, '+perName.toLowerCase(),function(w){return w.c&&w.c.slice(0,10)>=from}))+
+      dtile('Median days down',dd.length?fdays(median(dd)):'—',dd.length?'Average '+fdays(dsum/dd.length)+' · '+cnt(dd.length)+' closed':'',goWO('work orders closed, '+perName.toLowerCase(),function(w){return w.c&&w.c.slice(0,10)>=from}))+
       dtile('Road calls',cnt(rc),per.length?Math.round(rc/per.length*100)+'% of work orders':'',goWO('road calls, '+perName.toLowerCase(),function(w){return w.rc&&inPer(w)}))+
       dtile('Preventive maintenance',cnt(pm),per.length?Math.round(pm/per.length*100)+'% of work orders':'',goWO('preventive maintenance, '+perName.toLowerCase(),function(w){return inPer(w)&&w._th==='Preventive maintenance'}));
 
@@ -678,7 +678,7 @@
 
     /* shops, depts, vehicles, themes */
     var shop={};closedPer.forEach(function(w){var k=w.l||'Not listed';(shop[k]=shop[k]||[]).push(w.days)});
-    var shopItems=Object.keys(shop).map(function(k){var a=shop[k];return {l:k,v:a.reduce(function(x,y){return x+y},0)/a.length,vt:fdays(a.reduce(function(x,y){return x+y},0)/a.length)+' days · '+cnt(a.length),t:k+': average '+fdays(a.reduce(function(x,y){return x+y},0)/a.length)+' days, median '+fdays(median(a))+' days, '+cnt(a.length)+' closed',go:goWO(k+', closed '+perName.toLowerCase(),function(w){return (w.l||'Not listed')===k&&w.c&&w.c.slice(0,10)>=from})}}).sort(function(a,b){return b.v-a.v});
+    var shopItems=Object.keys(shop).map(function(k){var a=shop[k];return {l:k,v:median(a),vt:fdays(median(a))+' days · '+cnt(a.length),t:k+': median '+fdays(median(a))+' days, average '+fdays(a.reduce(function(x,y){return x+y},0)/a.length)+' days, '+cnt(a.length)+' closed',go:goWO(k+', closed '+perName.toLowerCase(),function(w){return (w.l||'Not listed')===k&&w.c&&w.c.slice(0,10)>=from})}}).sort(function(a,b){return b.v-a.v});
     var dep={},vc={};active.forEach(function(v){vc[v.dept]=(vc[v.dept]||0)+1});
     per.forEach(function(w){var k=BY[w.a]?BY[w.a].dept:'Not in asset list';var o=dep[k]||(dep[k]={c:0,n:0});o.c+=w.k||0;o.n++});
     var depItems=Object.keys(dep).map(function(k){return {l:k,v:dep[k].c,vt:cm(dep[k].c),tt:money(dep[k].c),t:k+': '+cnt(dep[k].n)+' work orders',go:goWO(k+', '+perName.toLowerCase(),function(w){return inPer(w)&&(BY[w.a]?BY[w.a].dept:'Not in asset list')===k})}}).sort(function(a,b){return b.v-a.v});
@@ -771,7 +771,7 @@
         card('Maintenance cost by department','',hbars(depItems))+
         card('Top 10 vehicles by maintenance cost','',hbars(topV))+
         card('Most work orders, last 90 days',ffTotal+' vehicles with 3 or more',hbars(ffItems))+
-        card('Average days down by shop','Bars show the average. Hover for the median.',hbars(shopItems))+
+        card('Median days down by shop','Bars show the median. Hover for the average.',hbars(shopItems))+
         card('Maintenance cost per active vehicle','Departments with 10 or more vehicles',hbars(depPV))+
       '</div>'+
       '<div class="dsec">The Fleet</div>'+
