@@ -720,7 +720,7 @@
     app.innerHTML=
       '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
       '<div class="dsec">Right Now</div><div class="dtiles">'+now+'</div>'+
-      '<div class="dgrid">'+card('Needs attention','','<div class="att">'+att+'</div>','wide')+'</div>'+
+      '<div class="dgrid" style="grid-template-columns:minmax(0,820px)">'+card('Needs attention','','<div class="att">'+att+'</div>')+'</div>'+
       '<div class="dsec">'+esc(tc(perName))+'</div><div class="dtiles">'+pt+'</div>'+
       '<div class="dgrid">'+
         card('Open work orders by status','',hbars(stItems))+
