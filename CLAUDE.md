@@ -5,14 +5,15 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 ## Files
 
 - index.html is the whole app, one IIFE of vanilla ES5 JavaScript plus the CSS. Use only ES5 (no arrow functions, let, const or template strings).
-- vehicles.json, workorders.json, tags.json and parts.json are the data the app loads.
+- vehicles.json, workorders.json, tags.json, parts.json and replacement_plan.json are the data the app loads.
+- replacement_plan.json is built from the Collective Data Fleet Plan CSV export with `node tools/build_plan.js path/to/FleetPlan.csv`. The CSV itself is not stored in the repo. Fiscal years run Oct 1 to Sep 30 and are named for the year they end (FY2027 is Oct 1, 2026 to Sep 30, 2027).
 - parts_catalog.csv is the same parts data as a flat file for Excel.
 - server.js is the later self-hosted version (SQLite). Not in use yet.
 - tests/smoke.js is a fake-DOM test. Run it with `node tests/smoke.js`. Every line should print ok. It stops at the first failure and prints EXC FAIL with the check name.
 
 ## Routes
 
-#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #V10060~Tab (vehicle).
+#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Outlook report), #V10060~Tab (vehicle).
 
 ## Rules decided with Drew
 
@@ -26,7 +27,7 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 A chat can only change an artifact it created itself. Do not look for the old artifact. Create a new one from the files in this repo.
 
 1. Before the first publish, declare capabilities with db, user and downloads (declare_capabilities with {db:{},user:{},downloads:true}). Reports download needs downloads.
-2. Call publish_files with no slug, a title, and these five files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json.
+2. Call publish_files with no slug, a title, and these six files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json.
 3. For later updates in the same chat, call get_artifact for the current version, then publish_files in patch mode with that base_version and only the files that changed.
 4. Never share the artifact. It stays private to Drew.
 5. A new artifact starts with empty saved data (clocks, assignments, parts requests, statuses). That is expected.
@@ -42,5 +43,5 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - 236 parts have no brand. Prefixes still unidentified: FIL, BK, LIT, TR, NCP, OWINP, PBCAR, PBC, ECHAR, NOL, QTBBC. Guessed and awaiting confirmation: ACD, IB, CAR, ANC, MPR, MBZ, TYT, KIA, HND, INT, MCB, GAT, FEL, MOG, LUC.
 - Drew will supply better parts data (PO number, vendor, ordered and received dates), a parts staff list, the 10-year replacement plan and Chelsy's DMV reports.
 - Parts flow ideas not decided: vendor and PO field, stock-parts list that skips requests, required price estimates on typed parts, partial receipts, parts totals in work order cost, editable tech notes.
-- Later: corrected downtime calculation, supervisor views, EJ Ward meter feed, Parts Requests, Downtime and Replacement Outlook reports, server.js login for outside access.
+- Later: corrected downtime calculation, supervisor views, EJ Ward meter feed, Parts Requests, Downtime report, server.js login for outside access.
 - The city attorney extended the public GitHub repo until January 31, 2027. It must come down by then. Plan where the app lives next (private artifact or self-hosted server.js) before that date.
