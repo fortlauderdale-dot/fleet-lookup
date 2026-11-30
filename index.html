@@ -1202,10 +1202,11 @@
     var q=queueFor(groupOf(SESS.name)).slice(0,8);
     var rp=readyFor(SESS.name),pin=rp.length?'<h3>My parts are in</h3>'+rp.map(function(r){return '<div class="shrow"><div><b>'+esc(r.asset)+'</b> WO '+r.wo+' <span class="sm">'+esc(itemsText(r))+'</span></div><button class="btn pri" data-sh="pick:'+r.id+'">Picked up</button></div>'}).join(''):'';
     function plabel(r){return r.status==='Ready'?'Parts available':r.status==='Ordered'?'Parts on order':r.status==='Pending Approval'?'Parts waiting for approval':r.status==='Approved'?'Parts approved, to be ordered':'Parts requested'}
+    function shopDays(w){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?', in shop '+fdays(Math.max(0,((o.doneAt||Date.now())-o.shopAt)/864e5))+' days':''}
     function mrow(w){
       var rs=woReqs(w.n).filter(function(r){return r.status!=='Picked Up'&&r.status!=='Denied'});
       var pl=rs.map(function(r){return '<div class="mpart'+(r.status==='Ready'?' ready':'')+'"><div class="mpl">'+esc(plabel(r))+'</div>'+(r.items||[]).map(function(i){return '<div>'+i.qty+' x '+esc(i.name)+'</div>'}).join('')+'</div>'}).join('');
-      return '<div class="shrow mwo"><div><div class="mh"><b>'+esc(w.a||'')+'</b> <span class="sm">WO '+w.n+'</span></div><div class="md">'+esc(w.x||w.cx||'')+'</div><div class="mst"><span class="mchip">'+esc(w.s)+(w.ss?' ('+esc(w.ss)+')':'')+'</span> open '+fdays(w.days)+' days</div>'+pl+'</div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>';
+      return '<div class="shrow mwo"><div><div class="mh"><b>'+esc(w.a||'')+'</b> <span class="sm">WO '+w.n+'</span></div><div class="md">'+esc(w.x||w.cx||'')+'</div><div class="mst"><span class="mchip">'+esc(w.s)+(w.ss?' ('+esc(w.ss)+')':'')+'</span> open '+fdays(w.days)+' days'+shopDays(w)+'</div>'+pl+'</div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>';
     }
     function row(w){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+'</span></div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>'}
     el.innerHTML='<div class="shpanel wide"><div class="shtop"><div><b>'+esc(SESS.name)+'</b> '+(c?'<span class="shon">on <b>'+esc(c.asset)+'</b> (WO '+esc(c.wo)+') for '+dur(now-c.since)+'</span>':'<span class="shoff">not clocked in</span>')+'</div><div>'+
