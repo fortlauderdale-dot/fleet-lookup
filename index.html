@@ -178,7 +178,7 @@
   .shcard{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px}.shcard.me{border-color:var(--accent);background:var(--accent-soft)}
   .shname{font-weight:650;font-size:15px;cursor:pointer;padding:4px 0}.shon{color:var(--ink)}.shoff{color:var(--muted);font-size:13px}
   .shwo{font-size:13px;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}.shwo:first-of-type{margin-top:6px}.sm{color:var(--muted);font-size:12px}
-  .shq{margin-top:10px;padding-top:6px}
+  .shq{margin-top:10px;padding-top:6px}.shift{font-size:11px;font-weight:600;color:var(--muted);margin-left:8px}.shdiv{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding:10px 0 6px;margin-top:4px}
   .shpanel{background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:12px;max-width:380px}.shpanel.wide{max-width:none}
   .pt{font-size:16px;margin-bottom:8px;text-align:center}.pdots{display:flex;justify-content:center;gap:12px;margin:8px 0 12px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}.pdots i.f{background:var(--accent)}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk{min-height:56px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.pk:active{background:var(--accent-soft)}
@@ -1048,8 +1048,8 @@
   function roster(){
     if(ROST||!WOLOADED)return ROST||[];
     var from=new Date(Date.now()-120*864e5).toISOString().slice(0,10),T={};
-    WO.forEach(function(w){if(w.d<from)return;techList(w).forEach(function(n){var o=T[n]||(T[n]={n:n,g:{}});var gi=-1;GROUPS.forEach(function(g,i){if(g.shop===w.l)gi=i});if(gi>=0)o.g[gi]=(o.g[gi]||0)+1})});
-    ROST=[];Object.keys(T).forEach(function(n){var best=-1,bc=0;for(var i in T[n].g)if(T[n].g[i]>bc){bc=T[n].g[i];best=+i}if(best>=0&&bc>=2)ROST.push({n:n,g:best})});
+    WO.forEach(function(w){if(w.d<from)return;techList(w).forEach(function(n){var o=T[n]||(T[n]={n:n,g:{},nc:0,nn:0});if(w.c){o.nc++;var ch=+w.c.slice(11,13);if(ch>=18||ch<4)o.nn++}var gi=-1;GROUPS.forEach(function(g,i){if(g.shop===w.l)gi=i});if(gi>=0)o.g[gi]=(o.g[gi]||0)+1})});
+    ROST=[];Object.keys(T).forEach(function(n){var best=-1,bc=0;for(var i in T[n].g)if(T[n].g[i]>bc){bc=T[n].g[i];best=+i}if(best>=0&&bc>=2)ROST.push({n:n,g:best,sh:T[n].nc<5?'':T[n].nn/T[n].nc>=0.5?'Night':'Day'})});
     ROST.sort(function(a,b){return a.n.localeCompare(b.n)});return ROST;
   }
   function openMine(){var m={};WO.forEach(function(w){if(w.s==='Closed')return;techList(w).forEach(function(n){(m[n]=m[n]||[]).push(w)})});for(var n in m)m[n].sort(function(a,b){return b.days-a.days});return m}
@@ -1068,15 +1068,18 @@
   function shopBoard(){
     var el=document.getElementById('shboard');if(!el)return;
     var R=roster(),mine=openMine(),now=Date.now(),cl=KV.cache.clocks;
+    function card(r){
+      var c=cl[slug(r.n)],my=mine[r.n]||[],ov=KV.cache.techs[slug(r.n)],sh=(ov&&ov.shift)||r.sh;
+      var st=c?'<div class="shon"><b>'+esc(c.asset)+'</b> on WO '+esc(c.wo)+' for <b>'+dur(now-c.since)+'</b></div>':'<div class="shoff">Not clocked in'+(my.length?', '+my.length+' open':'')+'</div>';
+      var lst=my.filter(function(w){return !c||w.n!==c.wo}).slice(0,5).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('');
+      return '<div class="shcard'+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="tech:'+esc(r.n)+'">'+esc(r.n)+(sh?' <span class="shift">'+sh+'</span>':'')+'</div>'+st+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>';
+    }
     el.innerHTML='<div class="shgrid">'+GROUPS.map(function(g,gi){
       var T=R.filter(function(r){return groupOf(r.n)===g.k||(!KV.cache.techs[slug(r.n)]&&r.g===gi)});
-      var on=T.filter(function(r){return cl[slug(r.n)]}).length,q=queueFor(g.k);
-      return '<section class="shcol"><h2>'+esc(g.k)+'</h2><div class="sub">'+T.length+' techs, '+on+' clocked in</div>'+
-        T.map(function(r){
-          var c=cl[slug(r.n)],my=mine[r.n]||[];
-          var st=c?'<div class="shon"><b>'+esc(c.asset)+'</b> on WO '+esc(c.wo)+' for <b>'+dur(now-c.since)+'</b></div>':'<div class="shoff">Not clocked in'+(my.length?', '+my.length+' open':'')+'</div>';
-          var lst=my.filter(function(w){return !c||w.n!==c.wo}).slice(0,5).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('');
-          return '<div class="shcard'+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="tech:'+esc(r.n)+'">'+esc(r.n)+'</div>'+st+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>'}).join('')+
+      var A=T.filter(function(r){return cl[slug(r.n)]}).sort(function(a,b){return cl[slug(a.n)].since-cl[slug(b.n)].since}),I=T.filter(function(r){return !cl[slug(r.n)]}),q=queueFor(g.k);
+      return '<section class="shcol"><h2>'+esc(g.k)+'</h2><div class="sub">'+T.length+' techs, '+A.length+' clocked in</div>'+
+        (A.length?A.map(card).join(''):'<div class="sm" style="margin-bottom:8px">Nobody clocked in</div>')+
+        (I.length?'<div class="shdiv">Not clocked in ('+I.length+')</div>'+I.map(card).join(''):'')+
         '<div class="shq"><div class="sub">Waiting for a tech ('+q.length+')</div>'+q.slice(0,6).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('')+(q.length>6?'<div class="sm">+'+(q.length-6)+' more</div>':'')+'</div></section>'}).join('')+'</div>';
   }
   function dots(){var s='';for(var i=0;i<4;i++)s+='<i class="'+(i<PINST.buf.length?'f':'')+'"></i>';return '<div class="pdots">'+s+'</div>'}
