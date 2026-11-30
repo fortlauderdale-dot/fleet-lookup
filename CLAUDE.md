@@ -1,4 +1,6 @@
-# Fleet Lookup
+# Fleet Command
+
+The repo is still named fleet-lookup. Fleet Command is the name of the app, for internal City use only.
 
 City of Fort Lauderdale Public Works fleet management app, built by Drew Newstrom (Fleet Division Manager) to replace Collective Data. Anthony Casale collaborates through GitHub. Do not rebuild anything from scratch. Everything lives in this repo.
 
