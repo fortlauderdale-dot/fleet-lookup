@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fleet Asset Lookup</title>
 <style>
@@ -880,7 +879,7 @@
       '<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vd?' \u00b7 '+esc(vd):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+'<span style="margin-left:auto">'+toggle()+'</span></div>'+
       '<div class="stats">'+stat('Days down',fdays(w.days),w.c?'Closed '+fmtD(w.c):'Open now')+stat('Total cost',money(w.k),w.b!=null?'Billable '+money(w.b):'')+stat('Labor hours',w.h!=null?String(w.h):'')+stat(v&&v.meterType==='Engine Hours'?'Meter in (hours)':'Meter in',w.mi!=null?rnd(w.mi):'')+'</div>'+
       '<section class="grp"><h3>Repair description</h3><div class="blk">'+esc(w.x||'No description')+'</div></section>'+
-      (woReqs(w.n).length?'<section class="grp"><h3>Parts Requests</h3>'+woReqs(w.n).map(function(r){return '<div class="blk"><b>PR '+r.num+'</b> '+esc(r.status)+', '+money2(r.total)+'<div>'+esc(itemsText(r))+'</div><div class="sm">'+esc(reqLife(r))+'</div></div>'}).join('')+'</section>':'')+
+      (woReqs(w.n).length?'<section class="grp"><h3>Parts Requests</h3>'+woReqs(w.n).map(function(r){return '<div class="blk"><b>PR '+r.num+'</b> '+esc(r.status)+', '+money2(r.total)+'<div>'+(r.items||[]).map(function(i){return esc(i.qty+' x '+(i.pn?i.pn+' ':'')+i.name)}).join('<br>')+'</div><div class="sm">'+reqLife(r).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div></div>'}).join('')+'</section>':'')+
       (noteList(w.n).length?'<section class="grp"><h3>Tech Notes</h3>'+noteList(w.n).map(function(n){return '<div class="blk">'+esc(n.text)+'<div class="sm">'+esc(n.name)+', '+fmtDT(isoLocal(n.at))+'</div></div>'}).join('')+'</section>':'')+
       (w.cx?'<section class="grp"><h3>Complaint</h3><div class="blk">'+esc(w.cx)+'</div></section>':'')+
       (w.m?'<section class="grp"><h3>Comments</h3><div class="blk">'+esc(w.m)+'</div></section>':'')+
@@ -1243,7 +1242,8 @@
       else if(k==='finish'&&SESS){var c0=KV.cache.clocks[slug(SESS.name)],nt=document.getElementById('shnote');if(c0){if(nt)saveNote(SESS.name,c0.wo,nt.value);endClock(SESS.name);setWO(c0.wo,'Completed','Admin Review',SESS.name,'Tech finished')}SESS=null;shopSess();shopBoard()}
       else if(k==='pick'&&SESS){pickUp(v,SESS.name);SESS=null;shopSess();shopBoard()}
       else if(k==='rq'&&TREQ){var rr=v.split('|'),ri=+rr[1],ln=TREQ.lines[ri];if(ln){if(rr[0]==='p')ln.qty++;else if(rr[0]==='m'){if(ln.qty>1)ln.qty--}else TREQ.lines.splice(ri,1)}shopSess()}
-      else if(k==='rqadd'&&TREQ&&CAT){var cp=CAT[+v];if(cp){var ex=TREQ.lines.filter(function(l){return l.pn===cp.pn&&l.name===cp.name})[0];if(ex)ex.qty++;else TREQ.lines.push({pn:cp.pn,name:cp.name,qty:1,cost:cp.cost})}shopSess();var sq=document.getElementById('shpq');if(sq)sq.focus()}
+      else if(k==='rqadd'&&TREQ&&CAT){var cp=CAT[+v];if(cp){var ex=TREQ.lines.filter(function(l){return l.pn===cp.pn&&l.name===(cp.d||cp.name)})[0];if(ex)ex.qty++;else TREQ.lines.push({pn:cp.pn,name:cp.d||cp.name,qty:1,cost:cp.cost})}shopSess();var sq=document.getElementById('shpq');if(sq)sq.focus()}
+      else if(k==='rqcat'&&TREQ&&CAT){var cl=catList();TREQ.cat=+v>=0?cl[+v]:'';var rs2=document.getElementById('shpres');if(rs2)rs2.innerHTML=resHtml()}
       else if(k==='rqcust'&&TREQ){var cu=document.getElementById('shcust'),cn=cu&&cu.value.trim();if(cn)TREQ.lines.push({pn:'',name:cn.slice(0,120),qty:1,cost:0});shopSess()}
       else if(k==='rqback'){TREQ=null;SHMSG='';shopSess()}
       else if(k==='rqsend'&&TREQ)submitReq();
@@ -1296,12 +1296,20 @@
     else st='In Shop';
     if(w.s!==st)setWO(wo,st,st==='In Shop'?'Assigned':'',who,'Parts update');
   }
+  function catList(){var m={},o=[];(CAT||[]).forEach(function(c){if(!m[c.cat]){m[c.cat]=1;o.push(c.cat)}});return o.sort()}
+  function partRow(c){return '<tr><td class="nw">'+esc(c.pn)+'</td><td>'+esc(c.d||c.name)+'</td><td class="num nw">'+money2(c.cost)+'</td><td><button class="btn pri" data-sh="rqadd:'+CAT.indexOf(c)+'">Add</button></td></tr>'}
   function resHtml(){
     if(!CAT)return '<div class="sm">Loading parts list...</div>';
+    var cats=catList(),cur=TREQ.cat||'';
+    var chips='<div class="chips" style="margin:6px 0">'+['All'].concat(cats).map(function(n,i){var on=(i===0&&!cur)||n===cur;return '<button class="btn'+(on?' pri':'')+'" data-sh="rqcat:'+(i-1)+'">'+esc(n)+'</button>'}).join(' ')+'</div>';
     var toks=norm(TREQ.q).split(/\s+/).filter(Boolean);
-    if(!toks.length)return '<div class="sm">Type to search '+CAT.length+' parts</div>';
-    var r=CAT.filter(function(c){return toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.name))).indexOf(t)>=0})}).slice(0,10);
-    return r.length?'<table class="mtab"><tbody>'+r.map(function(c){return '<tr><td class="nw">'+esc(c.pn)+'</td><td>'+esc(c.name)+'</td><td class="num nw">'+money2(c.cost)+'</td><td><button class="btn pri" data-sh="rqadd:'+CAT.indexOf(c)+'">Add</button></td></tr>'}).join('')+'</tbody></table>':'<div class="sm">No match. Type the part in the box below.</div>';
+    if(!toks.length&&!cur)return chips+'<div class="sm">Pick a category or type to search '+CAT.length+' parts</div>';
+    var pool=CAT.filter(function(c){return (!cur||c.cat===cur)&&toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.cat+' '+c.sub))).indexOf(t)>=0})});
+    if(!pool.length)return chips+'<div class="sm">No match. Type the part in the box below.</div>';
+    var lim=cur&&!toks.length?60:12,shown=pool.slice(0,lim),subs={},ord=[];
+    shown.forEach(function(c){var k=(cur?'':c.cat+': ')+c.sub;if(!subs[k]){subs[k]=[];ord.push(k)}subs[k].push(c)});
+    ord.sort();
+    return chips+ord.map(function(k){return '<div class="sm" style="margin:8px 0 2px"><b>'+esc(k)+'</b></div><table class="mtab"><tbody>'+subs[k].map(partRow).join('')+'</tbody></table>'}).join('')+(pool.length>lim?'<div class="sm">Showing '+lim+' of '+pool.length+'. Type to narrow.</div>':'');
   }
   function reqPanel(){
     var T=TREQ,tot=0;T.lines.forEach(function(l){tot+=l.qty*(l.cost||0)});
@@ -1316,7 +1324,7 @@
   }
   function openReq(){
     var c=KV.cache.clocks[slug(SESS.name)];if(!c)return;
-    TREQ={wo:c.wo,asset:c.asset,lines:[],q:''};SHMSG='';shopSess();loadCat(function(){var r=document.getElementById('shpres');if(r&&TREQ)r.innerHTML=resHtml()});
+    TREQ={wo:c.wo,asset:c.asset,lines:[],q:'',cat:''};SHMSG='';shopSess();loadCat(function(){var r=document.getElementById('shpres');if(r&&TREQ)r.innerHTML=resHtml()});
   }
   function submitReq(){
     var T=TREQ;if(!T||!T.lines.length){SHMSG='Add at least one part';shopSess();return}
@@ -1335,7 +1343,7 @@
     var p=[];function f(ms){return fmtDT(isoLocal(ms))}
     p.push('Requested by '+r.by+' '+f(r.at));if(r.approvedAt)p.push((r.status==='Denied'?'Denied':'Approved')+' by '+r.approvedBy+' '+f(r.approvedAt));
     if(r.orderedAt)p.push('Ordered by '+r.orderedBy+' '+f(r.orderedAt));if(r.readyAt)p.push('Ready '+f(r.readyAt)+' ('+r.readyBy+')');if(r.pickedAt)p.push('Picked up by '+r.pickedBy+' '+f(r.pickedAt));
-    return p.join('. ');
+    return p;
   }
   /* parts view */
   function renderParts(){
