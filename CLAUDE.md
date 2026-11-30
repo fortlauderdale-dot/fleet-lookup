@@ -5,15 +5,16 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 ## Files
 
 - index.html is the whole app, one IIFE of vanilla ES5 JavaScript plus the CSS. Use only ES5 (no arrow functions, let, const or template strings).
-- vehicles.json, workorders.json, tags.json, parts.json and replacement_plan.json are the data the app loads.
-- replacement_plan.json is built from the Collective Data Fleet Plan CSV export with `node tools/build_plan.js path/to/FleetPlan.csv`. The CSV itself is not stored in the repo. Fiscal years run Oct 1 to Sep 30 and are named for the year they end (FY2027 is Oct 1, 2026 to Sep 30, 2027).
+- vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json and equipment_plan.json are the data the app loads.
+- replacement_plan.json holds vehicles only. Fleet Equipment (assets that are not V numbers) and Non Targeted assets (Z then a letter) are not in it, and Non Targeted units are in no replacement plan. It is built from the Collective Data Fleet Plan CSV export with `node tools/build_plan.js path/to/FleetPlan.csv`. The CSV itself is not stored in the repo. Fiscal years run Oct 1 to Sep 30 and are named for the year they end (FY2027 is Oct 1, 2026 to Sep 30, 2027).
+- equipment_plan.json is the published FY 2027 to FY 2036 Fleet Services Critical Equipment Replacement Plan (LTC No. 26-186, Attachment 9), grouped by item type with no unit numbers. It was parsed from the PDF and the totals match the published totals. Replace it when a new version is published.
 - parts_catalog.csv is the same parts data as a flat file for Excel.
 - server.js is the later self-hosted version (SQLite). Not in use yet.
 - tests/smoke.js is a fake-DOM test. Run it with `node tests/smoke.js`. Every line should print ok. It stops at the first failure and prints EXC FAIL with the check name.
 
 ## Routes
 
-#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Outlook report), #V10060~Tab (vehicle).
+#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Outlook report, vehicles), #reports/equipment (Equipment Replacement Outlook report), #V10060~Tab (vehicle).
 
 ## Rules decided with Drew
 
@@ -27,7 +28,7 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 A chat can only change an artifact it created itself. Do not look for the old artifact. Create a new one from the files in this repo.
 
 1. Before the first publish, declare capabilities with db, user and downloads (declare_capabilities with {db:{},user:{},downloads:true}). Reports download needs downloads.
-2. Call publish_files with no slug, a title, and these six files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json.
+2. Call publish_files with no slug, a title, and these seven files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json, equipment_plan.json.
 3. For later updates in the same chat, call get_artifact for the current version, then publish_files in patch mode with that base_version and only the files that changed.
 4. Never share the artifact. It stays private to Drew.
 5. A new artifact starts with empty saved data (clocks, assignments, parts requests, statuses). That is expected.

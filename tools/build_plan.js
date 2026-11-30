@@ -1,4 +1,6 @@
-// Builds replacement_plan.json from a Collective Data "Fleet Plan" CSV export.
+// Builds replacement_plan.json (vehicles only) from a Collective Data "Fleet Plan" CSV export.
+// Vehicles are assets like V10060. Fleet Equipment (any other asset) and Non Targeted assets (Z then a letter) are left out.
+// The equipment plan is separate. See equipment_plan.json.
 // Usage: node tools/build_plan.js path/to/FTL_Fleet_Plan.csv
 // Year columns in the export are fiscal years (FY runs Oct 1 to Sep 30, named for the year it ends).
 var fs=require('fs'),path=require('path');
@@ -17,19 +19,20 @@ var h=rows[hi],ix={};h.forEach(function(n,k){ix[n]=k});
 var y0=ix['2026'],years=[];h.forEach(function(n,k){if(/^\d{4}$/.test(n)&&k>=y0)years.push(+n)});
 function s(r,n){return String(r[ix[n]]==null?'':r[ix[n]]).trim()}
 function num(v){v=String(v||'').replace(/[$,\s]/g,'');return v===''||isNaN(+v)?0:+v}
-var out=[],tot=years.map(function(){return 0});
+var sets={veh:{rows:[],tot:years.map(function(){return 0}),file:'replacement_plan.json'}},skipped=0;
 rows.slice(hi+1).forEach(function(r){
   if(!r[0]||!String(r[0]).trim())return;
+  var asset=String(r[0]).trim(),set=/^V\d+$/i.test(asset)?sets.veh:null;
+  if(!set){skipped++;return}
   var c=years.map(function(y,k){return Math.round(num(r[ix[String(y)]]))});
-  c.forEach(function(v,k){tot[k]+=v});
-  var pd=s(r,'Purchase Date');
-  out.push({a:s(r,'Asset'),y:s(r,'Year'),mk:s(r,'Make'),md:s(r,'Model'),dp:s(r,'Department'),dv:s(r,'Division'),
-    cl:s(r,'Class Code'),pd:pd,pc:Math.round(num(r[ix['Capital Cost']])),pf:+s(r,'Purch Fiscal Year')||0,
+  c.forEach(function(v,k){set.tot[k]+=v});
+  set.rows.push({a:asset,y:s(r,'Year'),mk:s(r,'Make'),md:s(r,'Model'),dp:s(r,'Department'),dv:s(r,'Division'),
+    cl:s(r,'Class Code'),pd:s(r,'Purchase Date'),pc:Math.round(num(r[ix['Capital Cost']])),pf:+s(r,'Purch Fiscal Year')||0,
     ey:+s(r,'Expected Replacement Year')||0,el:+s(r,'Expected Life (Yrs.)')||0,mi:Math.round(num(r[ix['Miles']])),
     lm:Math.round(num(r[ix['Last Yr Maint Cost']])),c:c});
 });
 var run=(text.match(/Run Date:\s*([\d\/]+)/)||[])[1]||'';
-var o={run:run,years:years,rows:out};
-fs.writeFileSync(path.join(__dirname,'..','replacement_plan.json'),JSON.stringify(o));
-console.log('rows',out.length,'years',years[0]+'-'+years[years.length-1],'run',run);
-console.log('totals',tot.join(' '));
+Object.keys(sets).forEach(function(k){var st=sets[k];
+  fs.writeFileSync(path.join(__dirname,'..',st.file),JSON.stringify({run:run,years:years,rows:st.rows}));
+  console.log(st.file,'rows',st.rows.length,'totals',st.tot.join(' '))});
+console.log('years',years[0]+'-'+years[years.length-1],'run',run,'non-vehicle assets skipped',skipped);
