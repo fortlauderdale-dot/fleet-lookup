@@ -187,7 +187,7 @@
   .shpi{color:#0a7a4f;font-weight:650;font-size:13px;margin-top:4px}.psec{margin-bottom:16px}.psec h3{margin:8px 0 6px;font-size:15px}
   .perr{color:var(--crit);text-align:center;margin:6px 0;font-size:13px}
   .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.shpanel h3{margin:12px 0 4px;font-size:14px}
-  .mine{background:var(--accent-soft);border:2px solid var(--accent);border-radius:12px;padding:4px 12px 10px;margin:10px 0}.mine h3{margin:8px 0 2px!important;font-size:16px!important}.mine .shrow:first-of-type{border-top:0}.mine .sm{font-size:13px}.mpart{font-size:13px;margin-top:3px}.mpart.ready{color:#1a7f37;font-weight:700}.waitq{opacity:.85}
+  .mine{background:var(--accent-soft);border:2px solid var(--accent);border-radius:12px;padding:4px 12px 10px;margin:10px 0}.mine h3{margin:8px 0 2px!important;font-size:16px!important}.mine .shrow:first-of-type{border-top:0}.mine .sm{font-size:13px}.mh{font-size:18px}.md{font-size:14px;color:var(--muted);margin:2px 0 6px;max-width:640px}.mst{font-size:14px;margin:4px 0}.mchip{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-right:6px}.mpart{font-size:15px;margin-top:6px;padding:6px 10px;border-left:4px solid var(--accent);background:rgba(255,255,255,.55);border-radius:4px}.mpl{font-weight:700;margin-bottom:2px}.mpart.ready{border-left-color:#1a7f37;background:#e6f4ea;color:#14532d}.mine .mwo{padding:12px 0}.waitq{opacity:.85}
   .shrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.shrow .btn{min-height:44px;min-width:96px}
   .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
 </style>
@@ -1199,8 +1199,8 @@
     function plabel(r){return r.status==='Ready'?'Parts available':r.status==='Ordered'?'Parts on order':r.status==='Pending Approval'?'Parts waiting for approval':r.status==='Approved'?'Parts approved, to be ordered':'Parts requested'}
     function mrow(w){
       var rs=woReqs(w.n).filter(function(r){return r.status!=='Picked Up'&&r.status!=='Denied'});
-      var pl=rs.map(function(r){var t=itemsText(r);return '<div class="mpart'+(r.status==='Ready'?' ready':'')+'">'+esc(plabel(r))+': '+esc(t.length>110?t.slice(0,110)+'...':t)+'</div>'}).join('');
-      return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+'</span><div class="sm"><b>'+esc(w.s)+(w.ss?' ('+esc(w.ss)+')':'')+'</b>, open '+fdays(w.days)+' days</div>'+pl+'</div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>';
+      var pl=rs.map(function(r){return '<div class="mpart'+(r.status==='Ready'?' ready':'')+'"><div class="mpl">'+esc(plabel(r))+'</div>'+(r.items||[]).map(function(i){return '<div>'+i.qty+' x '+esc(i.name)+'</div>'}).join('')+'</div>'}).join('');
+      return '<div class="shrow mwo"><div><div class="mh"><b>'+esc(w.a||'')+'</b> <span class="sm">WO '+w.n+'</span></div><div class="md">'+esc(w.x||w.cx||'')+'</div><div class="mst"><span class="mchip">'+esc(w.s)+(w.ss?' ('+esc(w.ss)+')':'')+'</span> open '+fdays(w.days)+' days</div>'+pl+'</div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>';
     }
     function row(w){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+'</span></div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>'}
     el.innerHTML='<div class="shpanel wide"><div class="shtop"><div><b>'+esc(SESS.name)+'</b> '+(c?'<span class="shon">on <b>'+esc(c.asset)+'</b> (WO '+esc(c.wo)+') for '+dur(now-c.since)+'</span>':'<span class="shoff">not clocked in</span>')+'</div><div>'+
@@ -1313,7 +1313,7 @@
     var chips='<div class="chips" style="margin:6px 0">'+['All'].concat(cats).map(function(n,i){var on=(i===0&&!cur)||n===cur;return '<button class="btn'+(on?' pri':'')+'" data-sh="rqcat:'+(i-1)+'">'+esc(n)+'</button>'}).join(' ')+'</div>';
     var toks=norm(TREQ.q).split(/\s+/).filter(Boolean);
     if(!toks.length&&!cur)return chips+'<div class="sm">Pick a category or type to search '+CAT.length+' parts</div>';
-    var pool=CAT.filter(function(c){return (!cur||c.cat===cur)&&toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.cat+' '+c.sub))).indexOf(t)>=0})});
+    var pool=CAT.filter(function(c){return (!cur||c.cat===cur)&&toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0})});
     if(!pool.length)return chips+'<div class="sm">No match. Type the part in the box below.</div>';
     var lim=cur&&!toks.length?60:12,shown=pool.slice(0,lim),subs={},ord=[];
     shown.forEach(function(c){var k=(cur?'':c.cat+': ')+c.sub;if(!subs[k]){subs[k]=[];ord.push(k)}subs[k].push(c)});
