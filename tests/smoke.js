@@ -172,6 +172,12 @@ EQR.sort={k:'ey',dir:1};var ecv=eqCSV(false).split(String.fromCharCode(13,10));c
 eqUpdate();var eb2=barsHtml('t',EQY,eqSums(EQ),plCurFY(),0,'FY ');chk('equipment bar chart '+(eb2.match(/data-bar=/g)||[]).length,(eb2.match(/data-bar=/g)||[]).length===10&&eb2.indexOf('$233K')>0&&eb2.indexOf('NaN')<0&&eb2.indexOf('undefined')<0&&eb2.indexOf('bmedl')>0&&eb2.indexOf('Median $140K')>0);chk('median helper',barMedian([5,1,3])===3&&barMedian([4,1,3,2])===2.5);
 location.hash='reports/replacement';render();chk('vehicle report still renders',PK==='veh'&&app.innerHTML.indexOf('Vehicles only')>=0);
 plUpdate();var vb=barsHtml('t',PLY,PLY.map(function(y,k){return PL.reduce(function(a,x){return a+x.c[k]},0)}),PLCUR,0,'FY');chk('vehicle bar chart',(vb.match(/data-bar=/g)||[]).length===PLY.length&&vb.indexOf('$28.7M')>0&&vb.indexOf('NaN')<0&&vb.indexOf('undefined')<0&&vb.indexOf('bar old')>0&&vb.indexOf('bar cur')>0&&vb.indexOf('bmedl')>0&&vb.indexOf('Median $')>0);
+var RR=roster(),clk0=KV.cache.clocks;
+KV.cache.clocks={};location.hash='#dash';render();chk('dash tile with no one in',htmlOut.indexOf('Techs clocked in')>=0&&htmlOut.indexOf('No one is clocked in')>=0);
+KV.cache.clocks={a:{name:RR[0].n,wo:6101387,asset:'V10060',since:Date.now()},b:{name:RR[1].n,wo:6101387,asset:'V10060',since:Date.now()},c:{name:RR[2].n,wo:6101388,asset:'V10061',since:Date.now()}};
+render();var tt=(htmlOut.match(/<div class="dn">([\\d,]+)<\\/div><div class="dl">Techs clocked in<\\/div><div class="ds">([^<]*)</)||[]);chk('dash tile counts techs '+tt[1]+' '+tt[2],tt[1]==='3'&&tt[2].indexOf('On 2 work orders')===0);
+var tg=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Techs clocked in/);chk('tile found',!!tg);gos[+tg[1]]();chk('tile opens manager view',location.hash==='#mgr');
+KV.cache.clocks=clk0;
 process.exit(0);
 })();
 `;
