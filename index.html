@@ -610,6 +610,14 @@
     return '<div class="ch"><div class="pa" style="min-height:'+(o.h||170)+'px">'+grid+'<div class="cr" style="'+tpl+'">'+cs+'</div>'+(o.avg?'<div class="avgl" style="bottom:'+(o.avg/top*100)+'%"></div>':'')+'</div><div class="cl" style="'+tpl+'">'+lbl+'</div></div>'+lg;
   }
 
+  var TECHGO=-1;
+  function techTile(go){
+    var cl=KV.cache.clocks||{},list=Object.keys(cl).map(function(k){return cl[k]}).filter(function(c){return c&&c.name&&c.wo}),wos={},by={},parts=[];
+    list.forEach(function(c){wos[c.wo]=1;var g=groupOf(c.name);if(g)by[g]=(by[g]||0)+1});
+    GROUPS.forEach(function(g){if(by[g.k])parts.push(g.k+' '+by[g.k])});
+    var n=Object.keys(wos).length;
+    return dtile('Techs clocked in',cnt(list.length),list.length?'On '+cnt(n)+(n===1?' work order':' work orders')+(parts.length?' \u00b7 '+parts.join(', '):''):'No one is clocked in',go);
+  }
   function renderDash(){
     document.title='Dashboard | Fleet';
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
@@ -636,8 +644,10 @@
     var old30=open.filter(function(w){return ageDays(w)>30});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
     var nVeh=Object.keys(openBy).length;
+    TECHGO=reg(function(){location.hash='mgr'});
     var now=
       dtile('Open work orders',cnt(open.length),cnt(nVeh)+' vehicles',goWO('open work orders',isOpenW,'Open'))+
+      '<div id="dtechs" style="display:contents">'+techTile(TECHGO)+'</div>'+
       dtile('Out of Service vehicles',cnt(oos.length),oosNoWO.length+' with no open work order',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}),oos.length?'alert':'')+
       dtile('Waiting on parts',cnt(waiting.length),'',goWO('work orders waiting on parts',function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'},'Open',{k:'s',dir:1}))+
       dtile('Parts available',cnt(parts.length),'',goWO('work orders with parts available',function(w){return w.s==='Parts Available'},'Open'))+
@@ -1033,7 +1043,7 @@
   document.addEventListener('keydown',function(e){
     if(e.key==='/'&&document.activeElement!==q&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus();q.select()}
   });
-  document.getElementById('brand').onclick=function(){location.hash=''};
+  document.getElementById('brand').onclick=function(){location.hash='dash'};
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
   /* ---------------- Shop board ---------------- */
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
@@ -1127,7 +1137,7 @@
     app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
     bindShop();shopSess();shopBoard();
   }
-  function shopRefresh(){var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
+  function shopRefresh(){if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
     if(curMode==='p'&&document.getElementById('shboard')){partsBoard();partsSess();return}
     if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote');if(!(nt0&&nt0.value)&&!TREQ)shopSess()}}}
   function shopBoard(){
@@ -1736,6 +1746,7 @@
   }).catch(function(err){
     app.innerHTML='<div class="empty">The vehicle data did not load ('+esc(err.message)+'). Try reloading the page.</div>';
   });
+  if(location.hash.length<2){try{history.replaceState(null,'','#dash')}catch(e){location.hash='dash'}}
 })();
 </script>
 </body>

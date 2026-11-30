@@ -14,7 +14,7 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 
 ## Routes
 
-#dash, #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Plan, vehicles), #reports/equipment (Equipment Replacement Plan), #V10060~Tab (vehicle).
+#dash (start page when no route is given), #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts View), #reports (report list), #reports/parts (Parts Catalog report), #reports/replacement (Replacement Plan, vehicles), #reports/equipment (Equipment Replacement Plan), #V10060~Tab (vehicle).
 
 ## Rules decided with Drew
 
