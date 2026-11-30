@@ -183,7 +183,7 @@
   .shpanel{background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:12px;max-width:380px}.shpanel.wide{max-width:none}
   .pt{font-size:16px;margin-bottom:8px;text-align:center}.pdots{display:flex;justify-content:center;gap:12px;margin:8px 0 12px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}.pdots i.f{background:var(--accent)}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk{min-height:56px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.pk:active{background:var(--accent-soft)}
-  .mtab td,.mtab th{padding:6px 10px;font-size:13px;vertical-align:top}.mtab .wrapc{white-space:normal;min-width:260px;max-width:480px}.shpanel .tablewrap{max-height:420px;overflow:auto}
+  .mtab{width:auto!important;min-width:0!important}.mtab td,.mtab th{padding:5px 8px;font-size:13px;vertical-align:middle}.mtab .nw{white-space:nowrap}.mtab .wrapc{white-space:normal;min-width:0;max-width:440px}.shpanel .tablewrap{max-height:420px;overflow:auto}
   .shnote{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:8px;box-sizing:border-box}
   .perr{color:var(--crit);text-align:center;margin:6px 0;font-size:13px}
   .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.shpanel h3{margin:12px 0 4px;font-size:14px}
@@ -1152,16 +1152,16 @@
     if(!MPANEL){el.innerHTML=who;return}
     function wtab(arr,btn){
       if(!arr.length)return '';
-      return '<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO</th><th>Vehicle</th><th>Status</th><th class="num">Days Open</th><th>Opened</th><th>Description</th><th></th></tr></thead><tbody>'+arr.map(function(w){
-        var vd=vdesc(w.a)||w.ad||'',d=w.x||'',cx=w.cx&&w.cx!==d?w.cx:'';
-        return '<tr><td class="asset">'+w.n+'</td><td><b>'+esc(w.a||'')+'</b><div class="sm">'+esc(vd)+'</div></td><td>'+badge(w.s)+(w.ss?'<div class="sm">'+esc(w.ss)+'</div>':'')+'</td><td class="num">'+fdays(w.days)+'</td><td>'+fmtD(w.d)+'</td><td class="wrapc">'+esc(d)+(cx?'<div class="sm">Complaint: '+esc(cx)+'</div>':'')+'</td><td>'+btn(w)+'</td></tr>'}).join('')+'</tbody></table></div>';
+      return '<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO</th><th>Vehicle</th><th>Status</th><th class="num">Days</th><th>Opened</th><th>Description</th><th></th></tr></thead><tbody>'+arr.map(function(w){
+        var vd=vdesc(w.a)||w.ad||'';
+        return '<tr><td class="asset">'+w.n+'</td><td class="nw"><b>'+esc(w.a||'')+'</b> '+esc(vd)+'</td><td class="nw">'+badge(w.s)+'</td><td class="num">'+fdays(w.days)+'</td><td class="nw">'+fmtD(w.d)+'</td><td class="wrapc">'+esc(w.x||w.cx||'')+'</td><td class="nw">'+btn(w)+'</td></tr>'}).join('')+'</tbody></table></div>';
     }
     function wrow(w,btn){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+', open '+Math.round(w.days)+' days</span></div>'+btn+'</div>'}
     if(MPANEL.tech){
       var t=MPANEL.tech,my=openMine()[t]||[],q=queueFor(groupOf(t)).slice(0,25);
       el.innerHTML=who+'<div class="shpanel wide"><div class="shtop"><b>'+esc(t)+'</b><button class="btn" data-sh="mclose">Close</button></div>'+
-        '<h3>Assigned</h3>'+(my.length?wtab(my,function(w){return '<span style="white-space:nowrap"><button class="btn" data-sh="wo:'+w.n+'">Open</button> <button class="btn" data-sh="mwo:'+w.n+'">Manage</button></span>'}):'<div class="sm">Nothing assigned</div>')+
-        '<h3>Assign a work order</h3>'+(q.length?wtab(q,function(w){return '<button class="btn pri" data-sh="asg:'+w.n+'|'+esc(t)+'">Assign</button>'}):'<div class="sm">Nothing waiting</div>')+'</div>';
+        '<h3>Assigned</h3>'+(my.length?wtab(my,function(w){return '<span style="white-space:nowrap"><button class="btn" data-sh="wo:'+w.n+'">Open</button> <button class="btn" data-sh="mwo:'+w.n+'">Status</button></span>'}):'<div class="sm">Nothing assigned</div>')+
+        '<h3>Assign a work order</h3>'+(q.length?wtab(q,function(w){return '<span style="white-space:nowrap"><button class="btn pri" data-sh="asg:'+w.n+'|'+esc(t)+'">Assign</button> <button class="btn" data-sh="mwo:'+w.n+'">Status</button></span>'}):'<div class="sm">Nothing waiting</div>')+'</div>';
     }else if(MPANEL.wo){
       var w=WOIDX[MPANEL.wo],gi=-1;GROUPS.forEach(function(g,i){if(g.shop===w.l)gi=i});var cs=curShift(),cl=KV.cache.clocks;
       var T=(gi>=0?groupTechs(gi):roster()).slice().sort(function(a,b){var x=shiftOf(a)===cs?0:1,y=shiftOf(b)===cs?0:1;return x-y||a.n.localeCompare(b.n)});
