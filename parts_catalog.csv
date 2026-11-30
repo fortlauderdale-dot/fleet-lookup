@@ -82,7 +82,7 @@ FDFL3Z2264A,Brakes,Hardware and sensors,Brake Line Assembly,,,,Ford,Brake Line A
 HSP2BWS0470,Brakes,Hardware and sensors,Brake Pad Wear Sensor,,,,,Brake Pad Wear Sensor,SENSOR; BRAKE PAD WEAR,8.4,1
 MCBSW7810,Brakes,Hardware and sensors,Brake Switch,,,,Motorcraft,Brake Switch,SWITCH; BRAKE,36.69,1
 CANB16F583T0000,Brakes,Hydraulics,Brake Master Cylinder,,,,,Brake Master Cylinder,CYLINDER; MASTER,27.96,1
-BXNT3030ELSWC,Brakes,Other brake,Brake,30/30,Long Stroke,,,Brake - 30/30 Long Stroke,BRAKE; 30/30 LONG STROKE,79.72,1
+BXNT3030ELSWC,Brakes,Other brake,Brake,30/30,Long Stroke,,Bendix,Brake - 30/30 Long Stroke,BRAKE; 30/30 LONG STROKE,79.72,1
 YAM1HPF582T0000,Brakes,Other brake,Disc,,Brake Grizzly,,,Disc - Brake Grizzly,DISC; BRAKE GRIZZLEY,56.38,1
 YAM1HPF72110000,Brakes,Other brake,Pedal,,Brake,,,Pedal - Brake,PEDAL; BRAKE,23.69,1
 ACD17D2407MBXP,Brakes,Pads,Brake Pads,,,,AC Delco,Brake Pads (ACD17D2407MBXP),PAD; BRAKE,79.37,3
@@ -195,16 +195,16 @@ TYT7716906060,Engine,Gaskets and seals,Seal,,Tank Pump Fuel,,Toyota,Seal - Tank 
 PER82194,Engine,Gaskets and seals,Sealant,3.5,RTV Ultra Gray oz,,,Sealant - RTV Ultra Gray 3.5 oz,SEALANT; RTV ULTRA GRAY 3.5 OZ,10.99,1
 NOE82008691,Engine,Oil system,Oil Drain Plug,,,,,Oil Drain Plug,PLUG; DRAIN OIL,6.68,1
 DOR926959,Engine,Oil system,Oil Filter Adapter,,,,,Oil Filter Adapter,ADAPTOR; OIL FILTER,272.72,1
-BX801591,Engine,Valves and turbo,Air Relay Valve,4,Port,,,Air Relay Valve - 4 Port,VALVE; AIR RELAY 4 PORT,122.27,1
+BX801591,Engine,Valves and turbo,Air Relay Valve,4,Port,,Bendix,Air Relay Valve - 4 Port,VALVE; AIR RELAY 4 PORT,122.27,1
 MBZ6420901200CORE,Engine,Valves and turbo,Core,,Turbo Engine,,Mercedes,Core - Turbo Engine,CORE; TURBO ENGINE,516.0,1
 CUM5587013RX,Engine,Valves and turbo,Kit,,EGR Valve,,Cummins,Kit - EGR Valve,KIT; EGR VALVE,852.12,1
 CUM6382091RX,Engine,Valves and turbo,Kit,,Turbocharger Actuator,,Cummins,Kit - Turbocharger Actuator,KIT; TURBOCHARGER ACTUATOR,1791.95,1
 PTB2301182PE,Engine,Valves and turbo,Sensor,,Speed Turbo,,,Sensor - Speed Turbo,SENSOR; SPEED TURBO,359.45,1
 MBZ6420901200,Engine,Valves and turbo,Turbo,,Engine,,Mercedes,Turbo - Engine,TURBO; ENGINE,1962.0,1
 GM12740050,Engine,Valves and turbo,VVT Valve,,,,GM,VVT Valve,VALVE; VVT,17.85,1
-BX065430,Engine,Valves and turbo,Valve,R-14,Relay Brake,,,Valve - R-14 Relay Brake,VALVE; R-14 RELAY BRAKE,215.99,1
+BX065430,Engine,Valves and turbo,Valve,R-14,Relay Brake,,Bendix,Valve - R-14 Relay Brake,VALVE; R-14 RELAY BRAKE,215.99,1
 PIE2753015,Engine,Valves and turbo,Valve,4WAY 12V,Solenoid Air,,,Valve - Solenoid Air 4WAY 12V,VALVE; SOLENOIDAIR 4WAY 12V,229.55,1
-BX101849N,Engine,Valves and turbo,Valve,,Supply Trailer,,,Valve - Supply Trailer,VALVE; SUPPLY TRAILER,133.87,1
+BX101849N,Engine,Valves and turbo,Valve,,Supply Trailer,,Bendix,Valve - Supply Trailer,VALVE; SUPPLY TRAILER,133.87,1
 GRA20FV58,Engine,Valves and turbo,Valve,,Unloader,,,Valve - Unloader,VALVE; UNLOADER,104.97,1
 BALRS3704,Filters,Air filters,Air Filter,,,,,Air Filter (BALRS3704),FILTER; AIR,12.15,1
 FIL200909,Filters,Air filters,Air Filter,,,,,Air Filter (FIL200909),FILTER; AIR,10.25,1
