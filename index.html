@@ -192,7 +192,7 @@
 <body>
 <header class="top">
   <div class="brand" id="brand">Fort Lauderdale Fleet<small>Asset lookup</small></div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Shop</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button></nav>
   <div class="searchwrap">
     <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
   </div>
@@ -502,6 +502,7 @@
     document.getElementById('navv').className=m==='v'?'on':'';
     document.getElementById('navw').className=m==='w'?'on':'';
     document.getElementById('navs').className=m==='s'?'on':'';
+    document.getElementById('navm').className=m==='m'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
       q.placeholder=m==='w'?'Search work orders: WO #, vehicle, repair, complaint, technician, shop...':'Type a vehicle number (V10060), plate, VIN, make, model, contact, notes...'}
@@ -510,7 +511,7 @@
     var id=decodeURIComponent(location.hash.slice(1));
     var wm=/^wo(\/|$)/.test(id);
     if(id==='dash'){setMode('d');renderDash();return}
-    if(id==='shop'){renderShop();return}
+    if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
     setMode(wm?'w':'v');
     if(wm){ if(id.length>3) renderWODetail(id.slice(3)); else renderWO(); return }
     var tp=id.split('~');if(tp.length>1){id=tp[0];if(TABS.indexOf(tp[1])>=0)tab=tp[1]}
@@ -873,7 +874,7 @@
       (w.cx?'<section class="grp"><h3>Complaint</h3><div class="blk">'+esc(w.cx)+'</div></section>':'')+
       (w.m?'<section class="grp"><h3>Comments</h3><div class="blk">'+esc(w.m)+'</div></section>':'')+
       '<div class="cols2"><div>'+
-        grp('Where and who',[kv('Shop',w.l),kv('Lead technician',w.t),kv('Substatus',w.ss),kv('Contact info',w.ct),kv('Created by',w.cb)])+
+        grp('Where and who',[kv('Shop',w.l),kv('Lead technician',(KV.cache.assign[w.n]&&KV.cache.assign[w.n].tech)?KV.cache.assign[w.n].tech+' (assigned by '+KV.cache.assign[w.n].by+')':w.t),kv('Substatus',w.ss),kv('Contact info',w.ct),kv('Created by',w.cb)])+
       '</div><div>'+
         grp('Timeline',[kv('Opened',fmtDT(w.d)),kv('Closed',fmtDT(w.c)),kv('Days down',fdays(w.days)),kv('Turn time (as reported)',w.tt!=null?String(w.tt):'')])+
         grp('Quality check and pickup',[kv('Quality check performed',w.qc?'Yes':'No'),kv('QC performed by',w.qb),kv('Pickup email sent',w.pe?'Yes':'No')])+
@@ -987,7 +988,7 @@
   }
 
   q.addEventListener('input',function(){
-    if(curMode==='s')return;
+    if(curMode==='s'||curMode==='m')return;
     if(curMode==='d'){query=q.value;page=0;applyFilters();location.hash='';return}
     if(curMode==='w'){
       wq=q.value;wpage=0;
@@ -1016,7 +1017,7 @@
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
   /* ---------------- Shop board ---------------- */
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{}}}, SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1031,20 +1032,21 @@
   function kvInit(){
     function viaApi(){
       fetch('api/ping').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){KV.mode='api';poll();setInterval(poll,4000)}).catch(function(){
-        KV.mode='local';['techs','clocks','timelog'].forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh()});
+        KV.mode='local';['techs','clocks','timelog','assign'].forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh()});
     }
-    function poll(){['techs','clocks','timelog'].forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
+    function poll(){['techs','clocks','timelog','assign'].forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
     if(window.claude&&window.claude.use){
       window.claude.use('db').then(function(db){
         if(!db){viaApi();return}
         KV.db=db;KV.mode='db';
-        ['techs','clocks','timelog'].forEach(function(c){db.collection(c).onSnapshot(function(snap){
+        ['techs','clocks','timelog','assign'].forEach(function(c){db.collection(c).onSnapshot(function(snap){
           var docs=snap.docs?snap.docs.slice():[];if(!docs.length&&snap.forEach)snap.forEach(function(d){docs.push(d)});
           var o={};docs.forEach(function(d){o[d.id]=d.data?d.data():d});KV.cache[c]=o;shopRefresh()},function(){})});
         shopRefresh();
       }).catch(viaApi);
     }else viaApi();
   }
+  function effTech(w){var a=KV.cache.assign[w.n];return a&&a.tech?[a.tech]:techList(w)}
   function techList(w){return w.t?String(w.t).split(';').map(function(x){return x.trim()}).filter(Boolean):[]}
   function roster(){
     if(ROST||!WOLOADED)return ROST||[];
@@ -1053,7 +1055,7 @@
     ROST=[];Object.keys(T).forEach(function(n){var best=-1,bc=0;for(var i in T[n].g)if(T[n].g[i]>bc){bc=T[n].g[i];best=+i}if(best>=0&&bc>=2)ROST.push({n:n,g:best,sh:SH_FIX[n]||(T[n].nc<5?'':T[n].nn/T[n].nc>=0.5?'Night':'Day')})});
     ROST.sort(function(a,b){return a.n.localeCompare(b.n)});return ROST;
   }
-  function openMine(){var m={};WO.forEach(function(w){if(w.s==='Closed')return;techList(w).forEach(function(n){(m[n]=m[n]||[]).push(w)})});for(var n in m)m[n].sort(function(a,b){return b.days-a.days});return m}
+  function openMine(){var m={};WO.forEach(function(w){if(w.s==='Closed')return;effTech(w).forEach(function(n){(m[n]=m[n]||[]).push(w)})});for(var n in m)m[n].sort(function(a,b){return b.days-a.days});return m}
   function dur(ms){var m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'}
   var SH_DAY_START=5, SH_NIGHT_START=16, SH_FIX={'Eric Wiatrowski':'Night'};
   function curShift(){var h=new Date().getHours();return h>=SH_DAY_START&&h<SH_NIGHT_START?'Day':'Night'}
@@ -1068,15 +1070,17 @@
   }
   function woLine(w){var d=w.x||w.cx||'';return '<b>'+esc(w.a||'')+'</b>'+(d?' <span class="sm">'+esc(d.length>46?d.slice(0,46)+'...':d)+'</span>':'')}
   function groupOf(name){var o=KV.cache.techs[slug(name)];if(o&&o.group)return o.group;var r=roster().filter(function(x){return x.n===name})[0];return r?GROUPS[r.g].k:''}
-  function queueFor(gk){var sh=GROUPS.filter(function(g){return g.k===gk})[0];if(!sh)return[];return WO.filter(function(w){return w.s!=='Closed'&&w.l===sh.shop&&!w.t&&!isEq(w.a)}).sort(function(a,b){return b.days-a.days})}
+  function queueFor(gk){var sh=GROUPS.filter(function(g){return g.k===gk})[0];if(!sh)return[];return WO.filter(function(w){return w.s!=='Closed'&&w.l===sh.shop&&!effTech(w).length&&!isEq(w.a)}).sort(function(a,b){return b.days-a.days})}
+  function groupTechs(gi){var g=GROUPS[gi];return roster().filter(function(r){return groupOf(r.n)===g.k||(!KV.cache.techs[slug(r.n)]&&r.g===gi)})}
+  function shiftOf(r){var o=KV.cache.techs[slug(r.n)];return (o&&o.shift)||r.sh}
   function renderShop(){
-    setMode('s');
+    setMode(SHMODE);
     if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
     var warn=KV.mode==='local'?'<div class="prebar">No shared database is connected, so clock events save on this device only.</div>':'';
     app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
     bindShop();shopSess();shopBoard();
   }
-  function shopRefresh(){if(curMode==='s'&&document.getElementById('shboard')){shopBoard();if(SESS)shopSess()}}
+  function shopRefresh(){if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m')shopSess()}}
   function shopBoard(){
     var el=document.getElementById('shboard');if(!el)return;
     var R=roster(),mine=openMine(),now=Date.now(),cl=KV.cache.clocks;
@@ -1087,25 +1091,51 @@
       var st=c?'<div class="shon"><b>'+esc(c.asset)+'</b> on WO '+esc(c.wo)+' for <b>'+dur(now-c.since)+'</b></div><div class="sm">This ticket '+hm(ts.tickToday)+' today, '+hm(ts.tickTotal)+' total. All tickets today '+hm(ts.dayTotal)+'</div>':
         '<div class="shoff">Not clocked in'+(my.length?', '+my.length+' open':'')+(ts.dayTotal?'. On tickets today '+hm(ts.dayTotal):'')+'</div>';
       var lst=my.filter(function(w){return !c||w.n!==c.wo}).slice(0,5).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('');
-      return '<div class="shcard '+cls+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="tech:'+esc(r.n)+'">'+esc(r.n)+(sh?' <span class="shift">'+sh+'</span>':'')+'</div>'+st+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>';
+      return '<div class="shcard '+cls+(SESS&&SESS.name===r.n?' me':'')+'"><div class="shname" data-sh="'+(curMode==='m'?'mtech':'tech')+':'+esc(r.n)+'">'+esc(r.n)+(sh?' <span class="shift">'+sh+'</span>':'')+'</div>'+st+lst+(my.length>5?'<div class="sm">+'+(my.length-5)+' more</div>':'')+'</div>';
     }
     el.innerHTML='<div class="shgrid">'+GROUPS.map(function(g,gi){
-      var T=R.filter(function(r){return groupOf(r.n)===g.k||(!KV.cache.techs[slug(r.n)]&&r.g===gi)});
+      var T=groupTechs(gi);
       function shr(r){var o=KV.cache.techs[slug(r.n)],x=(o&&o.shift)||r.sh;return x===cs?0:x?1:2}
       var A=T.filter(function(r){return cl[slug(r.n)]}).sort(function(a,b){return shr(a)-shr(b)||cl[slug(a.n)].since-cl[slug(b.n)].since}),I=T.filter(function(r){return !cl[slug(r.n)]}).sort(function(a,b){return shr(a)-shr(b)||a.n.localeCompare(b.n)}),q=queueFor(g.k);
       return '<section class="shcol"><h2>'+esc(g.k)+'</h2><div class="sub">'+T.length+' techs, '+A.length+' clocked in</div>'+
         (A.length?A.map(card).join(''):'<div class="sm" style="margin-bottom:8px">Nobody clocked in</div>')+
         (I.length?'<div class="shdiv">Not clocked in ('+I.length+')</div>'+I.map(card).join(''):'')+
-        '<div class="shq"><div class="sub">Waiting for a tech ('+q.length+')</div>'+q.slice(0,6).map(function(w){return '<div class="shwo" data-sh="wo:'+w.n+'">'+woLine(w)+'</div>'}).join('')+(q.length>6?'<div class="sm">+'+(q.length-6)+' more</div>':'')+'</div></section>'}).join('')+'</div>';
+        '<div class="shq"><div class="sub">Waiting for a tech ('+q.length+')</div>'+q.slice(0,6).map(function(w){return '<div class="shwo" data-sh="'+(curMode==='m'?'mwo':'wo')+':'+w.n+'">'+woLine(w)+'</div>'}).join('')+(q.length>6?'<div class="sm">+'+(q.length-6)+' more</div>':'')+'</div></section>'}).join('')+'</div>';
   }
   function dots(){var s='';for(var i=0;i<4;i++)s+='<i class="'+(i<PINST.buf.length?'f':'')+'"></i>';return '<div class="pdots">'+s+'</div>'}
+  function padPanel(){
+    var t=PINST.step==='enter'?'Enter your PIN':PINST.step==='new'?'Choose a 4 digit PIN':'Enter the PIN again';
+    var keys='';[1,2,3,4,5,6,7,8,9].forEach(function(k){keys+='<button class="pk" data-sh="key:'+k+'">'+k+'</button>'});
+    return '<div class="shpanel"><div class="pt"><b>'+esc(PINST.name)+'</b><br>'+t+'</div>'+dots()+(SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
+      '<div class="pad">'+keys+'<button class="pk" data-sh="pincancel">Cancel</button><button class="pk" data-sh="key:0">0</button><button class="pk" data-sh="pinback">Back</button></div></div>';
+  }
+  function mgrPanel(){
+    var el=document.getElementById('shsess');if(!el)return;
+    if(PINST){el.innerHTML=padPanel();return}
+    if(PICK){el.innerHTML='<div class="shpanel"><div class="pt">Who is assigning?</div>'+MGRS.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="mgr:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="mclose">Cancel</button></div>';return}
+    var who=MSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(MSESS.name)+' <button class="btn" data-sh="msignout">Sign out</button></div>':'';
+    if(!MPANEL){el.innerHTML=who;return}
+    function wrow(w,btn){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+', open '+Math.round(w.days)+' days</span></div>'+btn+'</div>'}
+    if(MPANEL.tech){
+      var t=MPANEL.tech,my=openMine()[t]||[],q=queueFor(groupOf(t)).slice(0,12);
+      el.innerHTML=who+'<div class="shpanel wide"><div class="shtop"><b>'+esc(t)+'</b><button class="btn" data-sh="mclose">Close</button></div>'+
+        '<h3>Assigned</h3>'+(my.length?my.map(function(w){return wrow(w,'<button class="btn" data-sh="wo:'+w.n+'">Open</button>')}).join(''):'<div class="sm">Nothing assigned</div>')+
+        '<h3>Assign a work order</h3>'+(q.length?q.map(function(w){return wrow(w,'<button class="btn pri" data-sh="asg:'+w.n+'|'+esc(t)+'">Assign</button>')}).join(''):'<div class="sm">Nothing waiting</div>')+'</div>';
+    }else if(MPANEL.wo){
+      var w=WOIDX[MPANEL.wo],gi=-1;GROUPS.forEach(function(g,i){if(g.shop===w.l)gi=i});var cs=curShift(),cl=KV.cache.clocks;
+      var T=(gi>=0?groupTechs(gi):roster()).slice().sort(function(a,b){var x=shiftOf(a)===cs?0:1,y=shiftOf(b)===cs?0:1;return x-y||a.n.localeCompare(b.n)});
+      el.innerHTML=who+'<div class="shpanel wide"><div class="shtop"><div>Assign WO '+w.n+' <span class="sm">'+esc(w.a||'')+'</span></div><button class="btn" data-sh="mclose">Close</button></div>'+
+        T.map(function(r){var c=cl[slug(r.n)],n=(openMine()[r.n]||[]).length,sh=shiftOf(r);return '<div class="shrow"><div><b>'+esc(r.n)+'</b>'+(sh?' <span class="shift">'+sh+'</span>':'')+' <span class="sm">'+(c?'on '+esc(c.asset):'not clocked in')+', '+n+' open</span></div><button class="btn pri" data-sh="asg:'+w.n+'|'+esc(r.n)+'">Assign</button></div>'}).join('')+'</div>';
+    }
+  }
+  function doAssign(wo,tech){
+    var w=WOIDX[wo];if(!w||!MSESS)return;
+    kvSet('assign',String(wo),{wo:+wo,tech:tech,by:MSESS.name,at:Date.now()});MPANEL=null;PEND=null;shopBoard();mgrPanel();
+  }
   function shopSess(){
     var el=document.getElementById('shsess');if(!el)return;
-    if(PINST){
-      var t=PINST.step==='enter'?'Enter your PIN':PINST.step==='new'?'Choose a 4 digit PIN':'Enter the PIN again';
-      var keys='';[1,2,3,4,5,6,7,8,9].forEach(function(k){keys+='<button class="pk" data-sh="key:'+k+'">'+k+'</button>'});
-      el.innerHTML='<div class="shpanel"><div class="pt"><b>'+esc(PINST.name)+'</b><br>'+t+'</div>'+dots()+(SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
-        '<div class="pad">'+keys+'<button class="pk" data-sh="pincancel">Cancel</button><button class="pk" data-sh="key:0">0</button><button class="pk" data-sh="pinback">Back</button></div></div>';return}
+    if(curMode==='m'){mgrPanel();return}
+    if(PINST){el.innerHTML=padPanel();return}
     if(!SESS){el.innerHTML='';return}
     var s=slug(SESS.name),c=KV.cache.clocks[s],now=Date.now(),my=(openMine()[SESS.name]||[]);
     var q=queueFor(groupOf(SESS.name)).slice(0,8);
@@ -1117,16 +1147,17 @@
       '<h3>Waiting for a tech</h3>'+(q.length?q.map(row).join(''):'<div class="sm">Nothing waiting</div>')+
       '<h3>Another work order</h3><div class="shrow"><input id="shother" class="tagin" style="width:160px" inputmode="numeric" placeholder="WO number"><button class="btn" data-sh="other">Clock in</button></div></div>';
   }
+  function signInM(name){MSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PICK=false;if(PEND){var pe=PEND;doAssign(pe.wo,pe.tech)}else{shopBoard();mgrPanel()}}
   function signIn(name){SESS={name:name,last:Date.now()};PINST=null;SHMSG='';shopSess();shopBoard()}
   function pinKey(k){
     var P=PINST;if(!P||P.buf.length>=4)return;P.buf+=k;SHMSG='';
     if(P.buf.length<4){shopSess();return}
-    var rec=KV.cache.techs[slug(P.name)];
+    var key=(P.role==='m'?'mgr-':'')+slug(P.name),rec=KV.cache.techs[key],fin=function(){if(P.role==='m')signInM(P.name);else signIn(P.name)};
     if(P.step==='enter'){
-      if(rec&&rec.pin===pinHash(P.name,P.buf))signIn(P.name);else{P.buf='';SHMSG='That PIN did not match';shopSess()}
+      if(rec&&rec.pin===pinHash(P.name,P.buf))fin();else{P.buf='';SHMSG='That PIN did not match';shopSess()}
     }else if(P.step==='new'){P.first=P.buf;P.buf='';P.step='confirm';shopSess()}
     else{
-      if(P.buf===P.first){var o=KV.cache.techs[slug(P.name)]||{};o.name=P.name;o.pin=pinHash(P.name,P.buf);kvSet('techs',slug(P.name),o);signIn(P.name)}
+      if(P.buf===P.first){var o=KV.cache.techs[key]||{};o.name=P.name;o.pin=pinHash(P.name,P.buf);kvSet('techs',key,o);fin()}
       else{P.buf='';P.first='';P.step='new';SHMSG='The PINs did not match. Start again.';shopSess()}
     }
   }
@@ -1141,22 +1172,31 @@
     if(SHBOUND)return;SHBOUND=true;
     app.addEventListener('click',function(e){
       var n=e.target,a=null;while(n&&n!==app){if(n.getAttribute&&n.getAttribute('data-sh')!=null){a=n.getAttribute('data-sh');break}n=n.parentNode}
-      if(a==null)return;if(SESS)SESS.last=Date.now();
+      if(a==null)return;if(SESS)SESS.last=Date.now();if(MSESS)MSESS.last=Date.now();
       var i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
       if(k==='tech'){SHMSG='';if(SESS&&SESS.name===v)return;PINST={name:v,buf:'',first:'',step:KV.cache.techs[slug(v)]&&KV.cache.techs[slug(v)].pin?'enter':'new'};SESS=null;shopSess();shopBoard()}
       else if(k==='key')pinKey(v);
-      else if(k==='pinback'){if(PINST){PINST.buf=PINST.buf.slice(0,-1);shopSess()}}
-      else if(k==='pincancel'){PINST=null;SHMSG='';shopSess()}
+      else if(k==='pinback'){if(PINST){PINST.buf=PINST.buf.slice(0,-1);if(curMode==='m')mgrPanel();else shopSess()}}
+      else if(k==='pincancel'){PINST=null;PEND=null;SHMSG='';if(curMode==='m')mgrPanel();else shopSess()}
       else if(k==='signout'){SESS=null;SHMSG='';shopSess();shopBoard()}
       else if(k==='out'&&SESS){endClock(SESS.name);SESS=null;shopSess();shopBoard()}
       else if(k==='in'&&SESS){clockIn(SESS.name,+v);if(!SHMSG){SESS=null}shopSess();shopBoard()}
       else if(k==='other'&&SESS){var f=document.getElementById('shother'),nn=parseInt(f&&f.value,10);if(nn){clockIn(SESS.name,nn);if(!SHMSG)SESS=null}else{SHMSG='Enter a work order number'}shopSess();shopBoard()}
       else if(k==='wo')openNew('wo/'+v);
+      else if(k==='mtech'){
+        var cc=KV.cache.clocks[slug(v)],mm=openMine()[v]||[];
+        if(cc)openNew('wo/'+cc.wo);else if(mm.length===1)openNew('wo/'+mm[0].n);else{MPANEL={tech:v};mgrPanel()}}
+      else if(k==='mwo'){MPANEL={wo:+v};mgrPanel()}
+      else if(k==='asg'){var pp=v.split('|');if(MSESS){MSESS.last=Date.now();doAssign(+pp[0],pp[1])}else{PEND={wo:+pp[0],tech:pp[1]};PICK=true;mgrPanel()}}
+      else if(k==='mgr'){PICK=false;var mk='mgr-'+slug(v);PINST={name:v,buf:'',first:'',step:KV.cache.techs[mk]&&KV.cache.techs[mk].pin?'enter':'new',role:'m'};mgrPanel()}
+      else if(k==='mclose'){MPANEL=null;PICK=false;PEND=null;PINST=null;mgrPanel()}
+      else if(k==='msignout'){MSESS=null;MPANEL=null;mgrPanel()}
     });
   }
   setInterval(function(){
-    if(curMode!=='s')return;
+    if(curMode!=='s'&&curMode!=='m')return;
     if(SESS&&Date.now()-SESS.last>IDLE){SESS=null;SHMSG='';shopSess()}
+    if(MSESS&&Date.now()-MSESS.last>IDLE){MSESS=null;MPANEL=null;mgrPanel()}
     shopBoard();
   },15000);
   kvInit();
@@ -1173,6 +1213,7 @@
     var g=e.target.closest&&e.target.closest('[data-go]');if(g){var fn=gos[+g.getAttribute('data-go')];if(fn){tip.style.display='none';fn()}}});
   document.getElementById('navw').onclick=function(){location.hash='wo'};
   document.getElementById('navs').onclick=function(){location.hash='shop'};
+  document.getElementById('navm').onclick=function(){location.hash='mgr'};
   window.addEventListener('hashchange',render);
 
   fetch('workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
