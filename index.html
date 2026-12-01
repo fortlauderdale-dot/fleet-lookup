@@ -116,7 +116,7 @@
   td.clip{max-width:380px;overflow:hidden;text-overflow:ellipsis}
   td.num,th.num{text-align:right}
   a.vl{color:var(--accent);font-weight:600;text-decoration:none}a.vl:hover{text-decoration:underline}
-  .blk{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+  .blk{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.wdjob td{background:var(--field);font-weight:650}.wdpart td:first-child{padding-left:26px}.wdlife td{font-size:12px;color:var(--muted);padding-top:2px;padding-bottom:6px;border-top:0}.wdtot{display:flex;gap:18px;align-items:baseline;justify-content:flex-end;padding:8px 4px 0;font-size:16px}.wnote{padding:8px 0;border-top:1px solid var(--line)}.wnote:first-child{border-top:0;padding-top:0}.wnotes{max-height:360px;overflow:auto}details.grp summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}details.grp .kvg{margin-top:8px}
   .cmt+.cmt{border-top:1px solid var(--line)}
   .ck2{display:inline-block;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-right:6px}
   :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--track:#eef1f4}
@@ -893,21 +893,40 @@
     document.title='WO '+w.n+' | Fleet Command';
     var v=BY[w.a];
     var vd=v?[v.year,v.make,v.model].filter(Boolean).join(' '):(w.ad||'');
+    var as=KV.cache.assign[w.n],lead=(as&&as.tech)?as.tech+' (assigned by '+as.by+')':(w.t||''),sig=(SESS&&SESS.name)||(MSESS&&MSESS.name)||'';
+    function ff(label,val,span){if(isE(val)&&!showEmpty)return '';return fld(label,val,span||'s2')}
+    function ck(label,on){return '<label><input type="checkbox" disabled'+(on?' checked':'')+'> '+esc(label)+'</label>'}
+    function fh(label,h,span){return '<div class="f '+(span||'s2')+'"><label>'+esc(label)+'</label><div class="box has">'+h+'</div></div>'}
+    function noteBlk(who,when,text){return '<div class="wnote"><div class="sm"><b>'+esc(who)+'</b>'+(when?' '+esc(when):'')+'</div><div class="blk">'+esc(text)+'</div></div>'}
+    var notes=noteList(w.n).map(function(n){return noteBlk(n.name,fmtDT(isoLocal(n.at)),n.text)}).join('')+(w.cx?noteBlk('Complaint','',w.cx):'')+(w.m?noteBlk('Comment','',w.m):'');
+    var jobs=(w.j&&w.j.length)?w.j:[{x:w.x||'No description',s:w.s,k:w.k}],reqs=woReqs(w.n),byJob=jobs.map(function(){return []}),partsTot=0;
+    reqs.forEach(function(r){var ji=0;if(r.job)jobs.forEach(function(jb,k){if(jb.x===r.job)ji=k});byJob[ji].push(r);partsTot+=reqTotal(r)});
+    var wdRows=jobs.map(function(jb,k){
+      var h='<tr class="wdjob"><td>'+esc(jb.x)+'</td><td>'+esc(jb.s||'')+'</td><td></td><td class="num">'+(jb.k!=null?money2(jb.k):'')+'</td></tr>';
+      byJob[k].forEach(function(r){
+        (r.items||[]).forEach(function(it){h+='<tr class="wdpart"><td>'+esc((it.pn?it.pn+' ':'')+it.name)+' <span class="sm">PR '+esc(r.num)+'</span></td><td>'+esc(r.status)+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2((it.qty||0)*(it.cost||0))+'</td></tr>'});
+        h+='<tr class="wdlife"><td colspan="4">PR '+esc(r.num)+', '+reqLife(r).map(esc).join(' &middot; ')+'</td></tr>';
+      });
+      if(!byJob[k].length)h+='<tr class="wdlife"><td colspan="4">No parts requested</td></tr>';
+      return h;
+    }).join('');
+    var more=[kv('Created by',w.cb),kv('Turn time (as reported)',w.tt!=null?String(w.tt):''),kv('Turn time (in shop)',(function(){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?dur((o.doneAt||Date.now())-o.shopAt)+(o.doneAt?'':' and counting'):''})())].join('');
     app.innerHTML=
       '<div class="crumbs"><button class="btn" id="wb">&larr; Work orders</button>'+(v?'<button class="btn" id="wv">Vehicle '+esc(w.a)+' &rsaquo;</button>':'')+'</div>'+
-      '<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vd?' \u00b7 '+esc(vd):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+'<span style="margin-left:auto">'+toggle()+'</span></div>'+
-      '<div class="stats">'+stat('Days down',fdays(w.days),w.c?'Closed '+fmtD(w.c):'Open now')+stat('Total cost',money(w.k),w.b!=null?'Billable '+money(w.b):'')+stat('Labor hours',w.h!=null?String(w.h):'')+stat(v&&v.meterType==='Engine Hours'?'Meter in (hours)':'Meter in',w.mi!=null?rnd(w.mi):'')+'</div>'+
-      '<section class="grp"><h3>Repair description</h3><div class="blk">'+esc(w.x||'No description')+'</div></section>'+
-      (woReqs(w.n).length?'<section class="grp"><h3>Parts Requests</h3>'+woReqs(w.n).map(function(r){return '<div class="blk"><b>PR '+r.num+'</b> '+esc(r.status)+', '+money2(r.total)+'<div>'+(r.items||[]).map(function(i){return esc(i.qty+' x '+(i.pn?i.pn+' ':'')+i.name)}).join('<br>')+'</div><div class="sm">'+reqLife(r).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div></div>'}).join('')+'</section>':'')+
-      (noteList(w.n).length?'<section class="grp"><h3>Tech Notes</h3>'+noteList(w.n).map(function(n){return '<div class="blk">'+esc(n.text)+'<div class="sm">'+esc(n.name)+', '+fmtDT(isoLocal(n.at))+'</div></div>'}).join('')+'</section>':'')+
-      (w.cx?'<section class="grp"><h3>Complaint</h3><div class="blk">'+esc(w.cx)+'</div></section>':'')+
-      (w.m?'<section class="grp"><h3>Comments</h3><div class="blk">'+esc(w.m)+'</div></section>':'')+
-      '<div class="cols2"><div>'+
-        grp('Where and who',[kv('Shop',w.l),kv('Lead technician',(KV.cache.assign[w.n]&&KV.cache.assign[w.n].tech)?KV.cache.assign[w.n].tech+' (assigned by '+KV.cache.assign[w.n].by+')':w.t),kv('Substatus',w.ss),kv('Contact info',w.ct),kv('Created by',w.cb)])+
-      '</div><div>'+
-        grp('Timeline',[kv('Opened',fmtDT(w.d)),kv('Closed',fmtDT(w.c)),kv('Days down',fdays(w.days)),kv('Turn time (as reported)',w.tt!=null?String(w.tt):''),kv('Turn time (in shop)',(function(){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?dur((o.doneAt||Date.now())-o.shopAt)+(o.doneAt?'':' and counting'):''})())])+
-        grp('Quality check and pickup',[kv('Quality check performed',w.qc?'Yes':'No'),kv('QC performed by',w.qb),kv('Pickup email sent',w.pe?'Yes':'No')])+
-      '</div></div>';
+      '<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vd?' · '+esc(vd):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+'<span style="margin-left:auto">'+toggle()+'</span></div>'+
+      '<div class="cols"><fieldset><legend>Main</legend><div class="grid">'+
+        fld('Asset',w.a+(vd?': '+vd:''),'s4')+ff('Contact info',w.ct,'s2')+
+        ff(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in',w.mi!=null?rnd(w.mi):'','s2')+ff('Repair location',w.l,'s2')+ff('Lead technician',lead,'s2')+
+        fh('Status',badge(w.s)+(w.ss?' <span class="badge b-gray">'+esc(w.ss)+'</span>':''),'s4')+ff('Days down',fdays(w.days)+(w.c?' (closed)':' (open now)'),'s2')+
+        ff('Opened',fmtDT(w.d),'s2')+ff('Closed',fmtDT(w.c),'s2')+ff('Labor hours',w.h!=null?String(w.h):'','s2')+
+      '</div><div class="checks">'+ck('Quality check performed'+(w.qb?' by '+w.qb:''),w.qc)+ck('Pickup email sent',w.pe)+ck('Road call',w.rc)+'</div></fieldset>'+
+      '<fieldset><legend>WO Notes</legend><div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div>'+
+        (sig?'<textarea id="wnn" class="shnote" rows="2" placeholder="Add a note"></textarea><div style="margin-top:6px"><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':'<div class="sm" style="margin-top:8px">Sign in on Tech View to add a note.</div>')+
+      '</fieldset></div>'+
+      '<fieldset><legend>Work Details</legend><div class="tablewrap static rpwrap"><table class="wdtbl"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+
+      '<div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(partsTot)+'</span>':'')+(w.b!=null?'<span class="sm">Billable '+money2(w.b)+'</span>':'')+'<span>Grand Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>'+
+      (more?'<details class="grp"><summary>More details</summary><div class="kvg">'+more+'</div></details>':'');
+    var wna=document.getElementById('wna');if(wna)wna.onclick=function(){var t=document.getElementById('wnn');if(saveNote(sig,w.n,t&&t.value))renderWODetail(id)};
     document.getElementById('wb').onclick=function(){location.hash='wo'};
     var wv=document.getElementById('wv'); if(wv)wv.onclick=function(){openNew(encodeURIComponent(w.a)+'~Maintenance')};
     var se=document.getElementById('se'); if(se)se.onchange=function(){showEmpty=se.checked;renderWODetail(id)};
