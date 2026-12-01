@@ -36,7 +36,7 @@ wq='brake';renderWO();console.log('brake',(htmlOut.match(/<div class="n">([\\d,]
 wq='';wf.road=true;renderWO();console.log('road',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);wf.road=false;
 wf.from='2026-11-01';wf.to='2026-11-10';renderWO();console.log('nov1-10',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);wf.from='';wf.to='';
 ['n','a','d','c','days','s','l','t','x','k'].forEach(function(k){wsort={k:k,dir:1};renderWO()});chk('sorts',true);
-location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('WO 6101387')>=0&&htmlOut.indexOf('Repair description')>=0);
+location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('WO 6101387')>=0&&htmlOut.indexOf('Work Details')>=0&&htmlOut.indexOf('class="wdjob"')>=0&&htmlOut.indexOf('No parts requested')>=0);
 location.hash='#wo/999';render();chk('wo missing',htmlOut.indexOf('not found')>=0);
 var any=Object.keys(WOBY).filter(function(a){return BY[a]}).sort()[0];
 tab='Maintenance';location.hash='#'+any;render();chk('maint tab '+any,htmlOut.indexOf('mbody')>0&&htmlOut.indexOf('Work orders')>0);
@@ -104,7 +104,7 @@ MPANEL={tech:'Alex Mastrapa'};MSESS={name:'Drew Newstrom',last:Date.now()};mgrPa
 SESS={name:'Andre Young',last:Date.now()};var wN=WO.filter(function(w){return w.s!=='Closed'&&!isEq(w.a)&&BY[w.a]})[0];clockIn('Andre Young',wN.n);SESS={name:'Andre Young',last:Date.now()};shopSess();var sp=document.getElementById('shsess').innerHTML;
 chk('session has note box and close',sp.indexOf('id="shnote"')>=0&&sp.indexOf('✕ Close')>=0);
 chk('empty note rejected',saveNote('Andre Young',wN.n,'   ')===false);chk('note saved',saveNote('Andre Young',wN.n,'Replaced front pads and rotors')===true&&noteList(wN.n).length===1);
-location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('Tech Notes')>=0&&htmlOut.indexOf('Replaced front pads')>=0);
+location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('WO Notes')>=0&&htmlOut.indexOf('Replaced front pads')>=0&&(htmlOut.match(/WO Notes/g)||[]).length===1&&htmlOut.indexOf('Tech Notes')<0);
 tab='Comments/Notes';location.hash='#'+wN.a;render();chk('stream shows tech note',htmlOut.indexOf('Tech note')>=0||htmlOut.indexOf('Replaced front pads')>=0);
 
 // ---- parts flow
@@ -131,7 +131,7 @@ location.hash='#shop';render();chk('tech card shows parts in',document.getElemen
 SESS={name:'Andre Young',last:Date.now()};shopSess();chk('session lists my parts',document.getElementById('shsess').innerHTML.indexOf('My parts are in')>=0&&document.getElementById('shsess').innerHTML.indexOf('pick:')>=0);var sh2=document.getElementById('shsess').innerHTML;chk('my work orders box shows parts status',sh2.indexOf('class="mine"')>=0&&sh2.indexOf('Parts available</div>')>=0&&/open [0-9.]+ days/.test(sh2));
 pickUp(R1.id,'Andre Young');chk('first pickup recorded, tech working',KV.cache.preq[R1.id].status==='Picked Up'&&WOIDX[wP.n].s==='In Shop'&&readyFor('Andre Young').length===1);
 pickUp(R2.id,'Andre Young');chk('last pickup -> in shop and clocked in',WOIDX[wP.n].s==='In Shop'&&KV.cache.clocks[slug('Andre Young')]&&KV.cache.clocks[slug('Andre Young')].wo===wP.n);
-location.hash='#wo/'+wP.n;render();chk('wo detail shows parts requests',htmlOut.indexOf('Parts Requests')>=0&&htmlOut.indexOf('Picked up by Andre Young')>=0);
+location.hash='#wo/'+wP.n;render();chk('wo detail shows parts requests',htmlOut.indexOf('Work Details')>=0&&htmlOut.indexOf('wdpart')>=0&&htmlOut.indexOf('Picked up by Andre Young')>=0);
 location.hash='#parts';render();chk('finished section',document.getElementById('shboard').innerHTML.indexOf('Recently finished')>=0);
 chk('local persisted',!!store0['fleetkv:clocks']);
 
@@ -178,6 +178,15 @@ KV.cache.clocks={a:{name:RR[0].n,wo:6101387,asset:'V10060',since:Date.now()},b:{
 render();var tt=(htmlOut.match(/<div class="dn">([\\d,]+)<\\/div><div class="dl">Techs clocked in<\\/div><div class="ds">([^<]*)</)||[]);chk('dash tile counts techs '+tt[1]+' '+tt[2],tt[1]==='3'&&tt[2].indexOf('On 2 work orders')===0);
 var tg=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Techs clocked in/);chk('tile found',!!tg);gos[+tg[1]]();chk('tile opens manager view',location.hash==='#mgr');
 KV.cache.clocks=clk0;
+var sv1=SESS,sv2=MSESS;SESS=null;MSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('Sign in on Tech View')>=0&&htmlOut.indexOf('id="wna"')<0);SESS=sv1;MSESS=sv2;
+SESS={name:'Andre Young',last:Date.now()};location.hash='#wo/'+wN.n;render();chk('add note shows when signed in',htmlOut.indexOf('id="wna"')>=0&&htmlOut.indexOf('Add note as Andre Young')>=0);
+var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&(htmlOut.match(/WO Notes/g)||[]).length===1);SESS=null;
+var wj=WO[0],wjOld=wj.j;wj.j=[{x:'Engine',s:'In Shop',k:100},{x:'PM - Bucket Truck',s:'Awaiting Shop',k:20}];
+var rq0=KV.cache.preq;KV.cache.preq={z:{num:9001,wo:wj.n,job:'PM - Bucket Truck',status:'Ordered',at:Date.now(),by:'Andre Young',items:[{qty:2,pn:'AF123',name:'Air filter',cost:10}]},y:{num:9002,wo:wj.n,status:'Requested',at:Date.now(),by:'Andre Young',items:[{qty:1,pn:'OIL5',name:'Oil 5W30',cost:30}]}};
+location.hash='#wo/'+wj.n;render();var wdh=htmlOut,pe=wdh.indexOf('Engine'),pm=wdh.indexOf('PM - Bucket Truck'),af=wdh.indexOf('Air filter'),ol=wdh.indexOf('Oil 5W30');
+chk('multiple jobs listed',(wdh.match(/class="wdjob"/g)||[]).length===2&&pe>0&&pm>pe);
+chk('parts sit under their job',ol>pe&&ol<pm&&af>pm&&wdh.indexOf('$20.00')>0&&wdh.indexOf('Parts requested $50.00')>=0);
+wj.j=wjOld;if(wjOld===undefined)delete wj.j;KV.cache.preq=rq0;
 process.exit(0);
 })();
 `;
