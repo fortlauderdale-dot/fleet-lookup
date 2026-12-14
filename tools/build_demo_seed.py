@@ -165,5 +165,86 @@ for r in rd[:3]:
     first = max(1, q // 2)
     rc(it, first, r['orderedBy'], r['orderedAt'] + (r['readyAt'] - r['orderedAt']) * 0.45)
     rc(it, q - first, r['readyBy'], r['readyAt'])
+
+# Work orders with several jobs, so parts readiness can be shown per job (a PM with oil but no filter, a job that needs no parts).
+# Each job is a piece of the real work order description. A request names its job in `job`. Own data, no random stream.
+out['wojobs'] = {}
+out['pbill'] = {}
+CATBY = {c['pn']: c for c in CAT}
+D = 24 * HR
+
+def citem(pn, qty):
+    c = CATBY[pn]
+    return {'pn': c['pn'], 'name': c['d'] or c['name'], 'qty': qty, 'cost': c['cost']}
+
+def free(name, qty, cost):
+    return {'pn': '', 'name': name, 'qty': qty, 'cost': cost}
+
+def jobs(wo, parts):
+    w = next(x for x in WO if x['n'] == wo)
+    out['wojobs'][str(wo)] = {'wo': wo, 'j': [{'x': x, 's': st, 'k': k} for x, st, k in parts], 'demo': 1}
+    assert abs(sum(k for _, _, k in parts) - w['k']) < 0.01, (wo, w['k'])
+
+def mk(wo, job, items, at, stat, ordered=None, ready=None, picked=None, eta=None, rlog=None):
+    w = next(x for x in WO if x['n'] == wo)
+    tech = w.get('t') or TECHS[wo % len(TECHS)]
+    n = sum(1 for x in out['preq'].values() if x['wo'] == wo) + 1
+    r = {'id': 'demo-%d-%d' % (wo, n), 'num': max(x['num'] for x in out['preq'].values()) + 1, 'wo': wo, 'asset': w['a'], 'tech': tech, 'by': tech, 'note': '', 'at': int(at), 'items': items, 'job': job, 'demo': 1}
+    r['total'] = round(sum(i['qty'] * i['cost'] for i in items), 2)
+    r['status'] = stat
+    if ordered:
+        r['orderedBy'] = 'Glen'; r['orderedAt'] = int(ordered)
+    if eta:
+        r['eta'] = eta; r['etaBy'] = 'Glen'; r['etaAt'] = int(ordered + 10 * 60000); r['etaLog'] = [{'eta': eta, 'by': 'Glen', 'at': r['etaAt']}]
+    if ready:
+        r['readyBy'] = 'Glen'; r['readyAt'] = int(ready)
+    if picked:
+        r['pickedBy'] = tech; r['pickedAt'] = int(picked)
+    for ix, q, at2 in (rlog or []):
+        rc(items[ix], q, 'Glen', at2)
+    out['preq'][r['id']] = r
+    return r
+
+def one(wo):
+    return out['preq']['demo-%d-1' % wo]
+
+# 6099236, PM and engine and a bug job. PM has its oil but not its filter. The bug job has its one part. Engine part is past its ETA.
+jobs(6099236, [('PM', 'Parts On Order', 245.00), ('Engine not running', 'Parts On Order', 1347.28), ('Fumigate for bugs', 'In Shop', 85.00)])
+one(6099236)['job'] = 'Engine not running'
+mk(6099236, 'PM', [citem('QS0W20BULK', 6), citem('BALB1400', 1)], NOWMS - 6 * D, 'Ordered', ordered=NOWMS - 5.5 * D, eta='2026-12-18', rlog=[(0, 6, NOWMS - 2 * D)])
+mk(6099236, 'Fumigate for bugs', [free('Insecticide fogger, 3 pack', 1, 24.50)], NOWMS - 4 * D, 'Ready', ordered=NOWMS - 4 * D + 2 * HR, ready=NOWMS - 1 * D)
+
+# 6101061, PM and no start, both parts in.
+jobs(6101061, [('PM', 'Parts Available', 612.40), ('no start', 'Parts Available', 2252.15)])
+one(6101061)['job'] = 'no start'
+o = one(6101061)['orderedAt'] + 30 * 60000
+mk(6101061, 'PM', [citem('QS0W20BULK', 8), citem('BALB1400', 1), citem('BALRS3704', 1)], one(6101061)['at'] + HR, 'Ready', ordered=o, ready=o + 3 * HR)
+
+# 6100889, four jobs. Safety check needs nothing. Backup cam is on order. No high idle has one filter of two and no pump. Lights are in.
+jobs(6100889, [('Safety check', 'In Shop', 120.00), ('Backup cam inop', 'Parts On Order', 1100.10), ('No high idle', 'Parts On Order', 444.00), ('Exterior lights', 'Parts Available', 200.00)])
+one(6100889)['job'] = 'Backup cam inop'
+w9 = one(6100889)
+mk(6100889, 'No high idle', [citem('GM12744840', 1), citem('FIL200909', 2)], NOWMS - 7 * D, 'Ordered', ordered=NOWMS - 6.5 * D, eta='2026-12-17', rlog=[(1, 1, NOWMS - 1 * D)])
+mk(6100889, 'Exterior lights', [citem('PHLH11C1', 2), citem('AVB3157', 4)], NOWMS - 7 * D, 'Ready', ordered=NOWMS - 6.5 * D, ready=NOWMS - 3 * D)
+
+# 6101277, PM parts already picked up, TPMS part waiting at the counter.
+jobs(6101277, [('PM', 'In Shop', 300.00), ('TPMS', 'Parts Available', 256.02)])
+one(6101277)['job'] = 'TPMS'
+r7 = one(6101277)
+mk(6101277, 'PM', [citem('QS0W20BULK', 6), citem('BALB160', 1)], r7['at'] - HR, 'Picked Up', ordered=r7['at'] - HR + 30 * 60000, ready=r7['at'] + 2 * HR, picked=r7['at'] + 5 * HR)
+
+# Billing examples on Parts Used lines. Keys are work order number, then u and the line number.
+def bill(wo, k, sip=None, nc=False, days=3):
+    out['pbill']['%d~%s' % (wo, k)] = dict({'wo': wo, 'k': k, 'by': 'Glen', 'at': NOWMS - days * D, 'demo': 1}, **({'nc': True, 'sip': ''} if nc else {'sip': sip}))
+for k in ('u0', 'u3', 'u4'):
+    bill(6101061, k, '48213')
+for k in ('u1', 'u2'):
+    bill(6101061, k, nc=True)
+for k in ('u2', 'u3'):
+    bill(6099236, k, '48190', days=9)
+for k in ('u0', 'u1'):
+    bill(6101277, k, '48240', days=5)
+
 json.dump(out, open('demo_seed.json', 'w'), separators=(',', ':'))
+print(len(out['wojobs']), 'multi job work orders,', len(out['pbill']), 'billing marks')
 print(len(out['preq']), 'requests,', len(out['wolog']), 'status changes,', len(out['wonotes']), 'notes')

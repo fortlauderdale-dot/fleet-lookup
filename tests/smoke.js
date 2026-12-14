@@ -120,7 +120,7 @@ chk('request saved as Requested',ids.length===1&&R1.status==='Requested'&&R1.num
 // big request needs approval
 SESS={name:'Andre Young',last:Date.now()};clockIn('Andre Young',wP.n);openReq();var big=CAT.filter(function(c){return c.cost>1000})[0];TREQ.lines.push({pn:big.pn,name:big.name,qty:1,cost:big.cost});submitReq();
 var R2=reqList().filter(function(r){return r.num===2})[0];chk('over limit pending approval',R2&&R2.status==='Pending Approval'&&R2.total>1000);
-location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.indexOf('id="prlist"')>0);PRV.sel=wP.n;PSESS={name:'Glen',last:Date.now()};prList();prDet();var ph=els.prdet.innerHTML;chk('review detail has request actions',ph.indexOf('Approve')>0&&ph.indexOf('Mark ordered')>0&&ph.indexOf('Not ordered yet')>0&&ph.indexOf('Waiting on approval for')>0&&ph.indexOf('Show more info')>0&&ph.indexOf('Set ETA')>0);PSESS=null;
+location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.indexOf('id="prlist"')>0);PRV.sel=wP.n;PSESS={name:'Glen',last:Date.now()};prList();prDet();var ph=els.prdet.innerHTML;chk('review detail has request actions',ph.indexOf('Approve')>0&&ph.indexOf('Mark ordered')>0&&ph.indexOf('Not ordered yet')>0&&ph.indexOf('Waiting on approval for')>0&&ph.indexOf('Show more info')<0&&ph.indexOf('Set ETA')>0);PSESS=null;
 doPQ('ord',R1.id);chk('no session no change',KV.cache.preq[R1.id].status==='Requested');
 PSESS={name:'Glen',last:Date.now()};doPQ('apr',R2.id);chk('glen cannot approve',KV.cache.preq[R2.id].status==='Pending Approval'&&SHMSG.indexOf('Only')>=0);
 PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',R2.id);chk('anthony approves',KV.cache.preq[R2.id].status==='Requested'&&KV.cache.preq[R2.id].approvedBy==='Anthony Casale');
@@ -186,7 +186,7 @@ var rq0=KV.cache.preq;KV.cache.preq={z:{num:9001,wo:wj.n,job:'PM - Bucket Truck'
 location.hash='#wo/'+wj.n;render();var wdh=htmlOut,pe=wdh.indexOf('Engine'),pm=wdh.indexOf('PM - Bucket Truck'),af=wdh.indexOf('Air filter'),ol=wdh.indexOf('Oil 5W30');
 chk('multiple jobs listed',(wdh.match(/class="wdjob"/g)||[]).length===2&&pe>0&&pm>pe);
 chk('parts sit under their job',ol>pe&&ol<pm&&af>pm&&wdh.indexOf('$20.00')>0&&wdh.indexOf('Parts requested $50.00')>=0);
-WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut,uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Used<')>0);
+WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut,uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Used <')>0);
 WOP={};render();chk('no parts used when none on file',htmlOut.indexOf('Parts used $')<0);
 wj.j=wjOld;if(wjOld===undefined)delete wj.j;KV.cache.preq=rq0;
 var pw=WO.filter(function(x){return x.s==='Parts On Order'})[0],pq0=KV.cache.preq;KV.cache.preq={};
@@ -208,10 +208,10 @@ chk('dash parts timing tiles',dh.indexOf('>36 hrs<')>0&&dh.indexOf('Request to o
 chk('dash past ETA tile',/class="dn">1<\\/div><div class="dl">Past ETA/.test(dh));
 chk('dash average time in each status',dh.indexOf('Average Time in Each Status')>0&&dh.indexOf('Awaiting Parts')>0&&dh.indexOf('(1)')>0&&dh.indexOf('NaN')<0&&dh.indexOf('undefined')<0);
 PRV.sel=pn1;PRV.st={'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1};PSESS={name:'Glen',last:Date.now()};prDet();var tl=els.prdet.innerHTML;
-chk('review request shows stacked status',tl.indexOf('Requested 3.0 days ago')>0&&tl.indexOf('On order for 24 hrs')>0&&tl.indexOf('Available for')>0&&tl.indexOf('Show more info')>0&&tl.indexOf('prtl')<0);PRV.open['more:a']=true;prDet();tl=els.prdet.innerHTML;chk('review more info shows timeline',tl.indexOf('class="prtl"')>0&&tl.indexOf('+2.0 days')>0&&tl.indexOf('Hide more info')>0&&tl.indexOf('Requested by <b>Andre Young</b>')>0);
-chk('review shows ETA and past flag',tl.indexOf('ETA <b>01/01/2020</b>')>0&&tl.indexOf('Past ETA')>0&&tl.indexOf('ETA history (1)')>0&&tl.indexOf('class="preh"')<0);PRV.open['eta:b']=true;prDet();tl=els.prdet.innerHTML;chk('eta history opens',tl.indexOf('class="preh"')>0&&tl.indexOf('Set to <b>01/01/2020</b>')>0&&tl.indexOf('by Glen')>0);
+chk('review request shows stacked status',tl.indexOf('Requested 3.0 days ago')>0&&tl.indexOf('On order for 24 hrs')>0&&tl.indexOf('Available for')>0&&tl.indexOf('Show more info')<0&&tl.indexOf('prtl')<0&&tl.indexOf('Requested 3.0 days ago by Andre Young')>0);PRV.open['it:a:0']=true;prDet();tl=els.prdet.innerHTML;chk('part dropdown shows its own timeline',tl.indexOf('class="prtl"')>0&&tl.indexOf('<b>Requested</b>')>0&&tl.indexOf('<b>Ordered</b>')>0&&tl.indexOf('Received 1')>0);
+chk('review shows ETA and past flag',tl.indexOf('ETA <b>01/01/2020</b>')>0&&tl.indexOf('Past ETA')>0&&tl.indexOf('>History (1)<')<0&&tl.indexOf('class="preh"')<0);
 chk('review status history',tl.indexOf('Status History')>0&&tl.indexOf('Parts On Order')>0);
-setETA('b','2030-05-04');chk('set eta logs change',KV.cache.preq.b.eta==='2030-05-04'&&KV.cache.preq.b.etaLog.length===2&&KV.cache.preq.b.etaBy==='Glen');prDet();tl=els.prdet.innerHTML;chk('eta history lists the move',tl.indexOf('Moved from 01/01/2020 to <b>05/04/2030</b>')>0&&tl.indexOf('ETA history (2)')>0);chk('panel header carries the current status and no timer grid',tl.indexOf('Parts On Order')>0&&tl.indexOf('In this status')<0&&tl.indexOf('Days open')<0);
+setETA('b','2030-05-04');chk('set eta logs change',KV.cache.preq.b.eta==='2030-05-04'&&KV.cache.preq.b.etaLog.length===2&&KV.cache.preq.b.etaBy==='Glen');prDet();tl=els.prdet.innerHTML;chk('history link appears once the ETA has moved',tl.indexOf('>History (2)<')>0);PRV.open['eta:b']=true;prDet();tl=els.prdet.innerHTML;chk('eta history lists the move',tl.indexOf('Moved from 01/01/2020 to <b>05/04/2030</b>')>0&&tl.indexOf('Set to <b>01/01/2020</b>')>0&&tl.indexOf('by Glen')>0&&tl.indexOf('Hide history (2)')>0);chk('panel header carries the current status and no timer grid',tl.indexOf('Parts On Order')>0&&tl.indexOf('In this status')<0&&tl.indexOf('Days open')<0);
 setETA('b','bad');chk('bad eta ignored',KV.cache.preq.b.eta==='2030-05-04');
 KV.cache.wolog={};pw.s='Parts On Order';var sn=prSince(pw);chk('since uses request order time',sn.tracked&&Math.abs(sn.at-(ds-1*D1))<5);
 KV.cache.preq={};var sn2=prSince(pw);chk('since falls back to opened',!sn2.tracked&&sn2.at===Date.parse(pw.d));
@@ -222,20 +222,20 @@ els.prappr={innerHTML:''};els.prlist={innerHTML:''};els.prdet={innerHTML:''};PRV
 applyDemo(SEED);chk('demo seed loads '+Object.keys(KV.cache.preq).length,Object.keys(KV.cache.preq).length===Object.keys(SEED.preq).length&&demoCount()===Object.keys(SEED.preq).length&&Object.keys(KV.cache.wolog).length===Object.keys(SEED.wolog).length);
 location.hash='#parts';render();var dq=prQueue();chk('demo queue shows every parts work order '+dq.length,dq.length===WO.filter(function(x){return PRSTAT.indexOf(x.s)>=0}).length&&dq.every(function(x){return prSince(x).tracked}));
 chk('approval box lists requests over the limit',els.prappr.innerHTML.indexOf('Needs Approval (1)')>=0&&els.prappr.innerHTML.indexOf('pq:apr|')>=0&&els.prappr.innerHTML.indexOf('prsel:')>0);
-var oo=dq.filter(function(x){return x.s==='Parts On Order'})[0];PRV.sel=oo.n;prDet();var dd=els.prdet.innerHTML;chk('demo detail shows timeline, history and actions',dd.indexOf('Show more info')>0&&dd.indexOf('On order for')>0&&dd.indexOf('Status History')>0&&dd.indexOf('pq:rdy|')>0&&dd.indexOf('peta:')>0&&dd.indexOf('Tech Notes')>0);
+var oo=dq.filter(function(x){return x.s==='Parts On Order'})[0];PRV.sel=oo.n;prDet();var dd=els.prdet.innerHTML;chk('demo detail shows timeline, history and actions',dd.indexOf('Show more info')<0&&dd.indexOf('On order for')>0&&dd.indexOf('Status History')>0&&dd.indexOf('pq:rdy|')>0&&dd.indexOf('peta:')>0&&dd.indexOf('Tech Notes')>0);
 // per-part receiving
 var pr5=reqList().filter(function(r){return r.status==='Ordered'&&r.items.some(function(it){return it.rlog&&it.qty===5})})[0],pw5=WOIDX[pr5.wo];
 chk('seed has a 5 asked, 4 received part',!!pr5&&itGot(pr5,pr5.items[0])===4&&itState(pr5,pr5.items[0]).label==='Partial'&&reqShort(pr5)===1);
 PRV.sel=pr5.wo;PSESS={name:'Glen',last:Date.now()};prDet();var pd=els.prdet.innerHTML;
-chk('card shows 4 of 5 and partly received',pd.indexOf('<b>4 of 5</b> received')>0&&pd.indexOf('Partly Received')>0&&pd.indexOf('>Partial<')>0&&pd.indexOf('4 of 5 parts received so far')>0);
-chk('panel header shows the shop and no work grid',pd.indexOf('<span class="badge b-info">'+esc(pw5.l)+'</span>')>0&&pd.indexOf('Days open')<0&&pd.indexOf('Opened')<0&&pd.indexOf('<legend>Work</legend>')<0&&pd.indexOf('Open Work Order')>0);
-chk('controls are split into eta row and action row',pd.indexOf('class="preta"')>0&&pd.indexOf('class="pract"')>0&&pd.indexOf('class="prctl"')<0&&pd.indexOf('preta')<pd.indexOf('pract'));
+chk('card shows 4 of 5 and partly received',pd.indexOf('<b>4 of 5</b> received')>0&&pd.indexOf('Partly Received')>0&&pd.indexOf('>Partial<')>0&&pd.indexOf('4 of 5 received so far')>0);
+chk('panel header shows the shop and no work grid',pd.indexOf('class="shp"')>0&&pd.indexOf('>'+esc(pw5.l)+'</span>')>0&&pd.indexOf('Days open')<0&&pd.indexOf('Opened')<0&&pd.indexOf('<legend>Work</legend>')<0&&pd.indexOf('Open Work Order')>0);
+chk('eta and action share one row, eta first',pd.indexOf('class="prbar"')>0&&pd.indexOf('class="prbr"')>0&&pd.indexOf('id="preta')>0&&pd.indexOf('pq:rdy')>pd.indexOf('id="preta')&&pd.indexOf('class="pract"')<0&&pd.indexOf('class="preta"')<0);
 chk('drill-in closed by default',pd.indexOf('class="prid"')<0&&pd.indexOf('prtog:it:'+pr5.id+':0')>0);
 PRV.open['it:'+pr5.id+':0']=true;prDet();pd=els.prdet.innerHTML;
 chk('part drill-in shows receipts, remaining and receive control',pd.indexOf('class="prid"')>0&&pd.indexOf('Still waiting on <b>1</b>')>0&&pd.indexOf('Received 4')>0&&pd.indexOf('pq:rcv|'+pr5.id+'|0')>0&&pd.indexOf('id="prrc'+pr5.id+'_0"')>0);
 location.hash='#wo/'+pr5.wo;render();var wh=htmlOut;
 chk('wo page shows request cards and activity',wh.indexOf('id="wocards"')>0&&wh.indexOf('id="woact"')>0&&wh.indexOf('Part Requests')>0&&wh.indexOf('What Happened')>0&&wh.indexOf('PR '+pr5.num+' Received')>0&&wh.indexOf('PR '+pr5.num+' Ordered')>0&&wh.indexOf('>Status<')>0&&wh.indexOf('Opened')>0);
-chk('wo page cards are read only',wh.indexOf('pq:rdy')<0&&wh.indexOf('pq:rcv')<0&&wh.indexOf('peta:')<0&&wh.indexOf('class="preta"')<0&&wh.indexOf('Show more info')>0);
+chk('wo page cards are read only',wh.indexOf('pq:rdy')<0&&wh.indexOf('pq:rcv')<0&&wh.indexOf('peta:')<0&&wh.indexOf('class="preta"')<0&&wh.indexOf('Show more info')<0);
 els.wocards={innerHTML:''};els.woact={innerHTML:''};PRV.open['it:'+pr5.id+':0']=true;woPartsRefresh();chk('wo page part drill-in opens in place',els.wocards.innerHTML.indexOf('Still waiting on <b>1</b>')>0&&els.wocards.innerHTML.indexOf('prrc')<0&&els.woact.innerHTML.indexOf('What Happened')>0);
 location.hash='#parts';render();PRV.sel=pr5.wo;
 els['prrc'+pr5.id+'_0']={value:'3'};doPQ('rcv',pr5.id+'|0');chk('cannot receive more than is left',itGot(pr5,pr5.items[0])===4&&SHMSG.indexOf('Only 1 left')>=0);
@@ -246,7 +246,19 @@ doPQ('rdy',pr3.id);chk('parts arrived receives every outstanding piece',reqShort
 Object.keys(KV.cache.wolog).forEach(function(k){if(!KV.cache.wolog[k].demo)delete KV.cache.wolog[k]});KV.cache.wostatus={};PSESS=null;
 var ids=Object.keys(KV.cache.preq),rq=KV.cache.preq[ids.filter(function(k){return KV.cache.preq[k].status==='Pending Approval'})[0]];PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',rq.id);chk('approve from the box clears it',KV.cache.preq[rq.id].status==='Requested'&&els.prappr.innerHTML==='');
 renderDash();var dsh=htmlOut;chk('dash shows demo timing',dsh.indexOf('Request to order')>0&&dsh.indexOf('No requests yet')<0&&dsh.indexOf('Median')>0);chk('dash status card has demo data',dsh.indexOf('Average Time in Each Status')>0&&dsh.indexOf('Parts On Order')>0&&dsh.indexOf('NaN')<0);
-clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0);
+var js9=jobStats(WOIDX[6099236]);chk('multi job parts readiness per job',js9.length===3&&js9[0].x==='PM'&&js9[0].lines===2&&js9[0].ready===1&&js9[0].state==='some'&&js9[1].state==='wait'&&js9[2].lines===1&&js9[2].ready===1&&js9[2].state==='ready');
+var fl9=flagOf(WOIDX[6099236]);chk('past ETA is flagged',fl9&&fl9.kind==='eta');
+var eo=reqList().filter(function(r){return r.wo===6099236&&r.status==='Ordered'}),es=eo.map(function(r){return r.eta});eo.forEach(function(r){r.eta='2999-01-01'});chk('future ETA on every ordered part is not flagged',flagOf(WOIDX[6099236])===null);eo.forEach(function(r,i){r.eta=es[i]});
+var fs0=flagOf(WOIDX[6101387]);chk('awaiting shop past its limit is flagged',fs0&&fs0.kind==='stuck'&&fs0.why.indexOf('Awaiting Shop')===0);
+chk('single job work order has one job',jobStats(WOIDX[6101387]).length===1&&jobStats(WOIDX[6101387])[0].state==='none');
+chk('sub status renders dashed, not as a status',subBadge('In Shop').indexOf('badge sub')>0);
+PSESS={name:'Glen',last:Date.now()};PRV.sel=6101061;WOP=WOP||{};setBill(6101061,'u5',{sip:'555',nc:false});chk('bill saves a SIP number',bRec(6101061,'u5').sip==='555'&&billMark(6101061,'u5').indexOf('SIP# 555')>0&&billMark(6101061,'u5').indexOf('bm on')>0);
+setBill(6101061,'u5',{nc:true,sip:''});chk('N/C replaces billed',ncOn(6101061,'u5')&&billMark(6101061,'u5').indexOf('bm nc')>0);
+setBill(6101061,'u5',{nc:false});chk('clearing both removes the record',bRec(6101061,'u5')===null);
+var rn=reqList().filter(function(r){return r.items.length&&r.items[0].cost>0})[0],t0=reqTotal(rn);setBill(rn.wo,'r'+rn.id+'.0',{nc:true,sip:''});chk('N/C line leaves the request total',reqTotal(rn)<t0);kvDel('pbill',rn.wo+'~r'+rn.id+'.0');
+WOP={'6101061':[['A1','FILTER',5,1,5,'Filter'],['','brake clean',0,2,0,'']]};PSESS={name:'Glen',last:Date.now()};setBill(6101061,'u0',{sip:'777',nc:false});prDet();chk('parts used shows billing marks and N/C column',els.prdet.innerHTML.indexOf('class="bm on"')>0&&els.prdet.innerHTML.indexOf('class="nc"')>0&&els.prdet.innerHTML.indexOf('Billed 1 of 1 charged')>0);kvDel('pbill','6101061~u0');
+PSESS=null;
+clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0&&Object.keys(KV.cache.pbill).length===0&&Object.keys(KV.cache.wojobs).length===0);
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
 })();

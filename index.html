@@ -182,7 +182,7 @@
   .shpanel{background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:12px;max-width:380px}.shpanel.wide{max-width:none}
   .pt{font-size:16px;margin-bottom:8px;text-align:center}.pdots{display:flex;justify-content:center;gap:12px;margin:8px 0 12px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}.pdots i.f{background:var(--accent)}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk{min-height:56px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.pk:active{background:var(--accent-soft)}
-  .prgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}.prgrid .mtab .tr{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prgrid .mtab .tw{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1000px){.prgrid{grid-template-columns:minmax(0,1fr)}}.prrow{cursor:pointer}.prrow.sel td{background:var(--accent-soft)}.prfil{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.prfil label{display:inline-flex;gap:6px;align-items:center;font-size:14px}.prfil select,.prfil input[type=text]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}a.btn{text-decoration:none;display:inline-block}.prdet{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}.prappr{border:1px solid var(--crit);border-left-width:5px;border-radius:10px;background:var(--panel);padding:10px 12px;margin-bottom:12px}.prappr h3{margin:0 0 6px;font-size:15px;color:var(--crit)}.prappr table{width:auto}.prappr td,.prappr th{padding:4px 10px;font-size:13px;vertical-align:middle;text-align:left}.prlink{text-decoration:underline;cursor:pointer}
+  .prgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;align-items:start}.prgrid .mtab .tr{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prgrid .mtab .tw{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1000px){.prgrid{grid-template-columns:minmax(0,1fr)}}.prrow{cursor:pointer}.prrow.sel td{background:var(--accent-soft)}.prfil{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.prfil label{display:inline-flex;gap:6px;align-items:center;font-size:14px}.prfil select,.prfil input[type=text]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}a.btn{text-decoration:none;display:inline-block}.prdet{position:sticky;top:68px;max-height:calc(100vh - 78px);overflow:auto}.prappr{border:1px solid var(--crit);border-left-width:5px;border-radius:10px;background:var(--panel);padding:10px 12px;margin-bottom:12px}.prappr h3{margin:0 0 6px;font-size:15px;color:var(--crit)}.prappr table{width:auto}.prappr td,.prappr th{padding:4px 10px;font-size:13px;vertical-align:middle;text-align:left}.prlink{text-decoration:underline;cursor:pointer}
   .prq{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--panel)}.prq:last-child{margin-bottom:0}
   .prqh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.prqh ul{list-style:none;margin:0;padding:0;font-size:14px}.prqh li{padding:1px 0}.prqh .pn{color:var(--muted);font-size:12px;margin-left:4px}
   .prqn{font-weight:650;font-size:15px;margin-right:6px}
@@ -208,6 +208,34 @@
   .mine{background:var(--accent-soft);border:2px solid var(--accent);border-radius:12px;padding:4px 12px 10px;margin:10px 0}.mine h3{margin:8px 0 2px!important;font-size:16px!important}.mine .shrow:first-of-type{border-top:0}.mine .sm{font-size:13px}.mh{font-size:18px}.md{font-size:14px;color:var(--muted);margin:2px 0 6px;max-width:640px}.mst{font-size:14px;margin:4px 0}.mchip{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-right:6px}.mpart{font-size:15px;margin-top:6px;padding:6px 10px;border-left:4px solid var(--accent);background:rgba(255,255,255,.55);border-radius:4px}.mpl{font-weight:700;margin-bottom:2px}.mpart.ready{border-left-color:#1a7f37;background:#e6f4ea;color:#14532d}.mine .mwo{padding:12px 0}.waitq{opacity:.85}
   .shrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.shrow .btn{min-height:44px;min-width:96px}
   .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
+  /* shop colors, sub status, flags, billing, parts review layout */
+  .shp{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.55;vertical-align:middle}
+  .shstripe td:first-child{box-shadow:inset 5px 0 0 var(--shc,transparent)}
+  .badge.sub{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:500}
+  .flagnote{margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px}
+  .grid.fit{display:flex;flex-wrap:wrap;gap:10px 12px}.f.fit{grid-column:auto;flex:0 0 auto;min-width:0}
+  .prdet .titlebar{padding:9px 14px;margin-bottom:10px;gap:6px 10px}
+  .prdet fieldset{padding:2px 8px 8px;margin:0 0 10px}
+  .prq{padding:10px 12px}
+  .prst{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px}.prst .prnote{flex-basis:100%}
+  .prbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .prbl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--muted)}.prbl b{color:var(--ink);font-weight:650}
+  .prbr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}.prsep{width:1px;height:22px;background:var(--line);margin:0 2px}
+  .prbr .btn,.prbr input{height:34px;box-sizing:border-box;padding:0 10px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.prbr input[type=date]{width:128px;padding:0 6px}.prbr .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .prsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 12px;align-items:start}.prsub>fieldset{min-width:0}
+  .jobg{margin-bottom:10px}.jobh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;margin:0 0 8px;background:var(--field);border:1px solid var(--line);border-radius:8px}.jobh .sm{margin-right:auto}.jobn{padding:0 4px 4px}
+  .prgrid .mtab th,.prgrid .mtab td{padding:7px 10px}
+  .prgrid .mtab td.jobs{white-space:normal;min-width:140px;max-width:250px}.prgrid .mtab td.jobs .badge{white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin:1px 3px 1px 0}
+  .bm{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:999px;border:2px solid var(--muted);font-size:11px;font-weight:700;line-height:1;box-sizing:border-box;vertical-align:middle;color:var(--muted)}
+  .bm.on{background:var(--ok);border-color:var(--ok);color:#fff}.bm.nc{border-radius:5px;padding:0 4px;border-color:var(--info);color:var(--info)}
+  td.bc,th.bc,td.nc,th.nc{width:1%;text-align:center}.bm[data-sh]{cursor:pointer}
+  .bbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px 0}.bbox .ncl{display:flex;align-items:center;gap:6px}.bsip{display:flex;align-items:center;gap:6px}
+  .bsip input{height:32px;box-sizing:border-box;width:130px;padding:0 8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.bsip .btn{height:32px;padding:0 12px}
+  .prbill{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+  tr.bill td,.actnow td{background:var(--field)}
+  .prdet .wdtbl td,.prdet .wdtbl th{white-space:normal}.prdet .wdtbl .num,.prdet .wdtbl .bc,.prdet .wdtbl .nc,.prdet .wdtbl .nw{white-space:nowrap}.prdet .wdpart td:first-child{padding-left:10px}.prdet .wdtot{flex-wrap:wrap;gap:4px 14px;font-size:14px}
+  .flg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;font-weight:800;vertical-align:middle;margin-left:4px;cursor:default}
+  .prgrid .mtab .tr1{overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -657,6 +685,7 @@
     var waiting=open.filter(function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'});
     var parts=open.filter(function(w){return w.s==='Parts Available'});
     var old30=open.filter(function(w){return ageDays(w)>30});
+    var flagged=open.filter(function(w){return !!flagOf(w)}),lateEta=flagged.filter(function(w){return flagOf(w).kind==='eta'});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
     var nVeh=Object.keys(openBy).length;
     TECHGO=reg(function(){location.hash='mgr'});
@@ -667,6 +696,7 @@
       dtile('Waiting on parts',cnt(waiting.length),'',goWO('work orders waiting on parts',function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'},'Open',{k:'s',dir:1}))+
       dtile('Parts available',cnt(parts.length),'',goWO('work orders with parts available',function(w){return w.s==='Parts Available'},'Open'))+
       dtile('Open over 30 days',cnt(old30.length),'',goWO('open work orders older than 30 days',function(w){return isOpenW(w)&&ageDays(w)>30},'Open'),old30.length?'alert':'')+
+      dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'')+
       dtile('Opened today',cnt(openToday.length),'',goWO('work orders opened today',function(w){return w.d.slice(0,10)===today}))+
       dtile('Closed today',cnt(closedToday.length),'',goWO('work orders closed today',function(w){return w.c&&w.c.slice(0,10)===today}))+
       dtile('Opened yesterday',cnt(openYest.length),'',goWO('work orders opened yesterday',function(w){return w.d.slice(0,10)===yest}));
@@ -768,7 +798,15 @@
     function limboW(w){return isOpenW(w)&&((w.s==='Awaiting Shop'&&!!w.t)||(w.s==='In Shop'&&!w.t))}
     var limbo=open.filter(limboW);var g7=goWO('work orders where status and assignment do not match',limboW,'Open');
     function lastWO(v){var L=WOBY[v.asset];return L&&L.length?'Last work order '+fmtD(L[0].d):'No work orders'}
+    function flagTable(arr,all){
+      var m=arr.map(function(w){return {w:w,f:flagOf(w)}}).sort(function(x,y){return y.f.days-x.f.days});
+      var rows=m.slice(0,LIM).map(function(o){var w=o.w;return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+esc(w.a||'(none)')+'</td><td>'+shopPill(w.l)+'</td><td>'+badge(w.s)+'</td><td class="nw">'+esc(fmtSpan(o.f.days*864e5))+'</td><td>'+esc(o.f.why)+'</td></tr>'}).join('');
+      return '<div class="tablewrap static"><table><thead>'+th2(['WO #','Vehicle','Shop','Status','In Status','Why'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(m.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(m.length)+'. <button class="btn" data-go="'+all+'">See all '+cnt(m.length)+' in the work order list</button></div>':'');
+    }
+    var gF=goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),gE=goWO('work orders with parts past their ETA',function(w){var f=flagOf(w);return !!f&&f.kind==='eta'},'Open');
     var att=
+      ar('Stuck in a status','Past the limit for the status. Ordered parts with a future ETA are not flagged',flagged.length,flagTable(flagged,gF))+
+      ar('Parts past their ETA','Ordered parts whose ETA has passed',lateEta.length,flagTable(lateEta,gE))+
       ar('Out of Service with no open work order','The vehicle is marked down but nothing is open on it',oosNoWO.length,vTable(oosNoWO,g1,'Status',function(v){return v.status}))+
       ar('Status does not match assignment','',limbo.length,woTable(limbo,g7))+
       ar('Open more than 30 days','Open work orders to review for a stuck status',old30.length,woTable(old30,g2,function(x,y){return y.days-x.days}))+
@@ -778,9 +816,10 @@
       ar('Vehicle not in the asset list','Work orders on assets that are not in the current vehicle list',orphan.length,woTable(orphan,g6));
 
     /* parts and status time */
-    var fromMs=from?Date.parse(from):0,PS={ro:[],oa:[],ap:[],ra:[]},late=0;
+    var fromMs=from?Date.parse(from):0,PS={aw:[],ro:[],oa:[],ap:[],ra:[]},late=0;
     reqList().forEach(function(r){
       if(r.at>=fromMs){
+        if(r.approvedAt)PS.aw.push(r.approvedAt-r.at);
         if(r.orderedAt)PS.ro.push(r.orderedAt-r.at);
         if(r.orderedAt&&r.readyAt)PS.oa.push(r.readyAt-r.orderedAt);
         if(r.readyAt&&r.pickedAt)PS.ap.push(r.pickedAt-r.readyAt);
@@ -791,7 +830,7 @@
     function avgMs(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
     var prGo=reg(function(){location.hash='parts'});
     function ptile(label,a){return dtile(label,a.length?fmtSpan(avgMs(a)):'—',a.length?'Median '+fmtSpan(median(a))+' · '+cnt(a.length)+(a.length===1?' request':' requests'):'No requests yet',prGo)}
-    var pst=ptile('Request to order',PS.ro)+ptile('Order to available',PS.oa)+ptile('Available to pickup',PS.ap)+ptile('Request to available',PS.ra)+dtile('Past ETA',cnt(late),'Ordered parts past their ETA',prGo,late?'alert':'');
+    var pst=ptile('Approval wait',PS.aw)+ptile('Request to order',PS.ro)+ptile('Order to available',PS.oa)+ptile('Available to pickup',PS.ap)+ptile('Request to available',PS.ra)+dtile('Past ETA',cnt(late),'Ordered parts past their ETA',prGo,late?'alert':'');
     var seg={},wl={};
     for(var lk in KV.cache.wolog){var le=KV.cache.wolog[lk];if(le)(wl[le.wo]=wl[le.wo]||[]).push(le)}
     Object.keys(wl).forEach(function(n){
@@ -879,7 +918,7 @@
     var rows=slice.map(function(w){
       var vcell=BY[w.a]?'<a class="vl" data-v="'+esc(w.a)+'" href="#'+esc(w.a)+'">'+esc(w.a)+'</a>':esc(w.a||'(none)');
       var vd=BY[w.a]?[BY[w.a].year,BY[w.a].make,BY[w.a].model].filter(Boolean).join(' '):(w.ad||'');
-      return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+vcell+'</td><td class="clip" style="max-width:220px">'+esc(vd)+'</td><td>'+fmtD(w.d)+'</td><td>'+fmtD(w.c)+'</td><td class="num">'+fdays(w.days)+'</td><td>'+badge(w.s)+'</td><td>'+esc(w.l)+'</td><td>'+esc(w.t)+'</td><td class="clip" title="'+esc(woText(w))+'">'+esc(woText(w))+'</td><td class="num">'+money(w.k)+'</td></tr>';
+      return '<tr class="shstripe" style="--shc:'+shopVar(w.l)+'" data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+vcell+'</td><td class="clip" style="max-width:220px">'+esc(vd)+'</td><td>'+fmtD(w.d)+'</td><td>'+fmtD(w.c)+'</td><td class="num">'+fdays(w.days)+'</td><td>'+badge(w.s)+'</td><td>'+shopPill(w.l)+'</td><td>'+esc(w.t)+'</td><td class="clip" title="'+esc(woText(w))+'">'+esc(woText(w))+'</td><td class="num">'+money(w.k)+'</td></tr>';
     }).join('');
     app.innerHTML=
       (wf.pre?'<div class="prebar">Showing <b>'+esc(wf.pre.label)+'</b><button class="btn" id="wpc">Remove this filter</button></div>':'')+
@@ -932,37 +971,39 @@
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
     if(!w){app.innerHTML='<div class="crumbs"><button class="btn" id="wb">&larr; Work orders</button></div><div class="empty">Work order '+esc(id)+' was not found.</div>';document.getElementById('wb').onclick=function(){location.hash='wo'};return}
     document.title='WO '+w.n+' | Fleet Command';
-    var v=BY[w.a];
+    var v=BY[w.a],fl=flagOf(w),sn=prSince(w),FM=fitMax();
     var vd=v?[v.year,v.make,v.model].filter(Boolean).join(' '):(w.ad||'');
     var as=KV.cache.assign[w.n],lead=(as&&as.tech)?as.tech+' (assigned by '+as.by+')':(w.t||''),sig=(SESS&&SESS.name)||(MSESS&&MSESS.name)||'';
     function ff(label,val,span){if(isE(val)&&!showEmpty)return '';return fld(label,val,span||'s2')}
     function ck(label,on){return '<label><input type="checkbox" disabled'+(on?' checked':'')+'> '+esc(label)+'</label>'}
     function fh(label,h,span){return '<div class="f '+(span||'s2')+'"><label>'+esc(label)+'</label><div class="box has">'+h+'</div></div>'}
+    function ft(label,val,key,minLen){if(isE(val)&&!showEmpty)return '';var n=Math.max(FM[key]||0,String(isE(val)?'':val).length,minLen||0);return '<div class="f fit" style="'+fitStyle(n,label)+'"><label>'+esc(label)+'</label><div class="box'+(isE(val)?'':' has')+'">'+(isE(val)?'':esc(val))+'</div></div>'}
+    function fth(label,h,n){return '<div class="f fit" style="'+fitStyle(n,label)+'"><label>'+esc(label)+'</label><div class="box has">'+h+'</div></div>'}
     function noteBlk(who,when,text){return '<div class="wnote"><div class="sm"><b>'+esc(who)+'</b>'+(when?' '+esc(when):'')+'</div><div class="blk">'+esc(text)+'</div></div>'}
     var notes=noteList(w.n).map(function(n){return noteBlk(n.name,fmtDT(isoLocal(n.at)),n.text)}).join('')+(w.cx?noteBlk('Complaint','',w.cx):'')+(w.m?noteBlk('Comment','',w.m):'');
-    var jobs=(w.j&&w.j.length)?w.j:[{x:w.x||'No description',s:w.s,k:w.k}],reqs=woReqs(w.n),byJob=jobs.map(function(){return []}),partsTot=0;
-    reqs.forEach(function(r){var ji=0;if(r.job)jobs.forEach(function(jb,k){if(jb.x===r.job)ji=k});byJob[ji].push(r);partsTot+=reqTotal(r)});
+    var jobs=jobStats(w),reqs=woReqs(w.n),byJob=jobs.map(function(o){return o.all}),partsTot=0;
+    reqs.forEach(function(r){partsTot+=reqTotal(r)});
     if(WOP===null)loadWOP(function(){if(location.hash==='#wo/'+id)renderWODetail(id)});
-    var used=(WOP&&WOP[String(w.n)])||[],usedTot=0;used.forEach(function(u){usedTot+=u[4]});
+    var used=(WOP&&WOP[String(w.n)])||[],usedTot=0;used.forEach(function(u,i){if(!ncOn(w.n,'u'+i))usedTot+=u[4]});
     var wdRows=jobs.map(function(jb,k){
-      var h='<tr class="wdjob"><td>'+esc(jb.x)+'</td><td>'+esc(jb.s||'')+'</td><td></td><td class="num">'+(jb.k!=null?money2(jb.k):'')+'</td></tr>';
+      var h='<tr class="wdjob"><td>'+esc(jb.x)+'</td><td>'+esc(jb.s||'')+(jb.lines?' '+jobChip(jb,true):'')+'</td><td></td><td class="num">'+(jb.k!=null?money2(jb.k):'')+'</td></tr>';
       byJob[k].forEach(function(r){
-        (r.items||[]).forEach(function(it){var st=itState(r,it);h+='<tr class="wdpart"><td>'+esc((it.pn?it.pn+' ':'')+it.name)+' <span class="sm">PR '+esc(r.num)+'</span></td><td>'+esc(st.label)+(st.label==='Partial'?' <span class="sm">'+st.got+' of '+st.q+'</span>':'')+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2((it.qty||0)*(it.cost||0))+'</td></tr>'});
+        (r.items||[]).forEach(function(it,ix){var st=itState(r,it),bk='r'+r.id+'.'+ix,nc=ncOn(w.n,bk);h+='<tr class="wdpart"><td>'+esc((it.pn?it.pn+' ':'')+it.name)+' <span class="sm">PR '+esc(r.num)+'</span></td><td>'+esc(st.label)+(st.label==='Partial'?' <span class="sm">'+st.got+' of '+st.q+'</span>':'')+(bRec(w.n,bk)?' '+billMark(w.n,bk,false):'')+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2(nc?0:(it.qty||0)*(it.cost||0))+'</td></tr>'});
       });
-      if(k===0)used.forEach(function(u){h+='<tr class="wdpart"><td>'+esc((u[0]?u[0]+' ':'')+u[1])+(u[5]?' <span class="sm">'+esc(u[5])+'</span>':'')+'</td><td>Used</td><td class="num">'+esc(u[3])+'</td><td class="num">'+money2(u[4])+'</td></tr>'});
+      if(k===0)used.forEach(function(u,ui){var bk='u'+ui,nc=ncOn(w.n,bk);h+='<tr class="wdpart"><td>'+esc((u[0]?u[0]+' ':'')+u[1])+(u[5]?' <span class="sm">'+esc(u[5])+'</span>':'')+'</td><td>Used '+billMark(w.n,bk,false)+'</td><td class="num">'+esc(u[3])+'</td><td class="num">'+(nc?'<span data-tip="Regular total '+esc(money2(u[4]))+'">$0.00</span>':money2(u[4]))+'</td></tr>'});
       if(!byJob[k].length&&!(k===0&&used.length))h+='<tr class="wdlife"><td colspan="4">No parts requested</td></tr>';
       return h;
     }).join('');
     var more=[kv('Created by',w.cb),kv('Turn time (as reported)',w.tt!=null?String(w.tt):''),kv('Turn time (in shop)',(function(){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?dur((o.doneAt||Date.now())-o.shopAt)+(o.doneAt?'':' and counting'):''})())].join('');
     app.innerHTML=
       '<div class="crumbs"><button class="btn" id="wb">&larr; Work orders</button>'+(v?'<button class="btn" id="wv">Vehicle '+esc(w.a)+' &rsaquo;</button>':'')+'</div>'+
-      '<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vd?' · '+esc(vd):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+'<span style="margin-left:auto">'+toggle()+'</span></div>'+
-      '<div class="cols"><fieldset><legend>Main</legend><div class="grid">'+
-        fld('Asset',w.a+(vd?': '+vd:''),'s4')+ff('Contact info',w.ct,'s2')+
-        ff(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in',w.mi!=null?rnd(w.mi):'','s2')+ff('Repair location',w.l,'s2')+ff('Lead technician',lead,'s2')+
-        fh('Status',badge(w.s)+(w.ss?' <span class="badge b-gray">'+esc(w.ss)+'</span>':''),'s4')+ff('Days down',fdays(w.days)+(w.c?' (closed)':' (open now)'),'s2')+
-        ff('Opened',fmtDT(w.d),'s2')+ff('Closed',fmtDT(w.c),'s2')+ff('Labor hours',w.h!=null?String(w.h):'','s2')+
-      '</div><div class="checks">'+ck('Quality check performed'+(w.qb?' by '+w.qb:''),w.qc)+ck('Pickup email sent',w.pe)+ck('Road call',w.rc)+'</div></fieldset>'+
+      '<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vd?' · '+esc(vd):'')+'</span>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+(fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+'<span style="margin-left:auto">'+toggle()+'</span></div>'+
+      '<div class="cols"><fieldset><legend>Main</legend><div class="grid fit">'+
+        ft('Asset',w.a+(vd?': '+vd:''),'a')+ft('Contact info',w.ct,'ct')+
+        ft(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in',w.mi!=null?rnd(w.mi):'','mi')+(isE(w.l)&&!showEmpty?'':fth('Repair location',shopPill(w.l),FM.l+3))+ft('Lead technician',lead,'t')+
+        fth('Status',badge(w.s)+subBadge(w.ss)+(fl?' <span class="badge b-bad">Flagged</span>':''),FM.st+12)+ft('In current status',fmtSpan(Date.now()-sn.at)+(sn.tracked?'':' (since opened)'),'',24)+ft('Days down',fdays(w.days)+(w.c?' (closed)':' (open now)'),'days')+
+        ft('Opened',fmtDT(w.d),'',19)+ft('Closed',fmtDT(w.c),'',19)+ft('Labor hours',w.h!=null?String(w.h):'','h')+
+      '</div>'+(fl?'<div class="flagnote">'+esc(fl.why)+'</div>':'')+'<div class="checks">'+ck('Quality check performed'+(w.qb?' by '+w.qb:''),w.qc)+ck('Pickup email sent',w.pe)+ck('Road call',w.rc)+'</div></fieldset>'+
       '<fieldset><legend>WO Notes</legend><div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div>'+
         (sig?'<textarea id="wnn" class="shnote" rows="2" placeholder="Add a note"></textarea><div style="margin-top:6px"><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':'<div class="sm" style="margin-top:8px">Sign in on Tech View to add a note.</div>')+
       '</fieldset></div>'+
@@ -1111,7 +1152,8 @@
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
   /* ---------------- Shop board ---------------- */
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1126,14 +1168,14 @@
   function kvInit(){
     function viaApi(){
       fetch('api/ping').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){KV.mode='api';poll();setInterval(poll,4000)}).catch(function(){
-        KV.mode='local';['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq'].forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh()});
+        KV.mode='local';KVC.forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh()});
     }
-    function poll(){['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq'].forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
+    function poll(){KVC.forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
     if(window.claude&&window.claude.use){
       window.claude.use('db').then(function(db){
         if(!db){viaApi();return}
         KV.db=db;KV.mode='db';
-        ['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq'].forEach(function(c){db.collection(c).onSnapshot(function(snap){
+        KVC.forEach(function(c){db.collection(c).onSnapshot(function(snap){
           var docs=snap.docs?snap.docs.slice():[];if(!docs.length&&snap.forEach)snap.forEach(function(d){docs.push(d)});
           var o={};docs.forEach(function(d){o[d.id]=d.data?d.data():d});KV.cache[c]=o;shopRefresh()},function(){})});
         shopRefresh();
@@ -1319,7 +1361,7 @@
   }
   function bindShop(){
     if(SHBOUND)return;SHBOUND=true;
-    app.addEventListener('input',function(e){if(SESS)SESS.last=Date.now();if(e.target&&e.target.id==='shpq'&&TREQ){TREQ.q=e.target.value;var rs=document.getElementById('shpres');if(rs)rs.innerHTML=resHtml()}});
+    app.addEventListener('input',function(e){if(SESS)SESS.last=Date.now();if(e.target&&e.target.id==='shjob'&&TREQ)TREQ.job=e.target.value;if(e.target&&e.target.id==='shpq'&&TREQ){TREQ.q=e.target.value;var rs=document.getElementById('shpres');if(rs)rs.innerHTML=resHtml()}});
     app.addEventListener('click',function(e){
       var n=e.target,a=null;while(n&&n!==app){if(n.getAttribute&&n.getAttribute('data-sh')!=null){a=n.getAttribute('data-sh');break}n=n.parentNode}
       if(a==null)return;if(SESS)SESS.last=Date.now();if(MSESS)MSESS.last=Date.now();if(PSESS)PSESS.last=Date.now();
@@ -1342,6 +1384,10 @@
       else if(k==='prsel'){PRV.sel=+v;prList();prDet();var pdv=document.getElementById('prdet');if(pdv&&pdv.scrollIntoView)pdv.scrollIntoView()}
       else if(k==='peta'){if(PSESS){PSESS.last=Date.now();var pe2=document.getElementById('preta'+v);setETA(v,pe2&&pe2.value)}else{PPICK=true;partsSess()}}
       else if(k==='prtog'){PRV.open[v]=!PRV.open[v];prRerender()}
+      else if(k==='billopen'){var bo=v.replace('|','~');PRV.open['bill:'+bo]=!PRV.open['bill:'+bo];prRerender()}
+      else if(k==='billsave'){if(!PSESS){PPICK=true;partsSess()}else{var bp=v.split('|'),bi=document.getElementById(bId(bp[0],bp[1])),bv=bi?bi.value.trim().slice(0,30):'';if(!bv){SHMSG='Enter a SIP number';partsSess()}else setBill(bp[0],bp[1],{sip:bv,nc:false})}}
+      else if(k==='billclr'){var bq=v.split('|');setBill(bq[0],bq[1],{sip:''})}
+      else if(k==='ncset'){var bn=v.split('|'),pt={nc:bn[2]==='1'};if(pt.nc)pt.sip='';setBill(bn[0],bn[1],pt)}
       else if(k==='demoreset'){loadDemo(true)}
       else if(k==='demoload'){loadDemo()}
       else if(k==='democlear'){clearDemo()}
@@ -1381,7 +1427,7 @@
   function loadWOP(cb){fetch('wo_parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){WOP=d;cb()}).catch(function(){WOP={};cb()})}
   function loadCat(cb){if(CAT){if(cb)cb();return}fetch('parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CAT=d;if(cb)cb()}).catch(function(){CAT=[];if(cb)cb()})}
   function money2(n){return '$'+(Number(n)||0).toFixed(2)}
-  function reqTotal(r){var t=0;(r.items||[]).forEach(function(i){t+=(i.qty||0)*(i.cost||0)});return t}
+  function reqTotal(r){var t=0;(r.items||[]).forEach(function(i,ix){if(!ncOn(r.wo,'r'+r.id+'.'+ix))t+=(i.qty||0)*(i.cost||0)});return t}
   function reqList(){var o=[],p=KV.cache.preq;for(var k in p)if(p[k])o.push(p[k]);return o}
   function woReqs(wo){return reqList().filter(function(r){return String(r.wo)===String(wo)}).sort(function(a,b){return a.at-b.at})}
   function itemsText(r){return (r.items||[]).map(function(i){return i.qty+' x '+(i.pn?i.pn+' ':'')+i.name}).join('; ')}
@@ -1417,6 +1463,7 @@
     var lines=T.lines.map(function(l,i){return '<tr><td class="nw">'+esc(l.pn||'')+'</td><td>'+esc(l.name)+'</td><td class="num nw">'+(l.cost?money2(l.cost):'price TBD')+'</td><td class="nw"><button class="btn" data-sh="rq:m|'+i+'">-</button> <b>'+l.qty+'</b> <button class="btn" data-sh="rq:p|'+i+'">+</button></td><td class="num nw">'+(l.cost?money2(l.cost*l.qty):'')+'</td><td><button class="btn" data-sh="rq:x|'+i+'">Remove</button></td></tr>'}).join('');
     return '<div class="shpanel wide"><div class="shtop"><div><b>Parts for WO '+T.wo+'</b> '+esc(T.asset)+' <span class="sm">'+esc(vdesc(T.asset))+'</span></div><button class="btn" data-sh="rqback">Back</button></div>'+
       (SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
+      jobPick(T)+
       '<h3 style="margin:8px 0 4px">On this request ('+T.lines.length+')</h3>'+(lines?'<table class="mtab"><tbody>'+lines+'</tbody></table>':'<div class="sm">Nothing added yet</div>')+
       '<textarea id="shpn" class="shnote" rows="1" placeholder="Note for parts (optional)"></textarea>'+
       '<div class="shtop" style="margin:6px 0 10px"><div>Total <b>'+money2(tot)+'</b>'+(tot>APPROVE_LIMIT?' <span class="sm">needs approval</span>':'')+'</div><button class="btn pri" data-sh="rqsend"'+(T.lines.length?'':' disabled')+'>Send to parts</button></div>'+
@@ -1433,6 +1480,7 @@
     var num=1;reqList().forEach(function(r){if(r.num>=num)num=r.num+1});
     var now=Date.now(),pn=document.getElementById('shpn'),id='r'+now;
     var r={id:id,num:num,wo:+T.wo,asset:T.asset,tech:SESS.name,items:T.lines.map(function(l){return {pn:l.pn||'',name:l.name,qty:l.qty,cost:l.cost||0,cat:l.cat||'',sub:l.sub||'',t:l.t||'',sp:l.sp||'',v:l.v||'',pos:l.pos||'',br:l.br||''}}),note:pn?pn.value.trim():'',at:now,by:SESS.name};
+    if(T.job)r.job=T.job;
     r.total=Math.round(reqTotal(r)*100)/100;r.status=r.total>APPROVE_LIMIT?'Pending Approval':'Requested';
     kvSet('preq',id,r);endClock(SESS.name);wsync(T.wo,SESS.name);
     TREQ=null;SESS=null;SHMSG='';shopSess();shopBoard();
@@ -1471,7 +1519,7 @@
 
 
   /* ---------------- Parts Review ---------------- */
-  var PRV={st:{'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1},q:'',tech:'',sel:null,bound:false,open:{},seedT:0}, PRSTAT=['Awaiting Parts','Parts On Order','Parts Available'];
+  var PRV={st:{'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1},q:'',tech:'',sel:null,bound:false,open:{},seedT:0,flag:0}, PRSTAT=['Awaiting Parts','Parts On Order','Parts Available'];
   var PRMAP={'Awaiting Parts':{'Pending Approval':1,'Requested':1},'Parts On Order':{'Ordered':1},'Parts Available':{'Ready':1}};
   function fmtSpan(ms){if(ms==null||isNaN(ms))return '';var m=ms/6e4;if(m<60)return Math.max(1,Math.round(m))+' min';var h=m/60;if(h<48)return (h<10?h.toFixed(1):Math.round(h))+' hrs';return (h/24).toFixed(1)+' days'}
   function reqSince(r){return r.status==='Ordered'?r.orderedAt:r.status==='Ready'?r.readyAt:r.status==='Picked Up'?r.pickedAt:r.status==='Requested'?(r.approvedAt||r.at):r.status==='Denied'?r.approvedAt:r.at}
@@ -1507,11 +1555,11 @@
   }
   function reqStages(r){var prev=null;return reqEvents(r).filter(function(x){return !x.e}).map(function(x){var t=prev==null?null:x.at-prev;prev=x.at;return {l:x.l,who:x.who,at:x.at,took:t,d:x.l==='Received'?x.d:''}})}
   function itEvents(r,it){
-    var o=[{l:'Requested',who:r.by,at:r.at,d:'Qty '+it.qty}];
+    var o=[{l:'Requested',who:r.by,at:r.at,d:'Qty '+it.qty}],full=Infinity,cum=0;
     if(r.approvedAt)o.push({l:r.status==='Denied'?'Denied':'Approved',who:r.approvedBy,at:r.approvedAt,d:''});
     if(r.orderedAt)o.push({l:'Ordered',who:r.orderedBy,at:r.orderedAt,d:''});
-    var cum=0;(it.rlog||[]).forEach(function(x){cum+=x.q||0;o.push({l:'Received '+x.q,who:x.by,at:x.at,d:cum+' of '+it.qty})});
-    if(!(it.rlog&&it.rlog.length)&&r.readyAt&&(r.status==='Ready'||r.status==='Picked Up'))o.push({l:'Received '+it.qty,who:r.readyBy,at:r.readyAt,d:it.qty+' of '+it.qty});
+    itRecv(r,it).forEach(function(x){cum+=x.q||0;o.push({l:'Received '+x.q,who:x.by,at:x.at,d:cum+' of '+it.qty});if(cum>=(it.qty||0)&&full===Infinity)full=x.at});
+    (r.etaLog||[]).forEach(function(e,i,a){if(e.at<=full)o.push({l:'ETA',who:e.by,at:e.at,d:i?'Moved from '+fmtD(a[i-1].eta)+' to '+fmtD(e.eta)+' ('+sgn(dayDiff(a[i-1].eta,e.eta))+' days)':'Set to '+fmtD(e.eta)})});
     if(r.pickedAt)o.push({l:'Picked Up',who:r.pickedBy,at:r.pickedAt,d:''});
     return o.sort(function(x,y){return x.at-y.at});
   }
@@ -1529,17 +1577,108 @@
     return WO.filter(function(w){
       if(!PRV.st[w.s])return false;
       if(PRV.tech&&effTech(w).indexOf(PRV.tech)<0)return false;
+      if(PRV.flag&&!flagOf(w))return false;
       if(q&&[w.n,w.a,vdesc(w.a),w.x,w.l,effTech(w).join(' ')].join(' ').toLowerCase().indexOf(q)<0)return false;
       return true;
     }).map(function(w){return {w:w,s:prSince(w)}}).sort(function(a,b){return a.s.at-b.s.at}).map(function(x){return x.w});
   }
   function dayDiff(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
   function prDays(w){return Math.max(0,(Date.now()-Date.parse(w.d))/864e5)}
+  /* ---------------- Shops, jobs, stall flags, billing, field widths ---------------- */
+  function shopPill(l){if(!l)return '';var i=SHOPS.indexOf(l),lite=(i===0||i===5);return '<span class="shp" style="background:'+(i<0?'var(--muted)':SC[i])+';color:'+(lite||i<0?'#fff':'#14283d')+'">'+esc(l)+'</span>'}
+  function shopVar(l){var i=SHOPS.indexOf(l);return i<0?'var(--line)':SC[i]}
+  function subBadge(ss){return ss?'<span class="badge sub" data-tip="Sub status from Collective Data">'+esc(ss)+'</span>':''}
+  /* Days a work order may sit in a status before it is flagged. Vendor and closed statuses are never flagged.
+     Parts On Order is only flagged when an ordered part has no ETA for too long, or its ETA has passed. */
+  var STALL={'Awaiting Shop':3,'Awaiting Parts':2,'Parts On Order':3,'Parts Available':2,'In Shop':14};
+  function flagOf(w){
+    if(!w||!STALL[w.s]||w.c)return null;
+    var sn=prSince(w),days=(Date.now()-sn.at)/864e5,today=dayStr(new Date()),lim=STALL[w.s],since=sn.tracked?'':' (since opened)';
+    if(w.s==='Parts On Order'){
+      var rq=woReqs(w.n).filter(function(r){return r.status==='Ordered'&&reqShort(r)});
+      if(rq.length&&rq.every(function(r){return r.eta&&r.eta>=today}))return null;
+      var late=rq.filter(function(r){return r.eta&&r.eta<today}).map(function(r){return r.eta}).sort()[0];
+      if(late)return {kind:'eta',days:days,why:'Past ETA by '+dayDiff(late,today)+' days (ETA '+fmtD(late)+')'};
+      if(days>lim)return {kind:'stuck',days:days,why:'On order for '+fmtSpan(days*864e5)+since+' with no ETA'};
+      return null;
+    }
+    if(days>lim)return {kind:'stuck',days:days,why:w.s+' for '+fmtSpan(days*864e5)+since+'. The limit is '+lim+' days'};
+    return null;
+  }
+  function jobList(w){var o=KV.cache.wojobs[String(w.n)];if(o&&o.j&&o.j.length)return o.j;return (w.j&&w.j.length)?w.j:[{x:w.x||'No description',s:w.s,k:w.k}]}
+  function reqJobIx(jobs,r){var ji=0;if(r.job)jobs.forEach(function(jb,k){if(jb.x===r.job)ji=k});return ji}
+  function jobStats(w){
+    var jobs=jobList(w),out=jobs.map(function(jb){return {x:jb.x,s:jb.s,k:jb.k,all:[],reqs:[],lines:0,ready:0,part:0,state:'none'}});
+    woReqs(w.n).forEach(function(r){
+      var o=out[reqJobIx(jobs,r)];o.all.push(r);if(r.status==='Denied')return;o.reqs.push(r);
+      (r.items||[]).forEach(function(it){var st=itState(r,it);o.lines++;if(st.q>0&&st.got>=st.q)o.ready++;else if(st.got>0)o.part++})
+    });
+    out.forEach(function(o){o.state=!o.lines?'none':o.reqs.every(function(r){return r.status==='Picked Up'})?'done':o.ready>=o.lines?'ready':(o.ready||o.part)?'some':'wait'});
+    return out;
+  }
+  function jobChip(o,full){
+    var cls={ready:'b-ok',some:'b-warn',wait:'b-info',done:'b-gray',none:'b-gray'}[o.state],ratio=o.state==='none'?'no parts':o.state==='done'?'picked up':o.ready+'/'+o.lines+(full?' parts':''),nm=String(o.x||'');
+    if(nm.length>20)nm=nm.slice(0,19)+'…';
+    var tip=o.x+'\n'+(o.lines?o.ready+' of '+o.lines+' parts fully received'+(o.part?', '+o.part+' partly received':''):'No parts requested for this job');
+    return '<span class="badge '+cls+'" data-tip="'+esc(tip)+'">'+(full?esc(ratio):esc(nm)+' '+esc(ratio))+'</span>';
+  }
+  function jobChips(js){
+    if(js.length===1&&js[0].state==='none')return '<span class="sm" title="'+esc(js[0].x)+'">'+esc(js[0].x)+'</span>';
+    return js.slice(0,3).map(function(o){return jobChip(o)}).join(' ')+(js.length>3?' <span class="sm">+'+(js.length-3)+' more</span>':'');
+  }
+  function jobPick(T){
+    var w=WOIDX[T.wo],jl=w?jobList(w):[];if(jl.length<2)return '';
+    return '<div class="shrow"><label class="sm" for="shjob">Which job is this for?</label><select id="shjob">'+jl.map(function(j){return '<option'+(T.job===j.x?' selected':'')+'>'+esc(j.x)+'</option>'}).join('')+'</select></div>';
+  }
+  function bRec(wo,k){return KV.cache.pbill[wo+'~'+k]||null}
+  function ncOn(wo,k){var b=bRec(wo,k);return !!(b&&b.nc)}
+  function bId(wo,k){return 'b'+String(wo)+'_'+String(k).replace(/[^A-Za-z0-9]/g,'_')}
+  function billMark(wo,k,toggle){
+    var b=bRec(wo,k),c,t,tip;
+    if(b&&b.nc){c='nc';t='N/C';tip='No charge'+(b.by?'\nMarked by '+b.by+', '+fmtDT(isoLocal(b.at)):'')}
+    else if(b&&b.sip){c='on';t='&#10003;';tip='Billed to SIP# '+b.sip+(b.by?'\nBy '+b.by+', '+fmtDT(isoLocal(b.at)):'')}
+    else{c='off';t='';tip='Not billed yet'}
+    if(toggle)tip+='\nClick to edit';
+    return '<span class="bm '+c+'"'+(toggle?' data-sh="billopen:'+esc(wo)+'|'+esc(k)+'"':'')+' data-tip="'+esc(tip)+'">'+t+'</span>';
+  }
+  function billBox(wo,k,noNC){
+    var b=bRec(wo,k)||{},id=bId(wo,k),who=b.by?' by '+esc(b.by)+', '+esc(fmtDT(isoLocal(b.at))):'',a=esc(wo)+'|'+esc(k);
+    return '<div class="bbox">'+(noNC?'':'<label class="ncl"><input type="checkbox"'+(b.nc?' checked':'')+' data-sh="ncset:'+a+'|'+(b.nc?0:1)+'"> N/C <span class="sm">No charge</span></label>')+
+      (b.nc?'<span class="sm">Marked no charge'+who+'</span>':'<span class="bsip"><label class="sm" for="'+id+'">SIP #</label><input type="text" id="'+id+'" value="'+esc(b.sip||'')+'" maxlength="30" autocomplete="off"><button class="btn pri" data-sh="billsave:'+a+'">'+(b.sip?'Update':'Mark billed')+'</button>'+(b.sip?'<button class="btn" data-sh="billclr:'+a+'">Clear</button>':'')+'</span><span class="sm">'+(b.sip?'Billed to SIP# '+esc(b.sip)+who:'Not billed')+'</span>')+'</div>';
+  }
+  function setBill(wo,k,patch){
+    if(!PSESS){PPICK=true;partsSess();return}
+    var id=wo+'~'+k,o=KV.cache.pbill[id]||{wo:+wo,k:k},p;
+    for(p in patch)o[p]=patch[p];
+    o.by=PSESS.name;o.at=Date.now();
+    if(!o.nc&&!o.sip)kvDel('pbill',id);else kvSet('pbill',id,o);
+    SHMSG='';partsSess();prRerender();
+  }
+  var FIT=null,FITK='';
+  function fitMax(){
+    var key=WO.length+'|'+(typeof DATA!=='undefined'&&DATA?DATA.length:0);if(FIT&&FITK===key)return FIT;
+    var m={a:0,ct:0,mi:0,l:0,t:0,st:0,days:0,h:0};
+    WO.forEach(function(w){
+      var v=BY[w.a],vd=v?[v.year,v.make,v.model].filter(Boolean).join(' '):(w.ad||''),n;
+      n=String(w.a||'').length+(vd?2+vd.length:0);if(n>m.a)m.a=n;
+      n=String(w.ct||'').length;if(n>m.ct)m.ct=n;
+      n=w.mi!=null?rnd(w.mi).length:0;if(n>m.mi)m.mi=n;
+      n=String(w.l||'').length;if(n>m.l)m.l=n;
+      n=String(w.t||'').length;if(n>m.t)m.t=n;
+      n=String(w.s||'').length+(w.ss?String(w.ss).length+3:0);if(n>m.st)m.st=n;
+      n=(w.days!=null?fdays(w.days).length:0)+(w.c?9:11);if(n>m.days)m.days=n;
+      n=w.h!=null?String(w.h).length:0;if(n>m.h)m.h=n;
+    });
+    FIT=m;FITK=key;return m;
+  }
+  function fitStyle(n,label){n=Math.max(n,String(label).length*0.8,3);return 'width:calc('+Math.ceil(n*1.05)+'ch + 26px);max-width:100%'}
+
+  var DEMOC=['preq','wolog','wonotes','pbill','wojobs'];
   var PRBUSY=false;
   function demoCount(){var n=0,p=KV.cache.preq;for(var k in p)if(p[k]&&p[k].demo)n++;return n}
-  function applyDemo(d,reset){PRBUSY=true;if(reset){var ws={};for(var rk in d.preq)ws[d.preq[rk].wo]=1;['preq','wolog','wonotes'].forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});Object.keys(KV.cache.wostatus).forEach(function(k){var o=KV.cache.wostatus[k];if(o&&ws[o.wo])kvDel('wostatus',k)});Object.keys(KV.cache.wolog).forEach(function(k){var o=KV.cache.wolog[k];if(o&&ws[o.wo])kvDel('wolog',k)})}['preq','wolog','wonotes'].forEach(function(c){var o=d[c]||{};for(var k in o)kvSet(c,k,o[k])});PRBUSY=false;if(onPR())renderPartsReview()}
+  function applyDemo(d,reset){PRBUSY=true;if(reset){var ws={};for(var rk in d.preq)ws[d.preq[rk].wo]=1;DEMOC.forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});Object.keys(KV.cache.wostatus).forEach(function(k){var o=KV.cache.wostatus[k];if(o&&ws[o.wo])kvDel('wostatus',k)});Object.keys(KV.cache.wolog).forEach(function(k){var o=KV.cache.wolog[k];if(o&&ws[o.wo])kvDel('wolog',k)})}DEMOC.forEach(function(c){var o=d[c]||{};for(var k in o)kvSet(c,k,o[k])});PRBUSY=false;if(onPR())renderPartsReview()}
   function loadDemo(reset){fetch('demo_seed.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){applyDemo(d,reset)}).catch(function(){SHMSG='Sample data file was not found';partsSess()})}
-  function clearDemo(){PRBUSY=true;['preq','wolog','wonotes'].forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});PRBUSY=false;PRV.sel=null;if(onPR())renderPartsReview()}
+  function clearDemo(){PRBUSY=true;DEMOC.forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});PRBUSY=false;PRV.sel=null;if(onPR())renderPartsReview()}
   function prAppr(){
     var el=document.getElementById('prappr');if(!el)return;
     var L=reqList().filter(function(r){return r.status==='Pending Approval'}).sort(function(a,b){return a.at-b.at});
@@ -1563,6 +1702,7 @@
     var techs=uniq(WO.filter(function(w){return PRSTAT.indexOf(w.s)>=0}).reduce(function(a,w){return a.concat(effTech(w))},[]));
     gos=[];
     var cbs=PRSTAT.map(function(s){return '<label><input type="checkbox" data-go="'+reg(function(){PRV.st[s]=PRV.st[s]?0:1;renderPartsReview()})+'"'+(PRV.st[s]?' checked':'')+'> '+esc(s)+'</label>'}).join('');
+    cbs+='<label><input type="checkbox" data-go="'+reg(function(){PRV.flag=PRV.flag?0:1;renderPartsReview()})+'"'+(PRV.flag?' checked':'')+'> Flagged only</label>';
     app.innerHTML='<div class="titlebar"><h1>Parts Review</h1><span style="margin-left:auto">'+(demoCount()?'<button class="btn" data-sh="demoreset">Reset sample data</button> <button class="btn" data-sh="democlear">Clear sample data</button>':'<button class="btn" data-sh="demoload">Load sample data</button>')+'</span></div><div id="shsess"></div><div id="prappr"></div>'+
       '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><input type="text" id="prq" placeholder="Search WO, vehicle, work, technician" value="'+esc(PRV.q)+'"></div>'+
       '<div class="prgrid"><div id="prlist"></div><div id="prdet" class="prdet"></div></div>';
@@ -1580,12 +1720,12 @@
   }
   function prList(){
     var el=document.getElementById('prlist');if(!el)return;
-    var L=prQueue(),today=dayStr(new Date());gos=gos.slice(0,PRSTAT.length);
+    var L=prQueue(),today=dayStr(new Date());gos=gos.slice(0,PRSTAT.length+1);
     if(PRV.sel&&!L.some(function(w){return w.n===PRV.sel}))PRV.sel=null;
     if(!PRV.sel&&L.length)PRV.sel=L[0].n;
-    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' work orders, longest in status first</div>'+(L.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO #</th><th>Vehicle</th><th>Status</th><th>In Status</th><th>ETA</th><th>Work</th><th>Technician</th></tr></thead><tbody>'+L.map(function(w){
-      var sel=w.n,open=reg(function(){openNew('wo/'+w.n)}),sn=prSince(w),eta=prEta(w);
-      return '<tr class="prrow'+(w.n===PRV.sel?' sel':'')+'" data-go="'+reg(function(){PRV.sel=sel;prList();prDet()})+'"><td class="asset nw"><span data-go="'+open+'" style="text-decoration:underline">'+w.n+'</span></td><td class="tr" title="'+esc(w.a+' '+vdesc(w.a))+'"><b>'+esc(w.a)+'</b> '+esc(vdesc(w.a))+'</td><td class="nw">'+badge(w.s)+'</td><td class="nw">'+(sn.tracked?'<b>'+fmtSpan(Date.now()-sn.at)+'</b>':'<span class="sm" data-tip="Status change time was not tracked. Counting from when the work order opened.">'+fmtSpan(Date.now()-sn.at)+'</span>')+'</td><td class="nw">'+(eta?esc(fmtD(eta))+(eta<today?' <span class="badge b-bad">Past</span>':''):'')+'</td><td class="tw" title="'+esc(w.x||'')+'">'+esc(w.x||'')+'</td><td class="nw">'+esc(effTech(w).join(', '))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work orders match</div>');
+    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' work orders, longest in status first</div>'+(L.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO #</th><th>Shop</th><th>Vehicle and Technician</th><th>Status</th><th>In Status</th><th>ETA</th><th>Jobs and Parts</th></tr></thead><tbody>'+L.map(function(w){
+      var sel=w.n,open=reg(function(){openNew('wo/'+w.n)}),sn=prSince(w),eta=prEta(w),fl=flagOf(w);
+      return '<tr class="prrow shstripe'+(w.n===PRV.sel?' sel':'')+'" style="--shc:'+shopVar(w.l)+'" data-go="'+reg(function(){PRV.sel=sel;prList();prDet()})+'"><td class="asset nw"><span data-go="'+open+'" style="text-decoration:underline">'+w.n+'</span></td><td class="nw">'+shopPill(w.l)+'</td><td class="tr" title="'+esc(w.a+' '+vdesc(w.a))+'"><div class="tr1"><b>'+esc(w.a)+'</b> '+esc(vdesc(w.a))+'</div><div class="sm tr1">'+esc(effTech(w).join(', '))+'</div></td><td class="nw">'+badge(w.s)+'</td><td class="nw">'+(sn.tracked?'<b>'+fmtSpan(Date.now()-sn.at)+'</b>':'<span class="sm" data-tip="Status change time was not tracked. Counting from when the work order opened.">'+fmtSpan(Date.now()-sn.at)+'</span>')+(fl?' <span class="flg" data-tip="'+esc(fl.why)+'">!</span>':'')+'</td><td class="nw">'+(eta?esc(fmtD(eta))+(eta<today?' <span class="badge b-bad">Past</span>':''):'')+'</td><td class="jobs">'+jobChips(jobStats(w))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work orders match</div>');
   }
   function rqChip(r){
     var m={'Pending Approval':['b-bad','Needs Approval'],'Requested':['b-warn','Requested'],'Ordered':['b-info','On Order'],'Ready':['b-ok','Available'],'Picked Up':['b-gray','Picked Up'],'Denied':['b-bad','Denied']}[r.status]||['b-gray',r.status];
@@ -1596,58 +1736,60 @@
   function prItems(r,ro){
     var canRcv=!ro&&r.status==='Ordered',rid=esc(r.id);
     return '<div class="pri">'+(r.items||[]).map(function(it,ix){
-      var s=itState(r,it),k='it:'+r.id+':'+ix,open=PRV.open[k],showGot=s.got>0||r.status==='Ordered'||r.status==='Ready'||r.status==='Picked Up';
-      var row='<div class="prit"><button class="prih" data-sh="prtog:'+esc(k)+'"><span class="car">'+(open?'&#9662;':'&#9656;')+'</span><span>'+esc(it.name)+(it.pn&&String(it.name).indexOf(it.pn)<0?'<span class="pn">'+esc(it.pn)+'</span>':'')+'</span><span class="itq">'+(showGot?'<b>'+s.got+' of '+s.q+'</b> received':'Qty <b>'+s.q+'</b>')+'</span><span class="badge '+s.cls+'">'+esc(s.label)+'</span></button>';
+      var s=itState(r,it),k='it:'+r.id+':'+ix,open=PRV.open[k],showGot=s.got>0||r.status==='Ordered'||r.status==='Ready'||r.status==='Picked Up',bk='r'+r.id+'.'+ix,nc=ncOn(r.wo,bk);
+      var row='<div class="prit"><button class="prih" data-sh="prtog:'+esc(k)+'"><span class="car">'+(open?'&#9662;':'&#9656;')+'</span><span>'+esc(it.name)+(it.pn&&String(it.name).indexOf(it.pn)<0?'<span class="pn">'+esc(it.pn)+'</span>':'')+(bRec(r.wo,bk)?' '+billMark(r.wo,bk,false):'')+'</span><span class="itq">'+(showGot?'<b>'+s.got+' of '+s.q+'</b> received':'Qty <b>'+s.q+'</b>')+'</span><span class="badge '+s.cls+'">'+esc(s.label)+'</span></button>';
       if(open){
         var ev=itEvents(r,it).map(function(x){return '<li><b>'+esc(x.l)+'</b> <span class="sm">'+esc(x.who)+'</span>'+(x.d?'<span class="chip">'+esc(x.d)+'</span>':'')+'<div class="sm">'+esc(fmtDT(isoLocal(x.at)))+'</div></li>'}).join('');
         var rcv=(canRcv&&s.left>0)?'<div class="prrc"><label>Received</label><input type="number" min="1" max="'+s.left+'" value="'+s.left+'" id="prrc'+rid+'_'+ix+'"><button class="btn pri" data-sh="pq:rcv|'+rid+'|'+ix+'">Receive</button></div>':'';
-        row+='<div class="prid"><div class="kv"><span>Unit price <b>'+(it.cost?money2(it.cost):'TBD')+'</b></span><span>Line total <b>'+(it.cost?money2(it.cost*s.q):'TBD')+'</b></span><span>Requested <b>'+s.q+'</b></span><span>Received <b>'+s.got+'</b></span>'+(s.left&&r.status!=='Denied'&&r.status!=='Picked Up'?'<span>Still waiting on <b>'+s.left+'</b></span>':'')+'</div><ol class="prtl">'+ev+'</ol>'+rcv+'</div>';
+        row+='<div class="prid"><div class="kv"><span>Unit price <b>'+(it.cost?money2(it.cost):'TBD')+'</b></span><span>Line total <b>'+(it.cost?(nc?'$0.00 (N/C)':money2(it.cost*s.q)):'TBD')+'</b></span><span>Requested <b>'+s.q+'</b></span><span>Received <b>'+s.got+'</b></span>'+(s.left&&r.status!=='Denied'&&r.status!=='Picked Up'?'<span>Still waiting on <b>'+s.left+'</b></span>':'')+'</div><ol class="prtl">'+ev+'</ol>'+rcv+(!ro&&r.status!=='Denied'?'<div class="prbill">'+billBox(r.wo,bk)+'</div>':'')+'</div>';
       }
       return row+'</div>';
     }).join('')+'</div>';
   }
   function prReqBlock(r,ro){
-    var now=Date.now(),today=dayStr(new Date()),cur=reqSince(r),done=r.status==='Picked Up'||r.status==='Denied',rid=esc(r.id),L=[],eh=etaHist(r),g=reqGot(r);
+    var now=Date.now(),today=dayStr(new Date()),cur=reqSince(r),rid=esc(r.id),L=[],eh=etaHist(r),g=reqGot(r);
     function ago(ms){return fmtSpan(now-ms)}
-    if(r.status==='Pending Approval')L.push('<b>Waiting on approval for '+esc(ago(r.at))+'</b>');
+    if(r.status==='Pending Approval'){L.push('<b>Waiting on approval for '+esc(ago(r.at))+'</b>');if(r.by)L.push('<span>Requested by '+esc(r.by)+'</span>')}
     else if(r.status==='Denied')L.push('<b>Denied '+esc(ago(r.approvedAt||r.at))+' ago</b>');
     else{
-      L.push('<span data-tip="'+esc(fmtDT(isoLocal(r.at)))+'">Requested '+esc(ago(r.at))+' ago</span>');
+      L.push('<span data-tip="'+esc(fmtDT(isoLocal(r.at)))+'">Requested '+esc(ago(r.at))+' ago'+(r.by?' by '+esc(r.by):'')+'</span>');
       if(r.status==='Requested')L.push(r.approvedAt?'<b>Approved, not yet ordered, for '+esc(ago(cur))+'</b>':'<b>Not ordered yet</b>');
-      else if(r.status==='Ordered'){L.push('<b>On order for '+esc(ago(r.orderedAt))+'</b>');if(g.got>0&&reqShort(r))L.push('<b>'+g.got+' of '+g.qty+' parts received so far</b>')}
+      else if(r.status==='Ordered'){L.push('<b>On order for '+esc(ago(r.orderedAt))+'</b>');if(g.got>0&&reqShort(r))L.push('<b>'+g.got+' of '+g.qty+' received so far</b>')}
       else if(r.status==='Ready')L.push('<b>Available for '+esc(ago(r.readyAt))+'</b>');
       else if(r.status==='Picked Up')L.push('<b>Picked up '+esc(ago(r.pickedAt))+' ago</b>');
     }
-    var etaOn=r.status==='Requested'||r.status==='Ordered'||(r.eta&&r.status!=='Pending Approval'&&r.status!=='Denied'),eta='';
-    if(etaOn){
-      eta='<div class="eta">'+(r.eta?'ETA <b>'+esc(fmtD(r.eta))+'</b>'+(r.status==='Ordered'&&reqShort(r)&&r.eta<today?' <span class="badge b-bad">Past ETA</span>':''):'No ETA set')+(eh.length?' <button class="prlnk" data-sh="prtog:eta:'+rid+'">'+(PRV.open['eta:'+r.id]?'&minus;':'+')+' ETA history ('+eh.length+')</button>':'')+'</div>';
-    }
+    if(r.note)L.push('<span class="sm prnote">Note: '+esc(r.note)+'</span>');
+    var etaOn=r.status==='Requested'||r.status==='Ordered'||(r.eta&&r.status!=='Pending Approval'&&r.status!=='Denied'),etaTxt='';
+    if(etaOn)etaTxt=(r.eta?'<span>ETA <b>'+esc(fmtD(r.eta))+'</b></span>'+(r.status==='Ordered'&&reqShort(r)&&r.eta<today?'<span class="badge b-bad">Past ETA</span>':''):'<span>No ETA set</span>')+(eh.length>1?'<button class="prlnk" data-sh="prtog:eta:'+rid+'">'+(PRV.open['eta:'+r.id]?'Hide history':'History')+' ('+eh.length+')</button>':'');
     var etaList='';
     if(eh.length&&PRV.open['eta:'+r.id])etaList='<div class="preh">'+eh.map(function(e){
       var mv=e.from?'Moved from '+fmtD(e.from)+' to <b>'+esc(fmtD(e.eta))+'</b> ('+(dayDiff(e.from,e.eta)>=0?'+':'')+dayDiff(e.from,e.eta)+' days)':'Set to <b>'+esc(fmtD(e.eta))+'</b>';
       return '<div>'+mv+' <span class="sm">by '+esc(e.by||'')+', '+esc(fmtDT(isoLocal(e.at)))+'</span></div>';
     }).join('')+'</div>';
-    var etaRow=(!ro&&(r.status==='Requested'||r.status==='Ordered'))?'<div class="preta"><input type="date" id="preta'+rid+'" value="'+esc(r.eta||'')+'"><button class="btn" data-sh="peta:'+rid+'">Set ETA</button></div>':'';
+    var etaIn=(!ro&&(r.status==='Requested'||r.status==='Ordered'))?'<input type="date" id="preta'+rid+'" value="'+esc(r.eta||'')+'" aria-label="ETA date"><button class="btn" data-sh="peta:'+rid+'">Set ETA</button>':'';
     var act=r.status==='Pending Approval'?'<button class="btn pri" data-sh="pq:apr|'+rid+'">Approve</button><button class="btn" data-sh="pq:den|'+rid+'">Deny</button>':r.status==='Requested'?'<button class="btn pri" data-sh="pq:ord|'+rid+'">Mark ordered</button>':r.status==='Ordered'?'<button class="btn pri" data-tip="Marks everything still outstanding as received" data-sh="pq:rdy|'+rid+'">Parts arrived</button>':'';
-    var ctl=(!ro&&act)?'<div class="pract">'+act+'</div>':'';
-    var more='';
-    if(PRV.open['more:'+r.id]){
-      var tl=reqStages(r).map(function(x){return '<li><b>'+esc(x.l)+'</b> <span class="sm">'+esc(x.who)+'</span>'+(x.took==null?'':'<span class="chip">+'+esc(fmtSpan(x.took))+'</span>')+(x.d?'<div>'+esc(x.d)+'</div>':'')+'<div class="sm">'+esc(fmtDT(isoLocal(x.at)))+'</div></li>'}).join('');
-      more='<div class="prmore"><div>Requested by <b>'+esc(r.by||'')+'</b>'+(r.tech&&r.tech!==r.by?' for '+esc(r.tech):'')+' on <b>'+esc(fmtDT(isoLocal(r.at)))+'</b>'+(r.note?'<div class="sm">Note: '+esc(r.note)+'</div>':'')+'</div><ol class="prtl">'+tl+'</ol></div>';
-    }
+    var right=ro?'':etaIn+(etaIn&&act?'<span class="prsep"></span>':'')+act;
+    var bar=(etaTxt||right)?'<div class="prbar"><div class="prbl">'+etaTxt+'</div>'+(right?'<div class="prbr">'+right+'</div>':'')+'</div>':'';
     return '<div class="prq"><div class="prqh"><div><span class="prqn">PR '+esc(r.num)+'</span>'+rqChip(r)+'</div><div style="text-align:right;white-space:nowrap">'+money2(reqTotal(r))+'</div></div>'+prItems(r,ro)+
-      '<div class="prst">'+L.map(function(x){return '<div>'+x+'</div>'}).join('')+eta+'</div>'+etaList+etaRow+ctl+
-      '<div style="margin-top:10px"><button class="prlnk" data-sh="prtog:more:'+rid+'">'+(PRV.open['more:'+r.id]?'Hide more info':'Show more info')+'</button></div>'+more+'</div>';
+      '<div class="prst">'+L.map(function(x){return /^<span class="sm prnote"/.test(x)?x:'<div>'+x+'</div>'}).join('')+'</div>'+bar+etaList+'</div>';
   }
   function prRerender(){if(onPR())prDet();else woPartsRefresh()}
-  function woCardsHTML(w){return woReqs(w.n).map(function(r){return prReqBlock(r,true)}).join('')}
+  function reqGroups(w,ro){
+    var js=jobStats(w);
+    if(js.length<2)return woReqs(w.n).map(function(r){return prReqBlock(r,ro)}).join('');
+    return js.map(function(o){
+      return '<div class="jobg"><div class="jobh"><b>'+esc(o.x)+'</b>'+(o.s?'<span class="sm">'+esc(o.s)+'</span>':'<span class="sm"></span>')+jobChip(o,true)+'</div>'+(o.all.length?o.all.map(function(r){return prReqBlock(r,ro)}).join(''):'<div class="sm jobn">No parts needed for this job</div>')+'</div>';
+    }).join('');
+  }
+  function woCardsHTML(w){return reqGroups(w,true)}
   function woActivity(w){
-    var o=[],n=0;function add(k,l,who,at,d){if(at&&!isNaN(at))o.push({k:k,l:l,who:who||'',at:at,d:d||'',i:n++})}
+    var o=[],n=0;function add(k,l,who,at,d,tk){if(at&&!isNaN(at))o.push({k:k,l:l,who:who||'',at:at,d:d||'',tk:tk==null?null:tk,i:n++})}
     add('wo','Opened',w.cb,Date.parse(w.d),w.x||'');
     if(w.c)add('wo','Closed','',Date.parse(w.c));
-    woLogs(w.n).forEach(function(x){add('st','Status',x.by,x.at,(x.from?x.from+' to ':'')+x.to+(x.toSs?' ('+x.toSs+')':'')+(x.note?'. '+x.note:''))});
+    var prev=Date.parse(w.d);
+    woLogs(w.n).forEach(function(x){add('st','Status',x.by,x.at,(x.from?x.from+' to ':'')+x.to+(x.toSs?' ('+x.toSs+')':'')+(x.note?'. '+x.note:''),x.at-prev);prev=x.at});
     noteList(w.n).forEach(function(x){add('nt','Note',x.name,x.at,x.text)});
-    woReqs(w.n).forEach(function(r){reqEvents(r).forEach(function(e){add('pt','PR '+r.num+' '+e.l,e.who,e.at,e.d)})});
+    woReqs(w.n).forEach(function(r){var pv=null;reqEvents(r).forEach(function(e){var tk=null;if(!e.e){if(pv!=null)tk=e.at-pv;pv=e.at}add('pt','PR '+r.num+' '+e.l,e.who,e.at,e.d,tk)})});
     var tl=KV.cache.timelog,ck=KV.cache.clocks,k;
     for(k in tl){var t=tl[k];if(t&&String(t.wo)===String(w.n)){add('tm','Clocked in',t.name,t.start,'');add('tm','Clocked out',t.name,t.end,dur(t.end-t.start)+' on this work order')}}
     for(k in ck){var c=ck[k];if(c&&String(c.wo)===String(w.n))add('tm','Clocked in',c.name,c.since,'Still on the clock')}
@@ -1655,8 +1797,10 @@
   }
   function woActHTML(w){
     var B={wo:['b-gray','Work Order'],st:['b-gray','Status'],pt:['b-info','Parts'],nt:['b-warn','Note'],tm:['b-gray','Time']};
-    var rows=woActivity(w).map(function(e){return '<tr><td class="when">'+esc(fmtDT(isoLocal(e.at)))+'</td><td><span class="badge '+B[e.k][0]+'">'+B[e.k][1]+'</span></td><td class="what"><b>'+esc(e.l)+'</b>'+(e.d?' '+esc(e.d):'')+'</td><td class="nw">'+esc(e.who)+'</td></tr>'}).join('');
-    return '<div class="tablewrap static"><table class="wdtbl actt"><thead><tr><th>When</th><th>Type</th><th>What Happened</th><th>By</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    var sn=prSince(w),fl=flagOf(w);
+    var now=w.c?'':'<tr class="actnow"><td class="when">Now</td><td><span class="badge '+(fl?'b-bad':'b-info')+'">Current</span></td><td class="what"><b>In '+esc(w.s)+' for '+esc(fmtSpan(Date.now()-sn.at))+'</b>'+(sn.tracked?'':' <span class="sm">(counted from when the work order opened)</span>')+(fl?' <span class="badge b-bad">Flagged</span> '+esc(fl.why):'')+'</td><td></td><td></td></tr>';
+    var rows=woActivity(w).map(function(e){return '<tr><td class="when">'+esc(fmtDT(isoLocal(e.at)))+'</td><td><span class="badge '+B[e.k][0]+'">'+B[e.k][1]+'</span></td><td class="what"><b>'+esc(e.l)+'</b>'+(e.d?' '+esc(e.d):'')+'</td><td class="nw">'+(e.tk!=null&&e.tk>=0?esc(fmtSpan(e.tk)):'')+'</td><td class="nw">'+esc(e.who)+'</td></tr>'}).join('');
+    return '<div class="tablewrap static"><table class="wdtbl actt"><thead><tr><th>When</th><th>Type</th><th>What Happened</th><th data-tip="Time since the step before it. For a status row this is how long the work order sat in the previous status.">Since Previous</th><th>By</th></tr></thead><tbody>'+now+rows+'</tbody></table></div>';
   }
   function woPartsRefresh(){
     var m=location.hash.match(/^#wo\/(\d+)/),w=m&&WOIDX[m[1]];if(!w)return;
@@ -1667,17 +1811,23 @@
     var w=PRV.sel?WOIDX[PRV.sel]:null;
     if(!w){el.innerHTML='';return}
     if(WOP===null)loadWOP(function(){if(onPR())prDet()});
-    var reqs=woReqs(w.n),used=(WOP&&WOP[String(w.n)])||[],ut=0,rows='';
-    used.forEach(function(u){ut+=u[4];rows+='<tr class="wdpart"><td>'+esc((u[0]?u[0]+' ':'')+u[1])+(u[5]?' <span class="sm">'+esc(u[5])+'</span>':'')+'</td><td class="num">'+esc(u[3])+'</td><td class="num">'+money2(u[4])+'</td></tr>'});
-    var nb=noteList(w.n).map(function(n){return [n.name,fmtDT(isoLocal(n.at)),n.text]});
-    if(w.cx)nb.push(['Complaint','',w.cx]);if(w.m)nb.push(['Comment','',w.m]);
-    var notes=nb.map(function(n){return '<div class="wnote"><div class="sm"><b>'+esc(n[0])+'</b>'+(n[1]?' '+esc(n[1]):'')+'</div><div class="blk">'+esc(n[2])+'</div></div>'}).join('');
+    var reqs=woReqs(w.n),used=(WOP&&WOP[String(w.n)])||[],ut=0,nb=0,nn=0,rows='',fl=flagOf(w);
+    used.forEach(function(u,i){
+      var k='u'+i,b=bRec(w.n,k),nc=!!(b&&b.nc);
+      if(nc)nn++;else{ut+=u[4];if(b&&b.sip)nb++}
+      rows+='<tr class="wdpart"><td class="bc">'+billMark(w.n,k,true)+'</td><td>'+esc((u[0]?u[0]+' ':'')+u[1])+(u[5]?' <span class="sm">'+esc(u[5])+'</span>':'')+'</td><td class="num">'+esc(u[3])+'</td><td class="nc"><input type="checkbox"'+(nc?' checked':'')+' data-sh="ncset:'+w.n+'|'+k+'|'+(nc?0:1)+'" aria-label="No charge"></td><td class="num">'+(nc?'<span data-tip="Regular total '+esc(money2(u[4]))+'">$0.00</span>':money2(u[4]))+'</td></tr>'+(PRV.open['bill:'+w.n+'~'+k]?'<tr class="bill"><td></td><td colspan="4">'+billBox(w.n,k,true)+'</td></tr>':'');
+    });
+    var nb2=noteList(w.n).map(function(n){return [n.name,fmtDT(isoLocal(n.at)),n.text]});
+    if(w.cx)nb2.push(['Complaint','',w.cx]);if(w.m)nb2.push(['Comment','',w.m]);
+    var notes=nb2.map(function(n){return '<div class="wnote"><div class="sm"><b>'+esc(n[0])+'</b>'+(n[1]?' '+esc(n[1]):'')+'</div><div class="blk">'+esc(n[2])+'</div></div>'}).join('');
     var hist=woLogs(w.n).map(function(x,i,a){return '<tr><td>'+esc(x.to)+'</td><td>'+esc(x.by||'')+'</td><td class="nw">'+esc(fmtDT(isoLocal(x.at)))+'</td><td class="num nw">'+esc(fmtSpan((a[i+1]?a[i+1].at:Date.now())-x.at))+(a[i+1]?'':' so far')+'</td></tr>'}).join('');
-    el.innerHTML='<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vdesc(w.a)?' · '+esc(vdesc(w.a)):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+(w.l?'<span class="badge b-info">'+esc(w.l)+'</span>':'')+'<span style="margin-left:auto"><a class="btn" href="#wo/'+w.n+'" target="_blank">Open Work Order</a></span></div>'+
-      '<fieldset><legend>Part Requests</legend>'+(reqs.length?reqs.map(function(r){return prReqBlock(r)}).join(''):'<div class="sm">No parts requested in Fleet Command for this work order</div>')+'</fieldset>'+
-      (used.length?'<fieldset><legend>Parts Used</legend><div class="tablewrap static rpwrap"><table class="wdtbl"><thead><tr><th>Details</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="wdtot"><span class="sm">Parts used '+money2(ut)+'</span><span>Work Order Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>':'')+
-      (hist?'<fieldset><legend>Status History</legend><div class="tablewrap static"><table class="wdtbl"><thead><tr><th>Status</th><th>By</th><th>When</th><th class="num">Time In Status</th></tr></thead><tbody>'+hist+'</tbody></table></div></fieldset>':'')+
-      '<fieldset><legend>Tech Notes</legend><div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div></fieldset>';
+    var rq=reqs.length?reqGroups(w,false):'<div class="sm">No parts requested in Fleet Command for this work order</div>';
+    el.innerHTML='<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vdesc(w.a)?' · '+esc(vdesc(w.a)):'')+'</span>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+'<span style="margin-left:auto"><a class="btn" href="#wo/'+w.n+'" target="_blank">Open Work Order</a></span></div>'+
+      (fl?'<div class="flagnote" style="margin:-4px 0 10px">'+esc(fl.why)+'</div>':'')+
+      '<fieldset><legend>Part Requests</legend>'+rq+'</fieldset>'+
+      (used.length?'<fieldset><legend>Parts Used</legend><div class="tablewrap static rpwrap"><table class="wdtbl"><thead><tr><th class="bc" data-tip="Filled circle means billed. Hover it to see the SIP number. Click it to enter one.">Billed</th><th>Details</th><th class="num">Qty</th><th class="nc" data-tip="No charge, for items like shop towels or brake clean">N/C</th><th class="num">Total</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="wdtot"><span class="sm">Billed '+nb+' of '+(used.length-nn)+' charged lines'+(nn?', '+nn+' N/C':'')+'</span><span class="sm">Parts used '+money2(ut)+'</span><span>Work Order Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>':'')+
+      '<div class="prsub">'+(hist?'<fieldset><legend>Status History</legend><div class="tablewrap static"><table class="wdtbl"><thead><tr><th>Status</th><th>By</th><th>When</th><th class="num">Time In Status</th></tr></thead><tbody>'+hist+'</tbody></table></div></fieldset>':'')+
+      '<fieldset><legend>Tech Notes</legend><div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div></fieldset></div>';
   }
 
   /* ---------------- Reports ---------------- */
