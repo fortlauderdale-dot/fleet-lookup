@@ -901,13 +901,16 @@
     var notes=noteList(w.n).map(function(n){return noteBlk(n.name,fmtDT(isoLocal(n.at)),n.text)}).join('')+(w.cx?noteBlk('Complaint','',w.cx):'')+(w.m?noteBlk('Comment','',w.m):'');
     var jobs=(w.j&&w.j.length)?w.j:[{x:w.x||'No description',s:w.s,k:w.k}],reqs=woReqs(w.n),byJob=jobs.map(function(){return []}),partsTot=0;
     reqs.forEach(function(r){var ji=0;if(r.job)jobs.forEach(function(jb,k){if(jb.x===r.job)ji=k});byJob[ji].push(r);partsTot+=reqTotal(r)});
+    if(WOP===null)loadWOP(function(){if(location.hash==='#wo/'+id)renderWODetail(id)});
+    var used=(WOP&&WOP[String(w.n)])||[],usedTot=0;used.forEach(function(u){usedTot+=u[4]});
     var wdRows=jobs.map(function(jb,k){
       var h='<tr class="wdjob"><td>'+esc(jb.x)+'</td><td>'+esc(jb.s||'')+'</td><td></td><td class="num">'+(jb.k!=null?money2(jb.k):'')+'</td></tr>';
       byJob[k].forEach(function(r){
         (r.items||[]).forEach(function(it){h+='<tr class="wdpart"><td>'+esc((it.pn?it.pn+' ':'')+it.name)+' <span class="sm">PR '+esc(r.num)+'</span></td><td>'+esc(r.status)+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2((it.qty||0)*(it.cost||0))+'</td></tr>'});
         h+='<tr class="wdlife"><td colspan="4">PR '+esc(r.num)+', '+reqLife(r).map(esc).join(' &middot; ')+'</td></tr>';
       });
-      if(!byJob[k].length)h+='<tr class="wdlife"><td colspan="4">No parts requested</td></tr>';
+      if(k===0)used.forEach(function(u){h+='<tr class="wdpart"><td>'+esc((u[0]?u[0]+' ':'')+u[1])+(u[5]?' <span class="sm">'+esc(u[5])+'</span>':'')+'</td><td>Used</td><td class="num">'+esc(u[3])+'</td><td class="num">'+money2(u[4])+'</td></tr>'});
+      if(!byJob[k].length&&!(k===0&&used.length))h+='<tr class="wdlife"><td colspan="4">No parts requested</td></tr>';
       return h;
     }).join('');
     var more=[kv('Created by',w.cb),kv('Turn time (as reported)',w.tt!=null?String(w.tt):''),kv('Turn time (in shop)',(function(){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?dur((o.doneAt||Date.now())-o.shopAt)+(o.doneAt?'':' and counting'):''})())].join('');
@@ -924,7 +927,7 @@
         (sig?'<textarea id="wnn" class="shnote" rows="2" placeholder="Add a note"></textarea><div style="margin-top:6px"><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':'<div class="sm" style="margin-top:8px">Sign in on Tech View to add a note.</div>')+
       '</fieldset></div>'+
       '<fieldset><legend>Work Details</legend><div class="tablewrap static rpwrap"><table class="wdtbl"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+
-      '<div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(partsTot)+'</span>':'')+(w.b!=null?'<span class="sm">Billable '+money2(w.b)+'</span>':'')+'<span>Grand Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>'+
+      '<div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(partsTot)+'</span>':'')+(used.length?'<span class="sm">Parts used '+money2(usedTot)+'</span>':'')+(w.b!=null?'<span class="sm">Billable '+money2(w.b)+'</span>':'')+'<span>Grand Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>'+
       (more?'<details class="grp"><summary>More details</summary><div class="kvg">'+more+'</div></details>':'');
     var wna=document.getElementById('wna');if(wna)wna.onclick=function(){var t=document.getElementById('wnn');if(saveNote(sig,w.n,t&&t.value))renderWODetail(id)};
     document.getElementById('wb').onclick=function(){location.hash='wo'};
@@ -1325,6 +1328,8 @@
   /* ---------------- Parts requests ---------------- */
   var CAT=null, TREQ=null, APPROVE_LIMIT=1000, APPROVERS=['Anthony Casale','Drew Newstrom'], PSTAFF=['Glen','Mancon Counter','Anthony Casale','Drew Newstrom','Chris Brazis'], PSESS=null, PPICK=false, PPEND=null;
   var ACTIVEQ={'Pending Approval':1,'Requested':1,'Ordered':1,'Ready':1};
+  var WOP=null;
+  function loadWOP(cb){fetch('wo_parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){WOP=d;cb()}).catch(function(){WOP={};cb()})}
   function loadCat(cb){if(CAT){if(cb)cb();return}fetch('parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CAT=d;if(cb)cb()}).catch(function(){CAT=[];if(cb)cb()})}
   function money2(n){return '$'+(Number(n)||0).toFixed(2)}
   function reqTotal(r){var t=0;(r.items||[]).forEach(function(i){t+=(i.qty||0)*(i.cost||0)});return t}

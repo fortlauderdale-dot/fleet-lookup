@@ -11,6 +11,8 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - replacement_plan.json holds vehicles only. Fleet Equipment (assets that are not V numbers) and Non Targeted assets (Z then a letter) are not in it, and Non Targeted units are in no replacement plan. It is built from the Collective Data Fleet Plan CSV export with `node tools/build_plan.js path/to/FleetPlan.csv`. The CSV itself is not stored in the repo. Fiscal years run Oct 1 to Sep 30 and are named for the year they end (FY2027 is Oct 1, 2026 to Sep 30, 2027).
 - equipment_plan.json is the published FY 2027 to FY 2036 Fleet Services Critical Equipment Replacement Plan (LTC No. 26-186, Attachment 9), grouped by item type with no unit numbers. It was parsed from the PDF and the totals match the published totals. Replace it when a new version is published. Rows carry a `u` array of unit numbers, shown in a Unit Numbers column. Drew asked for units to be assigned to plan years even where the dates may move, so the assignment is by item type in year order (two-post lifts in pairs, compressors, wheel lifts, tire changers, A/C machines, alignment rack). Unit numbers are for Drew's own use and come out before the plan is shared. Plan lines with no matching unit (Gates/Motors, EV Fast Charger, Floor Scrubber, Wheel Balancer, Vacuum, Metal Forming Machine, Disc Brake Dolly, Pressure Washer, Welder and Torch) are blank.
 - The work order page (#wo/N) has Main fields, one WO Notes box (tech notes, complaint and comments together) and a Work Details table. workorders.json has one work code per work order (`x`), so each work order shows one job today. If a work order record carries a `j` array of `{x, s, k}` jobs (work code, status, cost), the page lists every job and puts each parts request under the job named in the request's optional `job` field, or under the first job. Parts under a job come from Parts Requests.
+- wo_parts.json is parts used per work order, keyed by WO number. Each line is [item number, description, price, qty, total, category]. Free-text entries typed by techs (Wiper blades, brake cleaner) have a blank item number. The work order page loads it on demand and lists the lines under the first job as Used. It is built with `python3 tools/build_parts_usage.py WorkOrderPartUsage.xlsx InventoryReport.xlsx` from the Collective Data Work Order Part Usage and Inventory exports. The spreadsheets are not stored in the repo. The export ends with Grand Total rows, which the script skips. Loaded Dec 14, 2026 (WOs from Jan 2 to Dec 3, 2026, $2,006,024.02).
+- inventory.json is the Collective Data inventory item master (item number, category, type, description, unit, manufacturer, qty on hand). Nothing in the app loads it yet. It has 14,203 rows and only 10 show a quantity on hand. A few Type values were damaged by Excel (read as times) and are blank.
 - parts_catalog.csv is the same parts data as a flat file for Excel.
 - server.js is the later self-hosted version (SQLite). Not in use yet.
 - tests/smoke.js is a fake-DOM test. Run it with `node tests/smoke.js`. Every line should print ok. It stops at the first failure and prints EXC FAIL with the check name.
@@ -31,7 +33,7 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 A chat can only change an artifact it created itself. Do not look for the old artifact. Create a new one from the files in this repo.
 
 1. Before the first publish, declare capabilities with db, user and downloads (declare_capabilities with {db:{},user:{},downloads:true}). Reports download needs downloads.
-2. Call publish_files with no slug, a title, and these seven files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json, equipment_plan.json.
+2. Call publish_files with no slug, a title, and these eight files from the clone: index.html, vehicles.json, workorders.json, tags.json, parts.json, replacement_plan.json, equipment_plan.json, wo_parts.json.
 3. For later updates in the same chat, call get_artifact for the current version, then publish_files in patch mode with that base_version and only the files that changed.
 4. Never share the artifact. It stays private to Drew.
 5. A new artifact starts with empty saved data (clocks, assignments, parts requests, statuses). That is expected.
@@ -43,6 +45,8 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Replies to Drew are short and direct. No filler, no stock AI phrases, no em dashes, no mid-sentence colons, no all-caps words except acronyms, title-case headers. Do not narrate tool use.
 
 ## Open items
+
+- wo_parts.json has 89 work orders (6101388 and up, Nov 25 to Dec 3) that are not in workorders.json yet. They need a newer work order export before they show on the work order page.
 
 - 236 parts have no brand. Prefixes still unidentified: FIL, BK, LIT, TR, NCP, OWINP, PBCAR, PBC, ECHAR, NOL, QTBBC. Guessed and awaiting confirmation: ACD, IB, CAR, ANC, MPR, MBZ, TYT, KIA, HND, INT, MCB, GAT, FEL, MOG, LUC.
 - Drew will supply better parts data (PO number, vendor, ordered and received dates), a parts staff list, the 10-year replacement plan and Chelsy's DMV reports.
