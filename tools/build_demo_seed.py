@@ -111,5 +111,59 @@ for w in done:
     allreqs += build(w, 'done', bigs.get(w['n']))
 for r in allreqs:
     out['preq'][r['id']] = r
+
+# Partial receipts so the per-part view has examples. Uses its own random stream so the rest of the seed is unchanged.
+R2 = random.Random(77)
+
+def retotal(r):
+    r['total'] = round(sum(i['qty'] * i['cost'] for i in r['items']), 2)
+
+def fit(r, it, want):
+    """Largest qty up to want that keeps the request under the approval limit."""
+    q = want
+    while q > 1:
+        it['qty'] = q
+        retotal(r)
+        if r['total'] <= 950:
+            return q
+        q -= 1
+    it['qty'] = 1
+    retotal(r)
+    return 1
+
+def rc(it, q, by, at):
+    it.setdefault('rlog', []).append({'q': q, 'by': by, 'at': int(at)})
+
+plain = lambda st: sorted([r for r in out['preq'].values() if r['status'] in st and not r.get('approvedAt') and 'orderedAt' in r], key=lambda r: r['wo'])
+oo = plain(('Ordered',))
+cheap = sorted(oo, key=lambda r: r['total'])
+case_a = cheap[0] if cheap else None
+multi = [r for r in oo if len(r['items']) > 1 and r is not case_a]
+case_b = multi[0] if multi else None
+case_c = [r for r in oo if r is not case_a and r is not case_b][:1]
+for r in [x for x in (case_a, case_b) if x] + case_c:
+    o = r['orderedAt']
+    t1, t2 = o + (NOWMS - o) * 0.3, o + (NOWMS - o) * 0.6
+    it = r['items'][0]
+    if r is case_a:
+        q = fit(r, it, 5)
+        rc(it, q - 1, r['orderedBy'], t1)
+    elif r is case_b:
+        rc(it, it['qty'], r['orderedBy'], t1)
+        it2 = r['items'][1]
+        q = fit(r, it2, 4)
+        rc(it2, max(1, q // 2), r['orderedBy'], t2)
+    else:
+        q = fit(r, it, 3)
+        rc(it, 1, r['orderedBy'], t1)
+        if q > 2:
+            rc(it, 1, r['orderedBy'], t2)
+rd = plain(('Ready', 'Picked Up'))
+for r in rd[:3]:
+    it = r['items'][0]
+    q = fit(r, it, 4)
+    first = max(1, q // 2)
+    rc(it, first, r['orderedBy'], r['orderedAt'] + (r['readyAt'] - r['orderedAt']) * 0.45)
+    rc(it, q - first, r['readyBy'], r['readyAt'])
 json.dump(out, open('demo_seed.json', 'w'), separators=(',', ':'))
 print(len(out['preq']), 'requests,', len(out['wolog']), 'status changes,', len(out['wonotes']), 'notes')
