@@ -201,7 +201,7 @@
   <div class="searchwrap">
     <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
   </div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts View</button><button id="navr">Reports</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts Review</button><button id="navr">Reports</button></nav>
 </header>
 <main id="app"><div class="empty">Loading vehicles...</div></main>
 
@@ -519,8 +519,7 @@
     var id=decodeURIComponent(location.hash.slice(1));
     var wm=/^wo(\/|$)/.test(id);
     if(id==='dash'){setMode('d');renderDash();return}
-    if(id==='parts/review'){renderPartsReview();return}
-    if(id==='parts'){renderParts();return}
+    if(id==='parts'||id==='parts/review'){renderPartsReview();return}
     if(id==='reports'){renderReports();return}
     if(id==='reports/parts'){renderRpParts();return}
     if(id==='reports/replacement'){renderRpPlan('veh');return}
@@ -763,6 +762,29 @@
       ar('Closed with $0 total cost','Closed work orders with no cost recorded',zeroCost.length,woTable(zeroCost,g5))+
       ar('Vehicle not in the asset list','Work orders on assets that are not in the current vehicle list',orphan.length,woTable(orphan,g6));
 
+    /* parts and status time */
+    var fromMs=from?Date.parse(from):0,PS={ro:[],oa:[],ap:[],ra:[]},late=0;
+    reqList().forEach(function(r){
+      if(r.at>=fromMs){
+        if(r.orderedAt)PS.ro.push(r.orderedAt-r.at);
+        if(r.orderedAt&&r.readyAt)PS.oa.push(r.readyAt-r.orderedAt);
+        if(r.readyAt&&r.pickedAt)PS.ap.push(r.pickedAt-r.readyAt);
+        if(r.readyAt)PS.ra.push(r.readyAt-r.at);
+      }
+      if(r.status==='Ordered'&&r.eta&&r.eta<today)late++;
+    });
+    function avgMs(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+    var prGo=reg(function(){location.hash='parts'});
+    function ptile(label,a){return dtile(label,a.length?fmtSpan(avgMs(a)):'—',a.length?'Median '+fmtSpan(median(a))+' · '+cnt(a.length)+(a.length===1?' request':' requests'):'No requests yet',prGo)}
+    var pst=ptile('Request to order',PS.ro)+ptile('Order to available',PS.oa)+ptile('Available to pickup',PS.ap)+ptile('Request to available',PS.ra)+dtile('Past ETA',cnt(late),'Ordered parts past their ETA',prGo,late?'alert':'');
+    var seg={},wl={};
+    for(var lk in KV.cache.wolog){var le=KV.cache.wolog[lk];if(le)(wl[le.wo]=wl[le.wo]||[]).push(le)}
+    Object.keys(wl).forEach(function(n){
+      var L=wl[n].sort(function(a,b){return a.at-b.at}),i;
+      for(i=0;i<L.length-1;i++){var st=L[i].to,ms=L[i+1].at-L[i].at;if(!st||st==='Closed'||st==='Completed'||L[i+1].at<fromMs||ms<0)continue;(seg[st]=seg[st]||[]).push(ms)}
+    });
+    var tsItems=Object.keys(seg).sort(function(a,b){return avgMs(seg[b])-avgMs(seg[a])}).map(function(k){var a=seg[k];return {l:k,v:avgMs(a)/864e5,vt:fmtSpan(avgMs(a))+' ('+cnt(a.length)+')',go:prGo}});
+
     var sel='<select id="dper">'+Object.keys(PERS).map(function(k){return '<option value="'+k+'"'+(k===dper?' selected':'')+'>'+PERS[k][0]+'</option>'}).join('')+'</select>';
     app.innerHTML=
       '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
@@ -773,6 +795,8 @@
         card('How long open work orders have been open','',hbars(agItems))+
         card('Vehicles by status','',pie(fstItems,cnt(DV.length)))+
       '</div>'+
+      '<div class="dsec">Parts and Status Time</div><div class="dtiles">'+pst+'</div>'+
+      '<div class="dgrid">'+card('Average time in each status','Changes made in Fleet Command, '+perName.toLowerCase(),hbars(tsItems))+'</div>'+
       '<div class="dsec">'+esc(tc(perName))+'</div><div class="dtiles">'+pt+'</div>'+
       '<div class="dgrid">'+
         card('Maintenance cost by month and shop','Average '+cm(avgCost)+'/month',cols(months,mser,{fmt:cm,tfmt:money,go:mgo,h:190,avg:avgCost,tipCol:function(i){return wotip(opened[i],costTot[i])},tipSeg:function(i,si){return wotip(ccount[si][i],mser[si].v[i])}}),'wide')+
@@ -1161,7 +1185,7 @@
     bindShop();shopSess();shopBoard();
   }
   function shopRefresh(){if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
-    if(curMode==='p'&&document.getElementById('shboard')){partsBoard();partsSess();return}
+    if(curMode==='p'&&document.getElementById('prlist')){prRefresh();return}
     if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote');if(!(nt0&&nt0.value)&&!TREQ)shopSess()}}}
   function shopBoard(){
     var el=document.getElementById('shboard');if(!el)return;
@@ -1302,7 +1326,7 @@
       else if(k==='ppick'){PPICK=true;partsSess()}
       else if(k==='pstaff'){PPICK=false;var pk='prt-'+slug(v);PINST={name:v,buf:'',first:'',step:KV.cache.techs[pk]&&KV.cache.techs[pk].pin?'enter':'new',role:'p'};partsSess()}
       else if(k==='pclose'){PPICK=false;PPEND=null;partsSess()}
-      else if(k==='psignout'){PSESS=null;partsSess()}
+      else if(k==='psignout'){PSESS=null;partsSess();prRefresh()}
       else if(k==='in'&&SESS){clockIn(SESS.name,+v);if(!SHMSG){SESS=null}shopSess();shopBoard()}
       else if(k==='other'&&SESS){var f=document.getElementById('shother'),nn=parseInt(f&&f.value,10);if(nn){clockIn(SESS.name,nn);if(!SHMSG)SESS=null}else{SHMSG='Enter a work order number'}shopSess();shopBoard()}
       else if(k==='wo')openNew('wo/'+v);
@@ -1319,7 +1343,7 @@
   }
   setInterval(function(){
     if(PSESS&&Date.now()-PSESS.last>IDLE){PSESS=null;if(curMode==='p')partsSess()}
-    if(curMode==='p'){partsBoard();return}
+    if(curMode==='p'){prRefresh();return}
     if(curMode!=='s'&&curMode!=='m')return;
     if(SESS&&Date.now()-SESS.last>IDLE){SESS=null;SHMSG='';shopSess()}
     if(MSESS&&Date.now()-MSESS.last>IDLE){MSESS=null;MPANEL=null;mgrPanel()}
@@ -1401,36 +1425,11 @@
     return p;
   }
   /* parts view */
-  function renderParts(){
-    setMode('p');
-    if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
-    app.innerHTML='<div class="shop"><div style="margin-bottom:8px"><a class="btn" href="#parts/review">Parts Review</a></div><div id="shsess"></div><div id="shboard"></div></div>';
-    bindShop();partsSess();partsBoard();
-  }
   function partsSess(){
     var el=document.getElementById('shsess');if(!el)return;
     if(PINST&&PINST.role==='p'){el.innerHTML=padPanel();return}
     if(PPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+PSTAFF.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="pstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="pclose">Cancel</button></div>';return}
     el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(PSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(PSESS.name)+' <button class="btn" data-sh="psignout">Sign out</button></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="ppick">Sign in</button> <span class="sm">to update requests</span></div>');
-  }
-  function partsBoard(){
-    var el=document.getElementById('shboard');if(!el)return;
-    var L=reqList(),now=Date.now();
-    function tab(arr,btn){
-      return '<div class="tablewrap static"><table class="mtab"><thead><tr><th>PR</th><th>WO</th><th>Vehicle</th><th>Tech</th><th>Parts</th><th class="num">Total</th><th>Waiting</th><th></th></tr></thead><tbody>'+arr.map(function(r){
-        return '<tr><td class="asset">'+r.num+'</td><td class="asset" style="cursor:pointer" data-sh="wo:'+r.wo+'">'+r.wo+'</td><td class="nw"><b>'+esc(r.asset||'')+'</b> '+esc(vdesc(r.asset))+'</td><td class="nw">'+esc(r.tech)+'</td><td class="wrapc">'+esc(itemsText(r))+(r.note?' <span class="sm">Note: '+esc(r.note)+'</span>':'')+'</td><td class="num nw">'+money2(r.total)+'</td><td class="nw">'+ageT(now-(r.readyAt||r.orderedAt||r.at))+'</td><td class="nw">'+btn(r)+'</td></tr>'}).join('')+'</tbody></table></div>';
-    }
-    function sec(title,st,btn,empty){
-      var A=L.filter(function(r){return r.status===st}).sort(function(a,b){return a.at-b.at});
-      return '<section class="bsec"><h3>'+title+' ('+A.length+')</h3>'+(A.length?tab(A,btn):'<div class="sm">'+empty+'</div>')+'</section>';
-    }
-    var done=L.filter(function(r){return r.status==='Picked Up'||r.status==='Denied'}).sort(function(a,b){return (b.pickedAt||b.approvedAt||b.at)-(a.pickedAt||a.approvedAt||a.at)}).slice(0,8);
-    el.innerHTML=
-      sec('Needs approval','Pending Approval',function(r){return '<button class="btn pri" data-sh="pq:apr|'+r.id+'">Approve</button> <button class="btn" data-sh="pq:den|'+r.id+'">Deny</button>'},'Nothing over '+money2(APPROVE_LIMIT)+' waiting')+
-      sec('To order','Requested',function(r){return '<button class="btn pri" data-sh="pq:ord|'+r.id+'">Mark ordered</button>'},'No new requests')+
-      sec('On order','Ordered',function(r){return '<button class="btn pri" data-sh="pq:rdy|'+r.id+'">Parts arrived</button>'},'Nothing on order')+
-      sec('Ready, waiting on the tech','Ready',function(r){return '<span class="sm">'+esc(r.tech)+'</span>'},'Nothing waiting for pickup')+
-      '<section class="bsec"><h3>Recently finished</h3>'+(done.length?tab(done,function(r){return '<span class="sm">'+esc(r.status)+'</span>'}):'<div class="sm">None yet</div>')+'</section>';
   }
   function doPQ(op,id){
     var r=KV.cache.preq[id];if(!r||!PSESS)return;var by=PSESS.name,now=Date.now();
@@ -1440,13 +1439,31 @@
     else if(op==='den'){r.status='Denied';r.approvedBy=by;r.approvedAt=now}
     else if(op==='ord'){r.status='Ordered';r.orderedBy=by;r.orderedAt=now}
     else if(op==='rdy'){r.status='Ready';r.readyBy=by;r.readyAt=now}
-    kvSet('preq',id,r);wsync(r.wo,by);partsSess();partsBoard();
+    kvSet('preq',id,r);wsync(r.wo,by);partsSess();prRefresh();
   }
-  function signInP(name){PSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PPICK=false;if(PPEND){var pe=PPEND;PPEND=null;doPQ(pe.op,pe.id)}else{partsSess();partsBoard()}}
+  function signInP(name){PSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PPICK=false;if(PPEND){var pe=PPEND;PPEND=null;doPQ(pe.op,pe.id)}else{partsSess();prRefresh()}}
 
 
   /* ---------------- Parts Review ---------------- */
   var PRV={st:{'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1},q:'',tech:'',sel:null,bound:false}, PRSTAT=['Awaiting Parts','Parts On Order','Parts Available'];
+  var PRMAP={'Awaiting Parts':{'Pending Approval':1,'Requested':1},'Parts On Order':{'Ordered':1},'Parts Available':{'Ready':1}};
+  function fmtSpan(ms){if(ms==null||isNaN(ms))return '';var m=ms/6e4;if(m<60)return Math.max(1,Math.round(m))+' min';var h=m/60;if(h<48)return (h<10?h.toFixed(1):Math.round(h))+' hrs';return (h/24).toFixed(1)+' days'}
+  function reqSince(r){return r.status==='Ordered'?r.orderedAt:r.status==='Ready'?r.readyAt:r.status==='Picked Up'?r.pickedAt:r.status==='Requested'?(r.approvedAt||r.at):r.status==='Denied'?r.approvedAt:r.at}
+  function reqStages(r){
+    var o=[{l:'Requested',who:r.by,at:r.at,took:null}],prev=r.at;
+    function add(l,who,at){if(!at)return;o.push({l:l,who:who||'',at:at,took:at-prev});prev=at}
+    add(r.status==='Denied'?'Denied':'Approved',r.approvedBy,r.approvedAt);add('Ordered',r.orderedBy,r.orderedAt);add('Available',r.readyBy,r.readyAt);add('Picked Up',r.pickedBy,r.pickedAt);
+    return o;
+  }
+  function woLogs(n){var o=[],l=KV.cache.wolog;for(var k in l)if(l[k]&&String(l[k].wo)===String(n))o.push(l[k]);return o.sort(function(a,b){return a.at-b.at})}
+  function prSince(w){
+    var lg=woLogs(w.n).filter(function(x){return x.to===w.s}),m=PRMAP[w.s]||{};
+    if(lg.length)return {at:lg[lg.length-1].at,tracked:true};
+    var rs=woReqs(w.n).filter(function(r){return m[r.status]&&reqSince(r)}).map(reqSince).sort(function(a,b){return a-b});
+    if(rs.length)return {at:rs[0],tracked:true};
+    return {at:Date.parse(w.d),tracked:false};
+  }
+  function prEta(w){var e=woReqs(w.n).filter(function(r){return r.status==='Ordered'&&r.eta}).map(function(r){return r.eta}).sort();return e[0]||''}
   function prQueue(){
     var q=PRV.q.toLowerCase();
     return WO.filter(function(w){
@@ -1454,47 +1471,71 @@
       if(PRV.tech&&effTech(w).indexOf(PRV.tech)<0)return false;
       if(q&&[w.n,w.a,vdesc(w.a),w.x,w.l,effTech(w).join(' ')].join(' ').toLowerCase().indexOf(q)<0)return false;
       return true;
-    }).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    }).map(function(w){return {w:w,s:prSince(w)}}).sort(function(a,b){return a.s.at-b.s.at}).map(function(x){return x.w});
   }
   function prDays(w){return Math.max(0,(Date.now()-Date.parse(w.d))/864e5)}
+  function onPR(){return /^#parts(\/review)?$/.test(location.hash)}
+  function prRefresh(){if(onPR()&&document.getElementById('prlist')){prList();prDet()}}
+  function setETA(id,val){
+    var r=KV.cache.preq[id];if(!r||!PSESS||!/^\d{4}-\d\d-\d\d$/.test(val||''))return;
+    var by=PSESS.name,now=Date.now();r.etaLog=(r.etaLog||[]).concat([{eta:val,by:by,at:now}]);r.eta=val;r.etaBy=by;r.etaAt=now;
+    kvSet('preq',id,r);prRefresh();
+  }
   function renderPartsReview(){
     setMode('p');
     if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
+    bindShop();
     if(!PRV.bound){PRV.bound=true;
       app.addEventListener('input',function(e){var t=e.target;if(!t||!/^pr(q|t)$/.test(t.id||''))return;if(t.id==='prq')PRV.q=t.value;else PRV.tech=t.value;prList();prDet()});
     }
     var techs=uniq(WO.filter(function(w){return PRSTAT.indexOf(w.s)>=0}).reduce(function(a,w){return a.concat(effTech(w))},[]));
     gos=[];
     var cbs=PRSTAT.map(function(s){return '<label><input type="checkbox" data-go="'+reg(function(){PRV.st[s]=PRV.st[s]?0:1;renderPartsReview()})+'"'+(PRV.st[s]?' checked':'')+'> '+esc(s)+'</label>'}).join('');
-    app.innerHTML='<div class="crumbs"><a class="btn" href="#parts">&larr; Parts View</a></div><div class="titlebar"><h1>Parts Review</h1></div>'+
+    app.innerHTML='<div class="titlebar"><h1>Parts Review</h1></div><div id="shsess"></div>'+
       '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><input type="text" id="prq" placeholder="Search WO, vehicle, work, technician" value="'+esc(PRV.q)+'"></div>'+
       '<div class="prgrid"><div id="prlist"></div><div id="prdet" class="prdet"></div></div>';
-    prList();prDet();
+    partsSess();prList();prDet();
   }
   function prList(){
     var el=document.getElementById('prlist');if(!el)return;
-    var L=prQueue();gos=gos.slice(0,PRSTAT.length);
+    var L=prQueue(),today=dayStr(new Date());gos=gos.slice(0,PRSTAT.length);
     if(PRV.sel&&!L.some(function(w){return w.n===PRV.sel}))PRV.sel=null;
     if(!PRV.sel&&L.length)PRV.sel=L[0].n;
-    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' work orders</div>'+(L.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO #</th><th>Vehicle</th><th>Opened</th><th class="num">Days Open</th><th>Status</th><th>Work</th><th>Technician</th></tr></thead><tbody>'+L.map(function(w){
-      var sel=w.n,open=reg(function(){openNew('wo/'+w.n)});
-      return '<tr class="prrow'+(w.n===PRV.sel?' sel':'')+'" data-go="'+reg(function(){PRV.sel=sel;prList();prDet()})+'"><td class="asset nw"><span data-go="'+open+'" style="text-decoration:underline">'+w.n+'</span></td><td class="nw"><b>'+esc(w.a)+'</b> '+esc(vdesc(w.a))+'</td><td class="nw">'+esc(fmtD(w.d))+'</td><td class="num">'+prDays(w).toFixed(1)+'</td><td class="nw">'+badge(w.s)+'</td><td class="wrapc">'+esc(w.x||'')+'</td><td class="nw">'+esc(effTech(w).join(', '))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work orders match</div>');
+    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' work orders, longest in status first</div>'+(L.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO #</th><th>Vehicle</th><th>Status</th><th>In Status</th><th>ETA</th><th class="num">Days Open</th><th>Work</th><th>Technician</th></tr></thead><tbody>'+L.map(function(w){
+      var sel=w.n,open=reg(function(){openNew('wo/'+w.n)}),sn=prSince(w),eta=prEta(w);
+      return '<tr class="prrow'+(w.n===PRV.sel?' sel':'')+'" data-go="'+reg(function(){PRV.sel=sel;prList();prDet()})+'"><td class="asset nw"><span data-go="'+open+'" style="text-decoration:underline">'+w.n+'</span></td><td class="nw"><b>'+esc(w.a)+'</b> '+esc(vdesc(w.a))+'</td><td class="nw">'+badge(w.s)+'</td><td class="nw">'+(sn.tracked?'<b>'+fmtSpan(Date.now()-sn.at)+'</b>':'<span class="sm" data-tip="Status change time was not tracked. Counting from when the work order opened.">'+fmtSpan(Date.now()-sn.at)+'</span>')+'</td><td class="nw">'+(eta?esc(fmtD(eta))+(eta<today?' <span class="badge b-bad">Past</span>':''):'')+'</td><td class="num">'+prDays(w).toFixed(1)+'</td><td class="wrapc">'+esc(w.x||'')+'</td><td class="nw">'+esc(effTech(w).join(', '))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work orders match</div>');
+  }
+  function prReqBlock(r){
+    var st=reqStages(r),now=Date.now(),today=dayStr(new Date()),acts='',cur=reqSince(r);
+    var done=r.status==='Picked Up'||r.status==='Denied';
+    if(PSESS&&!done){
+      if(r.status==='Pending Approval')acts='<button class="btn pri" data-go="'+reg(function(){doPQ('apr',r.id)})+'">Approve</button> <button class="btn" data-go="'+reg(function(){doPQ('den',r.id)})+'">Deny</button>';
+      else if(r.status==='Requested')acts='<button class="btn pri" data-go="'+reg(function(){doPQ('ord',r.id)})+'">Mark ordered</button>';
+      else if(r.status==='Ordered')acts='<button class="btn pri" data-go="'+reg(function(){doPQ('rdy',r.id)})+'">Parts arrived</button>';
+      if(r.status==='Requested'||r.status==='Ordered'||r.status==='Pending Approval')acts+=' <input type="date" id="preta'+esc(r.id)+'" value="'+esc(r.eta||'')+'"> <button class="btn" data-go="'+reg(function(){var e=document.getElementById('preta'+r.id);setETA(r.id,e&&e.value)})+'">Set ETA</button>';
+    }
+    var tl=st.map(function(x){return '<tr><td>'+esc(x.l)+'</td><td>'+esc(x.who)+'</td><td class="nw">'+esc(fmtDT(isoLocal(x.at)))+'</td><td class="num nw">'+(x.took==null?'':esc(fmtSpan(x.took)))+'</td></tr>'}).join('');
+    var etaTxt=r.eta?'ETA '+fmtD(r.eta)+(r.status==='Ordered'&&r.eta<today?' (past)':'')+(r.etaBy?', set by '+r.etaBy+' '+fmtDT(isoLocal(r.etaAt)):'')+((r.etaLog||[]).length>1?', changed '+((r.etaLog||[]).length-1)+' time'+((r.etaLog||[]).length>2?'s':''):''):'No ETA set';
+    return '<div class="wnote"><div><b>PR '+esc(r.num)+'</b> '+esc(itemsText(r))+'</div><div class="sm">Requested by '+esc(r.by||'')+(r.tech&&r.tech!==r.by?' for '+esc(r.tech):'')+'. '+esc(r.status)+(done?'':' for <b>'+esc(fmtSpan(now-cur))+'</b>')+'. '+esc(etaTxt)+'</div>'+
+      '<div class="tablewrap static" style="margin-top:6px"><table class="wdtbl"><thead><tr><th>Step</th><th>By</th><th>When</th><th class="num">Time From Previous Step</th></tr></thead><tbody>'+tl+'</tbody></table></div>'+(acts?'<div style="margin-top:6px">'+acts+'</div>':'')+'</div>';
   }
   function prDet(){
     var el=document.getElementById('prdet');if(!el)return;
     var w=PRV.sel?WOIDX[PRV.sel]:null;
     if(!w){el.innerHTML='';return}
-    if(WOP===null)loadWOP(function(){if(location.hash==='#parts/review')prDet()});
+    if(WOP===null)loadWOP(function(){if(onPR())prDet()});
     var reqs=woReqs(w.n),used=(WOP&&WOP[String(w.n)])||[],rt=0,ut=0,rows='';
-    reqs.forEach(function(r){rt+=reqTotal(r);(r.items||[]).forEach(function(it){rows+='<tr class="wdpart"><td>'+esc((it.pn?it.pn+' ':'')+it.name)+' <span class="sm">PR '+esc(r.num)+'</span></td><td>'+esc(r.status)+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2((it.qty||0)*(it.cost||0))+'</td></tr>'});rows+='<tr class="wdlife"><td colspan="4">PR '+esc(r.num)+', '+reqLife(r).map(esc).join(' &middot; ')+'</td></tr>'});
+    reqs.forEach(function(r){rt+=reqTotal(r);(r.items||[]).forEach(function(it){rows+='<tr class="wdpart"><td>'+esc((it.pn?it.pn+' ':'')+it.name)+' <span class="sm">PR '+esc(r.num)+'</span></td><td>'+esc(r.status)+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2((it.qty||0)*(it.cost||0))+'</td></tr>'})});
     used.forEach(function(u){ut+=u[4];rows+='<tr class="wdpart"><td>'+esc((u[0]?u[0]+' ':'')+u[1])+(u[5]?' <span class="sm">'+esc(u[5])+'</span>':'')+'</td><td>Used</td><td class="num">'+esc(u[3])+'</td><td class="num">'+money2(u[4])+'</td></tr>'});
     var nb=noteList(w.n).map(function(n){return [n.name,fmtDT(isoLocal(n.at)),n.text]});
     if(w.cx)nb.push(['Complaint','',w.cx]);if(w.m)nb.push(['Comment','',w.m]);
     var notes=nb.map(function(n){return '<div class="wnote"><div class="sm"><b>'+esc(n[0])+'</b>'+(n[1]?' '+esc(n[1]):'')+'</div><div class="blk">'+esc(n[2])+'</div></div>'}).join('');
-    var v=BY[w.a];
+    var sn=prSince(w),hist=woLogs(w.n).map(function(x,i,a){return '<tr><td>'+esc(x.to)+'</td><td>'+esc(x.by||'')+'</td><td class="nw">'+esc(fmtDT(isoLocal(x.at)))+'</td><td class="num nw">'+esc(fmtSpan((a[i+1]?a[i+1].at:Date.now())-x.at))+(a[i+1]?'':' so far')+'</td></tr>'}).join('');
     el.innerHTML='<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vdesc(w.a)?' · '+esc(vdesc(w.a)):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+'<span style="margin-left:auto"><a class="btn" href="#wo/'+w.n+'" target="_blank">Open Work Order</a></span></div>'+
-      '<fieldset><legend>Work</legend><div class="grid">'+fld('Work',w.x,'s4')+fld('Repair location',w.l,'s2')+fld('Technician',effTech(w).join(', '),'s2')+fld('Opened',fmtDT(w.d),'s2')+fld('Days open',prDays(w).toFixed(1),'s2')+'</div></fieldset>'+
+      '<fieldset><legend>Work</legend><div class="grid">'+fld('Work',w.x,'s4')+fld('Repair location',w.l,'s2')+fld('Technician',effTech(w).join(', '),'s2')+fld('Opened',fmtDT(w.d),'s2')+fld('Days open',prDays(w).toFixed(1),'s2')+fld(sn.tracked?'In this status':'In this status (since opened)',fmtSpan(Date.now()-sn.at),'s2')+'</div></fieldset>'+
+      '<fieldset><legend>Part Requests</legend>'+(reqs.length?reqs.map(prReqBlock).join(''):'<div class="sm">No parts requested in Fleet Command for this work order</div>')+'</fieldset>'+
       '<fieldset><legend>Parts</legend><div class="tablewrap static rpwrap"><table class="wdtbl"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+(rows||'<tr class="wdlife"><td colspan="4">No parts on file for this work order</td></tr>')+'</tbody></table></div><div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(rt)+'</span>':'')+(used.length?'<span class="sm">Parts used '+money2(ut)+'</span>':'')+'<span>Work Order Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>'+
+      (hist?'<fieldset><legend>Status History</legend><div class="tablewrap static"><table class="wdtbl"><thead><tr><th>Status</th><th>By</th><th>When</th><th class="num">Time In Status</th></tr></thead><tbody>'+hist+'</tbody></table></div></fieldset>':'')+
       '<fieldset><legend>Tech Notes</legend><div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div></fieldset>';
   }
 
