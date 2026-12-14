@@ -217,6 +217,16 @@ KV.cache.wolog={};pw.s='Parts On Order';var sn=prSince(pw);chk('since uses reque
 KV.cache.preq={};var sn2=prSince(pw);chk('since falls back to opened',!sn2.tracked&&sn2.at===Date.parse(pw.d));
 chk('span format',fmtSpan(30*6e4)==='30 min'&&fmtSpan(5*36e5)==='5.0 hrs'&&fmtSpan(72*36e5)==='3.0 days');
 PSESS=null;KV.cache.preq=pq1;KV.cache.wolog=wl1;
+var SEED=JSON.parse(require('fs').readFileSync(require('path').join(ROOT,'demo_seed.json'),'utf8'));var pq2=KV.cache.preq,wl2=KV.cache.wolog,wn2=KV.cache.wonotes;KV.cache.preq={};KV.cache.wolog={};KV.cache.wonotes={};
+els.prappr={innerHTML:''};els.prlist={innerHTML:''};els.prdet={innerHTML:''};PRV.sel=null;PRV.q='';PRV.tech='';PRV.st={'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1};
+applyDemo(SEED);chk('demo seed loads '+Object.keys(KV.cache.preq).length,Object.keys(KV.cache.preq).length===Object.keys(SEED.preq).length&&demoCount()===Object.keys(SEED.preq).length&&Object.keys(KV.cache.wolog).length===Object.keys(SEED.wolog).length);
+location.hash='#parts';render();var dq=prQueue();chk('demo queue shows every parts work order '+dq.length,dq.length===WO.filter(function(x){return PRSTAT.indexOf(x.s)>=0}).length&&dq.every(function(x){return prSince(x).tracked}));
+chk('approval box lists requests over the limit',els.prappr.innerHTML.indexOf('Needs Approval (1)')>=0&&els.prappr.innerHTML.indexOf('pq:apr|')>=0&&els.prappr.innerHTML.indexOf('prsel:')>0);
+var oo=dq.filter(function(x){return x.s==='Parts On Order'})[0];PRV.sel=oo.n;prDet();var dd=els.prdet.innerHTML;chk('demo detail shows timeline, history and actions',dd.indexOf('Time From Previous Step')>0&&dd.indexOf('Status History')>0&&dd.indexOf('pq:rdy|')>0&&dd.indexOf('peta:')>0&&dd.indexOf('Tech Notes')>0);
+var ids=Object.keys(KV.cache.preq),rq=KV.cache.preq[ids.filter(function(k){return KV.cache.preq[k].status==='Pending Approval'})[0]];PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',rq.id);chk('approve from the box clears it',KV.cache.preq[rq.id].status==='Requested'&&els.prappr.innerHTML==='');
+renderDash();var dsh=htmlOut;chk('dash shows demo timing',dsh.indexOf('Request to order')>0&&dsh.indexOf('No requests yet')<0&&dsh.indexOf('Median')>0);chk('dash status card has demo data',dsh.indexOf('Average Time in Each Status')>0&&dsh.indexOf('Parts On Order')>0&&dsh.indexOf('NaN')<0);
+clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0);
+PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
 })();
 `;
