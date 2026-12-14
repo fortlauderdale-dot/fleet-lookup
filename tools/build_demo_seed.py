@@ -233,6 +233,20 @@ one(6101277)['job'] = 'TPMS'
 r7 = one(6101277)
 mk(6101277, 'PM', [citem('QS0W20BULK', 6), citem('BALB160', 1)], r7['at'] - HR, 'Picked Up', ordered=r7['at'] - HR + 30 * 60000, ready=r7['at'] + 2 * HR, picked=r7['at'] + 5 * HR)
 
+# Per part ordering and ETA. The pump on 6100889 has its own vendor, PO and later ETA. The filter keeps the request ETA.
+w9r = [x for x in out['preq'].values() if x['wo'] == 6100889 and x['job'] == 'No high idle'][0]
+p0 = w9r['items'][0]
+p0['vendor'] = 'GM Parts Direct'; p0['po'] = 'G-5531'; p0['eta'] = '2026-12-23'
+p0['etaLog'] = [{'eta': '2026-12-19', 'by': 'Glen', 'at': int(NOWMS - 6 * D)}, {'eta': '2026-12-23', 'by': 'Glen', 'at': int(NOWMS - 1.5 * D)}]
+# A second request on the backup cam job where only one of two parts has been ordered so far.
+rq = mk(6100889, 'Backup cam inop', [citem('PHLH11C1', 1), citem('AVB3157', 2)], NOWMS - 3 * D, 'Requested')
+rq['approvedBy'] = 'Anthony Casale'; rq['approvedAt'] = int(NOWMS - 3 * D + HR)
+rq['items'][0].update({'ordAt': int(NOWMS - 2 * D), 'ordBy': 'Glen', 'vendor': 'NAPA', 'po': 'N-77120', 'eta': '2026-12-22', 'etaLog': [{'eta': '2026-12-22', 'by': 'Glen', 'at': int(NOWMS - 2 * D)}]})
+# Every ordered request gets a Mancon PO unless it already has its own.
+for r in out['preq'].values():
+    if r.get('orderedAt') and 'po' not in r:
+        r['vendor'] = 'Mancon'; r['po'] = 'M-%d' % (42000 + r['num'])
+
 # Billing examples on Parts Used lines. Keys are work order number, then u and the line number.
 def bill(wo, k, sip=None, nc=False, days=3):
     out['pbill']['%d~%s' % (wo, k)] = dict({'wo': wo, 'k': k, 'by': 'Glen', 'at': NOWMS - days * D, 'demo': 1}, **({'nc': True, 'sip': ''} if nc else {'sip': sip}))
