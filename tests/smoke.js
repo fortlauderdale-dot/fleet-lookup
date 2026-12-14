@@ -189,6 +189,17 @@ chk('parts sit under their job',ol>pe&&ol<pm&&af>pm&&wdh.indexOf('$20.00')>0&&wd
 WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut,uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Used<')>0);
 WOP={};render();chk('no parts used when none on file',htmlOut.indexOf('Parts used $')<0);
 wj.j=wjOld;if(wjOld===undefined)delete wj.j;KV.cache.preq=rq0;
+var pw=WO.filter(function(x){return x.s==='Parts On Order'})[0],pq0=KV.cache.preq;KV.cache.preq={};
+els.prlist={innerHTML:''};els.prdet={innerHTML:''};PRV.sel=null;PRV.q='';PRV.tech='';PRV.st={'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1};
+location.hash='#parts/review';render();var pl=els.prlist.innerHTML,qn=prQueue().length;
+chk('parts review queue '+qn,qn>=30&&(pl.match(/class="prrow/g)||[]).length===qn&&pl.indexOf('Parts On Order')>0&&pl.indexOf('Closed')<0);
+chk('parts review picks oldest first',prQueue()[0].d<=prQueue()[qn-1].d&&PRV.sel===prQueue()[0].n);
+PRV.st['Parts On Order']=0;PRV.st['Awaiting Parts']=0;var onlyAvail=prQueue();chk('parts review status filter',onlyAvail.length>0&&onlyAvail.every(function(x){return x.s==='Parts Available'}));PRV.st['Parts On Order']=1;PRV.st['Awaiting Parts']=1;
+PRV.sel=pw.n;KV.cache.preq={q:{id:'q',num:9100,wo:pw.n,status:'Ordered',at:Date.now(),by:'Andre Young',tech:'Andre Young',items:[{qty:3,pn:'BR1',name:'Brake pad set',cost:40}]}};WOP={};WOP[String(pw.n)]=[['X1','OIL FILTER',5,2,10,'Filter']];
+prDet();var pd=els.prdet.innerHTML;chk('parts review detail',pd.indexOf('WO '+pw.n)>=0&&pd.indexOf('Brake pad set')>0&&pd.indexOf('Ordered')>0&&pd.indexOf('OIL FILTER')>0&&pd.indexOf('Parts requested $120.00')>0&&pd.indexOf('Parts used $10.00')>0&&pd.indexOf('Tech Notes')>0&&pd.indexOf('#wo/'+pw.n)>0);
+PRV.q='zzzznomatch';prList();chk('parts review search empty',els.prlist.innerHTML.indexOf('No work orders match')>=0);PRV.q='';
+location.hash='#parts';render();chk('parts view links to review',htmlOut.indexOf('#parts/review')>0);
+KV.cache.preq=pq0;
 process.exit(0);
 })();
 `;
