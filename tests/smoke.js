@@ -120,7 +120,7 @@ chk('request saved as Requested',ids.length===1&&R1.status==='Requested'&&R1.num
 // big request needs approval
 SESS={name:'Andre Young',last:Date.now()};clockIn('Andre Young',wP.n);openReq();var big=CAT.filter(function(c){return c.cost>1000})[0];TREQ.lines.push({pn:big.pn,name:big.name,qty:1,cost:big.cost});submitReq();
 var R2=reqList().filter(function(r){return r.num===2})[0];chk('over limit pending approval',R2&&R2.status==='Pending Approval'&&R2.total>1000);
-location.hash='#parts';render();chk('parts view mode',curMode==='p');var ph=document.getElementById('shboard').innerHTML;chk('parts view sections',ph.indexOf('Needs approval (1)')>=0&&ph.indexOf('To order (1)')>=0&&ph.indexOf('pq:apr|')>=0);
+location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.indexOf('id="prlist"')>0);PRV.sel=wP.n;PSESS={name:'Glen',last:Date.now()};prList();prDet();var ph=els.prdet.innerHTML;chk('review detail has request actions',ph.indexOf('Approve')>0&&ph.indexOf('Mark ordered')>0&&ph.indexOf('Requested by Andre Young')>0&&ph.indexOf('Set ETA')>0);PSESS=null;
 doPQ('ord',R1.id);chk('no session no change',KV.cache.preq[R1.id].status==='Requested');
 PSESS={name:'Glen',last:Date.now()};doPQ('apr',R2.id);chk('glen cannot approve',KV.cache.preq[R2.id].status==='Pending Approval'&&SHMSG.indexOf('Only')>=0);
 PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',R2.id);chk('anthony approves',KV.cache.preq[R2.id].status==='Requested'&&KV.cache.preq[R2.id].approvedBy==='Anthony Casale');
@@ -132,7 +132,7 @@ SESS={name:'Andre Young',last:Date.now()};shopSess();chk('session lists my parts
 pickUp(R1.id,'Andre Young');chk('first pickup recorded, tech working',KV.cache.preq[R1.id].status==='Picked Up'&&WOIDX[wP.n].s==='In Shop'&&readyFor('Andre Young').length===1);
 pickUp(R2.id,'Andre Young');chk('last pickup -> in shop and clocked in',WOIDX[wP.n].s==='In Shop'&&KV.cache.clocks[slug('Andre Young')]&&KV.cache.clocks[slug('Andre Young')].wo===wP.n);
 location.hash='#wo/'+wP.n;render();chk('wo detail shows parts requests',htmlOut.indexOf('Work Details')>=0&&htmlOut.indexOf('wdpart')>=0&&htmlOut.indexOf('Picked up by Andre Young')>=0);
-location.hash='#parts';render();chk('finished section',document.getElementById('shboard').innerHTML.indexOf('Recently finished')>=0);
+location.hash='#parts';render();chk('picked up work order leaves review queue',!prQueue().some(function(x){return x.n===wP.n}));
 chk('local persisted',!!store0['fleetkv:clocks']);
 
 location.hash='reports';render();var hub=app.innerHTML;chk('reports hub lists reports',hub.indexOf('Available Reports')>=0&&hub.indexOf('#reports/parts')>=0&&hub.indexOf('Download CSV')<0&&curMode==='r');location.hash='reports/parts';render();var rh1=app.innerHTML;chk('report column order',rh1.indexOf('data-rpc="t"')>0&&rh1.indexOf('data-rpc="t"')<rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('data-rpc="sp"')>0&&rh1.indexOf('data-rpc="v"')>0&&rh1.indexOf('data-rpc="sub"')>rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('Back to Reports')>0);
@@ -193,13 +193,30 @@ var pw=WO.filter(function(x){return x.s==='Parts On Order'})[0],pq0=KV.cache.pre
 els.prlist={innerHTML:''};els.prdet={innerHTML:''};PRV.sel=null;PRV.q='';PRV.tech='';PRV.st={'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1};
 location.hash='#parts/review';render();var pl=els.prlist.innerHTML,qn=prQueue().length;
 chk('parts review queue '+qn,qn>=30&&(pl.match(/class="prrow/g)||[]).length===qn&&pl.indexOf('Parts On Order')>0&&pl.indexOf('Closed')<0);
-chk('parts review picks oldest first',prQueue()[0].d<=prQueue()[qn-1].d&&PRV.sel===prQueue()[0].n);
+chk('parts review picks longest in status first',prSince(prQueue()[0]).at<=prSince(prQueue()[qn-1]).at&&PRV.sel===prQueue()[0].n);
 PRV.st['Parts On Order']=0;PRV.st['Awaiting Parts']=0;var onlyAvail=prQueue();chk('parts review status filter',onlyAvail.length>0&&onlyAvail.every(function(x){return x.s==='Parts Available'}));PRV.st['Parts On Order']=1;PRV.st['Awaiting Parts']=1;
 PRV.sel=pw.n;KV.cache.preq={q:{id:'q',num:9100,wo:pw.n,status:'Ordered',at:Date.now(),by:'Andre Young',tech:'Andre Young',items:[{qty:3,pn:'BR1',name:'Brake pad set',cost:40}]}};WOP={};WOP[String(pw.n)]=[['X1','OIL FILTER',5,2,10,'Filter']];
 prDet();var pd=els.prdet.innerHTML;chk('parts review detail',pd.indexOf('WO '+pw.n)>=0&&pd.indexOf('Brake pad set')>0&&pd.indexOf('Ordered')>0&&pd.indexOf('OIL FILTER')>0&&pd.indexOf('Parts requested $120.00')>0&&pd.indexOf('Parts used $10.00')>0&&pd.indexOf('Tech Notes')>0&&pd.indexOf('#wo/'+pw.n)>0);
 PRV.q='zzzznomatch';prList();chk('parts review search empty',els.prlist.innerHTML.indexOf('No work orders match')>=0);PRV.q='';
-location.hash='#parts';render();chk('parts view links to review',htmlOut.indexOf('#parts/review')>0);
+location.hash='#parts';render();chk('parts route shows parts review',htmlOut.indexOf('Parts Review')>=0&&htmlOut.indexOf('id="prlist"')>0);
 KV.cache.preq=pq0;
+var ds=Date.now(),D1=864e5,pq1=KV.cache.preq,wl1=KV.cache.wolog,pn1=pw.n;
+KV.cache.preq={a:{id:'a',num:1,wo:pn1,status:'Ready',at:ds-3*D1,by:'Andre Young',tech:'Andre Young',orderedAt:ds-1*D1,orderedBy:'Glen',readyAt:ds,readyBy:'Glen',items:[{qty:1,name:'Pad',cost:10}]},b:{id:'b',num:2,wo:pn1,status:'Ordered',at:ds-2*D1,by:'Andre Young',tech:'Andre Young',orderedAt:ds-1*D1,orderedBy:'Glen',eta:'2020-01-01',etaLog:[{eta:'2020-01-01',by:'Glen',at:ds}],etaBy:'Glen',etaAt:ds,items:[{qty:1,name:'Rotor',cost:20}]}};
+KV.cache.wolog={x:{wo:pn1,from:'Awaiting Shop',to:'Awaiting Parts',by:'Glen',at:ds-5*D1},y:{wo:pn1,from:'Awaiting Parts',to:'Parts On Order',by:'Glen',at:ds-3*D1},z:{wo:pn1,from:'Parts On Order',to:'In Shop',by:'Glen',at:ds}};
+renderDash();var dh=htmlOut;
+chk('dash parts timing tiles',dh.indexOf('>36 hrs<')>0&&dh.indexOf('Request to order')>0&&dh.indexOf('>24 hrs<')>0&&dh.indexOf('Order to available')>0&&dh.indexOf('>3.0 days<')>0&&dh.indexOf('1 request<')>0);
+chk('dash past ETA tile',/class="dn">1<\\/div><div class="dl">Past ETA/.test(dh));
+chk('dash average time in each status',dh.indexOf('Average Time in Each Status')>0&&dh.indexOf('Awaiting Parts')>0&&dh.indexOf('(1)')>0&&dh.indexOf('NaN')<0&&dh.indexOf('undefined')<0);
+PRV.sel=pn1;PRV.st={'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1};PSESS={name:'Glen',last:Date.now()};prDet();var tl=els.prdet.innerHTML;
+chk('review timeline shows steps and times',tl.indexOf('Time From Previous Step')>0&&tl.indexOf('Ordered')>0&&tl.indexOf('Available')>0&&tl.indexOf('Requested by Andre Young')>0&&tl.indexOf('2.0 days')>0);
+chk('review shows ETA and past flag',tl.indexOf('ETA 01/01/2020 (past)')>0&&tl.indexOf('set by Glen')>0);
+chk('review status history',tl.indexOf('Status History')>0&&tl.indexOf('Parts On Order')>0);
+setETA('b','2030-05-04');chk('set eta logs change',KV.cache.preq.b.eta==='2030-05-04'&&KV.cache.preq.b.etaLog.length===2&&KV.cache.preq.b.etaBy==='Glen');
+setETA('b','bad');chk('bad eta ignored',KV.cache.preq.b.eta==='2030-05-04');
+KV.cache.wolog={};pw.s='Parts On Order';var sn=prSince(pw);chk('since uses request order time',sn.tracked&&Math.abs(sn.at-(ds-1*D1))<5);
+KV.cache.preq={};var sn2=prSince(pw);chk('since falls back to opened',!sn2.tracked&&sn2.at===Date.parse(pw.d));
+chk('span format',fmtSpan(30*6e4)==='30 min'&&fmtSpan(5*36e5)==='5.0 hrs'&&fmtSpan(72*36e5)==='3.0 days');
+PSESS=null;KV.cache.preq=pq1;KV.cache.wolog=wl1;
 process.exit(0);
 })();
 `;
