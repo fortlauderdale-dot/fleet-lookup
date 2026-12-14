@@ -183,6 +183,15 @@
   .pt{font-size:16px;margin-bottom:8px;text-align:center}.pdots{display:flex;justify-content:center;gap:12px;margin:8px 0 12px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}.pdots i.f{background:var(--accent)}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk{min-height:56px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.pk:active{background:var(--accent-soft)}
   .prgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}.prgrid .mtab .tr{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prgrid .mtab .tw{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1000px){.prgrid{grid-template-columns:minmax(0,1fr)}}.prrow{cursor:pointer}.prrow.sel td{background:var(--accent-soft)}.prfil{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.prfil label{display:inline-flex;gap:6px;align-items:center;font-size:14px}.prfil select,.prfil input[type=text]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}a.btn{text-decoration:none;display:inline-block}.prdet{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}.prappr{border:1px solid var(--crit);border-left-width:5px;border-radius:10px;background:var(--panel);padding:10px 12px;margin-bottom:12px}.prappr h3{margin:0 0 6px;font-size:15px;color:var(--crit)}.prappr table{width:auto}.prappr td,.prappr th{padding:4px 10px;font-size:13px;vertical-align:middle;text-align:left}.prlink{text-decoration:underline;cursor:pointer}
+  .prq{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--panel)}.prq:last-child{margin-bottom:0}
+  .prqh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.prqh ul{list-style:none;margin:0;padding:0;font-size:14px}.prqh li{padding:1px 0}.prqh .pn{color:var(--muted);font-size:12px;margin-left:4px}
+  .prqn{font-weight:650;font-size:15px;margin-right:6px}
+  .prst{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.5}.prst b{color:var(--ink);font-weight:650}.prst .eta{margin-top:2px}
+  .prctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.prctl .btn,.prctl input[type=date]{height:36px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.prctl .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.prctl label{font-size:12px;color:var(--muted)}
+  .prlnk{font:inherit;font-size:13px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;font-weight:600}.prlnk:hover{text-decoration:underline}
+  .prmore{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.prmore .sm{color:var(--muted)}
+  .prtl{list-style:none;margin:10px 0 0 6px;padding:0 0 0 16px;border-left:2px solid var(--line)}.prtl li{position:relative;padding:0 0 12px 0}.prtl li:last-child{padding-bottom:0}.prtl li:before{content:'';position:absolute;left:-23px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--panel)}.prtl .chip{margin-left:8px}
+  .preh{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--field);font-size:13px}.preh div{padding:2px 0}.preh .sm{color:var(--muted)}
   .mtab{width:auto!important;min-width:0!important}.mtab td,.mtab th{padding:5px 8px;font-size:13px;vertical-align:middle}.mtab .nw{white-space:nowrap}.mtab .wrapc{white-space:normal;min-width:0;max-width:440px}.shpanel .tablewrap{max-height:420px;overflow:auto}
   .shnote{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:8px;box-sizing:border-box}
   .shpi{color:#0a7a4f;font-weight:650;font-size:13px;margin-top:4px}.bsec{margin-bottom:16px}.bsec h3{margin:8px 0 6px;font-size:15px}
@@ -1324,6 +1333,8 @@
       else if(k==='rqsend'&&TREQ)submitReq();
       else if(k==='prsel'){PRV.sel=+v;prList();prDet();var pdv=document.getElementById('prdet');if(pdv&&pdv.scrollIntoView)pdv.scrollIntoView()}
       else if(k==='peta'){if(PSESS){PSESS.last=Date.now();var pe2=document.getElementById('preta'+v);setETA(v,pe2&&pe2.value)}else{PPICK=true;partsSess()}}
+      else if(k==='prtog'){PRV.open[v]=!PRV.open[v];prDet()}
+      else if(k==='demoreset'){loadDemo(true)}
       else if(k==='demoload'){loadDemo()}
       else if(k==='democlear'){clearDemo()}
       else if(k==='pq'){var bar=v.indexOf('|'),pop=v.slice(0,bar),pid=v.slice(bar+1);if(PSESS){PSESS.last=Date.now();doPQ(pop,pid)}else{PPEND={op:pop,id:pid};PPICK=true;partsSess()}}
@@ -1449,7 +1460,7 @@
 
 
   /* ---------------- Parts Review ---------------- */
-  var PRV={st:{'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1},q:'',tech:'',sel:null,bound:false}, PRSTAT=['Awaiting Parts','Parts On Order','Parts Available'];
+  var PRV={st:{'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1},q:'',tech:'',sel:null,bound:false,open:{},seedT:0}, PRSTAT=['Awaiting Parts','Parts On Order','Parts Available'];
   var PRMAP={'Awaiting Parts':{'Pending Approval':1,'Requested':1},'Parts On Order':{'Ordered':1},'Parts Available':{'Ready':1}};
   function fmtSpan(ms){if(ms==null||isNaN(ms))return '';var m=ms/6e4;if(m<60)return Math.max(1,Math.round(m))+' min';var h=m/60;if(h<48)return (h<10?h.toFixed(1):Math.round(h))+' hrs';return (h/24).toFixed(1)+' days'}
   function reqSince(r){return r.status==='Ordered'?r.orderedAt:r.status==='Ready'?r.readyAt:r.status==='Picked Up'?r.pickedAt:r.status==='Requested'?(r.approvedAt||r.at):r.status==='Denied'?r.approvedAt:r.at}
@@ -1477,11 +1488,12 @@
       return true;
     }).map(function(w){return {w:w,s:prSince(w)}}).sort(function(a,b){return a.s.at-b.s.at}).map(function(x){return x.w});
   }
+  function dayDiff(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
   function prDays(w){return Math.max(0,(Date.now()-Date.parse(w.d))/864e5)}
   var PRBUSY=false;
   function demoCount(){var n=0,p=KV.cache.preq;for(var k in p)if(p[k]&&p[k].demo)n++;return n}
-  function applyDemo(d){PRBUSY=true;['preq','wolog','wonotes'].forEach(function(c){var o=d[c]||{};for(var k in o)kvSet(c,k,o[k])});PRBUSY=false;if(onPR())renderPartsReview()}
-  function loadDemo(){fetch('demo_seed.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(applyDemo).catch(function(){SHMSG='Sample data file was not found';partsSess()})}
+  function applyDemo(d,reset){PRBUSY=true;if(reset){var ws={};for(var rk in d.preq)ws[d.preq[rk].wo]=1;['preq','wolog','wonotes'].forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});Object.keys(KV.cache.wostatus).forEach(function(k){var o=KV.cache.wostatus[k];if(o&&ws[o.wo])kvDel('wostatus',k)});Object.keys(KV.cache.wolog).forEach(function(k){var o=KV.cache.wolog[k];if(o&&ws[o.wo])kvDel('wolog',k)})}['preq','wolog','wonotes'].forEach(function(c){var o=d[c]||{};for(var k in o)kvSet(c,k,o[k])});PRBUSY=false;if(onPR())renderPartsReview()}
+  function loadDemo(reset){fetch('demo_seed.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){applyDemo(d,reset)}).catch(function(){SHMSG='Sample data file was not found';partsSess()})}
   function clearDemo(){PRBUSY=true;['preq','wolog','wonotes'].forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});PRBUSY=false;PRV.sel=null;if(onPR())renderPartsReview()}
   function prAppr(){
     var el=document.getElementById('prappr');if(!el)return;
@@ -1506,16 +1518,20 @@
     var techs=uniq(WO.filter(function(w){return PRSTAT.indexOf(w.s)>=0}).reduce(function(a,w){return a.concat(effTech(w))},[]));
     gos=[];
     var cbs=PRSTAT.map(function(s){return '<label><input type="checkbox" data-go="'+reg(function(){PRV.st[s]=PRV.st[s]?0:1;renderPartsReview()})+'"'+(PRV.st[s]?' checked':'')+'> '+esc(s)+'</label>'}).join('');
-    app.innerHTML='<div class="titlebar"><h1>Parts Review</h1><span style="margin-left:auto">'+(demoCount()?'<button class="btn" data-sh="democlear">Clear sample data</button>':'<button class="btn" data-sh="demoload">Load sample data</button>')+'</span></div><div id="shsess"></div><div id="prappr"></div>'+
+    app.innerHTML='<div class="titlebar"><h1>Parts Review</h1><span style="margin-left:auto">'+(demoCount()?'<button class="btn" data-sh="demoreset">Reset sample data</button> <button class="btn" data-sh="democlear">Clear sample data</button>':'<button class="btn" data-sh="demoload">Load sample data</button>')+'</span></div><div id="shsess"></div><div id="prappr"></div>'+
       '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><input type="text" id="prq" placeholder="Search WO, vehicle, work, technician" value="'+esc(PRV.q)+'"></div>'+
       '<div class="prgrid"><div id="prlist"></div><div id="prdet" class="prdet"></div></div>';
     partsSess();prAppr();prList();prDet();
     maybeSeed();
   }
-  function maybeSeed(){
-    if(KV.mode!=='local'||demoCount()||reqList().length)return;
+  function seedNow(){
+    if(demoCount()||reqList().length)return;
     var fl=false;try{fl=localStorage.getItem('fleetkv:demoSeeded')}catch(e){}
     if(fl)return;try{localStorage.setItem('fleetkv:demoSeeded','1')}catch(e){}loadDemo();
+  }
+  function maybeSeed(){
+    if(KV.mode==='local'){seedNow();return}
+    if((KV.mode==='db'||KV.mode==='api')&&!PRV.seedT){PRV.seedT=setTimeout(function(){PRV.seedT=0;seedNow()},3000)}
   }
   function prList(){
     var el=document.getElementById('prlist');if(!el)return;
@@ -1526,20 +1542,44 @@
       var sel=w.n,open=reg(function(){openNew('wo/'+w.n)}),sn=prSince(w),eta=prEta(w);
       return '<tr class="prrow'+(w.n===PRV.sel?' sel':'')+'" data-go="'+reg(function(){PRV.sel=sel;prList();prDet()})+'"><td class="asset nw"><span data-go="'+open+'" style="text-decoration:underline">'+w.n+'</span></td><td class="tr" title="'+esc(w.a+' '+vdesc(w.a))+'"><b>'+esc(w.a)+'</b> '+esc(vdesc(w.a))+'</td><td class="nw">'+badge(w.s)+'</td><td class="nw">'+(sn.tracked?'<b>'+fmtSpan(Date.now()-sn.at)+'</b>':'<span class="sm" data-tip="Status change time was not tracked. Counting from when the work order opened.">'+fmtSpan(Date.now()-sn.at)+'</span>')+'</td><td class="nw">'+(eta?esc(fmtD(eta))+(eta<today?' <span class="badge b-bad">Past</span>':''):'')+'</td><td class="tw" title="'+esc(w.x||'')+'">'+esc(w.x||'')+'</td><td class="nw">'+esc(effTech(w).join(', '))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work orders match</div>');
   }
+  function rqChip(r){
+    var m={'Pending Approval':['b-bad','Needs Approval'],'Requested':['b-warn','Requested'],'Ordered':['b-info','On Order'],'Ready':['b-ok','Available'],'Picked Up':['b-gray','Picked Up'],'Denied':['b-bad','Denied']}[r.status]||['b-gray',r.status];
+    return '<span class="badge '+m[0]+'">'+esc(m[1])+'</span>';
+  }
+  function etaHist(r){var L=r.etaLog||[];return L.map(function(e,i){return {eta:e.eta,by:e.by,at:e.at,from:i?L[i-1].eta:''}}).reverse()}
   function prReqBlock(r){
-    var st=reqStages(r),now=Date.now(),today=dayStr(new Date()),acts='',cur=reqSince(r);
-    var done=r.status==='Picked Up'||r.status==='Denied';
-    if(!done){
-      var rid=esc(r.id);
-      if(r.status==='Pending Approval')acts='<button class="btn pri" data-sh="pq:apr|'+rid+'">Approve</button> <button class="btn" data-sh="pq:den|'+rid+'">Deny</button>';
-      else if(r.status==='Requested')acts='<button class="btn pri" data-sh="pq:ord|'+rid+'">Mark ordered</button>';
-      else if(r.status==='Ordered')acts='<button class="btn pri" data-sh="pq:rdy|'+rid+'">Parts arrived</button>';
-      acts+=' <label class="sm">ETA <input type="date" id="preta'+rid+'" value="'+esc(r.eta||'')+'"></label> <button class="btn" data-sh="peta:'+rid+'">Set ETA</button>';
+    var now=Date.now(),today=dayStr(new Date()),cur=reqSince(r),done=r.status==='Picked Up'||r.status==='Denied',rid=esc(r.id),L=[],eh=etaHist(r);
+    function ago(ms){return fmtSpan(now-ms)}
+    if(r.status==='Pending Approval')L.push('<b>Waiting on approval for '+esc(ago(r.at))+'</b>');
+    else if(r.status==='Denied')L.push('<b>Denied '+esc(ago(r.approvedAt||r.at))+' ago</b>');
+    else{
+      L.push('<span data-tip="'+esc(fmtDT(isoLocal(r.at)))+'">Requested '+esc(ago(r.at))+' ago</span>');
+      if(r.status==='Requested')L.push(r.approvedAt?'<b>Approved, not yet ordered, for '+esc(ago(cur))+'</b>':'<b>Not ordered yet</b>');
+      else if(r.status==='Ordered')L.push('<b>On order for '+esc(ago(r.orderedAt))+'</b>');
+      else if(r.status==='Ready')L.push('<b>Available for '+esc(ago(r.readyAt))+'</b>');
+      else if(r.status==='Picked Up')L.push('<b>Picked up '+esc(ago(r.pickedAt))+' ago</b>');
     }
-    var tl=st.map(function(x){return '<tr><td>'+esc(x.l)+'</td><td>'+esc(x.who)+'</td><td class="nw">'+esc(fmtDT(isoLocal(x.at)))+'</td><td class="num nw">'+(x.took==null?'':esc(fmtSpan(x.took)))+'</td></tr>'}).join('');
-    var etaTxt=r.eta?'ETA '+fmtD(r.eta)+(r.status==='Ordered'&&r.eta<today?' (past)':'')+(r.etaBy?', set by '+r.etaBy+' '+fmtDT(isoLocal(r.etaAt)):'')+((r.etaLog||[]).length>1?', changed '+((r.etaLog||[]).length-1)+' time'+((r.etaLog||[]).length>2?'s':''):''):'No ETA set';
-    return '<div class="wnote"><div><b>PR '+esc(r.num)+'</b> '+esc(itemsText(r))+'</div><div class="sm">Requested by '+esc(r.by||'')+(r.tech&&r.tech!==r.by?' for '+esc(r.tech):'')+'. '+esc(r.status)+(done?'':' for <b>'+esc(fmtSpan(now-cur))+'</b>')+'. '+esc(etaTxt)+'</div>'+
-      '<div class="tablewrap static" style="margin-top:6px"><table class="wdtbl"><thead><tr><th>Step</th><th>By</th><th>When</th><th class="num">Time From Previous Step</th></tr></thead><tbody>'+tl+'</tbody></table></div>'+(acts?'<div style="margin-top:6px">'+acts+'</div>':'')+'</div>';
+    var eta='';
+    if(!done||r.eta){
+      eta='<div class="eta">'+(r.eta?'ETA <b>'+esc(fmtD(r.eta))+'</b>'+(r.status==='Ordered'&&r.eta<today?' <span class="badge b-bad">Past ETA</span>':''):'No ETA set')+(eh.length?' <button class="prlnk" data-sh="prtog:eta:'+rid+'">'+(PRV.open['eta:'+r.id]?'&minus;':'+')+' ETA history ('+eh.length+')</button>':'')+'</div>';
+    }
+    var etaList='';
+    if(eh.length&&PRV.open['eta:'+r.id])etaList='<div class="preh">'+eh.map(function(e){
+      var mv=e.from?'Moved from '+fmtD(e.from)+' to <b>'+esc(fmtD(e.eta))+'</b> ('+(dayDiff(e.from,e.eta)>=0?'+':'')+dayDiff(e.from,e.eta)+' days)':'Set to <b>'+esc(fmtD(e.eta))+'</b>';
+      return '<div>'+mv+' <span class="sm">by '+esc(e.by||'')+', '+esc(fmtDT(isoLocal(e.at)))+'</span></div>';
+    }).join('')+'</div>';
+    var ctl='';
+    if(!done){
+      ctl='<div class="prctl">'+(r.status==='Pending Approval'?'<button class="btn pri" data-sh="pq:apr|'+rid+'">Approve</button><button class="btn" data-sh="pq:den|'+rid+'">Deny</button>':r.status==='Requested'?'<button class="btn pri" data-sh="pq:ord|'+rid+'">Mark ordered</button>':r.status==='Ordered'?'<button class="btn pri" data-sh="pq:rdy|'+rid+'">Parts arrived</button>':'')+'<label>ETA</label><input type="date" id="preta'+rid+'" value="'+esc(r.eta||'')+'"><button class="btn" data-sh="peta:'+rid+'">Set ETA</button></div>';
+    }
+    var more='';
+    if(PRV.open['more:'+r.id]){
+      var tl=reqStages(r).map(function(x){return '<li><b>'+esc(x.l)+'</b> <span class="sm">'+esc(x.who)+'</span>'+(x.took==null?'':'<span class="chip">+'+esc(fmtSpan(x.took))+'</span>')+'<div class="sm">'+esc(fmtDT(isoLocal(x.at)))+'</div></li>'}).join('');
+      more='<div class="prmore"><div>Requested by <b>'+esc(r.by||'')+'</b>'+(r.tech&&r.tech!==r.by?' for '+esc(r.tech):'')+' on <b>'+esc(fmtDT(isoLocal(r.at)))+'</b>'+(r.note?'<div class="sm">Note: '+esc(r.note)+'</div>':'')+'</div><ol class="prtl">'+tl+'</ol></div>';
+    }
+    return '<div class="prq"><div class="prqh"><div><span class="prqn">PR '+esc(r.num)+'</span>'+rqChip(r)+'<ul style="margin-top:6px">'+(r.items||[]).map(function(it){return '<li>'+esc(it.qty)+' &times; '+esc(it.name)+(it.pn?'<span class="pn">'+esc(it.pn)+'</span>':'')+'</li>'}).join('')+'</ul></div><div style="text-align:right;white-space:nowrap">'+money2(reqTotal(r))+'</div></div>'+
+      '<div class="prst">'+L.map(function(x){return '<div>'+x+'</div>'}).join('')+eta+'</div>'+etaList+ctl+
+      '<div style="margin-top:8px"><button class="prlnk" data-sh="prtog:more:'+rid+'">'+(PRV.open['more:'+r.id]?'Hide more info':'Show more info')+'</button></div>'+more+'</div>';
   }
   function prDet(){
     var el=document.getElementById('prdet');if(!el)return;
@@ -1554,7 +1594,7 @@
     var notes=nb.map(function(n){return '<div class="wnote"><div class="sm"><b>'+esc(n[0])+'</b>'+(n[1]?' '+esc(n[1]):'')+'</div><div class="blk">'+esc(n[2])+'</div></div>'}).join('');
     var sn=prSince(w),hist=woLogs(w.n).map(function(x,i,a){return '<tr><td>'+esc(x.to)+'</td><td>'+esc(x.by||'')+'</td><td class="nw">'+esc(fmtDT(isoLocal(x.at)))+'</td><td class="num nw">'+esc(fmtSpan((a[i+1]?a[i+1].at:Date.now())-x.at))+(a[i+1]?'':' so far')+'</td></tr>'}).join('');
     el.innerHTML='<div class="titlebar"><h1>WO '+w.n+'</h1><span class="sub">'+esc(w.a)+(vdesc(w.a)?' · '+esc(vdesc(w.a)):'')+'</span>'+badge(w.s)+(w.ss?'<span class="badge b-gray">'+esc(w.ss)+'</span>':'')+'<span style="margin-left:auto"><a class="btn" href="#wo/'+w.n+'" target="_blank">Open Work Order</a></span></div>'+
-      '<fieldset><legend>Work</legend><div class="grid">'+fld('Work',w.x,'s4')+fld('Repair location',w.l,'s2')+fld('Technician',effTech(w).join(', '),'s2')+fld('Opened',fmtDT(w.d),'s2')+fld('Days open',prDays(w).toFixed(1),'s2')+fld(sn.tracked?'In this status':'In this status (since opened)',fmtSpan(Date.now()-sn.at),'s2')+'</div></fieldset>'+
+      '<fieldset><legend>Work</legend><div class="grid">'+fld('Work',w.x,'s4')+fld('Repair location',w.l,'s2')+fld('Technician',effTech(w).join(', '),'s2')+fld('Opened',fmtDT(w.d),'s2')+fld('Days open',prDays(w).toFixed(1),'s2')+fld(sn.tracked?'In '+w.s:'In '+w.s+' (since opened)',fmtSpan(Date.now()-sn.at),'s2')+'</div></fieldset>'+
       '<fieldset><legend>Part Requests</legend>'+(reqs.length?reqs.map(prReqBlock).join(''):'<div class="sm">No parts requested in Fleet Command for this work order</div>')+'</fieldset>'+
       '<fieldset><legend>Parts</legend><div class="tablewrap static rpwrap"><table class="wdtbl"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+(rows||'<tr class="wdlife"><td colspan="4">No parts on file for this work order</td></tr>')+'</tbody></table></div><div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(rt)+'</span>':'')+(used.length?'<span class="sm">Parts used '+money2(ut)+'</span>':'')+'<span>Work Order Total <b>'+money2(w.k||0)+'</b></span></div></fieldset>'+
       (hist?'<fieldset><legend>Status History</legend><div class="tablewrap static"><table class="wdtbl"><thead><tr><th>Status</th><th>By</th><th>When</th><th class="num">Time In Status</th></tr></thead><tbody>'+hist+'</tbody></table></div></fieldset>':'')+
