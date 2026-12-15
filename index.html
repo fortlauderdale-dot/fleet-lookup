@@ -238,6 +238,7 @@
   .flg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;font-weight:800;vertical-align:middle;margin-left:4px;cursor:default}
   .prgrid .mtab .tr1{overflow:hidden;text-overflow:ellipsis}
   .prleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}.shl{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--ink);cursor:pointer}.shl i{width:10px;height:10px;border-radius:3px;display:inline-block}.shl:hover{border-color:var(--line)}.shl.on{border-color:var(--ink);font-weight:650}
+  .rz{table-layout:fixed}.rz th,.rz td{overflow:hidden;text-overflow:ellipsis}.rzh{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;touch-action:none;z-index:3;box-shadow:inset -1px 0 0 var(--line)}.rzh:hover,.rzh.on{background:rgba(127,127,127,.35)}
   th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover{color:var(--ink)}th.srt .arr{font-size:9px}
   .grid.fit{gap:8px 30px}.f.fit{width:auto!important}.grid.fit .f .box{border:0;background:transparent;padding:1px 0;min-height:0;font-weight:550}.grid.fit .f .box:empty:after{content:'\2014';color:var(--muted)}
   .stats{display:flex;flex-wrap:wrap;gap:10px}.stat{min-width:130px}.kvg{display:flex;flex-wrap:wrap;gap:8px 26px}.kv{min-width:90px;max-width:300px}
@@ -1391,7 +1392,7 @@
       else if(k==='prsel'){PRV.sel=+v;prList();prDet();var pdv=document.getElementById('prdet');if(pdv&&pdv.scrollIntoView)pdv.scrollIntoView()}
       else if(k==='peta'){if(PSESS){PSESS.last=Date.now();var pe2=document.getElementById('preta'+v);setETA(v,pe2&&pe2.value)}else{PPICK=true;partsSess()}}
       else if(k==='pi'){var pa=v.split('|');if(PSESS){PSESS.last=Date.now();doItem(pa[0],pa[1],+pa[2])}else{PPICK=true;partsSess()}}
-      else if(k==='ivsort'){if(IV.sort.k===v)IV.sort.d=-IV.sort.d;else IV.sort={k:v,d:(v==='i'||v==='pt'||v==='sp'||v==='mk'||v==='md'||v==='ps'||v==='c')?1:-1};IV.page=0;ivTable()}
+      else if(k==='ivsort'){if(IV.sort.k===v)IV.sort.d=-IV.sort.d;else IV.sort={k:v,d:(v==='i'||v==='pt'||v==='sp'||v==='tt'||v==='mk'||v==='md'||v==='ps'||v==='c')?1:-1};IV.page=0;ivTable()}
       else if(k==='ivopen'){IV.open=IV.open===v?'':v;ivTable()}
       else if(k==='ivpage'){IV.page=Math.max(0,IV.page+(+v));ivTable()}
       else if(k==='prtog'){PRV.open[v]=!PRV.open[v];prRerender()}
@@ -2247,7 +2248,7 @@
     }else if(src==='wo'){
       f=[rbF('n','WO #','s'),rbF('a','Vehicle','s'),rbF('vd','Vehicle description','s',function(r){return BY[r.a]?[BY[r.a].year,BY[r.a].make,BY[r.a].model].filter(Boolean).join(' '):(r.ad||'')}),rbF('dept','Department','s',function(r){return BY[r.a]?BY[r.a].dept:''}),rbF('cat','Vehicle category','s',function(r){return BY[r.a]?BY[r.a].category:''}),rbF('d','Opened','d',function(r){return (r.d||'').slice(0,10)}),rbF('c','Closed','d',function(r){return (r.c||'').slice(0,10)}),rbF('days','Days open','n',function(r){return r.days==null?'':Math.round(r.days*10)/10}),rbF('s','Status','s'),rbF('ss','Sub status','s'),rbF('l','Shop','s'),rbF('t','Technician','s'),rbF('x','Work description','s'),rbF('k','Total cost','n'),rbF('h','Labor hours','n'),rbF('tt','Tech clock hours','n'),rbF('mi','Meter at open','n'),rbF('cb','Opened by','s'),rbF('qb','Quality check by','s'),rbF('rc','Road call','b',function(r){return r.rc?'Yes':'No'}),rbF('pe','Pickup email sent','b',function(r){return r.pe?'Yes':'No'})];
     }else if(src==='inv'){
-      f=[rbF('i','Item #'),rbF('pt','Part'),rbF('sp','Size or spec'),rbF('mk','Make','s',function(r){return r.mk||r.m||''}),rbF('md','Model or variant'),rbF('ps','Position'),rbF('c','Category'),rbF('d','Original description'),rbF('q','On hand','n'),rbF('u','Unit'),rbF('wos',"WO's",'n',function(r){var u=ivUnit(r);return u?u.wos:0}),rbF('qty','Qty used','n',function(r){var u=ivUnit(r);return u?u.qty:0}),rbF('spent','Total spent','n',function(r){var u=ivUnit(r);return u?Math.round(u.cost*100)/100:0}),rbF('last','Last used','d',function(r){var u=ivUnit(r);return u?u.last:''}),rbF('price','Last price','n',function(r){var u=ivUnit(r);return u?u.price:''})];
+      f=[rbF('i','Item #'),rbF('pt','Part'),rbF('sp','Size or spec'),rbF('tt','Tire type'),rbF('mk','Make','s',function(r){return r.mk||r.m||''}),rbF('md','Model or variant'),rbF('ps','Position'),rbF('c','Category'),rbF('d','Original description'),rbF('q','On hand','n'),rbF('u','Unit'),rbF('wos',"WO's",'n',function(r){var u=ivUnit(r);return u?u.wos:0}),rbF('qty','Qty used','n',function(r){var u=ivUnit(r);return u?u.qty:0}),rbF('spent','Total spent','n',function(r){var u=ivUnit(r);return u?Math.round(u.cost*100)/100:0}),rbF('last','Last used','d',function(r){var u=ivUnit(r);return u?u.last:''}),rbF('price','Last price','n',function(r){var u=ivUnit(r);return u?u.price:''})];
     }else if(src==='parts'){
       f=[rbF('pn','Part #'),rbF('d','Part'),rbF('t','Type'),rbF('sp','Size or spec'),rbF('br','Make'),rbF('v','Model or variant'),rbF('pos','Position'),rbF('cat','Category'),rbF('sub','Subcategory'),rbF('cost','Unit cost','n'),rbF('uses','Times used','n'),rbF('w','Warranty'),rbF('name','Original description')];
     }else if(src==='pm'){
@@ -2368,8 +2369,66 @@
       else if(a==='del'){if(RB.confirm===RB.id){kvDel('rptdef',RB.id);RB.id='';RB.def=rbNew();RB.msg='Deleted.';RB.confirm='';location.hash='reports/custom'}else{RB.confirm=RB.id}rbDraw()}
     });
   }
+  /* ---------------- Column widths ---------------- */
+  var CW={mem:{},sv:null,d:null};
+  function cwLoad(){if(CW.sv)return CW.sv;var o={};try{o=JSON.parse(localStorage.getItem('fc_colw')||'{}')||{}}catch(e){}CW.sv=o;return o}
+  function cwSave(){try{localStorage.setItem('fc_colw',JSON.stringify(CW.sv||{}))}catch(e){}}
+  function cwKey(ths){var h=(location.hash||'#').replace(/^#/,'').split(/[\/~?]/)[0];if(/^[A-Z]\d/.test(h))h='vehicle';return h+'|'+Array.prototype.map.call(ths,function(x){return (x.textContent||'').replace(/[▲▼]/g,'').trim()}).join('/')}
+  function cwSet(t,w){
+    var cg=t.querySelector('colgroup[data-cw]'),i,sum=0;
+    if(!cg){cg=document.createElement('colgroup');cg.setAttribute('data-cw','1');for(i=0;i<w.length;i++)cg.appendChild(document.createElement('col'));t.insertBefore(cg,t.firstChild)}
+    for(i=0;i<w.length;i++){cg.children[i].style.width=w[i]+'px';sum+=w[i]}
+    t.style.setProperty('width',sum+'px','important');t.style.tableLayout='fixed';
+  }
+  function cwWidths(t){var cg=t.querySelector('colgroup[data-cw]'),o=[],i;if(!cg)return o;for(i=0;i<cg.children.length;i++)o.push(parseFloat(cg.children[i].style.width)||60);return o}
+  function cwEnhance(root){
+    var ts=root.querySelectorAll('table'),i,j;
+    for(i=0;i<ts.length;i++){
+      var t=ts[i];if(t.getAttribute('data-rz')||/ptab/.test(t.className||''))continue;
+      var n=t.parentNode,nested=false;while(n&&n!==root){if(n.tagName==='TD'||n.tagName==='TH'){nested=true;break}n=n.parentNode}
+      if(nested)continue;
+      var ths=t.querySelectorAll('thead th');if(ths.length<3)continue;
+      var bad=false;for(j=0;j<ths.length;j++)if(ths[j].colSpan>1)bad=true;if(bad)continue;
+      if(!t.offsetWidth)continue;
+      var key=cwKey(ths),sv=cwLoad()[key],w=null;
+      if(sv&&sv.length===ths.length)w=sv;else if(CW.mem[key]&&CW.mem[key].length===ths.length)w=CW.mem[key];
+      if(!w){w=[];for(j=0;j<ths.length;j++)w.push(Math.max(64,Math.min(480,Math.ceil(ths[j].getBoundingClientRect().width)+22)));CW.mem[key]=w}
+      t.setAttribute('data-rz','1');t.setAttribute('data-rzk',key);t.className=(t.className?t.className+' ':'')+'rz';
+      cwSet(t,w.slice());
+      for(j=0;j<ths.length;j++){var h=document.createElement('span');h.className='rzh';h.setAttribute('data-rzi',j);ths[j].appendChild(h)}
+    }
+  }
+  function cwReset(t){
+    var key=t.getAttribute('data-rzk'),cg=t.querySelector('colgroup[data-cw]'),hs=t.querySelectorAll('.rzh'),i;
+    delete CW.mem[key];if(cwLoad()[key]){delete CW.sv[key];cwSave()}
+    if(cg)t.removeChild(cg);for(i=0;i<hs.length;i++)hs[i].parentNode.removeChild(hs[i]);
+    t.style.removeProperty('width');t.style.tableLayout='';t.removeAttribute('data-rz');t.className=t.className.replace(/\s?\brz\b/,'');
+    cwEnhance(app);
+  }
+  function cwTable(h){var t=h;while(t&&t.tagName!=='TABLE')t=t.parentNode;return t}
+  function cwIs(h){return !!(h&&h.className&&String(h.className).indexOf('rzh')>=0)}
+  function cwBind(){
+    if(typeof MutationObserver==='undefined')return;
+    document.addEventListener('pointerdown',function(e){
+      var h=e.target;if(!cwIs(h))return;
+      var t=cwTable(h);if(!t)return;
+      CW.d={t:t,i:+h.getAttribute('data-rzi'),x:e.clientX,w:cwWidths(t),h:h};h.className+=' on';e.preventDefault();e.stopPropagation();
+    },true);
+    document.addEventListener('pointermove',function(e){
+      var d=CW.d;if(!d)return;var w=d.w.slice();w[d.i]=Math.max(40,Math.round(d.w[d.i]+e.clientX-d.x));cwSet(d.t,w);d.cur=w;
+    });
+    function up(){
+      var d=CW.d;if(!d)return;CW.d=null;d.h.className=String(d.h.className).replace(/\s?\bon\b/,'');
+      if(d.cur){var key=d.t.getAttribute('data-rzk');cwLoad()[key]=d.cur;CW.mem[key]=d.cur;cwSave()}
+    }
+    document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+    document.addEventListener('click',function(e){if(cwIs(e.target)){e.stopPropagation();e.preventDefault()}},true);
+    document.addEventListener('dblclick',function(e){if(cwIs(e.target)){var t=cwTable(e.target);if(t)cwReset(t)}});
+    new MutationObserver(function(){cwEnhance(app)}).observe(app,{childList:true,subtree:true});
+  }
+
   /* ---------------- Inventory ---------------- */
-  var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',show:'all',sort:{k:'uses',d:-1},page:0,open:'',bound:false},IVL=[],IVSPAN='';
+  var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',show:'all',sort:{k:'uses',d:-1},page:0,pg:100,open:'',bound:false},IVL=[],IVSPAN='';
   function loadInv(){
     if(typeof fetch==='undefined')return;
     fetch('inventory.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INV=d;ivBuild();if(curMode==='i')renderInventory()}).catch(function(){INV=[];INVERR='inventory.json could not be loaded.';if(curMode==='i')renderInventory()});
@@ -2396,27 +2455,29 @@
       if(IV.cat&&x.c!==IV.cat)return false;
       var u=ivUnit(x);
       if(IV.show==='used'&&!u)return false;if(IV.show==='unused'&&u)return false;if(IV.show==='stock'&&!x.q)return false;
-      if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')+' '+(x.pt||'')+' '+(x.sp||'')+' '+(x.mk||'')+' '+(x.md||'')+' '+(x.ps||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
+      if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')+' '+(x.pt||'')+' '+(x.sp||'')+' '+(x.tt||'')+' '+(x.mk||'')+' '+(x.md||'')+' '+(x.ps||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
       return true;
     }),k=IV.sort.k,d=IV.sort.d;
-    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='ps'?(x.ps||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
-    return L.sort(function(a,b){var x=val(a),y=val(b),r=typeof x==='string'?String(x).localeCompare(String(y),undefined,{numeric:true}):x-y;return (r||String(a.i).localeCompare(String(b.i),undefined,{numeric:true}))*(r?d:1)});
+    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='tt'?(x.tt||''):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='ps'?(x.ps||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
+    function nc(a,b){return String(a||'').localeCompare(String(b||''),undefined,{numeric:true})}
+    return L.sort(function(a,b){var x=val(a),y=val(b),r=typeof x==='string'?nc(x,y):x-y;return r?r*d:(k==='sp'||k==='tt'?(nc(a.sp,b.sp)||nc(a.tt,b.tt)||nc(a.mk||a.m,b.mk||b.m)||nc(a.md,b.md)):0)||nc(a.i,b.i)});
   }
-  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['mk','Make'],['md','Model or Variant'],['ps','Position'],['c','Category'],['q','On Hand'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
+  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['ps','Position'],['c','Category'],['q','On Hand'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
   function ivTable(){
     var el=document.getElementById('ivtab');if(!el||!INV)return;
-    var L=ivFiltered(),PG=100,pages=Math.max(1,Math.ceil(L.length/PG));if(IV.page>=pages)IV.page=pages-1;
+    var L=ivFiltered(),PG=IV.pg==='all'?Math.max(1,L.length):(+IV.pg||100),pages=Math.max(1,Math.ceil(L.length/PG));if(IV.page>=pages)IV.page=pages-1;
     var sl=L.slice(IV.page*PG,IV.page*PG+PG);
     var th=IVCOLS.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price)$/.test(c[0])?' num':'')+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
     var rows=sl.map(function(x){
-      var u=ivUnit(x),op=IV.open===x.i,r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'"><td class="asset nw">'+esc(x.i)+'</td><td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td><td class="nw">'+esc(x.sp||'')+'</td><td class="nw">'+esc(x.mk||x.m||'')+'</td><td class="nw">'+esc(x.md||'')+'</td><td class="nw">'+esc(x.ps||'')+'</td><td class="nw">'+esc(x.c||'')+'</td><td class="num">'+(x.q!=null?esc(x.q)+' <span class="sm">'+esc(x.u||'')+'</span>':'<span class="sm">Not tracked</span>')+'</td><td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td><td class="num">'+(u?rnd(u.qty):'')+'</td><td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td><td class="num">'+(u&&u.price?money2(u.price):'')+'</td></tr>';
+      var u=ivUnit(x),op=IV.open===x.i,r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'"><td class="asset nw">'+esc(x.i)+'</td><td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td><td class="nw">'+esc(x.sp||'')+'</td><td class="nw">'+esc(x.tt||'')+'</td><td class="nw">'+esc(x.mk||x.m||'')+'</td><td class="nw">'+esc(x.md||'')+'</td><td class="nw">'+esc(x.ps||'')+'</td><td class="nw">'+esc(x.c||'')+'</td><td class="num">'+(x.q!=null?esc(x.q)+' <span class="sm">'+esc(x.u||'')+'</span>':'<span class="sm">Not tracked</span>')+'</td><td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td><td class="num">'+(u?rnd(u.qty):'')+'</td><td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td><td class="num">'+(u&&u.price?money2(u.price):'')+'</td></tr>';
       if(op&&u){
         var rr=u.rows.slice().sort(function(a,b){return a[1]<b[1]?1:a[1]>b[1]?-1:0}).slice(0,12);
-        r+='<tr class="ivdet"><td></td><td colspan="11"><div class="sm" style="margin-bottom:4px">Original description: '+esc(x.d||'')+'. Unit '+esc(x.u||'Each')+'. Spent '+money2(u.cost)+' across '+u.wos+' work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'. Most recent '+rr.length+' shown.</div><table class="wdtbl"><thead><tr><th>Work Order</th><th>Date</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'+rr.map(function(z){return '<tr><td><a href="#wo/'+z[0]+'" target="_blank">'+z[0]+'</a></td><td>'+esc(z[1]?fmtD(z[1]):'')+'</td><td class="num">'+esc(z[2])+'</td><td class="num">'+money2(z[3])+'</td><td class="num">'+money2(z[4])+'</td></tr>'}).join('')+'</tbody></table></div></td></tr>';
-      }else if(op)r+='<tr class="ivdet"><td></td><td colspan="11"><div class="sm">Original description: '+esc(x.d||'')+'. This item has not been used on a work order in the loaded part usage data.</div></td></tr>';
+        r+='<tr class="ivdet"><td></td><td colspan="12"><div class="sm" style="margin-bottom:4px">Original description: '+esc(x.d||'')+'. Unit '+esc(x.u||'Each')+'. Spent '+money2(u.cost)+' across '+u.wos+' work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'. Most recent '+rr.length+' shown.</div><table class="wdtbl"><thead><tr><th>Work Order</th><th>Date</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'+rr.map(function(z){return '<tr><td><a href="#wo/'+z[0]+'" target="_blank">'+z[0]+'</a></td><td>'+esc(z[1]?fmtD(z[1]):'')+'</td><td class="num">'+esc(z[2])+'</td><td class="num">'+money2(z[3])+'</td><td class="num">'+money2(z[4])+'</td></tr>'}).join('')+'</tbody></table></div></td></tr>';
+      }else if(op)r+='<tr class="ivdet"><td></td><td colspan="12"><div class="sm">Original description: '+esc(x.d||'')+'. This item has not been used on a work order in the loaded part usage data.</div></td></tr>';
       return r;
     }).join('');
-    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length.toLocaleString()+' items'+(L.length?', showing '+(IV.page*PG+1)+' to '+Math.min(L.length,IV.page*PG+PG):'')+'. Click a column to sort and a row to see its work orders.</div>'+
+    var pgs=[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
+    el.innerHTML='<div class="sm" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>'+L.length.toLocaleString()+' items'+(L.length?', showing '+(IV.page*PG+1).toLocaleString()+' to '+Math.min(L.length,IV.page*PG+PG).toLocaleString():'')+'. Click a column to sort and a row to see its work orders. Drag the edge of a column heading to resize it.</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label></div>'+
       (L.length?'<div class="tablewrap static"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
   }
   function renderInventory(){
@@ -2432,7 +2493,7 @@
       '<div class="tiles"><div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Items in the item master</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Used on work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'</div></div><div class="tile"><div class="n">'+onh+'</div><div class="l">With a quantity on hand recorded</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Parts used, same period</div></div></div>'+
       '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label></div>'+
       '<div id="ivtab"></div>';
-    if(!IV.bound){IV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else return;IV.page=0;ivTable()})}
+    if(!IV.bound){IV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else if(id==='ivpg')IV.pg=t.value;else return;IV.page=0;ivTable()})}
     ivTable();
   }
 
@@ -3096,6 +3157,7 @@
   document.getElementById('navq').onclick=function(){location.hash='pm'};
   document.getElementById('navr').onclick=function(){location.hash='reports'};
   window.addEventListener('hashchange',render);
+  try{cwBind()}catch(e){}
 
   fetch('workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     d.forEach(function(w){
