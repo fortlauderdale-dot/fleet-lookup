@@ -147,14 +147,14 @@ var pcsum=PLY.map(function(y,k){return PL.reduce(function(a,x){return a+x.c[k]},
 location.hash='reports';render();chk('hub lists replacement plan',app.innerHTML.indexOf('#reports/replacement')>=0&&app.innerHTML.indexOf('Replacement Plan')>=0);
 location.hash='reports/replacement';render();var ph=app.innerHTML;chk('replacement report renders',ph.indexOf('Replacement Plan')>=0&&ph.indexOf('Back to Reports')>0&&ph.indexOf('Exported')>0&&curMode==='r');
 plUpdate();var mx=htmlOut;
-var base=plRows(true);chk('summary builds',plMatrix(base).indexOf('FY2027')>0&&plMatrix(base).indexOf('NaN')<0&&plMatrix(base).indexOf('undefined')<0&&plTiles(base).indexOf('NaN')<0&&plTiles(base).indexOf('undefined')<0);
+var base=plRows(true);chk('summary builds',plMatrix(base).indexOf('FY27')>0&&plMatrix(base).indexOf('NaN')<0&&plMatrix(base).indexOf('undefined')<0&&plTiles(base).indexOf('NaN')<0&&plTiles(base).indexOf('undefined')<0);
 chk('table builds',plTable(plRows(false)).indexOf('NaN')<0&&plTable(plRows(false)).indexOf('undefined')<0);
 PR.dp='Fire';var fr=plRows(false);chk('dept filter '+fr.length,fr.length>100&&fr.every(function(x){return x.dp==='Fire'}));
 PR.dp='';PR.fy=2029;var fy=plRows(false);chk('fy filter '+fy.length,fy.length>100&&fy.every(function(x){return x.c[PLY.indexOf(2029)]>0}));
 PR.fy=0;PR.q='sutphen';var sq=plRows(false);chk('search '+sq.length,sq.length>0&&sq.every(function(x){return x.mk==='Sutphen'}));
 PR.sort={k:'f3',dir:-1};PR.q='';PR.dp='';PR.fy=0;var sr=plRows(false);chk('sorts by fy cost',sr[0].c[3]>=sr[1].c[3]&&sr[0].c[3]>=sr[sr.length-1].c[3]);
 PR.sort={k:'tot',dir:-1};var st=plRows(false);chk('sorts by total',st[0].tot>=st[1].tot);
-PR.dp='Fire';PR.sort={k:'a',dir:1};var cv=plCSV(false).split(String.fromCharCode(13,10));chk('plan csv rows',cv.length===plRows(false).length+1&&cv[0].indexOf('FY2027')>0&&cv[0].indexOf('Total FY'+PLCUR+' On')>0);
+PR.dp='Fire';PR.sort={k:'a',dir:1};var cv=plCSV(false).split(String.fromCharCode(13,10));chk('plan csv rows',cv.length===plRows(false).length+1&&cv[0].indexOf('FY27')>0&&cv[0].indexOf('Total FY'+fy2(PLCUR)+' On')>0);
 PR.dp='';
 PR.fy=0;PR.q='';
 var EJ=JSON.parse(require('fs').readFileSync(path.join(ROOT,'equipment_plan.json'),'utf8'));EQY=EJ.years;EQT=EJ.tot;EQTITLE=EJ.title;EQINF=EJ.inflation;EQ=EJ.rows.map(function(x){var t=0;x.c.forEach(function(v){t+=v});x.tot=t;x.u=x.u||[];x._h=norm(x.n+' '+x.u.join(' '));return x});
