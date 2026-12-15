@@ -244,7 +244,7 @@
   .prord{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12px;color:var(--muted)}.prord input{width:120px;padding:4px 6px;font-size:13px}.prord input#prpo{width:100px}.pio input[type=text]{width:110px}.pio input[type=date]{width:140px}.pio{flex-wrap:wrap;gap:6px 8px}
   .ivd{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ivrow{cursor:pointer}.ivrow.sel td,.ivrow:hover td{background:var(--field)}.ivdet td{background:var(--field);padding:8px 12px 12px}.ivtab th.num,.ivtab td.num{text-align:right}.filters input[type=text]{min-width:240px}
   .cols2{display:block;column-count:2;column-gap:16px}.cols2>div{display:contents}.cols2 .grp{break-inside:avoid;display:block}@media (max-width:900px){.cols2{column-count:1}}
-  .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.dform input,.dform select{font-size:14px;padding:6px 8px}.req{color:#b42318;font-size:11px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+  .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.dform input,.dform select{font-size:14px;padding:6px 8px}.req{color:#b42318;font-size:11px}.vadd{margin-left:auto;display:flex;gap:8px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
 </style>
 </head>
 <body>
@@ -253,7 +253,7 @@
   <div class="searchwrap">
     <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
   </div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts Review</button><button id="navi">Inventory</button><button id="navx">Data</button><button id="navr">Reports</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts Review</button><button id="navi">Inventory</button><button id="navr">Reports</button></nav>
 </header>
 <main id="app"><div class="empty">Loading vehicles...</div></main>
 
@@ -557,14 +557,13 @@
 
   function setMode(m){
     document.getElementById('navd').className=m==='d'?'on':'';
-    document.getElementById('navv').className=m==='v'?'on':'';
+    document.getElementById('navv').className=(m==='v'||m==='x')?'on':'';
     document.getElementById('navw').className=m==='w'?'on':'';
     document.getElementById('navs').className=m==='s'?'on':'';
     document.getElementById('navm').className=m==='m'?'on':'';
     document.getElementById('navp').className=m==='p'?'on':'';
     document.getElementById('navr').className=m==='r'?'on':'';
     document.getElementById('navi').className=m==='i'?'on':'';
-    document.getElementById('navx').className=m==='x'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
       q.placeholder=m==='w'?'Search work orders: WO #, vehicle, repair, complaint, technician, shop...':'Type a vehicle number (V10060), plate, VIN, make, model, contact, notes...'}
@@ -1064,6 +1063,7 @@
         '<label>Supervisor<select id="fu">'+opts(sups,f.supervisor,'All supervisors')+'</select></label>'+
         (TAGLIST.length?'<label>Tag<select id="ft">'+opts(TAGLIST,f.tag,'All tags')+'</select></label>':'')+
         '<button class="btn" id="clr">Clear filters</button>'+
+        '<span class="vadd"><a class="btn pri" href="#data">Add Vehicle</a> <a class="btn" href="#data/upload">Upload File</a></span>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="feq"'+(showEq?' checked':'')+'> Fleet Equipment ('+EQN+')</label><label class="ck"><input type="checkbox" id="fnt"'+(showNT?' checked':'')+'> Non Targeted ('+NTN+')</label></div>'+
       '</div>'+
       '<div class="tablewrap">'+(filtered.length?
@@ -1117,7 +1117,7 @@
       '<button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button>'+
       '<span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span>'+
       '<button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></div>'+
-      '<div class="titlebar"><h1>'+esc(v.asset)+'</h1><span class="sub">'+esc(desc)+'</span>'+badge(v.status)+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+'<a class="btn" href="#data/'+esc(v.asset)+'">Edit</a>'+((tab==='Overview'||tab==='Life Cycle')?'<span style="margin-left:auto">'+toggle()+'</span>':'')+'</div>'+
+      '<div class="titlebar"><h1>'+esc(v.asset)+'</h1><span class="sub">'+esc(desc)+'</span>'+badge(v.status)+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+'<a class="btn" href="#data/'+esc(v.asset)+'">Edit</a><a class="btn" href="#data/clone/'+esc(v.asset)+'">Clone</a>'+((tab==='Overview'||tab==='Life Cycle')?'<span style="margin-left:auto">'+toggle()+'</span>':'')+'</div>'+
       '<div class="tabs">'+tabs+'</div>'+body;
     document.getElementById('back').onclick=function(){location.hash=''};
     var se=document.getElementById('se'); if(se)se.onchange=function(){showEmpty=se.checked;renderDetail(v)};
@@ -1417,7 +1417,7 @@
       else if(k==='dtab'){if(DV.tab==='add'&&document.getElementById('vf_asset'))DV.form=dvRead();DV.tab=v;DV.err='';DV.msg='';renderData()}
       else if(k==='dsave'){dvSave()}
       else if(k==='dload'){dvLoad()}
-      else if(k==='dclear'){DV.form={};DV.err='';DV.msg='';renderData()}
+      else if(k==='dclear'){DV.form={};DV.from='';DV.ctags=[];DV.err='';DV.msg='';renderData()}
       else if(k==='dtemplate'){dvTemplate()}
       else if(k==='dgo'){dvImport()}
       else if(k==='dreset'){DV.up=null;DV.err='';DV.msg='';renderData()}
@@ -1573,7 +1573,7 @@
 
   /* ---------------- Data: add and import vehicles ---------------- */
   var DSTAFF=['Drew Newstrom','Anthony Casale','Chris Brazis','Jen Springer','Chelsy Cowart'], DSESS=null, DPICK=false, DIDLE=20*60000, VLOADED=false, VAPPL={}, VMADE={};
-  var DV={tab:'add',form:{},msg:'',err:'',up:null,mode:'both',bound:false,confirm:'',load:''};
+  var DV={tab:'add',form:{},msg:'',err:'',up:null,mode:'both',bound:false,confirm:'',load:'',from:'',ctags:[]};
   var VF=[
     ['asset','Asset #','s','Identity',['asset','asset number','asset no','asset id','unit','unit number','unit no','vehicle','vehicle number','equipment','equipment id','id']],
     ['year','Year','s','Identity',['year','model year','yr']],
@@ -1682,13 +1682,21 @@
   function renderData(arg){
     setMode('x');document.title='Data | Fleet Command';bindShop();
     if(!VLOADED){app.innerHTML='<div class="empty">Loading vehicles...</div>';return}
-    if(arg){var a=vAsset(decodeURIComponent(arg));if(a&&BY[a]){DV.tab='add';DV.form={};dvFill(BY[a]);DV.load=a}}
+    if(arg!==undefined){DV.from='';DV.ctags=[];if(arg==='upload')DV.tab='up';else if(arg==='')DV.tab='add'}
+    var cm=/^clone\/(.+)$/.exec(arg||'');
+    if(cm){var ca=vAsset(decodeURIComponent(cm[1]));if(ca&&BY[ca]){DV.tab='add';DV.form={};dvClone(BY[ca]);DV.from=ca}}
+    else if(arg){var a=vAsset(decodeURIComponent(arg));if(a&&BY[a]){DV.tab='add';DV.form={};dvFill(BY[a]);DV.load=a}}
     var warn=KV.mode==='local'?'<div class="prebar">No shared database is connected, so changes save on this device only.</div>':'';
     app.innerHTML='<div class="titlebar"><h1>Data</h1><span class="sub">Add vehicles, or update them from an Excel or CSV file</span></div>'+warn+'<div id="shsess"></div>'+
       '<div class="tabs"><button class="tab'+(DV.tab==='add'?' on':'')+'" data-sh="dtab:add">Add or Edit a Vehicle</button><button class="tab'+(DV.tab==='up'?' on':'')+'" data-sh="dtab:up">Upload a File</button><button class="tab'+(DV.tab==='log'?' on':'')+'" data-sh="dtab:log">Recent Changes</button></div><div id="dvmsg"></div><div id="dtab"></div>';
     dataSess();dvMsg();
     if(!DV.bound){DV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(!id)return;if(DSESS)DSESS.last=Date.now();if(id==='vf_asset')dvNote();else if(id==='dvmode'){DV.mode=t.value;dvPreview()}else if(id.indexOf('dmap')===0){DV.up.map[+id.slice(4)]=t.value;dvPreview()}})}
     if(DV.tab==='add')dvForm();else if(DV.tab==='up')dvUpload();else dvRecent();
+  }
+  var CLONE_KEYS=['year','make','model','category','type','subType','classCode','fema','dept','division','glCode','fund','replacementModel','lifeCycle','meterType','fuelTank','oilType','wheelConfig'];
+  function dvClone(v){
+    CLONE_KEYS.forEach(function(k){var x=v[k];DV.form[k]=x==null?'':dstr(x)});
+    DV.ctags=(v.tags||[]).slice();
   }
   function dvFill(v){
     VF.forEach(function(f){var x=v[f[0]];if(f[2]==='d'){var m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(dstr(x));DV.form[f[0]]=m?m[3]+'-'+m[1]+'-'+m[2]:''}else if(f[2]==='b')DV.form[f[0]]=x?'1':'';else DV.form[f[0]]=x==null?'':dstr(x)})
@@ -1697,7 +1705,7 @@
     var el=document.getElementById('dtab');if(!el)return;
     var groups=[],gi={};VF.forEach(function(f){if(gi[f[3]]==null){gi[f[3]]=groups.length;groups.push([f[3],[]])}groups[gi[f[3]]][1].push(f)});
     var dl=VLISTS.map(function(k){return '<datalist id="dl_'+k+'">'+dvOptList(k).map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'}).join('');
-    el.innerHTML=dl+'<div class="sm" style="margin-bottom:10px">Only the Asset # is required. Type an asset number that already exists to update that vehicle. Blank fields are left as they are.</div>'+groups.map(function(g){
+    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>. Year, make, model, codes, department and tags are filled in'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'. Enter the new Asset #, and add the VIN and plate. Nothing is saved until you click Add vehicle.</div>':'')+'<div class="sm" style="margin-bottom:10px">Only the Asset # is required. Type an asset number that already exists to update that vehicle. Blank fields are left as they are.</div>'+groups.map(function(g){
       return '<fieldset class="dgrp"><legend>'+esc(g[0])+'</legend><div class="dform">'+g[1].map(function(f){
         var k=f[0],val=DV.form[k]==null?'':DV.form[k],id='vf_'+k;
         var inp=f[2]==='b'?'<select id="'+id+'"><option value="">Not set</option><option value="1"'+(val==='1'?' selected':'')+'>Yes</option><option value="0"'+(val==='0'?' selected':'')+'>No</option></select>':
@@ -1734,6 +1742,8 @@
     if(errs.length){DV.err='Check these fields: '+errs.join(', ')+'.';DV.msg='';dvMsg();return}
     if(!ex&&!fields.meterType)fields.meterType=fields.meter?'Miles':'No Meter';
     var res=dvCommit(a,fields,'form','');
+    if(res.action==='add'&&DV.ctags.length){applyVeh();DV.ctags.forEach(function(t){addTag(a,t)})}
+    DV.from='';DV.ctags=[];
     DV.err='';DV.form={};
     DV.msg=res.action==='add'?'Added <b>'+esc(a)+'</b>. <a href="#'+encodeURIComponent(a)+'">Open it</a>.':res.action==='update'?'Updated <b>'+esc(a)+'</b> ('+res.n+' field'+(res.n===1?'':'s')+' changed). <a href="#'+encodeURIComponent(a)+'">Open it</a>.':'Nothing changed for '+esc(a)+'.';
     dvForm();dvMsg();
@@ -2657,6 +2667,7 @@
   document.getElementById('navs').onclick=function(){location.hash='shop'};
   document.getElementById('navm').onclick=function(){location.hash='mgr'};
   document.getElementById('navp').onclick=function(){location.hash='parts'};
+  document.getElementById('navi').onclick=function(){location.hash='inventory'};
   document.getElementById('navr').onclick=function(){location.hash='reports'};
   window.addEventListener('hashchange',render);
 
