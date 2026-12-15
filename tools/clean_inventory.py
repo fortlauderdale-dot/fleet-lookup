@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds organized fields to inventory.json: pt (part), sp (size or spec), mk (make), md (model or variant), ps (position).
+"""Adds organized fields to inventory.json: pt (part), sp (size or spec), tt (tire type), mk (make), md (model or variant), ps (position).
 Run after tools/build_parts_usage.py: python3 tools/clean_inventory.py
 Items that are in parts.json (the reviewed catalog) use its values. The rest are parsed from the description and item number."""
 import json, re, collections
@@ -75,5 +75,22 @@ for x in inv:
     md = re.sub(r'[;,]', ' ', md); md = re.sub(r'\s+', ' ', md).strip(' -/')
     x['pt'] = title(head); x['sp'] = sp; x['mk'] = mk; x['md'] = title(md); x['ps'] = ' '.join(pos)
     n_parsed += 1
+# Tire type. P, LT and ST before the width (or C and LT after the rim) say what the tire is built for. Tires with none are metric sizes.
+TT = {'P': 'Passenger (P)', 'LT': 'Light Truck (LT)', 'ST': 'Trailer (ST)', 'C': 'Commercial (C)'}
+for x in inv:
+    x.pop('tt', None)
+    s = x.get('sp') or ''
+    m = re.match(r'^(P|LT|ST)(\d{2,3}/\d{2}.*)$', s)
+    if m:
+        x['tt'] = TT[m.group(1)]; x['sp'] = m.group(2); continue
+    m = re.match(r'^(\d{2,3}/\d{2}Z?R-?\d{2}(?:\.\d)?)(C|LT)$', s)
+    if m:
+        x['tt'] = TT[m.group(2)]; x['sp'] = m.group(1); continue
+    if re.match(r'^\d{2,3}/\d{2}Z?R-?\d{2}', s): x['tt'] = 'Metric'
+# The item master has the same item number twice when a row came through with no description. Keep the one with the description.
+seen = {}
+for x in inv:
+    if x.get('d') or x['i'] not in seen: seen.setdefault(x['i'], x)
+inv = [x for x in inv if x.get('d') or seen.get(x['i']) is x or not any(y is not x and y['i'] == x['i'] and y.get('d') for y in inv)]
 json.dump(inv, open('inventory.json', 'w'), separators=(',', ':'))
 print(len(inv), 'items,', n_cat, 'from the reviewed catalog,', n_parsed, 'parsed')
