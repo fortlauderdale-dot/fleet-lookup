@@ -283,6 +283,7 @@
     DATA.forEach(function(v){var b=SEED[v.asset]||[],x=TX[v.asset]||{},add=x.add||[],rm=x.rm||[];var r=b.filter(function(t){return rm.indexOf(t)<0});add.forEach(function(t){if(r.indexOf(t)<0)r.push(t)});v.tags=r});
     var ex={};DATA.forEach(function(v){(v.tags||[]).forEach(function(t){if(TAGBASE.indexOf(t)<0)ex[t]=1})});
     TAGLIST=TAGBASE.concat(Object.keys(ex).sort());
+    try{pmReset();if(curMode==='q'&&PMD)pmBody()}catch(e){}
   }
   function saveTx(a){try{var x=TX[a];var pr=TAGDB.doc('assetTags/'+a).set({add:x.add,rm:x.rm});if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
   function tagChange(a,fn){var x=TX[a]||(TX[a]={add:[],rm:[]});fn(x);rebuildTags();saveTx(a);applyFilters();render()}
@@ -290,6 +291,7 @@
     t=String(t||'').replace(/\s+/g,' ').trim().slice(0,30);if(!t)return;
     var m=TAGLIST.filter(function(x){return x.toLowerCase()===t.toLowerCase()})[0];if(m)t=m;
     tagChange(a,function(x){x.rm=x.rm.filter(function(r){return r!==t});if((SEED[a]||[]).indexOf(t)<0&&x.add.indexOf(t)<0)x.add.push(t)});
+    try{pmTagAuto(a,t)}catch(e){}
   }
   function rmTag(a,t){tagChange(a,function(x){if(x.add.indexOf(t)>=0)x.add=x.add.filter(function(r){return r!==t});else if(x.rm.indexOf(t)<0)x.rm.push(t)})}
   function curAsset(){var id=decodeURIComponent(location.hash.slice(1)).split('~')[0];return BY[id]?id:''}
@@ -1417,6 +1419,7 @@
       else if(k==='pmset'){pmSet(v)}
       else if(k==='pmrem'){pmRemove(v)}
       else if(k==='pmadd'){var ne=document.getElementById('pmnew');if(pmAdd(v,ne?ne.value:'',true)){DV.err='';DV.msg='Added the PM service to '+esc(v)+'.';pmVehicle(v);dvMsg()}}
+      else if(k==='pmtagall'){pmTagAll()}
       else if(k==='pmaddq'){var se=document.getElementById('pmadd_'+v);if(pmAdd(v,se?se.value:'',false)){DV.err='';DV.msg='Added a PM service to '+esc(v)+'.';renderPM(undefined)}}
       else if(k==='dclose'){DPICK=false;dataSess()}
       else if(k==='dsignout'){DSESS=null;dataSess()}
@@ -2052,6 +2055,7 @@
       var iv=it.mi||it.hr;if(it.ml!=null&&iv&&it.ml>iv*1.5)out.push({t:'meter',a:it.a,it:it,d:'Meter left ('+pmMeterLeft(it)+') is more than the '+iv.toLocaleString()+' interval. The meter reading in Collective Data may be wrong.'});
     });
     DATA.forEach(function(v){
+      (v.tags||[]).forEach(function(tg){var tpl=pmTagRule(tg);if(tpl&&!pmHas(v.asset,tpl))out.push({t:'tag',a:v.asset,def:tpl,tag:tg,d:'Tagged '+tg+', which uses '+tpl+'.'+((PMBY[v.asset]||[]).length?' Now on '+PMBY[v.asset].map(function(x){return x.tpl}).join(', ')+'.':' No PM schedule yet.')})});
       if(PMBY[v.asset]){
         var its=PMBY[v.asset].filter(function(x){return !x.ph}),def=cd[v.category];
         if(def&&its.length&&!its.some(function(x){return x.tpl===def.tpl||(v.tags||[]).some(function(g){return x.tpl.toLowerCase().indexOf(g.toLowerCase())>=0})}))out.push({t:'category',a:v.asset,it:its[0],d:its[0].tpl+' is used. Most '+v.category+' vehicles use '+def.tpl+'.'});
@@ -2065,7 +2069,7 @@
     Object.keys(PMBY).forEach(function(a){if(!BY[a])out.push({t:'unknown',a:a,it:PMBY[a][0],d:'Has a PM schedule but is not in the vehicle list.'})});
     PMEXC=out;return out;
   }
-  var PMXT={interval:'Interval differs',category:'Differs from category',missing:'No PM schedule',meter:'Meter check',merged:'Combined rows',unknown:'Not in vehicle list'};
+  var PMXT={interval:'Interval differs',category:'Differs from category',missing:'No PM schedule',tag:'Tag needs PM',meter:'Meter check',merged:'Combined rows',unknown:'Not in vehicle list'};
   function pmAdminNote(){return DSESS?'':'<div class="sm" style="margin:6px 0">Changing PM schedules needs an admin sign in. <button class="btn" data-sh="dpick">Sign in</button></div>'}
   function pmBind(){
     if(PMBOUND)return;PMBOUND=true;
@@ -2151,10 +2155,10 @@
     var sel=PM.xt||'interval',rows=ex.filter(function(x){return x.t===sel}),tplOpts=pmTplNames();
     el.innerHTML='<div class="sm" style="margin:6px 0">These compare every vehicle against its PM template and its category. Nothing here changes by itself.</div>'+pmAdminNote()+
       '<div class="pcats">'+Object.keys(PMXT).map(function(k){return '<button class="btn'+(sel===k?' pri':'')+'" data-sh="pmx:'+k+'">'+PMXT[k]+' ('+(cnt[k]||0)+')</button>'}).join('')+'</div>'+
-      (rows.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle</th><th>Description</th><th>Category</th><th>Finding</th><th></th></tr></thead><tbody>'+rows.slice(0,200).map(function(x){
+      (sel==='tag'&&rows.length?'<div style="margin:8px 0"><button class="btn pri" data-sh="pmtagall:">Add the PM to all '+rows.length+'</button> <span class="sm">Tag rules, '+Object.keys((PMD&&PMD.tagrules)||{}).map(function(k){return k+' to '+PMD.tagrules[k]}).join(', ')+'. Adding one of those tags while signed in as an admin adds the PM automatically.</span></div>':'')+(rows.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle</th><th>Description</th><th>Category</th><th>Finding</th><th></th></tr></thead><tbody>'+rows.slice(0,200).map(function(x){
         var v=BY[x.a]||{},act='';
         if(x.t==='interval')act='<button class="btn" data-sh="pmset:'+(x.it.i>=0?x.it.i:x.it.k)+'">Set to standard</button>';
-        else if(x.t==='missing')act='<select id="pmadd_'+esc(x.a)+'"><option value="">PM service</option>'+tplOpts.map(function(t){return '<option'+(t===x.def?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')+'</select> <button class="btn" data-sh="pmaddq:'+esc(x.a)+'">Add</button>';
+        else if(x.t==='missing'||x.t==='tag')act='<select id="pmadd_'+esc(x.a)+'"><option value="">PM service</option>'+tplOpts.map(function(t){return '<option'+(t===x.def?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')+'</select> <button class="btn" data-sh="pmaddq:'+esc(x.a)+'">Add</button>';
         else act='<a class="btn" href="#pm/'+encodeURIComponent(x.a)+'">Open</a>';
         return '<tr><td class="asset nw"><a href="#pm/'+encodeURIComponent(x.a)+'">'+esc(x.a)+'</a></td><td class="nw">'+esc(pmDesc(x.a))+'</td><td class="nw">'+esc(v.category||'')+'</td><td class="wrapc">'+esc(x.d)+'</td><td class="nw">'+act+'</td></tr>'}).join('')+'</tbody></table></div>'+(rows.length>200?'<div class="sm">First 200 of '+rows.length+' shown.</div>':''):'<div class="empty">Nothing to fix here.</div>');
   }
@@ -2174,6 +2178,18 @@
   /* ---- changes ---- */
   function pmWhy(req){var e=document.getElementById('pmwhy');var w=e?e.value.trim():'';if(req&&w.length<4){DV.err='Enter a reason for the change.';DV.msg='';dvMsg();return null}return w}
   function pmItem(id){var L=pmBuild(),i;for(i=0;i<L.length;i++){if(String(L[i].i>=0?L[i].i:L[i].k)===String(id))return L[i]}return null}
+  function pmTagRule(t){var r=(PMD&&PMD.tagrules)||{},k;for(k in r)if(k.toLowerCase()===String(t||'').toLowerCase())return r[k];return ''}
+  function pmHas(a,tpl){return (PMBY[a]||[]).some(function(x){return x.tpl===tpl})}
+  function pmTagAuto(a,t){
+    if(!DSESS)return;
+    loadPM(function(){pmBuild();var tpl=pmTagRule(t);if(!tpl||pmHas(a,tpl))return;
+      if(pmAdd(a,tpl,false,'Added automatically when the '+t+' tag was added')){shopRefresh()}});
+  }
+  function pmTagAll(){
+    if(needSignIn())return;var n=0;
+    pmExc().filter(function(x){return x.t==='tag'}).forEach(function(x){if(pmAdd(x.a,x.def,false,'Added for the '+x.tag+' tag'))n++});
+    DV.err='';DV.msg='Added a PM service to '+n+' tagged vehicle'+(n===1?'':'s')+'.';renderPM(undefined);
+  }
   function pmWrite(it,f,why,note){
     var key=it.k,rec=KV.cache.pmed[key],now=Date.now(),ch={},k;
     for(k in f){if(String(it[k]==null?'':it[k])!==String(f[k]))ch[k]=[it[k]==null?'':it[k],f[k]]}
@@ -2203,8 +2219,8 @@
     if(it.add){kvDel('pmed',it.k)}else{var rec=KV.cache.pmed[it.k]||{asset:it.a,i:it.i,f:{},hist:[]};rec=JSON.parse(JSON.stringify(rec));rec.del=1;rec.hist=(rec.hist||[]).concat([{at:now,by:DSESS.name,why:why,ch:{removed:[it.tpl,'']}}]);rec.by=DSESS.name;rec.at=now;kvSet('pmed',it.k,rec)}
     pmReset();DV.err='';DV.msg='Removed '+esc(it.tpl)+' from '+esc(it.a)+'.';pmBuild();pmVehicle(it.a);dvMsg();
   }
-  function pmAdd(a,tpl,needWhy){
-    if(needSignIn())return false;var why=needWhy?pmWhy(true):'Added from Consistency Checks';if(why===null)return false;
+  function pmAdd(a,tpl,needWhy,reason){
+    if(needSignIn())return false;var why=needWhy?pmWhy(true):(reason||'Added from Consistency Checks');if(why===null)return false;
     if(!tpl){DV.err='Choose a PM service.';dvMsg();return false}
     var s=pmTplStd(tpl),f=pmFields(tpl,s.std),now=Date.now(),key=pmKey(a,'n'+now);
     f.dd='';f.ph=0;
