@@ -14,7 +14,7 @@ def parse(x):
     i = x['i'].upper(); raw = (x.get('d') or '').upper()
     d = raw.replace('AMG', 'AGM'); d = re.sub(r'GROUPAGM', 'GROUP AGM', d); d = re.sub(r'(\d)(AGM|GROUP|GRP)', r'\1 \2', d)
     d = re.sub(r'^(BATTERY|BATTERIES)[;, ]*', '', d).strip()
-    t = []; grp = ''; cca = ''; volt = ''; ah = ''; conf = 'Description'; left = d
+    t = []; grp = ''; cca = ''; volt = ''; ah = ''; conf = 'From description'; left = d
     def cut(rx):
         nonlocal left
         m = re.search(rx, left)
@@ -46,30 +46,30 @@ def parse(x):
     ser = interstate(i)
     if ser:
         s = ser.group(1) or ''
-        if not grp and s in ('MT', 'MTP', 'MTX', 'SMT', 'M', '') and not re.search(r'H\d$', i): grp = ser.group(2); conf = 'Likely'
-        if s == 'MTX' and 'AGM' not in ctype: ctype.append('AGM'); conf = 'Likely'
-        if s in ('MT', 'MTP') and not ctype: ctype.append('Flooded'); conf = 'Likely'
+        if not grp and s in ('MT', 'MTP', 'MTX', 'SMT', 'M', '') and not re.search(r'H\d$', i): grp = ser.group(2); conf = 'Likely, from item number'
+        if s == 'MTX' and 'AGM' not in ctype: ctype.append('AGM'); conf = 'Likely, from item number'
+        if s in ('MT', 'MTP') and not ctype: ctype.append('Flooded'); conf = 'Likely, from item number'
     im = re.match(r'^IBMT[PX]?(\d+R?)(?:H\d)?$', i)
-    if im and not grp: grp = im.group(1); conf = 'Likely'
+    if im and not grp: grp = im.group(1); conf = 'Likely, from item number'
     im = re.match(r'^IBGC(\d+)', i)
     if im and not grp: grp = 'GC' + im.group(1)
     im = re.match(r'^ACD(\d{2}[A-Z]?)AGM$', i)
     if im and not grp: grp = im.group(1)
     im = re.match(r'^MCBBAGM(\d{2}[A-Z]?)', i) or re.match(r'^FDBAGM(H\d)', i)
     if im and not grp: grp = im.group(1)
-    if re.search(r'AGM', i) and 'AGM' not in ctype and not i.endswith('CORE'): ctype.append('AGM'); conf = 'Likely'
+    if re.search(r'AGM', i) and 'AGM' not in ctype and not i.endswith('CORE'): ctype.append('AGM'); conf = 'Likely, from item number'
     im = re.match(r'^MCBBXT(\d{2})(\d{3})$', i)
     if im:
         if not grp: grp = im.group(1)
         if not cca: cca = im.group(2)
-        conf = 'Likely'
+        conf = 'Likely, from item number'
     if i == 'ADV49H8': grp = '49/H8'
     if i == 'IBMTP94RH7' and not grp: grp = '94R'
-    if i.startswith('IB') and re.search(r'HD$', i): hd = True; conf = 'Likely'
+    if i.startswith('IB') and re.search(r'HD$', i): hd = True; conf = 'Likely, from item number'
     else: hd = False
     if i.startswith('IB') and 'AGM7' in i and 'AGM' not in ctype: ctype.append('AGM')
     if 'OPTI' in d and 'AGM' not in ctype and 'GEL' not in raw.replace('GEL', 'x'): pass
-    if 'REDTOP' in d: ctype = [c for c in ctype if c != 'Gel']; ctype.insert(0, 'AGM'); conf = 'Likely'
+    if 'REDTOP' in d: ctype = [c for c in ctype if c != 'Gel']; ctype.insert(0, 'AGM'); conf = 'Likely, from item number'
     duty = []
     if has(r'HEAVY DUTY|\bHD\b') or hd: duty.append('HD'); cut(r'HEAVY DUTY|\bHD\b')
     if has(r'DEEP CYCLE|\bDC\b|\bDCM\b|\bGC\d+') or i.startswith('IBSRM') or i.startswith('DEKGC'): duty.append('Deep Cycle'); cut(r'DEEP CYCLE')
@@ -107,9 +107,7 @@ def parse(x):
         m = re.search(r'Group ([A-Z0-9]+)', old)
         if m: grp = m.group(1)
     sp = []
-    if grp: sp.append('Group ' + grp)
     if cell: sp.append(cell)
-    if cca: sp.append(cca + ' CCA')
     if volt: sp.append(volt + ' V')
     if ah: sp.append(ah + ' Ah')
     if pack: sp.append(pack)
@@ -122,7 +120,8 @@ def parse(x):
         a = appm.group(1)
         seen.append('DieHard' if a == 'DIEHARD' else 'For ' + title(a))
     if re.search(r'2019 FORD TRAN CONN', raw): seen = [v for v in seen if not v.startswith('For ')] + ['For 2019 Ford Transit Connect']
-    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty)
+    cam = re.search(r'\b(\d{3,4})\s*CA\b', raw)
+    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca, (int(cam.group(1)) if cam else '')
 rows = []; byitem = {x['i']: x for x in I}
 ISBATT = lambda x: re.search(r'\bBATT?E?R?(Y|IES)\b|\bAGM\b|\bAMG\b|^ELEC BATTERY', (x.get('d') or '').upper()) is not None
 n = {'battery': 0, 'core': 0, 'moved': 0}
@@ -134,12 +133,16 @@ for x in I:
         if x.get('c') == 'Batteries':
             old = (x['c'], x.get('pt'))
             x['c'] = 'Additives & Chemicals' if re.search(r'PROTECT|SEALER|CLEANER', d) else 'Electrical'
-            rows.append([x['i'], x['d'], old[0], old[1], x['c'], x.get('pt'), '', '', 'Moved out of Batteries'] ); n['moved'] += 1
+            rows.append([x['i'], x['d'], old[0], old[1], x['c'], x.get('pt'), '', '', 'Moved out of Batteries', '', '', ''] ); n['moved'] += 1
         continue
     if not re.match(r'^(BATTERY|BATTERIES|CORE|BATTERY,|ELEC BATTERY)', d) and not re.search(r'CORE;? ?(BATTERY|MOTORCRAFT BATTERY|OPTI BATTERY)|BATTERY; CORE|BATTERY CORE', d) and not x.get('c') == 'Batteries':
         continue
     before = (x['c'], x.get('pt'), x.get('sp'), x.get('md'))
-    sp, md, conf, known = parse(x)
+    sp, md, conf, known, bg, cca, ca = parse(x)
+    x.pop('bg', None); x.pop('cca', None); x.pop('ca', None)
+    if bg: x['bg'] = bg
+    if cca: x['cca'] = int(cca)
+    if ca: x['ca'] = ca
     x['pt'] = 'Battery Core' if iscore else 'Battery'
     x['c'] = 'Cores' if iscore else 'Batteries'
     x['sp'] = sp; x['md'] = md
@@ -147,12 +150,14 @@ for x in I:
         b = x['i'][:-4] if x['i'].upper().endswith('CORE') else ''
         if b in byitem: x['cf'] = b; byitem[b]['cr'] = x['i']
     n['core' if iscore else 'battery'] += 1
-    rows.append([x['i'], x['d'], before[0], before[1], x['c'], x['pt'], x['sp'], x['md'], conf if known or sp else 'Needs lookup'])
+    rows.append([x['i'], x['d'], before[0], before[1], x['c'], x['pt'], x['sp'], x['md'], conf if known or sp or bg else 'Needs lookup', bg, cca, ca])
 for x in I:
-    if x.get('cf') and not x.get('sp') and not x.get('md'):
+    if x.get('cf') and not x.get('sp') and not x.get('md') and not x.get('bg'):
         b = byitem[x['cf']]; x['sp'] = b.get('sp', ''); x['md'] = b.get('md', '')
+        for k in ('bg', 'cca', 'ca'):
+            if b.get(k) and not x.get(k): x[k] = b[k]
         for r in rows:
-            if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[8] = 'From matching battery' if (x['sp'] or x['md']) else r[8]
+            if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:12] = [x.get('bg', ''), x.get('cca', ''), x.get('ca', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
 json.dump(I, open('inventory.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(n)
 if len(sys.argv) > 1:
@@ -160,9 +165,9 @@ if len(sys.argv) > 1:
     from openpyxl.styles import Font, PatternFill
     from openpyxl.utils import get_column_letter
     wb = Workbook(); ws = wb.active; ws.title = 'Batteries'
-    ws.append(['Item #', 'Original description', 'Category before', 'Part before', 'Category now', 'Part now', 'Size / Spec now', 'Model or Variant now', 'Confidence'])
+    ws.append(['Item #', 'Original description', 'Category before', 'Part before', 'Category now', 'Part now', 'Size / Spec now', 'Model or Variant now', 'Source of the details', 'Group', 'CA', 'CCA'])
     for c in ws[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='2F4B6E')
     rows.sort(key=lambda r: (r[5] or '', r[0]))
     for r in rows: ws.append(r)
-    for k, w in enumerate([22, 44, 20, 22, 14, 16, 30, 40, 18], 1): ws.column_dimensions[get_column_letter(k)].width = w
+    for k, w in enumerate([22, 44, 20, 22, 14, 16, 26, 44, 26, 10, 8, 8], 1): ws.column_dimensions[get_column_letter(k)].width = w
     ws.freeze_panes = 'A2'; ws.auto_filter.ref = ws.dimensions; wb.save(sys.argv[1])
