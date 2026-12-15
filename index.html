@@ -366,7 +366,8 @@
     return '<div class="tablewrap static"><table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead></table><div class="empty">No records to display.</div></div>';
   }
 
-  function fyOf(d){var m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(d||'');if(!m)return '';return 'FY'+(Number(m[1])>=10?Number(m[3])+1:Number(m[3]))}
+  function fy2(y){return String(y).slice(-2)}
+  function fyOf(d){var m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(d||'');if(!m)return '';return 'FY'+fy2(Number(m[1])>=10?Number(m[3])+1:Number(m[3]))}
   function eqBox(v){function it(l,on){return '<div class="eqi'+(on?' on':'')+'"><span>'+l+'</span><b>'+(on?'Installed':'Not installed')+'</b></div>'}return '<section class="grp"><h3>Equipment</h3><div class="eqrow">'+it('GPS',v.hasGPS)+it('Camera',v.hasCamera)+it('Canceiver',v.hasCanceiver)+'</div></section>'}
   function lbs(n){return isE(n)||!Number(n)?'':Number(n).toLocaleString()+' lb'}
   function isE(x){return x===undefined||x===null||x===''}
@@ -2992,7 +2993,7 @@
     app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Build Your Own</div><div class="rplist"><a class="rpitem" href="#reports/custom"><span class="rpt1">Custom Report</span><span class="rpt2">Pick any data (vehicles, work orders, inventory, parts, PM schedules), choose the columns, filter, sort, group and download.</span><span class="rpgo">Open</span></a>'+sv.map(function(x){return '<a class="rpitem" href="#reports/custom/'+esc(x.k)+'"><span class="rpt1">'+esc(x.d.name)+'</span><span class="rpt2">Saved report on '+esc(RBS[x.d.src]||'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div><div class="dsec">Available Reports</div>'+
       '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpt2">Every part by type, size, variant, position and brand.</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpt2">Vehicles by fiscal year and department.</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpt2">Critical equipment by item, FY 2027 to FY 2036.</span><span class="rpgo">Open</span></a></div>'+
+      '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpt2">Critical equipment by item, FY27 to FY36.</span><span class="rpgo">Open</span></a></div>'+
       '<div class="dsec">Not Built Yet</div><div class="rplist">'+soon.map(function(r){return '<div class="rpitem off"><span class="rpt1">'+esc(r[0])+'</span><span class="rpt2">'+esc(r[1])+'</span></div>'}).join('')+'</div>';
     window.scrollTo(0,0);
   }
@@ -3051,8 +3052,8 @@
   }
   function plCols(){
     var c=[['a','Asset'],['y','Year'],['mk','Make'],['md','Model'],['dp','Department'],['dv','Division'],['cl','Class Code'],['ey','Expected Replacement FY','n'],['el','Life (Yrs)','n'],['mi','Miles','n'],['lm','Last FY Maint','n'],['pc','Capital Cost','n']];
-    PLY.forEach(function(y,k){c.push(['f'+k,'FY'+y,'n'])});
-    c.push(['tot','Total FY'+PLCUR+' On','n']);return c;
+    PLY.forEach(function(y,k){c.push(['f'+k,'FY'+fy2(y),'n'])});
+    c.push(['tot','Total FY'+fy2(PLCUR)+' On','n']);return c;
   }
   function plVal(x,k){return /^f\d+$/.test(k)?(x.c[+k.slice(1)]||0):x[k]}
   function plRows(skipFy){
@@ -3069,7 +3070,7 @@
   }
   function plCell(x,k){
     if(k==='a')return BY[x.a]?'<a href="#'+encodeURIComponent(x.a)+'">'+esc(x.a)+'</a>':esc(x.a);
-    if(k==='ey')return x.ey?'FY'+x.ey:'';
+    if(k==='ey')return x.ey?'FY'+fy2(x.ey):'';
     if(k==='el')return x.el?String(x.el):'';
     if(k==='mi')return x.mi?x.mi.toLocaleString('en-US'):'';
     if(k==='lm'||k==='pc'||k==='tot')return usd(x[k]);
@@ -3081,9 +3082,9 @@
   function barsHtml(title,years,vals,cur,sel,pre){
     var mx=Math.max.apply(null,vals.concat([1])),open=[],oy=[];
     years.forEach(function(y,k){if(y>=cur){open.push(vals[k]||0);oy.push(y)}});
-    var md=open.length>1?barMedian(open):0,ml=md>0?'<div class="bmed"><div class="bmedl" style="bottom:'+Math.min(100,md/mx*100)+'%"></div><div class="bmedt" style="bottom:calc('+Math.min(100,md/mx*100)+'% + 2px)">Median '+barShort(md)+' ('+pre+oy[0]+' to '+pre+oy[oy.length-1]+')</div></div>':'';
+    var md=open.length>1?barMedian(open):0,ml=md>0?'<div class="bmed"><div class="bmedl" style="bottom:'+Math.min(100,md/mx*100)+'%"></div><div class="bmedt" style="bottom:calc('+Math.min(100,md/mx*100)+'% + 2px)">Median '+barShort(md)+' ('+pre+fy2(oy[0])+' to '+pre+fy2(oy[oy.length-1])+')</div></div>':'';
     return '<div class="bartl">'+esc(title)+'</div><div class="bars">'+years.map(function(y,k){var v=vals[k]||0;
-      return '<div class="bar'+(y<cur?' old':'')+(y===cur?' cur':'')+(y===sel?' sel':'')+'" data-bar="'+y+'" data-tip="'+esc(pre+y+': '+usd0(v))+'"><b>'+barShort(v)+'</b><div class="bf"><i style="height:'+(v>0?Math.max(1,Math.round(v/mx*100)):0)+'%"></i></div><span>'+pre+y+'</span></div>'}).join('')+ml+'</div>';
+      return '<div class="bar'+(y<cur?' old':'')+(y===cur?' cur':'')+(y===sel?' sel':'')+'" data-bar="'+y+'" data-tip="'+esc(pre+fy2(y)+': '+usd0(v))+'"><b>'+barShort(v)+'</b><div class="bf"><i style="height:'+(v>0?Math.max(1,Math.round(v/mx*100)):0)+'%"></i></div><span>'+pre+fy2(y)+'</span></div>'}).join('')+ml+'</div>';
   }
   function plTiles(rows){
     var ci=PLY.indexOf(PLCUR),last=PLY[PLY.length-1],cur=0,cn=0,five=0,all=0,past=0;
@@ -3092,14 +3093,14 @@
       if(ci>=0&&x.c[ci]>0){cur+=x.c[ci];cn++}
       if(x.ey>0&&x.ey<PLCUR)past++;
     });
-    return [dtile('FY'+PLCUR+' (current year)',usd0(cur),cn+' vehicles'),dtile('FY'+PLCUR+' to FY'+(PLCUR+4),usd0(five),'Five year total'),dtile('FY'+PLCUR+' to FY'+last,usd0(all),'Full plan total'),dtile('Past expected replacement year',past.toLocaleString('en-US'),'Expected FY before FY'+PLCUR)].join('');
+    return [dtile('FY'+fy2(PLCUR)+' (current year)',usd0(cur),cn+' vehicles'),dtile('FY'+fy2(PLCUR)+' to FY'+fy2((PLCUR+4)),usd0(five),'Five year total'),dtile('FY'+fy2(PLCUR)+' to FY'+fy2(last),usd0(all),'Full plan total'),dtile('Past expected replacement year',past.toLocaleString('en-US'),'Expected FY before FY'+fy2(PLCUR))].join('');
   }
   function plMatrix(rows){
     var dep={},tot=PLY.map(function(){return 0}),un=PLY.map(function(){return 0});
     rows.forEach(function(x){var d=dep[x.dp]=dep[x.dp]||{n:x.dp,t:0,c:PLY.map(function(){return 0})};PLY.forEach(function(y,k){var v=x.c[k]||0;d.c[k]+=v;tot[k]+=v;if(v>0)un[k]++;if(y>=PLCUR)d.t+=v})});
     var ds=Object.keys(dep).map(function(k){return dep[k]}).sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n)});
     var allT=0;PLY.forEach(function(y,k){if(y>=PLCUR)allT+=tot[k]});
-    var h='<thead><tr><th>Department</th>'+PLY.map(function(y){return '<th data-plfy="'+y+'" class="num'+(y===PLCUR?' cur':'')+(y<PLCUR?' old':'')+(PR.fy===y?' sel':'')+'">FY'+y+'</th>'}).join('')+'<th class="num">Total FY'+PLCUR+' On</th></tr></thead>';
+    var h='<thead><tr><th>Department</th>'+PLY.map(function(y){return '<th data-plfy="'+y+'" class="num'+(y===PLCUR?' cur':'')+(y<PLCUR?' old':'')+(PR.fy===y?' sel':'')+'">FY'+fy2(y)+'</th>'}).join('')+'<th class="num">Total FY'+fy2(PLCUR)+' On</th></tr></thead>';
     var b='<tbody>'+ds.map(function(d){return '<tr><td>'+esc(d.n)+'</td>'+d.c.map(function(v,k){return '<td class="num'+(PLY[k]<PLCUR?' old':'')+'">'+usd(v)+'</td>'}).join('')+'<td class="num">'+usd(d.t)+'</td></tr>'}).join('')+
       '<tr class="ttl"><td>Total</td>'+tot.map(function(v,k){return '<td class="num'+(PLY[k]<PLCUR?' old':'')+'">'+usd0(v)+'</td>'}).join('')+'<td class="num">'+usd0(allT)+'</td></tr>'+
       '<tr><td>Vehicles</td>'+un.map(function(v,k){return '<td class="num'+(PLY[k]<PLCUR?' old':'')+'">'+v.toLocaleString('en-US')+'</td>'}).join('')+'<td class="num"></td></tr></tbody>';
@@ -3117,7 +3118,7 @@
     var bw=document.getElementById('plbars');if(bw)bw.innerHTML=barsHtml('Planned replacement cost by fiscal year',PLY,PLY.map(function(y,k){return base.reduce(function(a,x){return a+(x.c[k]||0)},0)}),PLCUR,PR.fy,'FY');
     if(t)t.innerHTML=plTiles(base);if(m)m.innerHTML=plMatrix(base);if(v)v.innerHTML=plTable(rows);
     if(n)n.textContent=rows.length+' of '+PL.length+' vehicles';
-    if(c)c.innerHTML=PR.fy?'<span class="rpchip">Showing vehicles replaced in FY'+PR.fy+'</span>':'';
+    if(c)c.innerHTML=PR.fy?'<span class="rpchip">Showing vehicles replaced in FY'+fy2(PR.fy)+'</span>':'';
     if(s)s.value=PR.fy?String(PR.fy):'';
   }
   function plCSV(tab){
@@ -3142,9 +3143,9 @@
     if(!PL.length){app.innerHTML=back+'<div class="dhead"><h1>'+esc(P.name)+'</h1></div><div class="empty">The plan data did not load. Check that '+P.file+' is published with the app.</div>';return}
     var deps={};PL.forEach(function(x){deps[x.dp]=1});
     var dopts='<option value="">All departments</option>'+Object.keys(deps).sort().map(function(d){return '<option'+(d===PR.dp?' selected':'')+'>'+esc(d)+'</option>'}).join('');
-    var fopts='<option value="">All fiscal years</option>'+PLY.map(function(y){return '<option value="'+y+'"'+(y===PR.fy?' selected':'')+'>FY'+y+'</option>'}).join('');
+    var fopts='<option value="">All fiscal years</option>'+PLY.map(function(y){return '<option value="'+y+'"'+(y===PR.fy?' selected':'')+'>FY'+fy2(y)+'</option>'}).join('');
     app.innerHTML=back+'<div class="dhead"><h1>'+esc(P.name)+'</h1></div>'+
-      '<div class="rpnote">'+esc(P.note)+' Exported '+esc(PLRUN)+'. FY'+PLCUR+' is the current year. Earlier years are closed and dimmed.</div>'+
+      '<div class="rpnote">'+esc(P.note)+' Exported '+esc(PLRUN)+'. FY'+fy2(PLCUR)+' is the current year. Earlier years are closed and dimmed.</div>'+
       '<div class="dtiles" id="pltiles"></div>'+
       '<div class="barwrap" id="plbars"></div>'+
       '<div class="tablewrap static rpwrap" id="plmat"></div>'+
@@ -3178,7 +3179,7 @@
   }
   function eqCols(){
     var c=[['n','Programmed Items']].concat(EQ&&EQ.some(function(x){return x.u&&x.u.length})?[['u','Unit Numbers']]:[]).concat([['ey','Estimated Replacement Year','n'],['uc','Unit Cost','n'],['inv','Current Inventory','n'],['life','Life Cycle (Years)','n']]);
-    EQY.forEach(function(y,k){c.push(['f'+k,'FY '+y,'n'])});
+    EQY.forEach(function(y,k){c.push(['f'+k,'FY'+fy2(y),'n'])});
     c.push(['tot','Total','n']);return c;
   }
   function eqVal(x,k){return /^f\d+$/.test(k)?(x.c[+k.slice(1)]||0):k==='u'?(x.u||[]).join(', '):x[k]}
@@ -3205,11 +3206,11 @@
   function eqTiles(rows){
     var cy=plCurFY(),sums=eqSums(rows),cur=0,five=0,all=0;
     EQY.forEach(function(y,k){all+=sums[k];if(y===cy)cur=sums[k];if(y>=cy&&y<cy+5)five+=sums[k]});
-    return [dtile('FY '+cy+' (current year)',usd0(cur)),dtile('FY '+cy+' to FY '+(cy+4),usd0(five),'Five year total'),dtile('FY '+EQY[0]+' to FY '+EQY[EQY.length-1],usd0(all),'Full plan total'),dtile('Programmed items',rows.length,'Of '+EQ.length)].join('');
+    return [dtile('FY'+fy2(cy)+' (current year)',usd0(cur)),dtile('FY'+fy2(cy)+' to FY'+fy2((cy+4)),usd0(five),'Five year total'),dtile('FY'+fy2(EQY[0])+' to FY'+fy2(EQY[EQY.length-1]),usd0(all),'Full plan total'),dtile('Programmed items',rows.length,'Of '+EQ.length)].join('');
   }
   function eqUpdate(){
     var rows=eqRows(),t=document.getElementById('eqtiles'),v=document.getElementById('eqt'),n=document.getElementById('eqn'),s=document.getElementById('eqfy');
-    var bw=document.getElementById('eqbars');if(bw)bw.innerHTML=barsHtml('Planned replacement cost by fiscal year',EQY,eqSums(rows),plCurFY(),EQR.fy,'FY ');
+    var bw=document.getElementById('eqbars');if(bw)bw.innerHTML=barsHtml('Planned replacement cost by fiscal year',EQY,eqSums(rows),plCurFY(),EQR.fy,'FY');
     if(t)t.innerHTML=eqTiles(rows);if(v)v.innerHTML=eqTable(rows);if(n)n.textContent=rows.length+' of '+EQ.length+' items';if(s)s.value=EQR.fy?String(EQR.fy):'';
   }
   function eqCSV(tab){
@@ -3225,9 +3226,9 @@
     if(!EQ){app.innerHTML='<div class="empty">Loading the equipment plan...</div>';loadEq(function(){if(curMode==='r'&&decodeURIComponent(location.hash.slice(1))==='reports/equipment')renderRpEq()});return}
     var back='<div class="rpbackw"><a href="#reports" class="btn pri rpback">&larr; Back to Reports</a></div>';
     if(!EQ.length){app.innerHTML=back+'<div class="dhead"><h1>Equipment Replacement Plan</h1></div><div class="empty">The equipment plan data did not load. Check that equipment_plan.json is published with the app.</div>';return}
-    var fopts='<option value="">All fiscal years</option>'+EQY.map(function(y){return '<option value="'+y+'"'+(y===EQR.fy?' selected':'')+'>FY '+y+'</option>'}).join('');
+    var fopts='<option value="">All fiscal years</option>'+EQY.map(function(y){return '<option value="'+y+'"'+(y===EQR.fy?' selected':'')+'>FY'+fy2(y)+'</option>'}).join('');
     app.innerHTML=back+'<div class="dhead"><h1>Equipment Replacement Plan</h1></div>'+
-      '<div class="rpnote">'+EQINF+'% inflation in the out-years. * New capital addition with the FY 2027 Preliminary Budget.</div>'+
+      '<div class="rpnote">'+EQINF+'% inflation in the out-years. * New capital addition with the FY27 Preliminary Budget.</div>'+
       '<div class="dtiles" id="eqtiles"></div>'+
       '<div class="barwrap" id="eqbars"></div>'+
       '<div class="rpbar"><input id="eqq" class="tagin" style="width:240px;border-radius:8px;padding:8px 10px" placeholder="Search the report" value="'+esc(EQR.q)+'" autocomplete="off">'+
