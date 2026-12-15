@@ -285,6 +285,36 @@ INV=[{i:'A1',c:'Filter',t:'1: Oil',d:'Oil filter',u:'Each',m:'Baldwin'},{i:'B2',
 chk('inventory counts usage',IVU.A1.wos===1&&IVU.A1.qty===2&&ivFiltered()[0].i==='A1');
 IV.show='unused';chk('inventory never used filter',ivFiltered().length===1&&ivFiltered()[0].i==='B2');IV.show='stock';chk('inventory on hand filter',ivFiltered().length===1);IV.show='all';IV.q='baldwin';chk('inventory search',ivFiltered().length===1);IV.q='';
 els.ivtab={innerHTML:''};ivTable();chk('inventory table renders',els.ivtab.innerHTML.indexOf('Oil filter')>0&&els.ivtab.innerHTML.indexOf('Not tracked')>0);
+
+// ---- data page tests
+var pr=parseDelim('Asset,Make,Notes\\r\\nV99010,Ford,"Has, a comma"\\r\\nV99011,"Chev ""X"" z",\\r\\n');chk('csv parser handles quotes and commas',pr.length===3&&pr[1][2]==='Has, a comma'&&pr[2][1]==='Chev "X" z'&&pr[2].length===3);
+chk('tab pasted rows parse',parseDelim('A\\tB\\n1\\t2').length===2&&parseDelim('A\\tB\\n1\\t2')[1][1]==='2');
+chk('dates normalize',vDate('2026-03-05').v==='03/05/2026'&&vDate('3/5/26').v==='03/05/2026'&&vDate('46086').v!==undefined&&vDate('13/45/2026').err===1&&vDate('').v==='');
+chk('numbers and flags normalize',vNorm('n','$45,000.50').v===45000.5&&vNorm('n','abc').err===1&&vNorm('b','Yes').v===true&&vNorm('b','maybe').err===1);
+DSESS={name:'Chelsy Cowart',last:Date.now()};VLOADED=true;VAPPL={};VMADE={};KV.cache.newveh={};var nv0=DATA.length;
+var rc1=dvCommit('V99001',{year:'2026',make:'Ford',model:'F150',meter:120},'form','');chk('new vehicle is created',rc1.action==='add'&&(applyVeh()||true)&&DATA.length===nv0+1&&BY.V99001.make==='Ford'&&BY.V99001._u===1&&BY.V99001.status==='In Service');
+query='F150';applyFilters();chk('new vehicle is searchable',filtered.some(function(v){return v.asset==='V99001'}));query='';applyFilters();
+var rc2=dvCommit('V99001',{model:'F250'},'form','');applyVeh();chk('editing a created vehicle updates it',rc2.action==='update'&&BY.V99001.model==='F250'&&BY.V99001.make==='Ford'&&KV.cache.newveh[vKey('V99001')].hist.length===2);
+chk('no change is reported as same',dvCommit('V99001',{model:'F250'},'form','').action==='same');
+var base0=DATA.filter(function(v){return !v._u})[0],ob=base0.status,rc3=dvCommit(base0.asset,{status:'Test Status'},'form','');applyVeh();chk('editing an existing vehicle changes only that field',rc3.action==='update'&&BY[base0.asset].status==='Test Status'&&!KV.cache.newveh[vKey(base0.asset)].created);
+kvDel('newveh',vKey('V99001'));applyVeh();chk('removing a created vehicle takes it out of the list',!BY.V99001&&DATA.length===nv0);
+kvDel('newveh',vKey(base0.asset));BY[base0.asset].status=ob;
+var vv=DATA.filter(function(v){return /^V\\d+$/.test(v.asset)})[0];
+chk('asset numbers normalize',vAsset(' v 99001 ')==='V99001'&&vAsset(vv.asset.slice(1))===vv.asset);
+var am=autoMap(['Asset #','Year','Make ','In Service','Purchase Price','Notes','Weird Column']);chk('columns match by name',am[0]==='asset'&&am[1]==='year'&&am[2]==='make'&&am[3]==='inServiceDate'&&am[4]==='purchaseAmount'&&am[5]==='comments'&&am[6]==='');
+DV.up={name:'t.csv',headers:['Asset','Make','Status','In Service Date'],rows:[['V99020','Ford','','2026-01-01'],[vv.asset,vv.make,vv.status,vv.inServiceDate],[vv.asset.slice(1),'Zzz','','bad date'],['','x','',''],['V99020','Ford2','','']],map:['asset','make','status','inServiceDate']};
+DV.mode='both';var pl=dvPlan();console.log('plan',JSON.stringify(pl.c));chk('upload plan counts',pl.c.add===1&&pl.c.update===1&&pl.c.skip===3&&pl.c.same===0&&pl.rows.filter(function(r){return r.warns&&r.warns.length}).length===1);
+chk('last row for a repeated asset wins',pl.rows.filter(function(r){return r.action==='add'})[0].fields.make==='Ford2');
+DV.mode='new';chk('only add new mode',dvPlan().c.update===0&&dvPlan().c.add===1);DV.mode='update';chk('only update mode',dvPlan().c.add===0&&dvPlan().c.update===1);DV.mode='both';
+els.dvprev={innerHTML:''};dvPreview();chk('upload preview renders',els.dvprev.innerHTML.indexOf('V99020')>0&&els.dvprev.innerHTML.indexOf('Save 2 changes')>0);
+KV.cache.newveh={};dvImport();chk('import saves every change',Object.keys(KV.cache.newveh).length===2);applyVeh();chk('imported vehicle appears',BY.V99020&&BY.V99020.make==='Ford2');
+Object.keys(KV.cache.newveh).forEach(function(k){kvDel('newveh',k)});applyVeh();DSESS=null;
+els.dtab={innerHTML:''};els.shsess={innerHTML:''};DV.tab='log';dvRecent();chk('recent changes renders empty state',els.dtab.innerHTML.indexOf('Nothing added')>0);
+readXlsx(fs.readFileSync(path.join(ROOT,'tests/fixtures/vehicles_upload.xlsx')).buffer.slice(0)).then(function(rows){
+  chk('xlsx reads headers and rows',rows.length===4&&rows[0][0]==='Asset Number'&&rows[1][0]==='V99001'&&rows[2][3]==='Tahoe & Co'&&rows[1][5]==='$45,000.50');
+  chk('xlsx date cell becomes a serial that converts',vDate(rows[1][4]).v==='03/05/2026');
+  var am2=autoMap(rows[0]);chk('xlsx headers map',am2[0]==='asset'&&am2[4]==='inServiceDate'&&am2[5]==='purchaseAmount'&&am2[7]==='hasGPS');
+}).catch(function(e){console.log('EXC FAIL xlsx',e&&e.message);process.exit(1)});
 clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0&&Object.keys(KV.cache.pbill).length===0&&Object.keys(KV.cache.wojobs).length===0);
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
