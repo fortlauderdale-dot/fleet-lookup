@@ -3,7 +3,7 @@ import json, re, collections, sys
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
-V = json.load(open('vehicles.json'))
+V = json.load(open('vehicles.json')); TG = json.load(open('tags.json'))['assets']
 g = lambda x, k: str(x.get(k) or '')
 def base(cc): return re.sub(r'\s*\(Nrc\)', '', cc, flags=re.I).strip()
 def num(cc):
@@ -79,8 +79,8 @@ for x in V: gc[group(base(g(x, 'classCode')), g(x, 'category'))[0]][g(x, 'catego
 for x in V:
     cc = g(x, 'classCode'); gp, tag = group(base(cc), g(x, 'category'))
     if g(x, 'status').startswith('Retired'): continue
-    data.append([x['asset'], g(x, 'year'), g(x, 'make'), g(x, 'model'), g(x, 'status'), g(x, 'category'), g(x, 'type'), g(x, 'classCode'), g(x, 'fema'), gp, tag])
-sheet(ws3, ['Asset', 'Year', 'Make', 'Model', 'Status', 'Category', 'Type', 'Class code', 'FEMA', 'Proposed group', 'Proposed kind tag'], data, [10, 7, 14, 18, 16, 32, 26, 44, 8, 32, 18])
+    data.append([x['asset'], g(x, 'year'), g(x, 'make'), g(x, 'model'), g(x, 'status'), g(x, 'category'), g(x, 'type'), g(x, 'classCode'), g(x, 'fema'), ', '.join(TG.get(x['asset'], []))])
+sheet(ws3, ['Asset', 'Year', 'Make', 'Model', 'Status', 'Category', 'Type', 'Class code', 'FEMA', 'Tags'], data, [10, 7, 14, 18, 16, 32, 26, 44, 8, 70])
 wb.save(sys.argv[1])
 tot = collections.Counter(group(base(g(x, 'classCode')), g(x, 'category'))[0] for x in V)
 print(len(rows), 'base class codes'); print(sorted(tot.items(), key=lambda kv: -kv[1]))
