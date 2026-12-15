@@ -1,22 +1,94 @@
 {
-  "groups": {
-    "PM - Standard": ["PM Auto & Pick Up", "PM - Auto and Pickups", "Light Duty PM"],
-    "PM - Heavy Truck": ["PM - Diesel Truck PM", "PM - Dump", "PM - Bucket Truck", "PM - Bus PM", "PM A - Grapple Truck", "PM B - Grapple Truck", "PM C - Grapple Truck", "PM D - Grapple Truck"],
-    "PM - Fire Rescue": ["PM A - Rescue", "Rescue PM A", "PM C - Rescue"],
-    "PM - Fire Apparatus": ["PM - Mobile Fire Apparatus"],
-    "PM - Small Engine": ["PM - Captive Off-Road Equipment PM", "PM - Tractors & Front Deck Mowers", "Bush Hog & Boom Mowers PM", "PM - ATV", "PM - Utility Cart", "PM - Golf Cart", "PM A - Forklift", "PM B - Forklift", "PM - Genie Z-45/25J", "PM - Genie TZ-34/20", "PM - Genie GS32", "PM - Toro MH-400", "PM - Portable Air Compressor"],
-    "PM - Reel Sharpening": ["Annual Reel Sharpening"],
-    "PM - Sweeper": ["PM - Sweeper", "PM - Sweeper Vac Engine Motor"],
-    "PM - Beach Equipment": ["PM - Surf Rake (Barber 600HD)", "PM - Beach Sifter PM (Cherrington 4600XL)"],
-    "PM - Generator": ["PM - Generator", "PM - Hurricane (Diesel)"],
-    "PM - Trailer Annual Inspection": ["PM - Trailer Inspection", "Trailer Inspection PM", "PM - Trailer Comprehensive"],
-    "PM - Shop Equipment": ["Vehicle Lift PM", "A/C Machine PM", "Wheel Lift PM", "Tire Changer PM", "Compressor PM", "Shop Compressor PM"]
+ "groups": {
+  "PM - Standard": [
+   "PM Auto & Pick Up",
+   "PM - Auto and Pickups",
+   "Light Duty PM"
+  ],
+  "PM - Heavy Truck": [
+   "PM - Diesel Truck PM",
+   "PM - Dump",
+   "PM - Bucket Truck",
+   "PM - Bus PM",
+   "PM A - Grapple Truck",
+   "PM B - Grapple Truck",
+   "PM C - Grapple Truck",
+   "PM D - Grapple Truck"
+  ],
+  "PM - Fire Rescue": [
+   "PM A - Rescue",
+   "Rescue PM A",
+   "PM C - Rescue"
+  ],
+  "PM - Fire Apparatus": [
+   "PM - Mobile Fire Apparatus"
+  ],
+  "PM - Small Engine": [
+   "PM - Captive Off-Road Equipment PM",
+   "PM - Tractors & Front Deck Mowers",
+   "Bush Hog & Boom Mowers PM",
+   "PM - ATV",
+   "PM - Utility Cart",
+   "PM - Golf Cart",
+   "PM A - Forklift",
+   "PM B - Forklift",
+   "PM - Genie Z-45/25J",
+   "PM - Genie TZ-34/20",
+   "PM - Genie GS32",
+   "PM - Toro MH-400",
+   "PM - Portable Air Compressor"
+  ],
+  "PM - Reel Sharpening": [
+   "Annual Reel Sharpening"
+  ],
+  "PM - Trailer Annual Inspection": [
+   "PM - Trailer Inspection",
+   "Trailer Inspection PM",
+   "PM - Trailer Comprehensive"
+  ],
+  "PM - Shop Equipment": [
+   "Vehicle Lift PM",
+   "A/C Machine PM",
+   "Wheel Lift PM",
+   "Tire Changer PM",
+   "Compressor PM",
+   "Shop Compressor PM",
+   "Safety Inspection",
+   "Tool Check"
+  ],
+  "PM - Sweeper & Vac-Con": [
+   "PM - Vac-Con",
+   "PM - Sweeper",
+   "PM - Sweeper Vac Engine Motor"
+  ],
+  "PM - Generator": [
+   "PM - Generator",
+   "PM - Hurricane (Diesel)",
+   "PM - MEPS Generator"
+  ],
+  "PM - Beach": [
+   "PM - Surf Rake (Barber 600HD)",
+   "PM - Beach Sifter PM (Cherrington 4600XL)"
+  ]
+ },
+ "set": {
+  "PM - Shop Equipment": {
+   "std": "6 Months",
+   "ok": []
   },
-  "set": {
-    "PM - Shop Equipment": {"std": "6 Months", "ok": []},
-    "PM - Trailer Annual Inspection": {"std": "12 Months", "ok": []}
-  },
-  "empty": {
-    "PM - Trailer Dry PM": {"std": "6 Months", "ok": []}
+  "PM - Trailer Annual Inspection": {
+   "std": "12 Months",
+   "ok": []
   }
+ },
+ "empty": {
+  "PM - Trailer Dry PM": {
+   "std": "6 Months",
+   "ok": []
+  }
+ },
+ "tagRules": {
+  "K9": "PM - Police K9",
+  "Beach": "PM - Beach"
+ }
 }
