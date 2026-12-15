@@ -244,7 +244,7 @@
   .prord{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12px;color:var(--muted)}.prord input{width:120px;padding:4px 6px;font-size:13px}.prord input#prpo{width:100px}.pio input[type=text]{width:110px}.pio input[type=date]{width:140px}.pio{flex-wrap:wrap;gap:6px 8px}
   .ivd{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ivrow{cursor:pointer}.ivrow.sel td,.ivrow:hover td{background:var(--field)}.ivdet td{background:var(--field);padding:8px 12px 12px}.ivtab th.num,.ivtab td.num{text-align:right}.filters input[type=text]{min-width:240px}
   .cols2{display:block;column-count:2;column-gap:16px}.cols2>div{display:contents}.cols2 .grp{break-inside:avoid;display:block}@media (max-width:900px){.cols2{column-count:1}}
-  .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.dform input,.dform select{font-size:14px;padding:6px 8px}.req{color:#b42318;font-size:11px}.vadd{margin-left:auto;display:flex;gap:8px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+  .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.dck{display:flex;align-items:center;gap:8px;font-size:14px;color:inherit;padding:7px 0}.dck input{width:auto}.dform input,.dform select{font-size:14px;padding:6px 8px}.req{color:#b42318;font-size:11px}.vadd{margin-left:auto;display:flex;gap:8px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
 </style>
 </head>
 <body>
@@ -1693,7 +1693,7 @@
     if(!DV.bound){DV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(!id)return;if(DSESS)DSESS.last=Date.now();if(id==='vf_asset')dvNote();else if(id==='dvmode'){DV.mode=t.value;dvPreview()}else if(id.indexOf('dmap')===0){DV.up.map[+id.slice(4)]=t.value;dvPreview()}})}
     if(DV.tab==='add')dvForm();else if(DV.tab==='up')dvUpload();else dvRecent();
   }
-  var CLONE_KEYS=['year','make','model','category','type','subType','classCode','fema','dept','division','glCode','fund','replacementModel','lifeCycle','meterType','fuelTank','oilType','wheelConfig'];
+  var CLONE_KEYS=['year','make','model','category','type','subType','classCode','fema','dept','division','glCode','fund','contact','contactEmail','contactPhone','supervisor','supervisorEmail','supervisorPhone','replacementModel','lifeCycle','meterType','fuelTank','oilType','wheelConfig'];
   function dvClone(v){
     CLONE_KEYS.forEach(function(k){var x=v[k];DV.form[k]=x==null?'':dstr(x)});
     DV.ctags=(v.tags||[]).slice();
@@ -1705,10 +1705,10 @@
     var el=document.getElementById('dtab');if(!el)return;
     var groups=[],gi={};VF.forEach(function(f){if(gi[f[3]]==null){gi[f[3]]=groups.length;groups.push([f[3],[]])}groups[gi[f[3]]][1].push(f)});
     var dl=VLISTS.map(function(k){return '<datalist id="dl_'+k+'">'+dvOptList(k).map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'}).join('');
-    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>. Year, make, model, codes, department and tags are filled in'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'. Enter the new Asset #, and add the VIN and plate. Nothing is saved until you click Add vehicle.</div>':'')+'<div class="sm" style="margin-bottom:10px">Only the Asset # is required. Type an asset number that already exists to update that vehicle. Blank fields are left as they are.</div>'+groups.map(function(g){
+    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>. Year, make, model, codes, department, contact, supervisor and tags are filled in'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'. Enter the new Asset #, and add the VIN and plate. Nothing is saved until you click Add vehicle.</div>':'')+'<div class="sm" style="margin-bottom:10px">Only the Asset # is required. Type an asset number that already exists to update that vehicle. Blank fields are left as they are.</div>'+groups.map(function(g){
       return '<fieldset class="dgrp"><legend>'+esc(g[0])+'</legend><div class="dform">'+g[1].map(function(f){
         var k=f[0],val=DV.form[k]==null?'':DV.form[k],id='vf_'+k;
-        var inp=f[2]==='b'?'<select id="'+id+'"><option value="">Not set</option><option value="1"'+(val==='1'?' selected':'')+'>Yes</option><option value="0"'+(val==='0'?' selected':'')+'>No</option></select>':
+        var inp=f[2]==='b'?'<span class="dck"><input type="checkbox" id="'+id+'"'+(val==='1'?' checked':'')+'> Installed</span>':
           f[2]==='d'?'<input type="date" id="'+id+'" value="'+esc(val)+'">':
           '<input type="'+(f[2]==='n'?'number" step="any':'text')+'" id="'+id+'" value="'+esc(val)+'"'+(VLISTS.indexOf(k)>=0?' list="dl_'+k+'"':'')+' autocomplete="off"'+(k==='asset'?' maxlength="30"':'')+'>';
         return '<label'+(k==='comments'?' class="wide"':'')+'>'+esc(f[1])+(k==='asset'?' <span class="req">required</span>':'')+inp+(k==='asset'?'<span class="sm" id="dvnote"></span>':'')+'</label>';
@@ -1717,7 +1717,7 @@
     dvNote();
   }
   function dvRead(){
-    var o={};VF.forEach(function(f){var e=document.getElementById('vf_'+f[0]);o[f[0]]=e?e.value:''});return o;
+    var o={};VF.forEach(function(f){var e=document.getElementById('vf_'+f[0]);o[f[0]]=e?(e.type==='checkbox'?(e.checked?'1':'0'):e.value):''});return o;
   }
   function dvNote(){
     var e=document.getElementById('vf_asset'),n=document.getElementById('dvnote'),b=document.getElementById('dvsavebtn');if(!e)return;
@@ -1736,7 +1736,7 @@
     if(!a){DV.err='Enter an asset number.';DV.msg='';dvMsg();return}
     var ex=BY[a],fields={};
     VF.forEach(function(f){
-      if(f[0]==='asset')return;var t=raw[f[0]];if(t===''||t==null)return;
+      if(f[0]==='asset')return;var t=raw[f[0]];if(t===''||t==null)return;if(f[2]==='b'&&t==='0'&&ex&&!ex[f[0]])return;
       var r=vNorm(f[2],t);if(r.err){errs.push(f[1]);return}fields[f[0]]=r.v;
     });
     if(errs.length){DV.err='Check these fields: '+errs.join(', ')+'.';DV.msg='';dvMsg();return}
