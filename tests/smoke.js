@@ -55,6 +55,7 @@ KV.mode='local';WOLOADED=true;
 location.hash='#shop';render();chk('shop renders',htmlOut.indexOf('shgrid')>=0||document.getElementById('shboard').innerHTML.indexOf('shgrid')>=0);
 var rs=roster();console.log('roster',rs.length,rs.slice(0,3));chk('roster size',rs.length>=15);
 var bd=document.getElementById('shboard').innerHTML;chk('board groups',bd.indexOf('Light Duty')>=0&&bd.indexOf('Heavy Duty')>=0&&bd.indexOf('Fire')>=0);
+var nShift=(bd.match(/class="shcard/g)||[]).length;SHALL=true;shopBoard();bd=document.getElementById('shboard').innerHTML;var nAll=(bd.match(/class="shcard/g)||[]).length;chk('current shift hides names until show all',nShift<nAll);
 chk('known tech listed',bd.indexOf('Dhanraj Rampersad')>=0);
 var nm='Alex Mastrapa';PINST={name:nm,buf:'',first:'',step:'new'};'1234'.split('').forEach(pinKey);chk('confirm step',PINST&&PINST.step==='confirm');
 '9999'.split('').forEach(pinKey);chk('pin mismatch restarts',PINST&&PINST.step==='new'&&PINST.first==='');
@@ -101,7 +102,7 @@ renderDash();chk('limbo row on dashboard',htmlOut.indexOf('Status does not match
 var lb=WO.filter(function(w){return w.s!=='Closed'&&((w.s==='Awaiting Shop'&&!!w.t)||(w.s==='In Shop'&&!w.t))}).length;console.log('limbo count',lb);
 MPANEL={tech:'Alex Mastrapa'};MSESS={name:'Drew Newstrom',last:Date.now()};mgrPanel();var mp=document.getElementById('shsess').innerHTML;chk('manager table columns',mp.indexOf('>Days<')>=0&&mp.indexOf('<th>Status</th>')>=0&&mp.indexOf('<th>WO</th>')>=0&&mp.indexOf('...')<0);
 
-SESS={name:'Andre Young',last:Date.now()};var wN=WO.filter(function(w){return w.s!=='Closed'&&!isEq(w.a)&&BY[w.a]})[0];clockIn('Andre Young',wN.n);SESS={name:'Andre Young',last:Date.now()};shopSess();var sp=document.getElementById('shsess').innerHTML;
+SESS={name:'Andre Young',last:Date.now()};var wN=WO.filter(function(w){return w.s!=='Closed'&&!isEq(w.a)&&BY[w.a]})[0];clockIn('Andre Young',wN.n);SESS={name:'Andre Young',last:Date.now()};curMode='s';shopSess();var sp=document.getElementById('shsess').innerHTML;
 chk('session has note box and close',sp.indexOf('id="shnote"')>=0&&sp.indexOf('✕ Close')>=0);
 chk('empty note rejected',saveNote('Andre Young',wN.n,'   ')===false);chk('note saved',saveNote('Andre Young',wN.n,'Replaced front pads and rotors')===true&&noteList(wN.n).length===1);
 location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('WO Notes')>=0&&htmlOut.indexOf('Replaced front pads')>=0&&(htmlOut.match(/WO Notes/g)||[]).length===1&&htmlOut.indexOf('Tech Notes')<0);
@@ -178,7 +179,7 @@ KV.cache.clocks={a:{name:RR[0].n,wo:6101387,asset:'V10060',since:Date.now()},b:{
 render();var tt=(htmlOut.match(/<div class="dn">([\\d,]+)<\\/div><div class="dl">Techs clocked in<\\/div><div class="ds">([^<]*)</)||[]);chk('dash tile counts techs '+tt[1]+' '+tt[2],tt[1]==='3'&&tt[2].indexOf('On 2 work orders')===0);
 var tg=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Techs clocked in/);chk('tile found',!!tg);gos[+tg[1]]();chk('tile opens manager view',location.hash==='#mgr');
 KV.cache.clocks=clk0;
-var sv1=SESS,sv2=MSESS;SESS=null;MSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('Sign in on Tech View')>=0&&htmlOut.indexOf('id="wna"')<0);SESS=sv1;MSESS=sv2;
+var sv1=SESS,sv2=MSESS,sv3=PSESS,sv4=DSESS;SESS=null;MSESS=null;PSESS=null;DSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('Sign in to add a note')>=0&&htmlOut.indexOf('id="wna"')<0);SESS=sv1;MSESS=sv2;PSESS=sv3;DSESS=sv4;
 SESS={name:'Andre Young',last:Date.now()};location.hash='#wo/'+wN.n;render();chk('add note shows when signed in',htmlOut.indexOf('id="wna"')>=0&&htmlOut.indexOf('Add note as Andre Young')>=0);
 var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&(htmlOut.match(/WO Notes/g)||[]).length===1);SESS=null;
 var wj=WO[0],wjOld=wj.j;wj.j=[{x:'Engine',s:'In Shop',k:100},{x:'PM - Bucket Truck',s:'Awaiting Shop',k:20}];
@@ -196,7 +197,7 @@ chk('parts review queue '+qn,qn>=30&&(pl.match(/class="prrow/g)||[]).length===qn
 chk('parts review picks longest in status first',prSince(prQueue()[0]).at<=prSince(prQueue()[qn-1]).at&&PRV.sel===prQueue()[0].n);
 PRV.st['Parts On Order']=0;PRV.st['Awaiting Parts']=0;var onlyAvail=prQueue();chk('parts review status filter',onlyAvail.length>0&&onlyAvail.every(function(x){return x.s==='Parts Available'}));PRV.st['Parts On Order']=1;PRV.st['Awaiting Parts']=1;
 PRV.sel=pw.n;KV.cache.preq={q:{id:'q',num:9100,wo:pw.n,status:'Ordered',at:Date.now(),by:'Andre Young',tech:'Andre Young',items:[{qty:3,pn:'BR1',name:'Brake pad set',cost:40}]}};WOP={};WOP[String(pw.n)]=[['X1','OIL FILTER',5,2,10,'Filter']];
-prDet();var pd=els.prdet.innerHTML;chk('parts review detail',pd.indexOf('WO '+pw.n)>=0&&pd.indexOf('Brake pad set')>0&&pd.indexOf('On Order')>0&&pd.indexOf('OIL FILTER')>0&&pd.indexOf('$120.00')>0&&pd.indexOf('Parts used $10.00')>0&&pd.indexOf('Tech Notes')>0&&pd.indexOf('#wo/'+pw.n)>0);
+prDet();var pd=els.prdet.innerHTML;chk('parts review detail',pd.indexOf('WO '+pw.n)>=0&&pd.indexOf('Brake pad set')>0&&pd.indexOf('On Order')>0&&pd.indexOf('OIL FILTER')>0&&pd.indexOf('$120.00')>0&&pd.indexOf('Parts used $10.00')>0&&pd.indexOf('<legend>Notes</legend>')>0&&pd.indexOf('#wo/'+pw.n)>0);
 PRV.q='zzzznomatch';prList();chk('parts review search empty',els.prlist.innerHTML.indexOf('No work orders match')>=0);PRV.q='';
 location.hash='#parts';render();chk('parts route shows parts review',htmlOut.indexOf('Parts Review')>=0&&htmlOut.indexOf('id="prlist"')>0);
 KV.cache.preq=pq0;
@@ -222,12 +223,12 @@ els.prappr={innerHTML:''};els.prlist={innerHTML:''};els.prdet={innerHTML:''};PRV
 applyDemo(SEED);chk('demo seed loads '+Object.keys(KV.cache.preq).length,Object.keys(KV.cache.preq).length===Object.keys(SEED.preq).length&&demoCount()===Object.keys(SEED.preq).length&&Object.keys(KV.cache.wolog).length===Object.keys(SEED.wolog).length);
 location.hash='#parts';render();var dq=prQueue();chk('demo queue shows every parts work order '+dq.length,dq.length===WO.filter(function(x){return PRSTAT.indexOf(x.s)>=0}).length&&dq.every(function(x){return prSince(x).tracked}));
 chk('approval box lists requests over the limit',els.prappr.innerHTML.indexOf('Needs Approval (1)')>=0&&els.prappr.innerHTML.indexOf('pq:apr|')>=0&&els.prappr.innerHTML.indexOf('prsel:')>0);
-var oo=dq.filter(function(x){return x.s==='Parts On Order'})[0];PRV.sel=oo.n;prDet();var dd=els.prdet.innerHTML;chk('demo detail shows timeline, history and actions',dd.indexOf('Show more info')<0&&dd.indexOf('On order for')>0&&dd.indexOf('Status History')>0&&dd.indexOf('pq:rdy|')>0&&dd.indexOf('peta:')>0&&dd.indexOf('Tech Notes')>0);
+var oo=dq.filter(function(x){return x.s==='Parts On Order'})[0];PRV.sel=oo.n;prDet();var dd=els.prdet.innerHTML;chk('demo detail shows timeline, history and actions',dd.indexOf('Show more info')<0&&dd.indexOf('On order for')>0&&dd.indexOf('Status History')>0&&dd.indexOf('pq:rdy|')>0&&dd.indexOf('peta:')>0&&dd.indexOf('<legend>Notes</legend>')>0);
 // per-part receiving
 var pr5=reqList().filter(function(r){return r.status==='Ordered'&&r.items.some(function(it){return it.rlog&&it.qty===5})})[0],pw5=WOIDX[pr5.wo];
 chk('seed has a 5 asked, 4 received part',!!pr5&&itGot(pr5,pr5.items[0])===4&&itState(pr5,pr5.items[0]).label==='Partial'&&reqShort(pr5)===1);
 PRV.sel=pr5.wo;PSESS={name:'Glen',last:Date.now()};prDet();var pd=els.prdet.innerHTML;
-chk('card shows 4 of 5 and partly received',pd.indexOf('<b>4 of 5</b> received')>0&&pd.indexOf('Partly Received')>0&&pd.indexOf('>Partial<')>0&&pd.indexOf('4 of 5 received so far')>0);
+chk('card shows 4 of 5 and partly received',pd.indexOf('<span class="num">5</span><span class="num">4</span>')>0&&pd.indexOf('Partly Received')>0&&pd.indexOf('>Partial<')>0&&pd.indexOf('4 of 5 received so far')>0);
 chk('panel header shows the shop and no work grid',pd.indexOf('class="shp"')>0&&pd.indexOf('>'+esc(pw5.l)+'</span>')>0&&pd.indexOf('Days open')<0&&pd.indexOf('Opened')<0&&pd.indexOf('<legend>Work</legend>')<0&&pd.indexOf('Open WO')>0);
 chk('eta and action share one row, eta first',pd.indexOf('class="prbar"')>0&&pd.indexOf('class="prbr"')>0&&pd.indexOf('id="preta')>0&&pd.indexOf('pq:rdy')>pd.indexOf('id="preta')&&pd.indexOf('class="pract"')<0&&pd.indexOf('class="preta"')<0);
 chk('drill-in closed by default',pd.indexOf('class="prid"')<0&&pd.indexOf('prtog:it:'+pr5.id+':0')>0);
