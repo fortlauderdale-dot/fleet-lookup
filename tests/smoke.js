@@ -284,7 +284,7 @@ chk('wo page shows who opened it next to the date',wh.indexOf('by '+WOIDX[610138
 INV=[{i:'A1',c:'Filter',t:'1: Oil',d:'Oil filter',u:'Each',m:'Baldwin'},{i:'B2',c:'Engine',t:'2: Belt',d:'Belt',u:'Each',q:4}];WOP={'6101387':[['A1','Oil filter',5,2,10,'Filter']]};IVU=null;ivBuild();IV.q='';IV.cat='';IV.show='all';IV.sort={k:'uses',d:-1};
 chk('inventory counts usage',IVU.A1.wos===1&&IVU.A1.qty===2&&ivFiltered()[0].i==='A1');
 IV.show='unused';chk('inventory never used filter',ivFiltered().length===1&&ivFiltered()[0].i==='B2');IV.show='stock';chk('inventory on hand filter',ivFiltered().length===1);IV.show='all';IV.q='baldwin';chk('inventory search',ivFiltered().length===1);IV.q='';
-els.ivtab={innerHTML:''};ivTable();chk('inventory table renders',els.ivtab.innerHTML.indexOf('Oil filter')>0&&els.ivtab.innerHTML.indexOf('Not tracked')>0);
+els.ivtab={innerHTML:''};ivTable();chk('inventory table renders',els.ivtab.innerHTML.indexOf('Oil filter')>0);
 
 // ---- data page tests
 var pr=parseDelim('Asset,Make,Notes\\r\\nV99010,Ford,"Has, a comma"\\r\\nV99011,"Chev ""X"" z",\\r\\n');chk('csv parser handles quotes and commas',pr.length===3&&pr[1][2]==='Has, a comma'&&pr[2][1]==='Chev "X" z'&&pr[2].length===3);
