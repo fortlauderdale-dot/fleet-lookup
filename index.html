@@ -33,7 +33,7 @@
   .searchwrap input:focus{outline:3px solid #7fb0ff}
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
@@ -2617,8 +2617,7 @@
     var cats=uniq(INV.map(function(x){return x.c||''}).filter(Boolean)),used=0,onh=0,spend=0;
     INV.forEach(function(x){if(ivUnit(x))used++;if(x.q)onh++});
     if(IVU)Object.keys(IVU).forEach(function(k){spend+=IVU[k].cost});
-    app.innerHTML='<div class="titlebar"><h1>Inventory</h1><span class="sub">Item master from Mancon, with usage from work orders</span></div>'+
-      '<div class="tiles"><div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Items in the item master</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Used on work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'</div></div><div class="tile"><div class="n">'+onh+'</div><div class="l">With a quantity on hand recorded</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Parts used, same period</div></div></div>'+
+    app.innerHTML='<div class="tiles tight"><div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Items in the item master</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Used on work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Parts used, same period</div></div></div>'+
       '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label></div>'+
       '<div id="ivtab"></div>';
     if(!IV.bound){IV.bound=true;
