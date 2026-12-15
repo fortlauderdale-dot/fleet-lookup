@@ -129,11 +129,9 @@ def parse(x):
     sp = []
     if cell: sp.append(cell)
     elif volt and volt != '12': sp.append(volt + ' V')
-    if ah: sp.append(ah + ' Ah')
-    if pack: sp.append(pack)
     seen = [bt] if bt else []
     bu_ = bu
-    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca, bu_
+    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca, bu_, ah
 rows = []; byitem = {x['i']: x for x in I}
 ISBATT = lambda x: re.search(r'\bBATT?E?R?(Y|IES)\b|\bAGM\b|\bAMG\b|^ELEC BATTERY', (x.get('d') or '').upper()) is not None
 n = {'battery': 0, 'core': 0, 'moved': 0}
@@ -150,8 +148,9 @@ for x in I:
     if not re.match(r'^(BATTERY|BATTERIES|CORE|BATTERY,|ELEC BATTERY)', d) and not re.search(r'CORE;? ?(BATTERY|MOTORCRAFT BATTERY|OPTI BATTERY)|BATTERY; CORE|BATTERY CORE', d) and not x.get('c') == 'Batteries':
         continue
     before = (x['c'], x.get('pt'), x.get('sp'), x.get('md'))
-    sp, md, conf, known, bg, cca, bu = parse(x)
-    x.pop('bg', None); x.pop('cca', None); x.pop('ca', None); x.pop('bu', None)
+    sp, md, conf, known, bg, cca, bu, ah = parse(x)
+    x.pop('bg', None); x.pop('cca', None); x.pop('ca', None); x.pop('bu', None); x.pop('ah', None)
+    if ah: x['ah'] = int(float(ah)) if float(ah).is_integer() else float(ah)
     if bu: x['bu'] = bu
     if bg: x['bg'] = bg
     if cca: x['cca'] = int(cca)
@@ -166,7 +165,7 @@ for x in I:
 for x in I:
     if x.get('cf') and not x.get('sp') and not x.get('md') and not x.get('bg'):
         b = byitem[x['cf']]; x['sp'] = b.get('sp', ''); x['md'] = b.get('md', '')
-        for k in ('bg', 'cca', 'bu'):
+        for k in ('bg', 'cca', 'bu', 'ah'):
             if b.get(k) and not x.get(k): x[k] = b[k]
         for r in rows:
             if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:12] = [x.get('bg', ''), x.get('cca', ''), x.get('bu', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
