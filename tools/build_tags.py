@@ -78,6 +78,14 @@ for x in V:
     a = x['asset']; have = list(old.get(a, [])); add = kinds(x) + attrs(x) + ([g(x, 'dept')] if g(x, 'dept') else [])
     for t in add:
         if t not in have: have.append(t)
+    if 'Shop Equipment' in have or a == 'V100064':          # Fleet owns shop equipment, so the Public Works tag becomes Fleet
+        have = [t for t in have if t not in ('Public Works', 'Tool Room')]
+        for t in (['Shop Equipment'] if a == 'V100064' else []) + ['Fleet']:
+            if t not in have: have.append(t)
+    if g(x, 'dept') == 'Tool Room' or 'Shop Tools' in have:  # hand tools, not equipment
+        have = [t for t in have if t not in ('Shop Equipment', 'Tool Room', 'Public Works')]
+        for t in ('Shop Tools', 'Fleet'):
+            if t not in have: have.append(t)
     if have: new[a] = have
     for t in have: cnt[t] += 1
 base = ['Marked', 'Unmarked', 'K9', 'Vac Truck', 'High Water Response', 'Beach']
