@@ -244,7 +244,7 @@
   .prord{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12px;color:var(--muted)}.prord input{width:120px;padding:4px 6px;font-size:13px}.prord input#prpo{width:100px}.pio input[type=text]{width:110px}.pio input[type=date]{width:140px}.pio{flex-wrap:wrap;gap:6px 8px}
   .ivd{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ivrow{cursor:pointer}.ivrow.sel td,.ivrow:hover td{background:var(--field)}.ivdet td{background:var(--field);padding:8px 12px 12px}.ivtab th.num,.ivtab td.num{text-align:right}.filters input[type=text]{min-width:240px}
   .cols2{display:block;column-count:2;column-gap:16px}.cols2>div{display:contents}.cols2 .grp{break-inside:avoid;display:block}@media (max-width:900px){.cols2{column-count:1}}
-  .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.dck{display:flex;align-items:center;gap:8px;font-size:14px;color:inherit;padding:7px 0}.dck input{width:auto}.dform input,.dform select{font-size:14px;padding:6px 8px}.req{color:#b42318;font-size:11px}.vadd{margin-left:auto;display:flex;gap:8px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+  .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.rbcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 12px}.dck{display:flex;align-items:center;gap:8px;font-size:14px;color:inherit;padding:7px 0}.dck input{width:auto}.dform input,.dform select{font-size:14px;padding:6px 8px}.req{color:#b42318;font-size:11px}.vadd{margin-left:auto;display:flex;gap:8px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
 </style>
 </head>
 <body>
@@ -253,7 +253,7 @@
   <div class="searchwrap">
     <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
   </div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts Review</button><button id="navi">Inventory</button><button id="navr">Reports</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navq">PM Schedules</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts Review</button><button id="navi">Inventory</button><button id="navr">Reports</button></nav>
 </header>
 <main id="app"><div class="empty">Loading vehicles...</div></main>
 
@@ -491,17 +491,7 @@
       var subs=['Services','Warranty','Registration','Notification'];
       var bar='<div class="tabs sub">'+subs.map(function(s){return '<button class="tab'+(s===subtab?' on':'')+'" data-st="'+s+'">'+s+'</button>'}).join('')+'</div>';
       if(subtab!=='Services') return bar+'<div class="tabempty"><b>'+subtab+'</b>Nothing here yet. This fills in once the data is loaded.</div>';
-      return bar+
-        '<div class="cols"><div>'+
-          fld('Asset PM Template Setup','','s6')+'<div style="height:12px"></div>'+
-          sec('PM Services',tbl(['Task','Schedule','Due Date','Days Left','Meter Left']))+
-        '</div><div>'+
-          sec('Selected PM Service',grid(
-            fld('PM Service','','s6')+
-            fld('Schedule Type','','s3')+fld('Miles','','s3')+fld('Fuel Usage','','s3')+chk2('Is this Scheduled Item Recurring?')+
-            fld('Schedule Every','','s3')+fld('Elapsed Time Type','','s3')+chk2('Ignore Season')+fld('Days Ahead Can Schedule','','s3')+
-            fld('PM Schedule Template','','s6')+fld('Scheduled Date','','s3')+chk2('Scheduled Date is User Controlled')))+
-        '</div></div>';
+      return bar+pmVehTable(v);
     }
   };
 
@@ -564,6 +554,7 @@
     document.getElementById('navp').className=m==='p'?'on':'';
     document.getElementById('navr').className=m==='r'?'on':'';
     document.getElementById('navi').className=m==='i'?'on':'';
+    document.getElementById('navq').className=m==='q'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
       q.placeholder=m==='w'?'Search work orders: WO #, vehicle, repair, complaint, technician, shop...':'Type a vehicle number (V10060), plate, VIN, make, model, contact, notes...'}
@@ -575,7 +566,9 @@
     if(id==='parts'||id==='parts/review'){renderPartsReview();return}
     if(id==='inventory'){renderInventory();return}
     if(/^data(\/|$)/.test(id)){renderData(id.slice(5));return}
+    if(/^pm(\/|$)/.test(id)){renderPM(id.slice(3).replace(/^\//,''));return}
     if(id==='reports'){renderReports();return}
+    if(/^reports\/custom(\/|$)/.test(id)){renderRB(id.slice(14).replace(/^\//,''));return}
     if(id==='reports/parts'){renderRpParts();return}
     if(id==='reports/replacement'){renderRpPlan('veh');return}
     if(id==='reports/equipment'){renderRpEq();return}
@@ -1136,7 +1129,7 @@
   }
 
   q.addEventListener('input',function(){
-    if(curMode==='s'||curMode==='m'||curMode==='p'||curMode==='i'||curMode==='x')return;
+    if(curMode==='s'||curMode==='m'||curMode==='p'||curMode==='i'||curMode==='x'||curMode==='q')return;
     if(curMode==='d'){query=q.value;page=0;applyFilters();location.hash='';return}
     if(curMode==='w'){
       wq=q.value;wpage=0;
@@ -1165,8 +1158,8 @@
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
   /* ---------------- Shop board ---------------- */
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1256,7 +1249,7 @@
     app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
     bindShop();shopSess();shopBoard();
   }
-  function shopRefresh(){if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
+  function shopRefresh(){pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
     if(curMode==='p'&&document.getElementById('prlist')){prRefresh();return}
     if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote');if(!(nt0&&nt0.value)&&!TREQ)shopSess()}}}
   function shopBoard(){
@@ -1326,7 +1319,7 @@
   function shopSess(){
     var el=document.getElementById('shsess');if(!el)return;
     if(curMode==='p'){partsSess();return}
-    if(curMode==='x'){dataSess();return}
+    if(curMode==='x'||curMode==='q'){dataSess();return}
     if(curMode==='m'){mgrPanel();return}
     if(PINST){el.innerHTML=padPanel();return}
     if(TREQ&&SESS){el.innerHTML=reqPanel();return}
@@ -1398,7 +1391,7 @@
       else if(k==='prsel'){PRV.sel=+v;prList();prDet();var pdv=document.getElementById('prdet');if(pdv&&pdv.scrollIntoView)pdv.scrollIntoView()}
       else if(k==='peta'){if(PSESS){PSESS.last=Date.now();var pe2=document.getElementById('preta'+v);setETA(v,pe2&&pe2.value)}else{PPICK=true;partsSess()}}
       else if(k==='pi'){var pa=v.split('|');if(PSESS){PSESS.last=Date.now();doItem(pa[0],pa[1],+pa[2])}else{PPICK=true;partsSess()}}
-      else if(k==='ivsort'){if(IV.sort.k===v)IV.sort.d=-IV.sort.d;else IV.sort={k:v,d:(v==='i'||v==='d'||v==='c'||v==='m')?1:-1};IV.page=0;ivTable()}
+      else if(k==='ivsort'){if(IV.sort.k===v)IV.sort.d=-IV.sort.d;else IV.sort={k:v,d:(v==='i'||v==='pt'||v==='sp'||v==='mk'||v==='md'||v==='ps'||v==='c')?1:-1};IV.page=0;ivTable()}
       else if(k==='ivopen'){IV.open=IV.open===v?'':v;ivTable()}
       else if(k==='ivpage'){IV.page=Math.max(0,IV.page+(+v));ivTable()}
       else if(k==='prtog'){PRV.open[v]=!PRV.open[v];prRerender()}
@@ -1412,6 +1405,18 @@
       else if(k==='pq'){var bar=v.indexOf('|'),pop=v.slice(0,bar),pid=v.slice(bar+1);if(PSESS){PSESS.last=Date.now();doPQ(pop,pid)}else{PPEND={op:pop,id:pid};PPICK=true;partsSess()}}
       else if(k==='dpick'){DPICK=true;dataSess()}
       else if(k==='dstaff'){DPICK=false;var dk='dat-'+slug(v);PINST={name:v,buf:'',first:'',step:KV.cache.techs[dk]&&KV.cache.techs[dk].pin?'enter':'new',role:'d'};dataSess()}
+      else if(k==='pmtab'){PM.tab=v;PM.page=0;PM.confirm='';renderPM(undefined)}
+      else if(k==='pmsort'){if(PM.sort===v)PM.dir=-PM.dir;else{PM.sort=v;PM.dir=1}pmList()}
+      else if(k==='pmpage'){PM.page+=+v;pmList()}
+      else if(k==='pmx'){PM.xt=v;pmBody()}
+      else if(k==='pmtedit'){PM.tedit=PM.tedit===v?'':v;PM.confirm='';pmBody()}
+      else if(k==='pmtsave'){pmTSave(v)}
+      else if(k==='pmtall'){pmTAll(v)}
+      else if(k==='pmsave'){pmSave(v)}
+      else if(k==='pmset'){pmSet(v)}
+      else if(k==='pmrem'){pmRemove(v)}
+      else if(k==='pmadd'){var ne=document.getElementById('pmnew');if(pmAdd(v,ne?ne.value:'',true)){DV.err='';DV.msg='Added the PM service to '+esc(v)+'.';pmVehicle(v);dvMsg()}}
+      else if(k==='pmaddq'){var se=document.getElementById('pmadd_'+v);if(pmAdd(v,se?se.value:'',false)){DV.err='';DV.msg='Added a PM service to '+esc(v)+'.';renderPM(undefined)}}
       else if(k==='dclose'){DPICK=false;dataSess()}
       else if(k==='dsignout'){DSESS=null;dataSess()}
       else if(k==='dtab'){if(DV.tab==='add'&&document.getElementById('vf_asset'))DV.form=dvRead();DV.tab=v;DV.err='';DV.msg='';renderData()}
@@ -1442,7 +1447,7 @@
   }
   setInterval(function(){
     if(PSESS&&Date.now()-PSESS.last>IDLE){PSESS=null;if(curMode==='p')partsSess()}
-    if(DSESS&&Date.now()-DSESS.last>DIDLE){DSESS=null;if(curMode==='x')dataSess()}
+    if(DSESS&&Date.now()-DSESS.last>DIDLE){DSESS=null;if(curMode==='x'||curMode==='q')dataSess()}
     if(curMode==='p'){prRefresh();return}
     if(curMode!=='s'&&curMode!=='m')return;
     if(SESS&&Date.now()-SESS.last>IDLE){SESS=null;SHMSG='';shopSess()}
@@ -1572,8 +1577,8 @@
 
 
   /* ---------------- Data: add and import vehicles ---------------- */
-  var DSTAFF=['Drew Newstrom','Anthony Casale','Chris Brazis','Jen Springer','Chelsy Cowart'], DSESS=null, DPICK=false, DIDLE=20*60000, VLOADED=false, VAPPL={}, VMADE={};
-  var DV={tab:'add',form:{},msg:'',err:'',up:null,mode:'both',bound:false,confirm:'',load:'',from:'',ctags:[]};
+  var DSTAFF=['Drew Newstrom','Anthony Casale','Chris Brazis','Jen Springer','Chelsy Cowart'], DSESS=null, DPICK=false, DIDLE=20*60000, VLOADED=false, VAPPL={}, VORIG={}, VBASE={}, VMADE={};
+  var DV={tab:'add',form:{},msg:'',err:'',up:null,mode:'both',bound:false,confirm:'',load:'',from:'',ctags:[],allow:false,why:''};
   var VF=[
     ['asset','Asset #','s','Identity',['asset','asset number','asset no','asset id','unit','unit number','unit no','vehicle','vehicle number','equipment','equipment id','id']],
     ['year','Year','s','Identity',['year','model year','yr']],
@@ -1616,6 +1621,8 @@
     ['comments','Comments','s','Notes',['comments','notes','comment','note']]
   ];
   var VFB={};VF.forEach(function(f){VFB[f[0]]=f});
+  var PROT=['vin','year','make','model','category','type','subType','classCode','fema','poNumber','poDate','receivedDate','inServiceDate','purchaseAmount','capitalCost','upfitTotal','lifeCycle','replacementModel'];
+  function isProt(a){var v=BY[a];return !!(v&&!v._u)}
   var VLISTS=['make','category','type','subType','status','dept','division','replacementModel','contact','supervisor','fund','glCode','meterType','wheelConfig','classCode'];
   function dstr(x){return x==null?'':String(x)}
   function p2d(n){return ('0'+n).slice(-2)}
@@ -1657,8 +1664,16 @@
       var sig=JSON.stringify(r.f);if(VAPPL[k]===sig)continue;
       v=BY[r.asset];var isNew=false;
       if(!v){v=defVeh(r.asset);v._u=1;DATA.push(v);BY[r.asset]=v;VMADE[k]=r.asset;isNew=true;if(isEq(v.asset)){if(isNT(v.asset))NTN++;else EQN++}}
+      if(!isNew){var og=VORIG[r.asset]||(VORIG[r.asset]={});VBASE[k]=r.asset;for(o in r.f){if(!(o in og))og[o]=v.hasOwnProperty(o)?v[o]:undefined}}
       for(o in r.f)v[o]=r.f[o];
       fixVeh(v,isNew);VAPPL[k]=sig;ch=true;
+    }
+    for(k in VBASE){
+      if(!KV.cache.newveh[k]){
+        var ba=VBASE[k],bo=VORIG[ba]||{},bv=BY[ba];
+        if(bv){for(o in bo){if(bo[o]===undefined)delete bv[o];else bv[o]=bo[o]}fixVeh(bv,false)}
+        delete VORIG[ba];delete VBASE[k];delete VAPPL[k];ch=true;
+      }
     }
     for(k in VMADE){
       if(!KV.cache.newveh[k]){
@@ -1673,7 +1688,7 @@
     var el=document.getElementById('shsess');if(!el)return;
     if(PINST&&PINST.role==='d'){el.innerHTML=padPanel();return}
     if(DPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+DSTAFF.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="dstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="dclose">Cancel</button></div>';return}
-    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(DSESS.name)+' <button class="btn" data-sh="dsignout">Sign out</button> <span class="sm">Signs out after 20 minutes without use.</span></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button> <span class="sm">to add or import vehicles</span></div>');
+    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(DSESS.name)+' <button class="btn" data-sh="dsignout">Sign out</button> <span class="sm">Signs out after 20 minutes without use.</span></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button> <span class="sm">to make changes</span></div>');
   }
   function signInD(name){DSESS={name:name,last:Date.now()};PINST=null;SHMSG='';DPICK=false;dataSess()}
   function needSignIn(){if(DSESS)return false;DPICK=true;DV.err='Sign in first.';dataSess();dvMsg();return true}
@@ -1690,7 +1705,7 @@
     app.innerHTML='<div class="titlebar"><h1>Data</h1><span class="sub">Add vehicles, or update them from an Excel or CSV file</span></div>'+warn+'<div id="shsess"></div>'+
       '<div class="tabs"><button class="tab'+(DV.tab==='add'?' on':'')+'" data-sh="dtab:add">Add or Edit a Vehicle</button><button class="tab'+(DV.tab==='up'?' on':'')+'" data-sh="dtab:up">Upload a File</button><button class="tab'+(DV.tab==='log'?' on':'')+'" data-sh="dtab:log">Recent Changes</button></div><div id="dvmsg"></div><div id="dtab"></div>';
     dataSess();dvMsg();
-    if(!DV.bound){DV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(!id)return;if(DSESS)DSESS.last=Date.now();if(id==='vf_asset')dvNote();else if(id==='dvmode'){DV.mode=t.value;dvPreview()}else if(id.indexOf('dmap')===0){DV.up.map[+id.slice(4)]=t.value;dvPreview()}})}
+    if(!DV.bound){DV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(!id)return;if(DSESS)DSESS.last=Date.now();if(id==='vf_asset'||id==='vf__unlock')dvNote();else if(id==='dvallow'){DV.allow=t.checked;dvPreview()}else if(id==='dvwhy'){DV.why=t.value}else if(id==='dvmode'){DV.mode=t.value;dvPreview()}else if(id.indexOf('dmap')===0){DV.up.map[+id.slice(4)]=t.value;dvPreview()}})}
     if(DV.tab==='add')dvForm();else if(DV.tab==='up')dvUpload();else dvRecent();
   }
   var CLONE_KEYS=['year','make','model','category','type','subType','classCode','fema','dept','division','glCode','fund','contact','contactEmail','contactPhone','supervisor','supervisorEmail','supervisorPhone','replacementModel','lifeCycle','meterType','fuelTank','oilType','wheelConfig'];
@@ -1713,7 +1728,7 @@
           '<input type="'+(f[2]==='n'?'number" step="any':'text')+'" id="'+id+'" value="'+esc(val)+'"'+(VLISTS.indexOf(k)>=0?' list="dl_'+k+'"':'')+' autocomplete="off"'+(k==='asset'?' maxlength="30"':'')+'>';
         return '<label'+(k==='comments'?' class="wide"':'')+'>'+esc(f[1])+(k==='asset'?' <span class="req">required</span>':'')+inp+(k==='asset'?'<span class="sm" id="dvnote"></span>':'')+'</label>';
       }).join('')+'</div></fieldset>';
-    }).join('')+'<div class="dact"><button class="btn pri" data-sh="dsave" id="dvsavebtn">Add vehicle</button> <button class="btn" data-sh="dload">Load existing values</button> <button class="btn" data-sh="dclear">Clear form</button></div>';
+    }).join('')+'<fieldset class="dgrp" id="dvprot" style="display:none"><legend>Protected fields</legend><div class="sm" style="margin-bottom:8px">This vehicle came from Collective Data. Year, make, model, VIN, category, type, class code, FEMA code, purchase and life cycle fields are locked so the original record stays as it was loaded. Everything else can be edited normally. To change a locked field, unlock it and give a reason. The change is logged and can be reverted.</div><div class="dact"><label class="dck"><input type="checkbox" id="vf__unlock"> Unlock protected fields</label><input type="text" id="vf__why" placeholder="Reason for the change" style="min-width:280px;font-size:14px;padding:6px 8px"></div></fieldset><div class="dact"><button class="btn pri" data-sh="dsave" id="dvsavebtn">Add vehicle</button> <button class="btn" data-sh="dload">Load existing values</button> <button class="btn" data-sh="dclear">Clear form</button></div>';
     dvNote();
   }
   function dvRead(){
@@ -1724,6 +1739,10 @@
     var a=vAsset(e.value),ex=a&&BY[a];
     if(n)n.textContent=ex?a+' already exists ('+([ex.year,ex.make,ex.model].filter(Boolean).join(' ')||'no description')+'). Saving will update it.':'';
     if(b)b.textContent=ex?'Save changes to '+a:'Add vehicle';
+    var pf=document.getElementById('dvprot'),un=document.getElementById('vf__unlock'),lock=!!(ex&&!ex._u);
+    if(pf&&pf.style)pf.style.display=lock?'':'none';
+    var open=lock&&un&&un.checked;
+    PROT.forEach(function(k){var el=document.getElementById('vf_'+k);if(el){el.disabled=lock&&!open}});
   }
   function dvLoad(){
     var e=document.getElementById('vf_asset'),a=vAsset(e&&e.value);
@@ -1741,7 +1760,17 @@
     });
     if(errs.length){DV.err='Check these fields: '+errs.join(', ')+'.';DV.msg='';dvMsg();return}
     if(!ex&&!fields.meterType)fields.meterType=fields.meter?'Miles':'No Meter';
-    var res=dvCommit(a,fields,'form','');
+    var why='';
+    if(ex&&!ex._u){
+      var pc=PROT.filter(function(k){return fields[k]!==undefined&&String(ex[k]==null?'':ex[k])!==String(fields[k])});
+      if(pc.length){
+        var un=document.getElementById('vf__unlock'),wy=document.getElementById('vf__why');
+        if(!un||!un.checked){DV.err='These protected fields would change on '+a+': '+pc.map(function(k){return VFB[k][1]}).join(', ')+'. Tick Unlock protected fields and give a reason, or click Load existing values to start over.';DV.msg='';dvMsg();return}
+        why=wy?wy.value.trim():'';
+        if(why.length<4){DV.err='Enter a reason for changing protected fields.';DV.msg='';dvMsg();return}
+      }
+    }
+    var res=dvCommit(a,fields,'form','',why);
     if(res.action==='add'&&DV.ctags.length){applyVeh();DV.ctags.forEach(function(t){addTag(a,t)})}
     DV.from='';DV.ctags=[];
     DV.err='';DV.form={};
@@ -1749,7 +1778,7 @@
     dvForm();dvMsg();
   }
   /* Writes one vehicle change. Returns {action:'add'|'update'|'same', n:changed field count}. */
-  function dvCommit(a,fields,src,batch){
+  function dvCommit(a,fields,src,batch,why){
     var ex=BY[a],k=vKey(a),rec=KV.cache.newveh[k],now=Date.now(),by=DSESS?DSESS.name:'',ch={},n=0,f;
     var base=ex||defVeh(a);
     for(f in fields){var oldV=base[f],nv=fields[f];if(String(oldV==null?'':oldV)!==String(nv)){ch[f]=[oldV==null?'':oldV,nv];n++}}
@@ -1757,7 +1786,7 @@
     var o=rec?JSON.parse(JSON.stringify(rec)):{asset:a,f:{},created:ex?0:1,hist:[]};
     for(f in ch)o.f[f]=ch[f][1];
     if(!ex){for(f in fields)o.f[f]=fields[f]}
-    o.hist=(o.hist||[]).concat([{at:now,by:by,src:src,batch:batch||'',add:ex?0:1,ch:ch}]).slice(-20);
+    o.hist=(o.hist||[]).concat([{at:now,by:by,src:src,batch:batch||'',add:ex?0:1,ch:ch,why:why||''}]).slice(-20);
     o.by=by;o.at=now;
     kvSet('newveh',k,o);
     return {action:ex?'update':'add',n:ex?n:Object.keys(fields).length};
@@ -1765,17 +1794,17 @@
   function dvRemove(k){
     if(needSignIn())return;
     var r=KV.cache.newveh[k];DV.confirm='';
-    if(!r||!r.created)return;
-    kvDel('newveh',k);dvRecent();
+    if(!r)return;
+    kvDel('newveh',k);applyVeh();DV.msg=r.created?'Removed '+esc(r.asset)+'.':'Reverted '+esc(r.asset)+' to the Collective Data values.';dvMsg();dvRecent();
   }
   function dvRecent(){
     var el=document.getElementById('dtab');if(!el)return;
     var L=Object.keys(KV.cache.newveh).map(function(k){var r=KV.cache.newveh[k];return r?{k:k,r:r}:null}).filter(Boolean).sort(function(a,b){return (b.r.at||0)-(a.r.at||0)});
     if(!L.length){el.innerHTML='<div class="empty">Nothing added or changed yet. Changes made on this page show here.</div>';return}
-    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' vehicles added or changed in Fleet Command. A vehicle you added can be removed here. Changes to vehicles that came from Collective Data stay until the next full data load.</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Asset #</th><th>Vehicle</th><th>What</th><th>Last change</th><th>By</th><th>When</th><th></th></tr></thead><tbody>'+L.map(function(x){
+    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' vehicles added or changed in Fleet Command. A vehicle you added can be removed here. A vehicle that came from Collective Data can be reverted to its original values.</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Asset #</th><th>Vehicle</th><th>What</th><th>Last change</th><th>By</th><th>When</th><th></th></tr></thead><tbody>'+L.map(function(x){
       var r=x.r,v=BY[r.asset]||{},h=(r.hist||[])[(r.hist||[]).length-1]||{},ks=h.ch?Object.keys(h.ch):[];
       var what=r.created?'Added':'Updated',det=h.add?'New vehicle':ks.slice(0,4).map(function(f){return esc((VFB[f]||[0,f])[1])+': '+esc(dstr(h.ch[f][0])||'blank')+' to '+esc(dstr(h.ch[f][1]))}).join('; ')+(ks.length>4?' and '+(ks.length-4)+' more':'');
-      return '<tr><td class="asset nw"><a href="#'+encodeURIComponent(r.asset)+'">'+esc(r.asset)+'</a></td><td class="nw">'+esc([v.year,v.make,v.model].filter(Boolean).join(' '))+'</td><td class="nw">'+what+(h.src==='file'?' <span class="sm">from file</span>':'')+'</td><td class="wrapc">'+det+'</td><td class="nw">'+esc(r.by||'')+'</td><td class="nw">'+(r.at?esc(new Date(r.at).toLocaleString()):'')+'</td><td class="nw">'+(r.created?'<button class="btn" data-sh="ddel:'+esc(x.k)+'">'+(DV.confirm===x.k?'Click again to remove':'Remove')+'</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+      return '<tr><td class="asset nw"><a href="#'+encodeURIComponent(r.asset)+'">'+esc(r.asset)+'</a></td><td class="nw">'+esc([v.year,v.make,v.model].filter(Boolean).join(' '))+'</td><td class="nw">'+what+(h.src==='file'?' <span class="sm">from file</span>':'')+'</td><td class="wrapc">'+det+(h.why?'<div class="sm">Reason: '+esc(h.why)+'</div>':'')+'</td><td class="nw">'+esc(r.by||'')+'</td><td class="nw">'+(r.at?esc(new Date(r.at).toLocaleString()):'')+'</td><td class="nw">'+'<button class="btn" data-sh="ddel:'+esc(x.k)+'">'+(DV.confirm===x.k?'Click again to confirm':(r.created?'Remove':'Revert to original'))+'</button>'+'</td></tr>'}).join('')+'</tbody></table></div>';
   }
   /* ---- file reading ---- */
   function parseDelim(text){
@@ -1886,11 +1915,11 @@
       '<div class="tablewrap static"><table class="mtab"><thead><tr><th>Column in your file</th><th>Example</th><th>Goes to</th></tr></thead><tbody>'+u.headers.map(function(h,i){
         var ex='';for(var r=0;r<u.rows.length&&!ex;r++)ex=dstr(u.rows[r][i]);
         return '<tr><td class="nw"><b>'+esc(h||'(no name)')+'</b></td><td class="wrapc">'+esc(ex.slice(0,60))+'</td><td><select id="dmap'+i+'">'+opts.join('').replace('value="'+(u.map[i]||'__')+'"','value="'+u.map[i]+'" selected')+'</select></td></tr>'}).join('')+'</tbody></table></div>'+
-      '<div class="dact" style="margin-top:10px"><label class="sm">What to do <select id="dvmode"><option value="both"'+(DV.mode==='both'?' selected':'')+'>Add new vehicles and update existing ones</option><option value="new"'+(DV.mode==='new'?' selected':'')+'>Only add new vehicles</option><option value="update"'+(DV.mode==='update'?' selected':'')+'>Only update existing vehicles</option></select></label></div><div id="dvprev"></div>';
+      '<div class="dact" style="margin-top:10px"><label class="sm">What to do <select id="dvmode"><option value="both"'+(DV.mode==='both'?' selected':'')+'>Add new vehicles and update existing ones</option><option value="new"'+(DV.mode==='new'?' selected':'')+'>Only add new vehicles</option><option value="update"'+(DV.mode==='update'?' selected':'')+'>Only update existing vehicles</option></select></label></div><div class="dact" style="margin-top:8px"><label class="dck"><input type="checkbox" id="dvallow"'+(DV.allow?' checked':'')+'> Allow changes to protected fields on existing vehicles</label><input type="text" id="dvwhy" value="'+esc(DV.why)+'" placeholder="Reason (required if allowed)" style="min-width:280px;font-size:14px;padding:6px 8px"></div><div id="dvprev"></div>';
     dvPreview();
   }
   function dvPlan(){
-    var u=DV.up,idx=u.map.indexOf('asset'),rows=[],seen={},c={add:0,update:0,same:0,skip:0,warn:0};
+    var u=DV.up,idx=u.map.indexOf('asset'),rows=[],seen={},c={add:0,update:0,same:0,skip:0,warn:0,prot:0};
     if(idx<0)return {err:'No column is matched to Asset #. Choose the column that holds the asset number.',rows:[],c:c};
     u.rows.forEach(function(r,ri){
       var a=vAsset(r[idx]),line=ri+2;
@@ -1900,7 +1929,8 @@
         if(!k||k==='asset')return;var t=dstr(r[ci]).trim();if(t==='')return;
         var f=VFB[k],n=vNorm(f[2],t);if(n.err){warns.push(f[1]+' "'+t.slice(0,20)+'" was not understood and was skipped');return}fields[k]=n.v;
       });
-      var ex=BY[a],ch=[],act;
+      var ex=BY[a],ch=[],act,pb=[];
+      if(ex&&!ex._u&&!DV.allow){PROT.forEach(function(k){if(fields[k]!==undefined&&String(ex[k]==null?'':ex[k])!==String(fields[k])){pb.push(k);delete fields[k]}});c.prot+=pb.length}
       if(seen[a]!=null){rows[seen[a]].action='skip';rows[seen[a]].why='Repeated later in the file (line '+line+' is used)';c[rows[seen[a]].was]--;c.skip++}
       if(ex){Object.keys(fields).forEach(function(k){if(String(ex[k]==null?'':ex[k])!==String(fields[k]))ch.push(k)});act=ch.length?'update':'same'}
       else act='add';
@@ -1909,7 +1939,7 @@
       var why=act==='skip'&&!rows.length?'':'';if(act==='skip')why=DV.mode==='new'?'Already exists':'Not in the system';
       if(!ex&&act==='add'&&!fields.meterType)fields.meterType=fields.meter?'Miles':'No Meter';
       c[act]++;if(warns.length)c.warn++;
-      seen[a]=rows.length;rows.push({line:line,asset:a,action:act,was:act,fields:fields,ch:ch,ex:ex,warns:warns,why:why});
+      seen[a]=rows.length;rows.push({line:line,asset:a,action:act,was:act,fields:fields,ch:ch,ex:ex,warns:warns,why:why,pb:pb});
     });
     return {rows:rows,c:c};
   }
@@ -1920,18 +1950,20 @@
     var c=p.c,show=p.rows.filter(function(r){return r.action==='add'||r.action==='update'||r.warns&&r.warns.length}).slice(0,60);
     el.innerHTML='<div class="tiles" style="margin-top:12px"><div class="tile"><div class="n">'+c.add+'</div><div class="l">New vehicles</div></div><div class="tile"><div class="n">'+c.update+'</div><div class="l">Existing vehicles to update</div></div><div class="tile"><div class="n">'+c.same+'</div><div class="l">Already match, no change</div></div><div class="tile"><div class="n">'+c.skip+'</div><div class="l">Skipped</div></div></div>'+
       (show.length?'<div class="sm" style="margin-bottom:4px">'+(show.length<c.add+c.update?'First 60 changes shown.':'Changes to be saved.')+'</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Line</th><th>Asset #</th><th>Action</th><th>Details</th></tr></thead><tbody>'+show.map(function(r){
-        var det=r.action==='add'?esc(Object.keys(r.fields).slice(0,6).map(function(k){return VFB[k][1]+': '+r.fields[k]}).join('; ')):r.action==='update'?esc(r.ch.slice(0,5).map(function(k){return VFB[k][1]+': '+(dstr(r.ex[k])||'blank')+' to '+r.fields[k]}).join('; ')+(r.ch.length>5?' and '+(r.ch.length-5)+' more':'')):'';
+        var det=r.action==='add'?esc(Object.keys(r.fields).slice(0,6).map(function(k){return VFB[k][1]+': '+r.fields[k]}).join('; ')):r.action==='update'?esc(r.ch.slice(0,5).map(function(k){return VFB[k][1]+(PROT.indexOf(k)>=0?' (protected)':'')+': '+(dstr(r.ex[k])||'blank')+' to '+r.fields[k]}).join('; ')+(r.ch.length>5?' and '+(r.ch.length-5)+' more':'')):'';
         return '<tr><td class="num">'+r.line+'</td><td class="asset nw">'+esc(r.asset)+'</td><td class="nw">'+(r.action==='add'?'Add':r.action==='update'?'Update':'')+'</td><td class="wrapc">'+det+(r.warns.length?'<div class="sm" style="color:var(--warn,#a15c00)">'+esc(r.warns.join('. '))+'</div>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nothing to save with these settings.</div>')+
       ((c.skip)?'<div class="sm" style="margin-top:6px">Skipped rows: '+esc(p.rows.filter(function(r){return r.action==='skip'}).slice(0,5).map(function(r){return 'line '+r.line+' ('+(r.asset||'no asset')+'), '+r.why}).join('; '))+(c.skip>5?' and '+(c.skip-5)+' more':'')+'</div>':'')+
+      (c.prot?'<div class="sm" style="margin-top:6px;color:var(--warn,#a15c00)">'+c.prot+' protected value'+(c.prot===1?'':'s')+' on existing vehicles will be left as they are. Tick Allow changes to protected fields to include them.</div>':'')+
       '<div class="dact" style="margin-top:12px"><button class="btn pri" data-sh="dgo"'+(c.add+c.update?'':' disabled')+'>Save '+(c.add+c.update)+' change'+(c.add+c.update===1?'':'s')+'</button></div>';
   }
   function dvImport(){
     if(needSignIn())return;
     var p=dvPlan();if(p.err)return;
-    var batch='b'+Date.now(),a=0,u=0;
+    if(DV.allow&&String(DV.why||'').trim().length<4){DV.err='Enter a reason for allowing protected field changes.';DV.msg='';dvMsg();return}
+    var batch='b'+Date.now(),a=0,u=0,why=DV.allow?DV.why.trim():'';
     p.rows.forEach(function(r){
       if(r.action!=='add'&&r.action!=='update')return;
-      var res=dvCommit(r.asset,r.fields,'file',batch);if(res.action==='add')a++;else if(res.action==='update')u++;
+      var res=dvCommit(r.asset,r.fields,'file',batch,why);if(res.action==='add')a++;else if(res.action==='update')u++;
     });
     DV.msg='Saved. Added '+a+' and updated '+u+' vehicles from '+esc(DV.up.name)+'. They show under Recent Changes.';DV.err='';DV.up=null;
     renderData();
@@ -1944,6 +1976,398 @@
     if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d){plain();return}d.save({filename:'vehicle_upload_template.csv',data:txt}).then(function(){DV.msg='Template saved. Delete the example row before uploading.';dvMsg()},function(){DV.err='Download cancelled or not available.';dvMsg()})},plain)}else plain();
   }
 
+  /* ---------------- PM Schedules ---------------- */
+  var PMD=null,PMERR='',PMLOADING=false,PMW=[],PMX=null,PMBY={},PMCD=null,PMEXC=null,PMBOUND=false;
+  var PM={tab:'due',q:'',tpl:'',st:'',dept:'',sort:'days',dir:1,page:0,xt:'',tedit:'',confirm:''};
+  var PMPAGE=100;
+  function pmParse(o){
+    o=String(o||'').trim();var r={mi:0,hr:0,mo:0,ok:false},m;
+    if(o==='Placeholder'){r.ok=true;return r}
+    m=/(\d+)\s*mi\b/i.exec(o);if(m)r.mi=+m[1];
+    m=/(\d+)\s*hr\b/i.exec(o);if(m)r.hr=+m[1];
+    m=/(\d+)\s*Months?\b/i.exec(o);if(m)r.mo=+m[1];
+    m=/(\d+)\s*Years?\b/i.exec(o);if(m)r.mo=+m[1]*12;
+    r.ok=!!(r.mi||r.hr||r.mo);return r;
+  }
+  function pmKey(a,i){return vKey(a)+'--'+i}
+  function loadPM(cb){
+    if(PMD){if(cb)cb();return}
+    if(cb)PMW.push(cb);
+    if(PMLOADING||typeof fetch==='undefined')return;PMLOADING=true;
+    fetch('pm.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){PMD=d;PMX=null}).catch(function(){PMERR='pm.json could not be loaded.'}).then(function(){PMLOADING=false;var w=PMW;PMW=[];w.forEach(function(f){f()})});
+  }
+  function pmReset(){PMX=null;PMCD=null;PMEXC=null}
+  function pmTplStd(t){
+    var o=KV.cache.pmtpl&&KV.cache.pmtpl[slug(t)],b=(PMD&&PMD.tpls[t])||{std:'',ok:[]};
+    return {std:o?o.std:b.std,ok:o?(o.ok||[]):(b.ok||[]),ed:!!o};
+  }
+  function pmTplNames(){
+    var m={};if(PMD)Object.keys(PMD.tpls).forEach(function(t){m[t]=1});
+    var o=KV.cache.pmtpl||{};Object.keys(o).forEach(function(k){if(o[k]&&o[k].name)m[o[k].name]=1});
+    return Object.keys(m).sort();
+  }
+  function pmBuild(){
+    if(PMX)return PMX;if(!PMD)return [];
+    var list=[],ed=KV.cache.pmed||{},k,ov,f;
+    PMD.items.forEach(function(r,i){
+      ov=ed[pmKey(r[0],i)];if(ov&&ov.del)return;
+      var it={i:i,k:pmKey(r[0],i),a:r[0],tpl:r[1],opts:r[2],mi:r[3],hr:r[4],mo:r[5],lm:r[6],dm:r[7],ml:r[8],dd:r[9],mt:r[10],st:r[11],wo:r[12],wod:r[13],tc:r[14],ph:r[15],desc:r[16],ed:0,add:0};
+      if(ov&&ov.f){for(f in ov.f)it[f]=ov.f[f];it.ed=1}
+      list.push(it);
+    });
+    for(k in ed){ov=ed[k];if(!ov||ov.i>=0||ov.del||!ov.f)continue;
+      var n={i:-1,k:k,a:ov.asset,tpl:'',opts:'',mi:0,hr:0,mo:0,lm:null,dm:null,ml:null,dd:'',mt:'',st:'',wo:'',wod:'',tc:0,ph:0,desc:'',ed:1,add:1};
+      for(f in ov.f)n[f]=ov.f[f];list.push(n);
+    }
+    PMBY={};list.forEach(function(it){(PMBY[it.a]||(PMBY[it.a]=[])).push(it)});
+    PMX=list;return list;
+  }
+  function pmCalc(it){
+    var r={days:null,k:'ok'};
+    if(it.ph){r.k='ph';return r}
+    if(it.dd){r.days=Math.round((new Date(it.dd+'T12:00:00').getTime()-NOW)/864e5)}
+    var thr=it.mt==='eng hr'?50:500,over=false,soon=false;
+    if(r.days!==null){if(r.days<0)over=true;else if(r.days<=30)soon=true}
+    if(it.ml!=null&&(it.mi||it.hr)){if(it.ml<=0)over=true;else if(it.ml<=thr)soon=true}
+    r.k=over?'over':soon?'soon':(r.days===null&&it.ml==null?'none':'ok');
+    return r;
+  }
+  var PMST={over:['Overdue','b-bad'],soon:['Due soon','b-warn'],ok:['Current','b-ok'],none:['Not scheduled','b-gray'],ph:['Placeholder','b-gray']};
+  function pmPill(k){return '<span class="badge '+PMST[k][1]+'">'+PMST[k][0]+'</span>'}
+  function pmDate(d){return d?d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4):''}
+  function pmDesc(a){var v=BY[a];return v?[v.year,v.make,v.model].filter(Boolean).join(' '):''}
+  function pmMeterLeft(it){if(it.ml==null)return '';return Math.round(it.ml).toLocaleString()+(it.mt==='eng hr'?' hr':' mi')}
+  function pmCatDef(){
+    if(PMCD)return PMCD;var c={};
+    pmBuild().forEach(function(it){if(it.ph)return;var v=BY[it.a];if(!v||!v.category)return;var o=c[v.category]||(c[v.category]={});o[it.tpl]=(o[it.tpl]||0)+1});
+    var r={};Object.keys(c).forEach(function(cat){var tot=0,best='',bn=0;Object.keys(c[cat]).forEach(function(t){tot+=c[cat][t];if(c[cat][t]>bn){bn=c[cat][t];best=t}});if(tot>=5&&bn/tot>=0.6)r[cat]={tpl:best,n:tot,share:bn/tot}});
+    PMCD=r;return r;
+  }
+  function pmExc(){
+    if(PMEXC)return PMEXC;var out=[],list=pmBuild(),cd=pmCatDef();
+    list.forEach(function(it){
+      if(it.ph)return;var t=pmTplStd(it.tpl);
+      if(t.std&&it.opts!==t.std&&t.ok.indexOf(it.opts)<0)out.push({t:'interval',a:it.a,it:it,d:'Interval is '+(it.opts||'blank')+'. Standard for '+it.tpl+' is '+t.std+'.'});
+      var iv=it.mi||it.hr;if(it.ml!=null&&iv&&it.ml>iv*1.5)out.push({t:'meter',a:it.a,it:it,d:'Meter left ('+pmMeterLeft(it)+') is more than the '+iv.toLocaleString()+' interval. The meter reading in Collective Data may be wrong.'});
+    });
+    DATA.forEach(function(v){
+      if(PMBY[v.asset]){
+        var its=PMBY[v.asset].filter(function(x){return !x.ph}),def=cd[v.category];
+        if(def&&its.length&&!its.some(function(x){return x.tpl===def.tpl||(v.tags||[]).some(function(g){return x.tpl.toLowerCase().indexOf(g.toLowerCase())>=0})}))out.push({t:'category',a:v.asset,it:its[0],d:its[0].tpl+' is used. Most '+v.category+' vehicles use '+def.tpl+'.'});
+        return;
+      }
+      if(v.status!=='In Service'&&v.status!=='Out of Service')return;
+      var d2=cd[v.category];out.push({t:'missing',a:v.asset,def:d2?d2.tpl:'',d:'No PM schedule.'+(d2?' Most '+v.category+' vehicles use '+d2.tpl+'.':'')});
+    });
+    Object.keys(PMBY).forEach(function(a){if(!BY[a])out.push({t:'unknown',a:a,it:PMBY[a][0],d:'Has a PM schedule but is not in the vehicle list.'})});
+    PMEXC=out;return out;
+  }
+  var PMXT={interval:'Interval differs',category:'Differs from category',missing:'No PM schedule',meter:'Meter check',unknown:'Not in vehicle list'};
+  function pmAdminNote(){return DSESS?'':'<div class="sm" style="margin:6px 0">Changing PM schedules needs an admin sign in. <button class="btn" data-sh="dpick">Sign in</button></div>'}
+  function pmBind(){
+    if(PMBOUND)return;PMBOUND=true;
+    app.addEventListener('input',function(e){
+      var t=e.target,id=t&&t.id;if(!id||curMode!=='q')return;if(DSESS)DSESS.last=Date.now();
+      if(id==='pmq'){PM.q=t.value;PM.page=0;pmList()}
+      else if(id==='pmtplf'){PM.tpl=t.value;PM.page=0;pmList()}
+      else if(id==='pmstf'){PM.st=t.value;PM.page=0;pmList()}
+      else if(id==='pmdeptf'){PM.dept=t.value;PM.page=0;pmList()}
+    });
+  }
+  function renderPM(arg){
+    setMode('q');document.title='PM Schedules | Fleet Command';bindShop();pmBind();
+    if(!PMD){app.innerHTML='<div class="empty">'+esc(PMERR||'Loading PM schedules...')+'</div>';loadPM(function(){if(curMode==='q')renderPM(arg)});return}
+    if(!VLOADED){app.innerHTML='<div class="empty">Loading vehicles...</div>';return}
+    if(arg!==undefined){DV.err='';DV.msg='';PM.confirm=''}
+    pmBuild();
+    var a=arg?vAsset(decodeURIComponent(arg)):'';
+    if(a&&(BY[a]||PMBY[a])){pmVehicle(a);return}
+    var list=pmBuild(),over=0,soon=0,real=0;
+    list.forEach(function(it){if(it.ph)return;real++;var c=pmCalc(it);if(c.k==='over')over++;else if(c.k==='soon')soon++});
+    var ex=pmExc(),exn=ex.filter(function(x){return x.t==='interval'||x.t==='missing'||x.t==='unknown'}).length;
+    app.innerHTML='<div class="titlebar"><h1>PM Schedules</h1><span class="sub">Imported from '+esc(PMD.source)+', as of '+esc(pmDate(PMD.run))+'. Due dates and meters stay as imported until PM work orders update them.</span></div><div id="shsess"></div><div id="dvmsg"></div>'+
+      '<div class="tiles"><div class="tile"><div class="n">'+over.toLocaleString()+'</div><div class="l">Overdue</div></div><div class="tile"><div class="n">'+soon.toLocaleString()+'</div><div class="l">Due in 30 days or 500 miles</div></div><div class="tile"><div class="n">'+real.toLocaleString()+'</div><div class="l">PM schedules in place</div></div><div class="tile"><div class="n">'+pmTplNames().length+'</div><div class="l">PM templates</div></div><div class="tile"><div class="n">'+exn.toLocaleString()+'</div><div class="l">Items to fix (interval, missing, unknown)</div></div></div>'+
+      '<div class="tabs"><button class="tab'+(PM.tab==='due'?' on':'')+'" data-sh="pmtab:due">Due List</button><button class="tab'+(PM.tab==='tpl'?' on':'')+'" data-sh="pmtab:tpl">Templates</button><button class="tab'+(PM.tab==='exc'?' on':'')+'" data-sh="pmtab:exc">Consistency Checks</button></div><div id="pmbody"></div>';
+    dataSess();dvMsg();pmBody();window.scrollTo(0,0);
+  }
+  function pmBody(){
+    var el=document.getElementById('pmbody');if(!el)return;
+    if(PM.tab==='tpl'){pmTemplates(el);return}
+    if(PM.tab==='exc'){pmChecks(el);return}
+    var tpls=pmTplNames(),depts=uniq(DATA.map(function(v){return v.dept}));
+    function o(list,sel,all){return '<option value="">'+all+'</option>'+list.map(function(x){return '<option'+(x===sel?' selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')}
+    el.innerHTML='<div class="filters"><label>Search<input id="pmq" type="search" value="'+esc(PM.q)+'" placeholder="Vehicle, make, model, PM, work order"></label><label>PM service<select id="pmtplf">'+o(tpls,PM.tpl,'All PM services')+'</select></label><label>Department<select id="pmdeptf">'+o(depts,PM.dept,'All departments')+'</select></label><label>Status<select id="pmstf"><option value="">Overdue and due soon</option><option value="all"'+(PM.st==='all'?' selected':'')+'>Everything</option><option value="over"'+(PM.st==='over'?' selected':'')+'>Overdue</option><option value="soon"'+(PM.st==='soon'?' selected':'')+'>Due soon</option><option value="ok"'+(PM.st==='ok'?' selected':'')+'>Current</option><option value="none"'+(PM.st==='none'?' selected':'')+'>Not scheduled</option><option value="ph"'+(PM.st==='ph'?' selected':'')+'>Placeholders</option></select></label></div><div id="pmlist"></div>';
+    pmList();
+  }
+  function pmRows(){
+    var q=norm(PM.q),rows=[];
+    pmBuild().forEach(function(it){
+      var c=pmCalc(it),v=BY[it.a]||{};
+      if(PM.st===''){if(c.k!=='over'&&c.k!=='soon')return}else if(PM.st!=='all'&&c.k!==PM.st)return;
+      if(PM.tpl&&it.tpl!==PM.tpl)return;if(PM.dept&&v.dept!==PM.dept)return;
+      if(q&&norm([it.a,pmDesc(it.a),v.dept,it.tpl,it.wo,v.plate].join(' ')).indexOf(q)<0)return;
+      rows.push({it:it,c:c,v:v});
+    });
+    var K=PM.sort,d=PM.dir,rank={over:0,soon:1,ok:2,none:3,ph:4};
+    rows.sort(function(x,y){
+      var a,b;
+      if(K==='a'){a=x.it.a;b=y.it.a;return d*(a<b?-1:a>b?1:0)}
+      if(K==='tpl'){a=x.it.tpl;b=y.it.tpl;return d*(a<b?-1:a>b?1:0)}
+      if(K==='ml'){a=x.it.ml;b=y.it.ml}
+      else if(K==='st'){a=rank[x.c.k];b=rank[y.c.k]}
+      else{a=x.c.days;b=y.c.days}
+      if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return d*(a-b);
+    });
+    return rows;
+  }
+  function pmList(){
+    var el=document.getElementById('pmlist');if(!el)return;
+    var rows=pmRows(),pages=Math.max(1,Math.ceil(rows.length/PMPAGE));if(PM.page>=pages)PM.page=pages-1;
+    var sl=rows.slice(PM.page*PMPAGE,PM.page*PMPAGE+PMPAGE);
+    function th(k,l){return '<th data-sh="pmsort:'+k+'" style="cursor:pointer">'+l+(PM.sort===k?' <span class="arr">'+(PM.dir>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}
+    el.innerHTML='<div class="sm" style="margin:6px 0">'+rows.length.toLocaleString()+' PM item'+(rows.length===1?'':'s')+'</div>'+(rows.length?'<div class="tablewrap static"><table class="mtab"><thead><tr>'+th('a','Vehicle')+'<th>Description</th><th>Department</th>'+th('tpl','PM service')+'<th>Interval</th><th>Last service</th>'+th('days','Due date')+th('days','Days left')+th('ml','Meter left')+th('st','Status')+'</tr></thead><tbody>'+sl.map(function(r){
+      var it=r.it;
+      return '<tr><td class="asset nw"><a href="#pm/'+encodeURIComponent(it.a)+'">'+esc(it.a)+'</a></td><td class="nw">'+esc(pmDesc(it.a)||it.desc)+'</td><td class="nw">'+esc(r.v.dept||'')+'</td><td class="nw">'+esc(it.tpl)+'</td><td class="nw">'+esc(it.opts)+'</td><td class="nw">'+(it.wo?'<a href="#wo/'+esc(it.wo)+'">'+esc(pmDate(it.wod)||'WO '+it.wo)+'</a>':'')+'</td><td class="nw">'+esc(pmDate(it.dd))+'</td><td class="num">'+(r.c.days==null?'':r.c.days)+'</td><td class="num nw">'+esc(pmMeterLeft(it))+'</td><td>'+pmPill(r.c.k)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nothing matches.</div>')+
+      (pages>1?'<div class="pager"><span>Page '+(PM.page+1)+' of '+pages+'</span><span><button class="btn" data-sh="pmpage:-1"'+(PM.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="pmpage:1"'+(PM.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'');
+  }
+  function pmTemplates(el){
+    var names=pmTplNames(),cnt={},cats={},exc={};
+    pmBuild().forEach(function(it){cnt[it.tpl]=(cnt[it.tpl]||0)+1;var v=BY[it.a];if(v&&v.category){var o=cats[it.tpl]||(cats[it.tpl]={});o[v.category]=(o[v.category]||0)+1}});
+    pmExc().forEach(function(x){if(x.t==='interval'&&x.it)exc[x.it.tpl]=(exc[x.it.tpl]||0)+1});
+    var cd=pmCatDef();
+    el.innerHTML='<div class="sm" style="margin:6px 0">Each PM service has one standard interval, and every vehicle on it should match. A variant that many vehicles share, like the 500 hour trigger, can be listed as accepted. Anything else shows up under Consistency Checks.</div>'+pmAdminNote()+
+      '<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Vehicles</th><th>Standard interval</th><th>Accepted variants</th><th>Off standard</th><th>Main vehicle categories</th><th></th></tr></thead><tbody>'+names.map(function(t){
+        var s=pmTplStd(t),c=cats[t]||{},top=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,3).map(function(k){return k+' ('+c[k]+')'}).join(', ');
+        var row='<tr><td class="nw"><b>'+esc(t)+'</b>'+(s.ed?' <span class="sm">edited</span>':'')+'</td><td class="num">'+(cnt[t]||0)+'</td><td class="nw">'+esc(s.std||'Placeholder')+'</td><td class="wrapc">'+(s.ok.length?esc(s.ok.join('; ')):'<span class="sm">None</span>')+'</td><td class="num">'+(exc[t]||'')+'</td><td class="wrapc">'+esc(top)+'</td><td class="nw"><button class="btn" data-sh="pmtedit:'+esc(t)+'">'+(PM.tedit===t?'Close':'Edit')+'</button></td></tr>';
+        if(PM.tedit===t){row+='<tr><td colspan="7" style="background:var(--panel)"><div class="dform" style="max-width:900px"><label>Standard interval<input type="text" id="pmts" value="'+esc(s.std)+'" placeholder="5000 mi, 6 Months"></label><label>Accepted variants, one per line<textarea id="pmto" rows="3">'+esc(s.ok.join('\n'))+'</textarea></label><label>Reason<input type="text" id="pmtw" placeholder="Why this changes"></label></div><div class="dact" style="margin-top:8px"><button class="btn pri" data-sh="pmtsave:'+esc(t)+'">Save template</button>'+((exc[t]||0)?' <button class="btn" data-sh="pmtall:'+esc(t)+'">'+(PM.confirm==='all:'+t?'Click again to confirm':'Set the '+exc[t]+' off standard vehicles to standard')+'</button>':'')+'</div></td></tr>'}
+        return row}).join('')+'</tbody></table></div>'+
+      '<h3 style="margin:18px 0 6px">Category Defaults</h3><div class="sm" style="margin-bottom:6px">Worked out from what most vehicles in each category use. These drive the missing PM and category checks.</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle category</th><th>Default PM service</th><th>Vehicles</th><th>Share</th></tr></thead><tbody>'+Object.keys(cd).sort().map(function(k){return '<tr><td class="nw">'+esc(k)+'</td><td class="nw">'+esc(cd[k].tpl)+'</td><td class="num">'+cd[k].n+'</td><td class="num">'+Math.round(cd[k].share*100)+'%</td></tr>'}).join('')+'</tbody></table></div>';
+  }
+  function pmChecks(el){
+    var ex=pmExc(),cnt={};ex.forEach(function(x){cnt[x.t]=(cnt[x.t]||0)+1});
+    var sel=PM.xt||'interval',rows=ex.filter(function(x){return x.t===sel}),tplOpts=pmTplNames();
+    el.innerHTML='<div class="sm" style="margin:6px 0">These compare every vehicle against its PM template and its category. Nothing here changes by itself.</div>'+pmAdminNote()+
+      '<div class="pcats">'+Object.keys(PMXT).map(function(k){return '<button class="btn'+(sel===k?' pri':'')+'" data-sh="pmx:'+k+'">'+PMXT[k]+' ('+(cnt[k]||0)+')</button>'}).join('')+'</div>'+
+      (rows.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle</th><th>Description</th><th>Category</th><th>Finding</th><th></th></tr></thead><tbody>'+rows.slice(0,200).map(function(x){
+        var v=BY[x.a]||{},act='';
+        if(x.t==='interval')act='<button class="btn" data-sh="pmset:'+(x.it.i>=0?x.it.i:x.it.k)+'">Set to standard</button>';
+        else if(x.t==='missing')act='<select id="pmadd_'+esc(x.a)+'"><option value="">PM service</option>'+tplOpts.map(function(t){return '<option'+(t===x.def?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')+'</select> <button class="btn" data-sh="pmaddq:'+esc(x.a)+'">Add</button>';
+        else act='<a class="btn" href="#pm/'+encodeURIComponent(x.a)+'">Open</a>';
+        return '<tr><td class="asset nw"><a href="#pm/'+encodeURIComponent(x.a)+'">'+esc(x.a)+'</a></td><td class="nw">'+esc(pmDesc(x.a))+'</td><td class="nw">'+esc(v.category||'')+'</td><td class="wrapc">'+esc(x.d)+'</td><td class="nw">'+act+'</td></tr>'}).join('')+'</tbody></table></div>'+(rows.length>200?'<div class="sm">First 200 of '+rows.length+' shown.</div>':''):'<div class="empty">Nothing to fix here.</div>');
+  }
+  /* ---- one vehicle ---- */
+  function pmVehicle(a){
+    var v=BY[a],its=PMBY[a]||[],tpls=pmTplNames();
+    function opt(sel){return '<option value="">Choose</option>'+tpls.map(function(t){return '<option'+(t===sel?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')}
+    app.innerHTML='<div class="titlebar"><h1>'+esc(a)+'</h1><span class="sub">'+esc(pmDesc(a)||'Not in the vehicle list')+'</span>'+(v?'<a class="btn" href="#'+encodeURIComponent(a)+'~Scheduling">Vehicle page</a>':'')+'<a class="btn" href="#pm">All PM schedules</a></div><div id="shsess"></div><div id="dvmsg"></div>'+
+      '<div class="sm" style="margin:6px 0">Changing the interval or PM service here does not move the due date. Due dates and meters come from the import and from completed PM work orders.</div>'+pmAdminNote()+
+      '<div class="dact" style="margin-bottom:10px"><label class="sm">Reason for the change <input type="text" id="pmwhy" style="min-width:320px;font-size:14px;padding:6px 8px" placeholder="Needed to save, remove or add"></label></div>'+
+      (its.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Interval</th><th>Last service</th><th>Last meter</th><th>Due meter</th><th>Due date</th><th>Days left</th><th>Meter left</th><th>Status</th><th></th></tr></thead><tbody>'+its.map(function(it){
+        var c=pmCalc(it),id=it.i>=0?it.i:it.k,s=pmTplStd(it.tpl);
+        return '<tr><td><select id="pmr_'+id+'_t">'+opt(it.tpl)+'</select></td><td><input type="text" id="pmr_'+id+'_o" value="'+esc(it.opts)+'" style="width:210px"></td><td class="nw">'+(it.wo?'<a href="#wo/'+esc(it.wo)+'">'+esc(pmDate(it.wod)||'WO '+it.wo)+'</a>':'')+'</td><td class="num">'+(it.lm==null?'':Math.round(it.lm).toLocaleString())+'</td><td class="num">'+(it.dm==null?'':Math.round(it.dm).toLocaleString())+'</td><td class="nw">'+esc(pmDate(it.dd))+'</td><td class="num">'+(c.days==null?'':c.days)+'</td><td class="num nw">'+esc(pmMeterLeft(it))+'</td><td>'+pmPill(c.k)+(it.ed?' <span class="sm">edited</span>':'')+'</td><td class="nw"><button class="btn pri" data-sh="pmsave:'+id+'">Save</button> '+(s.std&&it.opts!==s.std&&!it.ph?'<button class="btn" data-sh="pmset:'+id+'">Set to standard</button> ':'')+'<button class="btn" data-sh="pmrem:'+id+'">'+(PM.confirm==='rem:'+id?'Click again to remove':'Remove')+'</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No PM schedule on file for this vehicle.</div>')+
+      '<div class="dact" style="margin-top:12px"><select id="pmnew">'+opt('')+'</select> <button class="btn" data-sh="pmadd:'+esc(a)+'">Add PM service</button><span class="sm">The interval starts at the template standard.</span></div>';
+    dataSess();dvMsg();
+  }
+  /* ---- changes ---- */
+  function pmWhy(req){var e=document.getElementById('pmwhy');var w=e?e.value.trim():'';if(req&&w.length<4){DV.err='Enter a reason for the change.';DV.msg='';dvMsg();return null}return w}
+  function pmItem(id){var L=pmBuild(),i;for(i=0;i<L.length;i++){if(String(L[i].i>=0?L[i].i:L[i].k)===String(id))return L[i]}return null}
+  function pmWrite(it,f,why,note){
+    var key=it.k,rec=KV.cache.pmed[key],now=Date.now(),ch={},k;
+    for(k in f){if(String(it[k]==null?'':it[k])!==String(f[k]))ch[k]=[it[k]==null?'':it[k],f[k]]}
+    if(!Object.keys(ch).length)return false;
+    var o=rec?JSON.parse(JSON.stringify(rec)):{asset:it.a,i:it.i,f:{},hist:[]};
+    for(k in f)o.f[k]=f[k];
+    o.hist=(o.hist||[]).concat([{at:now,by:DSESS.name,why:why||note||'',ch:ch}]).slice(-20);o.by=DSESS.name;o.at=now;
+    kvSet('pmed',key,o);pmReset();return true;
+  }
+  function pmFields(tpl,opts){var p=pmParse(opts);return {tpl:tpl,opts:opts,mi:p.mi,hr:p.hr,mo:p.mo}}
+  function pmSave(id){
+    if(needSignIn())return;var it=pmItem(id);if(!it)return;var why=pmWhy(true);if(why===null)return;
+    var t=document.getElementById('pmr_'+id+'_t').value,o=document.getElementById('pmr_'+id+'_o').value.trim();
+    if(!t){DV.err='Choose a PM service.';dvMsg();return}
+    if(!pmParse(o).ok){DV.err='The interval must look like 5000 mi, 6 Months or 500 hr or 1 Years.';dvMsg();return}
+    DV.err='';DV.msg=pmWrite(it,pmFields(t,o),why)?'Saved '+esc(it.a)+'.':'Nothing changed.';renderPM(undefined);pmVehicle(it.a);dvMsg();
+  }
+  function pmSet(id){
+    if(needSignIn())return;var it=pmItem(id);if(!it)return;var s=pmTplStd(it.tpl);if(!s.std)return;
+    pmWrite(it,pmFields(it.tpl,s.std),'','Set to template standard');DV.err='';DV.msg='Set '+esc(it.a)+' to the standard for '+esc(it.tpl)+'.';
+    if(curMode==='q'){var h=decodeURIComponent(location.hash.slice(1));if(/^pm\/./.test(h)){pmVehicle(it.a)}else{renderPM(undefined)}}
+  }
+  function pmRemove(id){
+    if(needSignIn())return;var it=pmItem(id);if(!it)return;var why=pmWhy(true);if(why===null)return;
+    if(PM.confirm!=='rem:'+id){PM.confirm='rem:'+id;pmVehicle(it.a);dvMsg();return}
+    PM.confirm='';var now=Date.now();
+    if(it.add){kvDel('pmed',it.k)}else{var rec=KV.cache.pmed[it.k]||{asset:it.a,i:it.i,f:{},hist:[]};rec=JSON.parse(JSON.stringify(rec));rec.del=1;rec.hist=(rec.hist||[]).concat([{at:now,by:DSESS.name,why:why,ch:{removed:[it.tpl,'']}}]);rec.by=DSESS.name;rec.at=now;kvSet('pmed',it.k,rec)}
+    pmReset();DV.err='';DV.msg='Removed '+esc(it.tpl)+' from '+esc(it.a)+'.';pmBuild();pmVehicle(it.a);dvMsg();
+  }
+  function pmAdd(a,tpl,needWhy){
+    if(needSignIn())return false;var why=needWhy?pmWhy(true):'Added from Consistency Checks';if(why===null)return false;
+    if(!tpl){DV.err='Choose a PM service.';dvMsg();return false}
+    var s=pmTplStd(tpl),f=pmFields(tpl,s.std),now=Date.now(),key=pmKey(a,'n'+now);
+    f.dd='';f.ph=0;
+    kvSet('pmed',key,{asset:a,i:-1,f:f,hist:[{at:now,by:DSESS.name,why:why,ch:{added:['',tpl]}}],by:DSESS.name,at:now});pmReset();return true;
+  }
+  function pmTSave(t){
+    if(needSignIn())return;var s=document.getElementById('pmts').value.trim(),ok=document.getElementById('pmto').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),w=document.getElementById('pmtw').value.trim();
+    if(!pmParse(s).ok){DV.err='The standard interval must look like 5000 mi, 6 Months.';dvMsg();return}
+    for(var i=0;i<ok.length;i++){if(!pmParse(ok[i]).ok){DV.err='Accepted variant "'+ok[i]+'" is not a valid interval.';dvMsg();return}}
+    if(w.length<4){DV.err='Enter a reason for the change.';dvMsg();return}
+    var key=slug(t),rec=KV.cache.pmtpl[key],now=Date.now(),old=pmTplStd(t);
+    var o={name:t,std:s,ok:ok,hist:((rec&&rec.hist)||[]).concat([{at:now,by:DSESS.name,why:w,ch:{std:[old.std,s],ok:[old.ok.join('; '),ok.join('; ')]}}]).slice(-20),by:DSESS.name,at:now};
+    kvSet('pmtpl',key,o);pmReset();PM.tedit='';DV.err='';DV.msg='Saved the standard for '+esc(t)+'.';renderPM(undefined);
+  }
+  function pmTAll(t){
+    if(needSignIn())return;
+    if(PM.confirm!=='all:'+t){PM.confirm='all:'+t;pmBody();return}
+    PM.confirm='';var s=pmTplStd(t),n=0;
+    pmExc().filter(function(x){return x.t==='interval'&&x.it.tpl===t}).forEach(function(x){if(pmWrite(x.it,pmFields(t,s.std),'','Set to template standard'))n++});
+    DV.err='';DV.msg='Set '+n+' vehicle'+(n===1?'':'s')+' to the standard for '+esc(t)+'.';renderPM(undefined);
+  }
+  /* vehicle page table */
+  function pmVehTable(v){
+    if(!PMD){loadPM(function(){if(curMode==='v'&&tab==='Scheduling')render()});return '<div class="empty">'+esc(PMERR||'Loading PM schedules...')+'</div>'}
+    pmBuild();var its=PMBY[v.asset]||[];
+    var head='<div class="dact" style="margin-bottom:8px"><a class="btn" href="#pm/'+encodeURIComponent(v.asset)+'">Edit PM schedules</a><span class="sm">Imported from '+esc(PMD.source)+', as of '+esc(pmDate(PMD.run))+'.</span></div>';
+    if(!its.length)return head+'<div class="tabempty"><b>No PM schedule</b>This vehicle has no PM service on file.</div>';
+    return head+'<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Interval</th><th>Last service</th><th>Last meter</th><th>Due meter</th><th>Due date</th><th>Days left</th><th>Meter left</th><th>Status</th></tr></thead><tbody>'+its.map(function(it){
+      var c=pmCalc(it);return '<tr><td class="nw">'+esc(it.tpl)+'</td><td class="nw">'+esc(it.opts)+'</td><td class="nw">'+(it.wo?'<a href="#wo/'+esc(it.wo)+'">'+esc(pmDate(it.wod)||'WO '+it.wo)+'</a>':'')+'</td><td class="num">'+(it.lm==null?'':Math.round(it.lm).toLocaleString())+'</td><td class="num">'+(it.dm==null?'':Math.round(it.dm).toLocaleString())+'</td><td class="nw">'+esc(pmDate(it.dd))+'</td><td class="num">'+(c.days==null?'':c.days)+'</td><td class="num nw">'+esc(pmMeterLeft(it))+'</td><td>'+pmPill(c.k)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  }
+
+  /* ---------------- Custom Report Builder ---------------- */
+  var RB={def:null,id:'',bound:false,msg:''};
+  function rbNew(){return {name:'',src:'veh',cols:['asset','year','make','model','dept','status'],filters:[],sort:{k:'',d:1},group:'',agg:{k:'',fn:'sum'}}}
+  var RBEX={dailyMeter:'Daily meter',currentValue:'Current value',annualEscrow:'Annual escrow',calcEscrow:'Calculated escrow',inflation:'Inflation',replaced:'Replaced',replacedBy:'Replaced by',projDate:'Projected replacement date',projCost:'Projected replacement cost',estMeter:'Estimated meter at replacement',overrideDate:'Override date',overrideCost:'Override cost',serviceClass:'Service class',startingValue:'Starting value',wheelBase:'Wheel base',meterType2:'Second meter type',milesEq:'Miles equivalent',hasCanceiver:'Has canceiver'};
+  function rbF(k,l,t,g){return {k:k,l:l,t:t||'s',g:g||function(r){return r[k]}}}
+  function rbFields(src){
+    var f=[];
+    if(src==='veh'){
+      VF.forEach(function(x){f.push(rbF(x[0],x[1],x[2]))});
+      f.push(rbF('tags','Tags','s',function(r){return (r.tags||[]).join(', ')}));
+      Object.keys(RBEX).forEach(function(k){f.push(rbF(k,RBEX[k],/Date$/.test(k)?'d':/^(replaced|replacedBy|hasCanceiver|serviceClass|meterType2|wheelBase)$/.test(k)?'s':'n'))});
+    }else if(src==='wo'){
+      f=[rbF('n','WO #','s'),rbF('a','Vehicle','s'),rbF('vd','Vehicle description','s',function(r){return BY[r.a]?[BY[r.a].year,BY[r.a].make,BY[r.a].model].filter(Boolean).join(' '):(r.ad||'')}),rbF('dept','Department','s',function(r){return BY[r.a]?BY[r.a].dept:''}),rbF('cat','Vehicle category','s',function(r){return BY[r.a]?BY[r.a].category:''}),rbF('d','Opened','d',function(r){return (r.d||'').slice(0,10)}),rbF('c','Closed','d',function(r){return (r.c||'').slice(0,10)}),rbF('days','Days open','n',function(r){return r.days==null?'':Math.round(r.days*10)/10}),rbF('s','Status','s'),rbF('ss','Sub status','s'),rbF('l','Shop','s'),rbF('t','Technician','s'),rbF('x','Work description','s'),rbF('k','Total cost','n'),rbF('h','Labor hours','n'),rbF('tt','Tech clock hours','n'),rbF('mi','Meter at open','n'),rbF('cb','Opened by','s'),rbF('qb','Quality check by','s'),rbF('rc','Road call','b',function(r){return r.rc?'Yes':'No'}),rbF('pe','Pickup email sent','b',function(r){return r.pe?'Yes':'No'})];
+    }else if(src==='inv'){
+      f=[rbF('i','Item #'),rbF('pt','Part'),rbF('sp','Size or spec'),rbF('mk','Make','s',function(r){return r.mk||r.m||''}),rbF('md','Model or variant'),rbF('ps','Position'),rbF('c','Category'),rbF('d','Original description'),rbF('q','On hand','n'),rbF('u','Unit'),rbF('wos',"WO's",'n',function(r){var u=ivUnit(r);return u?u.wos:0}),rbF('qty','Qty used','n',function(r){var u=ivUnit(r);return u?u.qty:0}),rbF('spent','Total spent','n',function(r){var u=ivUnit(r);return u?Math.round(u.cost*100)/100:0}),rbF('last','Last used','d',function(r){var u=ivUnit(r);return u?u.last:''}),rbF('price','Last price','n',function(r){var u=ivUnit(r);return u?u.price:''})];
+    }else if(src==='parts'){
+      f=[rbF('pn','Part #'),rbF('d','Part'),rbF('t','Type'),rbF('sp','Size or spec'),rbF('br','Make'),rbF('v','Model or variant'),rbF('pos','Position'),rbF('cat','Category'),rbF('sub','Subcategory'),rbF('cost','Unit cost','n'),rbF('uses','Times used','n'),rbF('w','Warranty'),rbF('name','Original description')];
+    }else if(src==='pm'){
+      f=[rbF('a','Vehicle'),rbF('desc','Vehicle description','s',function(r){return pmDesc(r.a)||r.desc}),rbF('dept','Department','s',function(r){return BY[r.a]?BY[r.a].dept:''}),rbF('cat','Vehicle category','s',function(r){return BY[r.a]?BY[r.a].category:''}),rbF('tpl','PM service'),rbF('opts','Interval'),rbF('lm','Last service meter','n'),rbF('dm','Due meter','n'),rbF('dd','Due date','d'),rbF('days','Days left','n',function(r){var c=pmCalc(r);return c.days==null?'':c.days}),rbF('ml','Meter left','n'),rbF('st','Status','s',function(r){return PMST[pmCalc(r).k][0]}),rbF('wo','Last service WO'),rbF('wod','Last service date','d'),rbF('tc','Times triggered','n')];
+    }
+    return f;
+  }
+  var RBS={veh:'Vehicles',wo:'Work Orders',inv:'Inventory',parts:'Parts Catalog',pm:'PM Schedules'};
+  function rbRows(src){return src==='veh'?DATA:src==='wo'?WO:src==='inv'?(INV||[]):src==='parts'?(CAT||[]):pmBuild()}
+  function rbReady(src){return src==='veh'?VLOADED:src==='wo'?WOLOADED:src==='inv'?(INV&&WOP&&IVU):src==='parts'?!!CAT:!!PMD}
+  function rbEnsure(src,cb){
+    if(rbReady(src)){cb();return}
+    if(src==='inv'){loadInv();setTimeout(function(){if(curMode==='r')cb()},700)}
+    else if(src==='parts')loadCat(cb);else if(src==='pm')loadPM(cb);else setTimeout(function(){if(curMode==='r')cb()},700);
+  }
+  function rbKey(f,v){if(v==null||v==='')return '';if(f.t==='d'){var m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v);return m?m[3]+'-'+m[1]+'-'+m[2]:String(v).slice(0,10)}return v}
+  var RBOP=[['has','contains'],['eq','is'],['ne','is not'],['sw','starts with'],['gt','is more than'],['lt','is less than'],['bl','is blank'],['nb','is not blank']];
+  function rbMatch(f,v,op,val){
+    var s=v==null?'':String(v),a=String(val==null?'':val).toLowerCase(),sl=s.toLowerCase();
+    if(op==='bl')return s==='';if(op==='nb')return s!=='';
+    if(op==='has')return sl.indexOf(a)>=0;if(op==='eq')return sl===a;if(op==='ne')return sl!==a;if(op==='sw')return sl.indexOf(a)===0;
+    if(op==='gt'||op==='lt'){
+      if(f.t==='n'){var x=parseFloat(s),y=parseFloat(val);if(isNaN(x)||isNaN(y))return false;return op==='gt'?x>y:x<y}
+      if(f.t==='d'){var kx=rbKey(f,s),ky=String(val);if(!kx)return false;return op==='gt'?kx>ky:kx<ky}
+      return op==='gt'?sl>a:sl<a;
+    }
+    return true;
+  }
+  function rbRun(d){
+    var fs=rbFields(d.src),FB={};fs.forEach(function(f){FB[f.k]=f});
+    var rows=rbRows(d.src).filter(function(r){
+      for(var i=0;i<d.filters.length;i++){var q=d.filters[i],f=FB[q.k];if(!f)continue;if(q.op!=='bl'&&q.op!=='nb'&&q.v==='')continue;if(!rbMatch(f,f.g(r),q.op,q.v))return false}
+      return true;
+    });
+    var cols,out;
+    if(d.group&&FB[d.group]){
+      var gf=FB[d.group],af=d.agg&&d.agg.k?FB[d.agg.k]:null,G={},order=[];
+      rows.forEach(function(r){var g=gf.g(r);g=g==null||g===''?'(blank)':String(g);var o=G[g];if(!o){o=G[g]={n:0,sum:0,cnt:0};order.push(g)}o.n++;if(af){var x=parseFloat(af.g(r));if(!isNaN(x)){o.sum+=x;o.cnt++}}});
+      cols=[{k:'g',l:gf.l,t:'s'},{k:'n',l:'Count',t:'n'}];if(af)cols.push({k:'a',l:(d.agg.fn==='avg'?'Average ':'Total ')+af.l.toLowerCase(),t:'n'});
+      out=order.map(function(g){var o=G[g],row={g:g,n:o.n};if(af)row.a=d.agg.fn==='avg'?(o.cnt?Math.round(o.sum/o.cnt*100)/100:''):Math.round(o.sum*100)/100;return row});
+      var sk=d.sort.k==='n'?'n':d.sort.k==='a'?'a':'g';out.sort(function(a,b){var x=a[sk],y=b[sk],r=typeof x==='number'?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});return r*(d.sort.d||1)});
+      return {cols:cols,rows:out,total:out.length,grouped:true,n:rows.length};
+    }
+    cols=d.cols.map(function(k){return FB[k]}).filter(Boolean);
+    out=rows.map(function(r){var o={};cols.forEach(function(f){o[f.k]=f.g(r)});if(d.sort.k&&FB[d.sort.k]&&!o.hasOwnProperty(d.sort.k))o[d.sort.k]=FB[d.sort.k].g(r);return o});
+    if(d.sort.k&&FB[d.sort.k]){var sf=FB[d.sort.k];out.sort(function(a,b){var x=a[sf.k],y=b[sf.k],bx=x==null||x==='',by=y==null||y==='';if(bx&&by)return 0;if(bx)return 1;if(by)return -1;var r=sf.t==='n'?(parseFloat(x)-parseFloat(y)):sf.t==='d'?(rbKey(sf,x)<rbKey(sf,y)?-1:rbKey(sf,x)>rbKey(sf,y)?1:0):String(x).localeCompare(String(y),undefined,{numeric:true});return r*(d.sort.d||1)})}
+    return {cols:cols,rows:out,total:out.length,grouped:false,n:rows.length};
+  }
+  function rbShow(f,v){if(v==null||v==='')return '';if(f.t==='d')return String(v).indexOf('-')===4?fmtD(String(v)):String(v);if(f.t==='n'&&typeof v==='number')return Math.abs(v)>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):String(Math.round(v*100)/100);return String(v)}
+  function rbSaved(){var o=KV.cache.rptdef||{};return Object.keys(o).filter(function(k){return o[k]}).map(function(k){return {k:k,d:o[k]}}).sort(function(a,b){return (a.d.name||'').localeCompare(b.d.name||'')})}
+  function renderRB(arg){
+    setMode('r');document.title='Custom Report | Fleet Command';bindShop();rbBind();
+    if(arg&&KV.cache.rptdef&&KV.cache.rptdef[arg]&&RB.id!==arg){RB.def=JSON.parse(JSON.stringify(KV.cache.rptdef[arg]));RB.id=arg}
+    else if(!arg&&RB.id){RB.id='';RB.def=rbNew()}
+    if(!RB.def)RB.def=rbNew();
+    var d=RB.def;
+    rbEnsure(d.src,function(){if(curMode==='r')rbDraw()});
+    rbDraw();window.scrollTo(0,0);
+  }
+  function rbDraw(){
+    var d=RB.def,fs=rbFields(d.src),nums=fs.filter(function(f){return f.t==='n'});
+    function so(list,sel,blank){return (blank!=null?'<option value="">'+blank+'</option>':'')+list.map(function(f){return '<option value="'+esc(f.k)+'"'+(f.k===sel?' selected':'')+'>'+esc(f.l)+'</option>'}).join('')}
+    var saved=rbSaved();
+    app.innerHTML='<div class="dhead"><h1>Custom Report</h1><a class="btn" href="#reports">All reports</a></div>'+
+      '<div class="dgrp2" style="margin-bottom:12px"><div class="dform" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><label>Report name<input type="text" id="rb_name" value="'+esc(d.name)+'" placeholder="Name it to save it"></label><label>Report on<select id="rb_src">'+Object.keys(RBS).map(function(k){return '<option value="'+k+'"'+(k===d.src?' selected':'')+'>'+RBS[k]+'</option>'}).join('')+'</select></label><label>Group by<select id="rb_group">'+so(fs,d.group,'No grouping (list every row)')+'</select></label>'+(d.group?'<label>Add up<select id="rb_agg">'+so(nums,d.agg.k,'Just count rows')+'</select></label><label>How<select id="rb_fn"><option value="sum"'+(d.agg.fn==='sum'?' selected':'')+'>Total</option><option value="avg"'+(d.agg.fn==='avg'?' selected':'')+'>Average</option></select></label>':'')+'<label>Sort by<select id="rb_sort">'+(d.group?'<option value="g"'+(d.sort.k!=='n'&&d.sort.k!=='a'?' selected':'')+'>Group</option><option value="n"'+(d.sort.k==='n'?' selected':'')+'>Count</option>'+(d.agg.k?'<option value="a"'+(d.sort.k==='a'?' selected':'')+'>Total or average</option>':''):so(fs,d.sort.k,'Not sorted'))+'</select></label><label>Order<select id="rb_dir"><option value="1"'+(d.sort.d>=0?' selected':'')+'>Low to high</option><option value="-1"'+(d.sort.d<0?' selected':'')+'>High to low</option></select></label></div></div>'+
+      (d.group?'':'<fieldset class="dgrp"><legend>Columns to show</legend><div class="dact" style="margin-bottom:6px"><button class="btn" data-rb="all">Select all</button><button class="btn" data-rb="none">Clear</button></div><div class="rbcols">'+fs.map(function(f){return '<label class="dck"><input type="checkbox" data-col="'+esc(f.k)+'"'+(d.cols.indexOf(f.k)>=0?' checked':'')+'> '+esc(f.l)+'</label>'}).join('')+'</div></fieldset>')+
+      '<fieldset class="dgrp"><legend>Filters</legend>'+(d.filters.length?d.filters.map(function(q,i){var f=fs.filter(function(x){return x.k===q.k})[0]||fs[0];return '<div class="dact" style="margin-bottom:6px"><select data-fk="'+i+'">'+so(fs,q.k)+'</select><select data-fo="'+i+'">'+RBOP.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===q.op?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+(q.op==='bl'||q.op==='nb'?'':'<input type="'+(f.t==='d'&&(q.op==='gt'||q.op==='lt')?'date':'text')+'" data-fv="'+i+'" value="'+esc(q.v)+'" placeholder="value" style="font-size:14px;padding:6px 8px">')+'<button class="btn" data-rb="rmf:'+i+'">Remove</button></div>'}).join(''):'<div class="sm" style="margin-bottom:6px">No filters. Every row is included.</div>')+'<button class="btn" data-rb="addf">Add a filter</button></fieldset>'+
+      '<div class="dact" style="margin:10px 0"><button class="btn pri" data-rb="save">Save this report</button><button class="btn" data-rb="csv">Download CSV</button><button class="btn" data-rb="new">Start over</button>'+(RB.id?'<button class="btn" data-rb="del">'+(RB.confirm===RB.id?'Click again to delete':'Delete saved report')+'</button>':'')+'</div><div id="rbmsg">'+(RB.msg?'<div class="prebar">'+esc(RB.msg)+'</div>':'')+'</div><div id="rbout"></div>'+
+      (saved.length?'<h3 style="margin:18px 0 6px">Saved Reports</h3><div class="rplist">'+saved.map(function(s){return '<a class="rpitem" href="#reports/custom/'+esc(s.k)+'"><span class="rpt1">'+esc(s.d.name)+'</span><span class="rpt2">'+esc(RBS[s.d.src]||'')+(s.d.by?', saved by '+esc(s.d.by):'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div>':'');
+    rbOut();
+  }
+  function rbOut(){
+    var el=document.getElementById('rbout');if(!el)return;var d=RB.def;
+    if(!rbReady(d.src)){el.innerHTML='<div class="empty">Loading '+esc(RBS[d.src])+'...</div>';return}
+    var r=rbRun(d);
+    if(!r.cols.length){el.innerHTML='<div class="empty">Pick at least one column.</div>';return}
+    var cap=300,sl=r.rows.slice(0,cap);
+    el.innerHTML='<div class="sm" style="margin:6px 0">'+r.total.toLocaleString()+(r.grouped?' groups from '+r.n.toLocaleString()+' rows':' row'+(r.total===1?'':'s'))+(r.total>cap?'. First '+cap+' shown, the CSV has all of them.':'')+'</div><div class="tablewrap static"><table class="mtab"><thead><tr>'+r.cols.map(function(f){return '<th'+(f.t==='n'?' class="num"':'')+'>'+esc(f.l)+'</th>'}).join('')+'</tr></thead><tbody>'+sl.map(function(row){return '<tr>'+r.cols.map(function(f){return '<td class="'+(f.t==='n'?'num':'nw')+'">'+esc(rbShow(f,row[f.k]))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  }
+  function rbCsv(){
+    var d=RB.def;if(!rbReady(d.src))return;var r=rbRun(d);
+    function q(x){x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+    var txt='﻿'+r.cols.map(function(f){return q(f.l)}).join(',')+'\r\n'+r.rows.map(function(row){return r.cols.map(function(f){return q(rbShow(f,row[f.k]))}).join(',')}).join('\r\n')+'\r\n';
+    var fn=(d.name||'Custom report').replace(/[^A-Za-z0-9 ._-]/g,'')+'.csv';
+    function plain(){try{var b=new Blob([txt],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}catch(e){}}
+    if(window.claude&&claude.use){claude.use('downloads').then(function(x){if(!x){plain();return}x.save({filename:fn,data:txt}).then(function(){},function(){plain()})},function(){plain()})}else plain();
+  }
+  function rbBind(){
+    if(RB.bound)return;RB.bound=true;
+    app.addEventListener('input',function(e){
+      var t=e.target;if(curMode!=='r'||!RB.def||!t)return;var d=RB.def,id=t.id;
+      if(id==='rb_name'){d.name=t.value;return}
+      if(t.getAttribute&&t.getAttribute('data-fv')!=null){d.filters[+t.getAttribute('data-fv')].v=t.value;rbOut();return}
+      if(t.getAttribute&&t.getAttribute('data-col')!=null){var k=t.getAttribute('data-col'),i=d.cols.indexOf(k);if(t.checked&&i<0)d.cols.push(k);else if(!t.checked&&i>=0)d.cols.splice(i,1);rbOut();return}
+      if(!id&&!(t.getAttribute&&(t.getAttribute('data-fk')!=null||t.getAttribute('data-fo')!=null)))return;
+      if(t.getAttribute('data-fk')!=null){var q=d.filters[+t.getAttribute('data-fk')];q.k=t.value;q.v='';rbDraw();return}
+      if(t.getAttribute('data-fo')!=null){d.filters[+t.getAttribute('data-fo')].op=t.value;rbDraw();return}
+      if(id==='rb_src'){var nd=rbNew();nd.name=d.name;nd.src=t.value;var fs=rbFields(nd.src);nd.cols=fs.slice(0,6).map(function(f){return f.k});RB.def=nd;rbEnsure(nd.src,function(){if(curMode==='r')rbDraw()});rbDraw()}
+      else if(id==='rb_group'){d.group=t.value;d.agg={k:'',fn:'sum'};d.sort={k:'',d:1};rbDraw()}
+      else if(id==='rb_agg'){d.agg.k=t.value;rbDraw()}
+      else if(id==='rb_fn'){d.agg.fn=t.value;rbOut()}
+      else if(id==='rb_sort'){d.sort.k=t.value;rbOut()}
+      else if(id==='rb_dir'){d.sort.d=+t.value;rbOut()}
+    });
+    app.addEventListener('click',function(e){
+      var n=e.target;while(n&&n!==app){if(n.getAttribute&&n.getAttribute('data-rb')!=null)break;n=n.parentNode}
+      if(!n||n===app||curMode!=='r'||!RB.def)return;var a=n.getAttribute('data-rb'),d=RB.def,fs=rbFields(d.src);
+      if(a==='all'){d.cols=fs.map(function(f){return f.k});rbDraw()}
+      else if(a==='none'){d.cols=[];rbDraw()}
+      else if(a==='addf'){d.filters.push({k:fs[0].k,op:'has',v:''});rbDraw()}
+      else if(a.indexOf('rmf:')===0){d.filters.splice(+a.slice(4),1);rbDraw()}
+      else if(a==='csv')rbCsv();
+      else if(a==='new'){RB.def=rbNew();RB.id='';RB.msg='';location.hash='reports/custom';rbDraw()}
+      else if(a==='save'){
+        var nm=(d.name||'').trim();if(!nm){RB.msg='Give the report a name first.';rbDraw();return}
+        var id=RB.id||slug(nm),rec=JSON.parse(JSON.stringify(d));rec.name=nm;rec.by=DSESS?DSESS.name:(SESS?SESS.name:'');rec.at=Date.now();
+        kvSet('rptdef',id,rec);RB.id=id;RB.msg='Saved "'+nm+'".';rbDraw()}
+      else if(a==='del'){if(RB.confirm===RB.id){kvDel('rptdef',RB.id);RB.id='';RB.def=rbNew();RB.msg='Deleted.';RB.confirm='';location.hash='reports/custom'}else{RB.confirm=RB.id}rbDraw()}
+    });
+  }
   /* ---------------- Inventory ---------------- */
   var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',show:'all',sort:{k:'uses',d:-1},page:0,open:'',bound:false},IVL=[],IVSPAN='';
   function loadInv(){
@@ -1972,24 +2396,24 @@
       if(IV.cat&&x.c!==IV.cat)return false;
       var u=ivUnit(x);
       if(IV.show==='used'&&!u)return false;if(IV.show==='unused'&&u)return false;if(IV.show==='stock'&&!x.q)return false;
-      if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
+      if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')+' '+(x.pt||'')+' '+(x.sp||'')+' '+(x.mk||'')+' '+(x.md||'')+' '+(x.ps||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
       return true;
     }),k=IV.sort.k,d=IV.sort.d;
-    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='d'?(x.d||ivType(x)):k==='c'?x.c:k==='t'?ivType(x):k==='m'?(x.m||''):k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
+    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='ps'?(x.ps||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
     return L.sort(function(a,b){var x=val(a),y=val(b),r=typeof x==='string'?String(x).localeCompare(String(y),undefined,{numeric:true}):x-y;return (r||String(a.i).localeCompare(String(b.i),undefined,{numeric:true}))*(r?d:1)});
   }
-  var IVCOLS=[['i','Item #'],['d','Description'],['c','Category'],['t','Type'],['m','Maker'],['q','On Hand'],['uses','Work Orders'],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
+  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['mk','Make'],['md','Model or Variant'],['ps','Position'],['c','Category'],['q','On Hand'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
   function ivTable(){
     var el=document.getElementById('ivtab');if(!el||!INV)return;
     var L=ivFiltered(),PG=100,pages=Math.max(1,Math.ceil(L.length/PG));if(IV.page>=pages)IV.page=pages-1;
     var sl=L.slice(IV.page*PG,IV.page*PG+PG);
     var th=IVCOLS.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price)$/.test(c[0])?' num':'')+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
     var rows=sl.map(function(x){
-      var u=ivUnit(x),op=IV.open===x.i,r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'"><td class="asset nw">'+esc(x.i)+'</td><td class="ivd">'+esc(x.d||ivType(x))+'</td><td class="nw">'+esc(x.c||'')+'</td><td class="nw">'+esc(ivType(x))+(x.st?' <span class="sm">'+esc(x.st)+'</span>':'')+'</td><td class="nw">'+esc(x.m||'')+'</td><td class="num">'+(x.q!=null?esc(x.q)+' <span class="sm">'+esc(x.u||'')+'</span>':'<span class="sm">Not tracked</span>')+'</td><td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td><td class="num">'+(u?rnd(u.qty):'')+'</td><td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td><td class="num">'+(u&&u.price?money2(u.price):'')+'</td></tr>';
+      var u=ivUnit(x),op=IV.open===x.i,r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'"><td class="asset nw">'+esc(x.i)+'</td><td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td><td class="nw">'+esc(x.sp||'')+'</td><td class="nw">'+esc(x.mk||x.m||'')+'</td><td class="nw">'+esc(x.md||'')+'</td><td class="nw">'+esc(x.ps||'')+'</td><td class="nw">'+esc(x.c||'')+'</td><td class="num">'+(x.q!=null?esc(x.q)+' <span class="sm">'+esc(x.u||'')+'</span>':'<span class="sm">Not tracked</span>')+'</td><td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td><td class="num">'+(u?rnd(u.qty):'')+'</td><td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td><td class="num">'+(u&&u.price?money2(u.price):'')+'</td></tr>';
       if(op&&u){
         var rr=u.rows.slice().sort(function(a,b){return a[1]<b[1]?1:a[1]>b[1]?-1:0}).slice(0,12);
-        r+='<tr class="ivdet"><td></td><td colspan="9"><div class="sm" style="margin-bottom:4px">Unit '+esc(x.u||'Each')+'. Spent '+money2(u.cost)+' across '+u.wos+' work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'. Most recent '+rr.length+' shown.</div><table class="wdtbl"><thead><tr><th>Work Order</th><th>Date</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'+rr.map(function(z){return '<tr><td><a href="#wo/'+z[0]+'" target="_blank">'+z[0]+'</a></td><td>'+esc(z[1]?fmtD(z[1]):'')+'</td><td class="num">'+esc(z[2])+'</td><td class="num">'+money2(z[3])+'</td><td class="num">'+money2(z[4])+'</td></tr>'}).join('')+'</tbody></table></div></td></tr>';
-      }else if(op)r+='<tr class="ivdet"><td></td><td colspan="9"><div class="sm">This item has not been used on a work order in the loaded part usage data.</div></td></tr>';
+        r+='<tr class="ivdet"><td></td><td colspan="11"><div class="sm" style="margin-bottom:4px">Original description: '+esc(x.d||'')+'. Unit '+esc(x.u||'Each')+'. Spent '+money2(u.cost)+' across '+u.wos+' work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'. Most recent '+rr.length+' shown.</div><table class="wdtbl"><thead><tr><th>Work Order</th><th>Date</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'+rr.map(function(z){return '<tr><td><a href="#wo/'+z[0]+'" target="_blank">'+z[0]+'</a></td><td>'+esc(z[1]?fmtD(z[1]):'')+'</td><td class="num">'+esc(z[2])+'</td><td class="num">'+money2(z[3])+'</td><td class="num">'+money2(z[4])+'</td></tr>'}).join('')+'</tbody></table></div></td></tr>';
+      }else if(op)r+='<tr class="ivdet"><td></td><td colspan="11"><div class="sm">Original description: '+esc(x.d||'')+'. This item has not been used on a work order in the loaded part usage data.</div></td></tr>';
       return r;
     }).join('');
     el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length.toLocaleString()+' items'+(L.length?', showing '+(IV.page*PG+1)+' to '+Math.min(L.length,IV.page*PG+PG):'')+'. Click a column to sort and a row to see its work orders.</div>'+
@@ -2006,7 +2430,7 @@
     if(IVU)Object.keys(IVU).forEach(function(k){spend+=IVU[k].cost});
     app.innerHTML='<div class="titlebar"><h1>Inventory</h1><span class="sub">Item master from Mancon, with usage from work orders</span></div>'+
       '<div class="tiles"><div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Items in the item master</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Used on work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'</div></div><div class="tile"><div class="n">'+onh+'</div><div class="l">With a quantity on hand recorded</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Parts used, same period</div></div></div>'+
-      '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, description, maker" autocomplete="off"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label></div>'+
+      '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label></div>'+
       '<div id="ivtab"></div>';
     if(!IV.bound){IV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else return;IV.page=0;ivTable()})}
     ivTable();
@@ -2395,7 +2819,8 @@
   function renderReports(){
     setMode('r');document.title='Reports | Fleet Command';
     var soon=[['Parts Requests','Requests by tech, vehicle and status, with approval and wait times.'],['Downtime by Vehicle','Days down per vehicle using the corrected downtime calculation.']];
-    app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Available Reports</div>'+
+    var sv=rbSaved();
+    app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Build Your Own</div><div class="rplist"><a class="rpitem" href="#reports/custom"><span class="rpt1">Custom Report</span><span class="rpt2">Pick any data (vehicles, work orders, inventory, parts, PM schedules), choose the columns, filter, sort, group and download.</span><span class="rpgo">Open</span></a>'+sv.map(function(x){return '<a class="rpitem" href="#reports/custom/'+esc(x.k)+'"><span class="rpt1">'+esc(x.d.name)+'</span><span class="rpt2">Saved report on '+esc(RBS[x.d.src]||'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div><div class="dsec">Available Reports</div>'+
       '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpt2">Every part by type, size, variant, position and brand.</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpt2">Vehicles by fiscal year and department.</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpt2">Critical equipment by item, FY 2027 to FY 2036.</span><span class="rpgo">Open</span></a></div>'+
@@ -2668,6 +3093,7 @@
   document.getElementById('navm').onclick=function(){location.hash='mgr'};
   document.getElementById('navp').onclick=function(){location.hash='parts'};
   document.getElementById('navi').onclick=function(){location.hash='inventory'};
+  document.getElementById('navq').onclick=function(){location.hash='pm'};
   document.getElementById('navr').onclick=function(){location.hash='reports'};
   window.addEventListener('hashchange',render);
 

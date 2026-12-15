@@ -303,11 +303,12 @@ var vv=DATA.filter(function(v){return /^V\\d+$/.test(v.asset)})[0];
 chk('asset numbers normalize',vAsset(' v 99001 ')==='V99001'&&vAsset(vv.asset.slice(1))===vv.asset);
 var am=autoMap(['Asset #','Year','Make ','In Service','Purchase Price','Notes','Weird Column']);chk('columns match by name',am[0]==='asset'&&am[1]==='year'&&am[2]==='make'&&am[3]==='inServiceDate'&&am[4]==='purchaseAmount'&&am[5]==='comments'&&am[6]==='');
 DV.up={name:'t.csv',headers:['Asset','Make','Status','In Service Date'],rows:[['V99020','Ford','','2026-01-01'],[vv.asset,vv.make,vv.status,vv.inServiceDate],[vv.asset.slice(1),'Zzz','','bad date'],['','x','',''],['V99020','Ford2','','']],map:['asset','make','status','inServiceDate']};
-DV.mode='both';var pl=dvPlan();console.log('plan',JSON.stringify(pl.c));chk('upload plan counts',pl.c.add===1&&pl.c.update===1&&pl.c.skip===3&&pl.c.same===0&&pl.rows.filter(function(r){return r.warns&&r.warns.length}).length===1);
+DV.allow=true;DV.mode='both';var pl=dvPlan();console.log('plan',JSON.stringify(pl.c));chk('upload plan counts',pl.c.add===1&&pl.c.update===1&&pl.c.skip===3&&pl.c.same===0&&pl.rows.filter(function(r){return r.warns&&r.warns.length}).length===1);
 chk('last row for a repeated asset wins',pl.rows.filter(function(r){return r.action==='add'})[0].fields.make==='Ford2');
+DV.allow=false;var pl2=dvPlan();chk('protected values are skipped on existing vehicles',pl2.c.prot===1&&pl2.c.update===0&&pl2.rows.filter(function(r){return r.pb&&r.pb.length}).length===1);DV.allow=true;
 DV.mode='new';chk('only add new mode',dvPlan().c.update===0&&dvPlan().c.add===1);DV.mode='update';chk('only update mode',dvPlan().c.add===0&&dvPlan().c.update===1);DV.mode='both';
 els.dvprev={innerHTML:''};dvPreview();chk('upload preview renders',els.dvprev.innerHTML.indexOf('V99020')>0&&els.dvprev.innerHTML.indexOf('Save 2 changes')>0);
-KV.cache.newveh={};dvImport();chk('import saves every change',Object.keys(KV.cache.newveh).length===2);applyVeh();chk('imported vehicle appears',BY.V99020&&BY.V99020.make==='Ford2');
+KV.cache.newveh={};DV.why='bulk test';dvImport();chk('import saves every change',Object.keys(KV.cache.newveh).length===2);applyVeh();chk('imported vehicle appears',BY.V99020&&BY.V99020.make==='Ford2');
 Object.keys(KV.cache.newveh).forEach(function(k){kvDel('newveh',k)});applyVeh();DSESS=null;
 els.dtab={innerHTML:''};els.shsess={innerHTML:''};DV.tab='log';dvRecent();chk('recent changes renders empty state',els.dtab.innerHTML.indexOf('Nothing added')>0);
 readXlsx(fs.readFileSync(path.join(ROOT,'tests/fixtures/vehicles_upload.xlsx')).buffer.slice(0)).then(function(rows){
@@ -317,6 +318,29 @@ readXlsx(fs.readFileSync(path.join(ROOT,'tests/fixtures/vehicles_upload.xlsx')).
 }).catch(function(e){console.log('EXC FAIL xlsx',e&&e.message);process.exit(1)});
 DV.form={};var cv=DATA.filter(function(v){return v.vin&&v.make&&v.classCode})[0]||DATA[0];dvClone(cv);chk('clone copies basics only',DV.form.make===dstr(cv.make)&&DV.form.model===dstr(cv.model)&&DV.form.year===dstr(cv.year)&&DV.form.classCode===dstr(cv.classCode)&&DV.form.vin===undefined&&DV.form.contact===dstr(cv.contact)&&DV.form.supervisor===dstr(cv.supervisor)&&DV.form.hasGPS===undefined&&DV.form.hasCamera===undefined&&DV.form.plate===undefined&&DV.form.asset===undefined&&DV.form.status===undefined);
 chk('clone keeps tags',JSON.stringify(DV.ctags)===JSON.stringify(cv.tags||[]));
+var rb=DATA.filter(function(v){return !v._u&&v.make})[0],om=rb.make,oc=rb.contact;DSESS={name:'Chelsy Cowart',last:Date.now()};dvCommit(rb.asset,{make:'ZZ',contact:'Nobody'},'form','','test reason');applyVeh();chk('edit changes the vehicle',BY[rb.asset].make==='ZZ'&&KV.cache.newveh[vKey(rb.asset)].hist[0].why==='test reason');
+dvRemove(vKey(rb.asset));chk('revert restores the original values',BY[rb.asset].make===om&&BY[rb.asset].contact===oc&&!KV.cache.newveh[vKey(rb.asset)]);DSESS=null;
+
+// ---- PM and report builder tests
+PMD=JSON.parse(require('fs').readFileSync(path.join(ROOT,'pm.json'),'utf8'));pmReset();
+chk('pm schedules load',PMD.items.length>1800&&Object.keys(PMD.tpls).length>40);
+chk('interval text parses',pmParse('5000 mi, 500 hr, 6 Months').mi===5000&&pmParse('5000 mi, 500 hr, 6 Months').hr===500&&pmParse('1 Years').mo===12&&!pmParse('whenever').ok);
+var pl0=pmBuild();chk('every item lands on a vehicle id',pl0.length===PMD.items.length&&pl0.every(function(x){return x.a}));
+chk('vehicle has its PM rows',PMBY.V10132&&PMBY.V10132.length>=1&&PMBY.V10132[0].tpl==='PM Auto & Pick Up');
+var pcs=pmCalc({dd:'2000-01-01',ml:null,mt:'mi',mi:0,hr:0,ph:0}),pcf=pmCalc({dd:'2999-01-01',ml:null,mt:'mi',mi:0,hr:0,ph:0}),pcm=pmCalc({dd:'2999-01-01',ml:300,mt:'mi',mi:5000,hr:0,ph:0});chk('due states',pcs.k==='over'&&pcf.k==='ok'&&pcm.k==='soon'&&pmCalc({ph:1}).k==='ph');
+var ex0=pmExc();chk('consistency checks find each kind',['interval','missing','unknown'].every(function(k){return ex0.some(function(x){return x.t===k})}));
+chk('placeholders are not flagged for interval',!ex0.some(function(x){return x.t==='interval'&&x.it.ph}));
+DSESS={name:'Chelsy Cowart',last:Date.now()};
+var it0=PMBY.V10132[0],oldO=it0.opts;pmWrite(it0,pmFields(it0.tpl,'5000 mi, 3 Months'),'test');pmBuild();chk('pm edit applies',PMBY.V10132[0].opts==='5000 mi, 3 Months'&&PMBY.V10132[0].mo===3&&PMBY.V10132[0].ed===1&&KV.cache.pmed[it0.k].hist[0].why==='test');
+chk('edited interval is now an exception',pmExc().some(function(x){return x.t==='interval'&&x.a==='V10132'}));
+pmSet(it0.i);chk('set to standard clears the exception',!pmExc().some(function(x){return x.t==='interval'&&x.a==='V10132'}));
+var nB=PMBY.V10132.length;DV.err='';var okAdd=pmAdd('V10132','Safety Inspection',false);pmBuild();chk('pm add',okAdd&&PMBY.V10132.length===nB+1);
+KV.cache.pmed={};pmReset();DSESS=null;
+var fsv=rbFields('veh');chk('report fields cover vehicles',fsv.length>45&&fsv.some(function(f){return f.k==='vin'})&&fsv.some(function(f){return f.k==='tags'}));
+var rg=rbRun({src:'veh',cols:['asset','make'],filters:[{k:'make',op:'eq',v:'Ford'}],sort:{k:'asset',d:1},group:'',agg:{k:'',fn:'sum'}});chk('report filter and sort',rg.rows.length>0&&rg.rows.every(function(r){return r.make==='Ford'})&&rg.rows[0].asset<=rg.rows[1].asset);
+var rp=rbRun({src:'veh',cols:[],filters:[],sort:{k:'n',d:-1},group:'dept',agg:{k:'purchaseAmount',fn:'sum'}});chk('report grouping totals',rp.grouped&&rp.cols.length===3&&rp.rows.reduce(function(a,r){return a+r.n},0)===DATA.length);
+var rpm=rbRun({src:'pm',cols:['a','tpl'],filters:[{k:'st',op:'eq',v:'Overdue'}],sort:{k:'',d:1},group:'',agg:{k:'',fn:'sum'}});chk('report on pm schedules',rpm.rows.length>0);
+var rn=rbRun({src:'veh',cols:['asset'],filters:[{k:'purchaseAmount',op:'gt',v:'50000'}],sort:{k:'',d:1},group:'',agg:{k:'',fn:'sum'}});chk('numeric filter',rn.rows.length>0&&rn.rows.length<DATA.length);
 clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0&&Object.keys(KV.cache.pbill).length===0&&Object.keys(KV.cache.wojobs).length===0);
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
