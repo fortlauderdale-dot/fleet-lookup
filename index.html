@@ -2011,8 +2011,8 @@
     if(PMX)return PMX;if(!PMD)return [];
     var list=[],ed=KV.cache.pmed||{},k,ov,f;
     PMD.items.forEach(function(r,i){
-      ov=ed[pmKey(r[0],i)];if(ov&&ov.del)return;
-      var it={i:i,k:pmKey(r[0],i),a:r[0],tpl:r[1],opts:r[2],mi:r[3],hr:r[4],mo:r[5],lm:r[6],dm:r[7],ml:r[8],dd:r[9],mt:r[10],st:r[11],wo:r[12],wod:r[13],tc:r[14],ph:r[15],desc:r[16],ed:0,add:0};
+      if(r[18])return;ov=ed[pmKey(r[0],i)];if(ov&&ov.del)return;
+      var it={i:i,k:pmKey(r[0],i),a:r[0],tpl:r[1],opts:r[2],mi:r[3],hr:r[4],mo:r[5],lm:r[6],dm:r[7],ml:r[8],dd:r[9],mt:r[10],st:r[11],wo:r[12],wod:r[13],tc:r[14],ph:r[15],desc:r[16],orig:r[17]||'',ed:0,add:0};
       if(ov&&ov.f){for(f in ov.f)it[f]=ov.f[f];it.ed=1}
       list.push(it);
     });
@@ -2060,10 +2060,12 @@
       if(v.status!=='In Service'&&v.status!=='Out of Service')return;
       var d2=cd[v.category];out.push({t:'missing',a:v.asset,def:d2?d2.tpl:'',d:'No PM schedule.'+(d2?' Most '+v.category+' vehicles use '+d2.tpl+'.':'')});
     });
+    PMD.items.forEach(function(r){if(!r[18])return;var kept=(PMBY[r[0]]||[]).filter(function(x){return x.tpl===r[1]})[0];
+      out.push({t:'merged',a:r[0],d:'Was '+r[17]+' ('+(r[2]||'no interval')+'). Combined into one '+r[1]+' row'+(kept?' ('+(kept.opts||'no interval')+', due '+(pmDate(kept.dd)||'no date')+')':'')+'. Add it back from the vehicle page if it should stay separate.'})});
     Object.keys(PMBY).forEach(function(a){if(!BY[a])out.push({t:'unknown',a:a,it:PMBY[a][0],d:'Has a PM schedule but is not in the vehicle list.'})});
     PMEXC=out;return out;
   }
-  var PMXT={interval:'Interval differs',category:'Differs from category',missing:'No PM schedule',meter:'Meter check',unknown:'Not in vehicle list'};
+  var PMXT={interval:'Interval differs',category:'Differs from category',missing:'No PM schedule',meter:'Meter check',merged:'Combined rows',unknown:'Not in vehicle list'};
   function pmAdminNote(){return DSESS?'':'<div class="sm" style="margin:6px 0">Changing PM schedules needs an admin sign in. <button class="btn" data-sh="dpick">Sign in</button></div>'}
   function pmBind(){
     if(PMBOUND)return;PMBOUND=true;
@@ -2137,10 +2139,10 @@
     pmExc().forEach(function(x){if(x.t==='interval'&&x.it)exc[x.it.tpl]=(exc[x.it.tpl]||0)+1});
     var cd=pmCatDef();
     el.innerHTML='<div class="sm" style="margin:6px 0">Each PM service has one standard interval, and every vehicle on it should match. A variant that many vehicles share, like the 500 hour trigger, can be listed as accepted. Anything else shows up under Consistency Checks.</div>'+pmAdminNote()+
-      '<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Vehicles</th><th>Standard interval</th><th>Accepted variants</th><th>Off standard</th><th>Main vehicle categories</th><th></th></tr></thead><tbody>'+names.map(function(t){
-        var s=pmTplStd(t),c=cats[t]||{},top=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,3).map(function(k){return k+' ('+c[k]+')'}).join(', ');
-        var row='<tr><td class="nw"><b>'+esc(t)+'</b>'+(s.ed?' <span class="sm">edited</span>':'')+'</td><td class="num">'+(cnt[t]||0)+'</td><td class="nw">'+esc(s.std||'Placeholder')+'</td><td class="wrapc">'+(s.ok.length?esc(s.ok.join('; ')):'<span class="sm">None</span>')+'</td><td class="num">'+(exc[t]||'')+'</td><td class="wrapc">'+esc(top)+'</td><td class="nw"><button class="btn" data-sh="pmtedit:'+esc(t)+'">'+(PM.tedit===t?'Close':'Edit')+'</button></td></tr>';
-        if(PM.tedit===t){row+='<tr><td colspan="7" style="background:var(--panel)"><div class="dform" style="max-width:900px"><label>Standard interval<input type="text" id="pmts" value="'+esc(s.std)+'" placeholder="5000 mi, 6 Months"></label><label>Accepted variants, one per line<textarea id="pmto" rows="3">'+esc(s.ok.join('\n'))+'</textarea></label><label>Reason<input type="text" id="pmtw" placeholder="Why this changes"></label></div><div class="dact" style="margin-top:8px"><button class="btn pri" data-sh="pmtsave:'+esc(t)+'">Save template</button>'+((exc[t]||0)?' <button class="btn" data-sh="pmtall:'+esc(t)+'">'+(PM.confirm==='all:'+t?'Click again to confirm':'Set the '+exc[t]+' off standard vehicles to standard')+'</button>':'')+'</div></td></tr>'}
+      '<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Vehicles</th><th>Standard interval</th><th>Accepted variants</th><th>Off standard</th><th>Main vehicle categories</th><th>Combined from</th><th></th></tr></thead><tbody>'+names.map(function(t){
+        var s=pmTplStd(t),fm=(PMD&&PMD.tpls[t]&&PMD.tpls[t].from)||{},fr=Object.keys(fm).sort(function(a,b){return fm[b]-fm[a]}).map(function(k){return k+' ('+fm[k]+')'}).join(', '),c=cats[t]||{},top=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,3).map(function(k){return k+' ('+c[k]+')'}).join(', ');
+        var row='<tr><td class="nw"><b>'+esc(t)+'</b>'+(s.ed?' <span class="sm">edited</span>':'')+'</td><td class="num">'+(cnt[t]||0)+'</td><td class="nw">'+esc(s.std||'Placeholder')+'</td><td class="wrapc">'+(s.ok.length?esc(s.ok.join('; ')):'<span class="sm">None</span>')+'</td><td class="num">'+(exc[t]||'')+'</td><td class="wrapc">'+esc(top)+'</td><td class="wrapc">'+(fr?esc(fr):'<span class="sm">Nothing combined</span>')+'</td><td class="nw"><button class="btn" data-sh="pmtedit:'+esc(t)+'">'+(PM.tedit===t?'Close':'Edit')+'</button></td></tr>';
+        if(PM.tedit===t){row+='<tr><td colspan="8" style="background:var(--panel)"><div class="dform" style="max-width:900px"><label>Standard interval<input type="text" id="pmts" value="'+esc(s.std)+'" placeholder="5000 mi, 6 Months"></label><label>Accepted variants, one per line<textarea id="pmto" rows="3">'+esc(s.ok.join('\n'))+'</textarea></label><label>Reason<input type="text" id="pmtw" placeholder="Why this changes"></label></div><div class="dact" style="margin-top:8px"><button class="btn pri" data-sh="pmtsave:'+esc(t)+'">Save template</button>'+((exc[t]||0)?' <button class="btn" data-sh="pmtall:'+esc(t)+'">'+(PM.confirm==='all:'+t?'Click again to confirm':'Set the '+exc[t]+' off standard vehicles to standard')+'</button>':'')+'</div></td></tr>'}
         return row}).join('')+'</tbody></table></div>'+
       '<h3 style="margin:18px 0 6px">Category Defaults</h3><div class="sm" style="margin-bottom:6px">Worked out from what most vehicles in each category use. These drive the missing PM and category checks.</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle category</th><th>Default PM service</th><th>Vehicles</th><th>Share</th></tr></thead><tbody>'+Object.keys(cd).sort().map(function(k){return '<tr><td class="nw">'+esc(k)+'</td><td class="nw">'+esc(cd[k].tpl)+'</td><td class="num">'+cd[k].n+'</td><td class="num">'+Math.round(cd[k].share*100)+'%</td></tr>'}).join('')+'</tbody></table></div>';
   }

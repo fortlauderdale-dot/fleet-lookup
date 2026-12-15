@@ -323,10 +323,11 @@ dvRemove(vKey(rb.asset));chk('revert restores the original values',BY[rb.asset].
 
 // ---- PM and report builder tests
 PMD=JSON.parse(require('fs').readFileSync(path.join(ROOT,'pm.json'),'utf8'));pmReset();
-chk('pm schedules load',PMD.items.length>1800&&Object.keys(PMD.tpls).length>40);
+chk('pm schedules load',PMD.items.length>1800&&Object.keys(PMD.tpls).length>15);
 chk('interval text parses',pmParse('5000 mi, 500 hr, 6 Months').mi===5000&&pmParse('5000 mi, 500 hr, 6 Months').hr===500&&pmParse('1 Years').mo===12&&!pmParse('whenever').ok);
-var pl0=pmBuild();chk('every item lands on a vehicle id',pl0.length===PMD.items.length&&pl0.every(function(x){return x.a}));
-chk('vehicle has its PM rows',PMBY.V10132&&PMBY.V10132.length>=1&&PMBY.V10132[0].tpl==='PM Auto & Pick Up');
+var pl0=pmBuild();chk('every item lands on a vehicle id',pl0.length===PMD.items.filter(function(r){return !r[18]}).length&&pl0.every(function(x){return x.a}));
+chk('combined rows are listed',pmExc().filter(function(x){return x.t==='merged'}).length===21);
+chk('vehicle has its PM rows',PMBY.V10132&&PMBY.V10132.length>=1&&PMBY.V10132[0].tpl==='PM - Standard');
 var pcs=pmCalc({dd:'2000-01-01',ml:null,mt:'mi',mi:0,hr:0,ph:0}),pcf=pmCalc({dd:'2999-01-01',ml:null,mt:'mi',mi:0,hr:0,ph:0}),pcm=pmCalc({dd:'2999-01-01',ml:300,mt:'mi',mi:5000,hr:0,ph:0});chk('due states',pcs.k==='over'&&pcf.k==='ok'&&pcm.k==='soon'&&pmCalc({ph:1}).k==='ph');
 var ex0=pmExc();chk('consistency checks find each kind',['interval','missing','unknown'].every(function(k){return ex0.some(function(x){return x.t===k})}));
 chk('placeholders are not flagged for interval',!ex0.some(function(x){return x.t==='interval'&&x.it.ph}));
