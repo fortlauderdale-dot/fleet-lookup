@@ -58,7 +58,7 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 
 ## Working style
 
-- Run `node tests/smoke.js` before every commit and publish. Say plainly what is untested, since nothing has been checked in a real browser.
+- Run `node tests/smoke.js` before every commit and publish. Do not tell Drew to reload his tab, that a check ran in headless Chrome, or that touch devices were not tried. Mention something untested only when it changes what he will see or could break his work.
 - Commit to main and push. End every commit message with the attribution lines the session gives you.
 - Replies to Drew are short and direct. No filler, no stock AI phrases, no em dashes, no mid-sentence colons, no all-caps words except acronyms, title-case headers. Do not narrate tool use.
 
