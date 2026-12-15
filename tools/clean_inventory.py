@@ -239,7 +239,7 @@ OVR = {'BG115': ('Engine Oil Treatment', '', 'Advance Formula'), 'OCB10406': ('O
        'NES32LB': ('Propane Refill', '33 lb', ''), 'BGKF65N1TD': ('Fuel System Cleaner', '', 'Platinum'),
        'COC1234YF': ('Refrigerant', 'R-1234yf', ''), 'NCBBD022': ('PAG Oil', 'PAG 46', 'With Dye'),
        'NCBBLA018': ('Refrigerant Dye', '', 'R-1234yf'),
-       'KBK597534360': ('Mower Blade', '20-12 in x 1.325 in', 'Rotary', 'Kubota ZD1211L')}
+       'KBK597534360': ('Mower Blade', '20-1/2 in x 1.325 in', 'Rotary', 'Kubota ZD1211L')}
 TYPOS = [(r'\bBOSH\b', 'BOSCH'), (r'\bGALLO\b', 'GALLON'), (r'\bREPLACEMNT\b', 'REPLACEMENT'), (r'\bEGINE\b', 'ENGINE'),
          (r'\bREFIL\b', 'REFILL'), (r'\bSTOKE\b', 'STROKE'), (r'\bASSURAN\b', 'ASSURANCE'), (r'\bEAG\b', 'EAGLE'),
          (r'\bSPY\b', 'SPRAY'), (r'\bSPARY\b', 'SPRAY'), (r'\bSTRIPP\b', 'STRIPPER'), (r'\bUPER\b', 'UPPER'), (r'\b(\d+)INC\b', r'\1IN')]
