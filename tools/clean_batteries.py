@@ -120,8 +120,7 @@ def parse(x):
         a = appm.group(1)
         seen.append('DieHard' if a == 'DIEHARD' else 'For ' + title(a))
     if re.search(r'2019 FORD TRAN CONN', raw): seen = [v for v in seen if not v.startswith('For ')] + ['For 2019 Ford Transit Connect']
-    cam = re.search(r'\b(\d{3,4})\s*CA\b', raw)
-    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca, (int(cam.group(1)) if cam else '')
+    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca
 rows = []; byitem = {x['i']: x for x in I}
 ISBATT = lambda x: re.search(r'\bBATT?E?R?(Y|IES)\b|\bAGM\b|\bAMG\b|^ELEC BATTERY', (x.get('d') or '').upper()) is not None
 n = {'battery': 0, 'core': 0, 'moved': 0}
@@ -133,16 +132,15 @@ for x in I:
         if x.get('c') == 'Batteries':
             old = (x['c'], x.get('pt'))
             x['c'] = 'Additives & Chemicals' if re.search(r'PROTECT|SEALER|CLEANER', d) else 'Electrical'
-            rows.append([x['i'], x['d'], old[0], old[1], x['c'], x.get('pt'), '', '', 'Moved out of Batteries', '', '', ''] ); n['moved'] += 1
+            rows.append([x['i'], x['d'], old[0], old[1], x['c'], x.get('pt'), '', '', 'Moved out of Batteries', '', ''] ); n['moved'] += 1
         continue
     if not re.match(r'^(BATTERY|BATTERIES|CORE|BATTERY,|ELEC BATTERY)', d) and not re.search(r'CORE;? ?(BATTERY|MOTORCRAFT BATTERY|OPTI BATTERY)|BATTERY; CORE|BATTERY CORE', d) and not x.get('c') == 'Batteries':
         continue
     before = (x['c'], x.get('pt'), x.get('sp'), x.get('md'))
-    sp, md, conf, known, bg, cca, ca = parse(x)
+    sp, md, conf, known, bg, cca = parse(x)
     x.pop('bg', None); x.pop('cca', None); x.pop('ca', None)
     if bg: x['bg'] = bg
     if cca: x['cca'] = int(cca)
-    if ca: x['ca'] = ca
     x['pt'] = 'Battery Core' if iscore else 'Battery'
     x['c'] = 'Cores' if iscore else 'Batteries'
     x['sp'] = sp; x['md'] = md
@@ -150,14 +148,14 @@ for x in I:
         b = x['i'][:-4] if x['i'].upper().endswith('CORE') else ''
         if b in byitem: x['cf'] = b; byitem[b]['cr'] = x['i']
     n['core' if iscore else 'battery'] += 1
-    rows.append([x['i'], x['d'], before[0], before[1], x['c'], x['pt'], x['sp'], x['md'], conf if known or sp or bg else 'Needs lookup', bg, cca, ca])
+    rows.append([x['i'], x['d'], before[0], before[1], x['c'], x['pt'], x['sp'], x['md'], conf if known or sp or bg else 'Needs lookup', bg, cca])
 for x in I:
     if x.get('cf') and not x.get('sp') and not x.get('md') and not x.get('bg'):
         b = byitem[x['cf']]; x['sp'] = b.get('sp', ''); x['md'] = b.get('md', '')
-        for k in ('bg', 'cca', 'ca'):
+        for k in ('bg', 'cca'):
             if b.get(k) and not x.get(k): x[k] = b[k]
         for r in rows:
-            if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:12] = [x.get('bg', ''), x.get('cca', ''), x.get('ca', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
+            if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:11] = [x.get('bg', ''), x.get('cca', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
 json.dump(I, open('inventory.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(n)
 if len(sys.argv) > 1:
@@ -165,9 +163,9 @@ if len(sys.argv) > 1:
     from openpyxl.styles import Font, PatternFill
     from openpyxl.utils import get_column_letter
     wb = Workbook(); ws = wb.active; ws.title = 'Batteries'
-    ws.append(['Item #', 'Original description', 'Category before', 'Part before', 'Category now', 'Part now', 'Size / Spec now', 'Model or Variant now', 'Source of the details', 'Group', 'CA', 'CCA'])
+    ws.append(['Item #', 'Original description', 'Category before', 'Part before', 'Category now', 'Part now', 'Size / Spec now', 'Model or Variant now', 'Source of the details', 'Group', 'CCA'])
     for c in ws[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='2F4B6E')
     rows.sort(key=lambda r: (r[5] or '', r[0]))
     for r in rows: ws.append(r)
-    for k, w in enumerate([22, 44, 20, 22, 14, 16, 26, 44, 26, 10, 8, 8], 1): ws.column_dimensions[get_column_letter(k)].width = w
+    for k, w in enumerate([22, 44, 20, 22, 14, 16, 26, 44, 26, 10, 8], 1): ws.column_dimensions[get_column_letter(k)].width = w
     ws.freeze_panes = 'A2'; ws.auto_filter.ref = ws.dimensions; wb.save(sys.argv[1])
