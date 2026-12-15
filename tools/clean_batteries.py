@@ -1,7 +1,7 @@
 # Organizes battery and battery core rows in inventory.json. Run after clean_inventory.py:
 #   python3 tools/clean_batteries.py ["Battery Review.xlsx"]
-# Part is Battery or Battery Core. Spec holds group, CCA, volts, Ah. Model or Variant holds the construction (AGM, Flooded, Gel),
-# duty (HD, Deep Cycle), terminal and use. Non battery items that were filed under Batteries move to Electrical.
+# Part is Battery or Battery Core. Spec holds the cell or size code (CR2032, ETX14, 6 V, Ah, pack). Model or Variant holds ONE Battery Type
+# (Standard, Heavy Duty, AGM, Deep Cycle, Gel, Sealed Lead Acid, Lithium, Alkaline). Use (bu) is one of Marine, Lawn & Garden, Trailer, Lift, Auxiliary, Powersport, Hybrid / EV, Coin Cell. Non battery items that were filed under Batteries move to Electrical.
 import json, re, sys
 I = json.load(open('inventory.json'))
 NOT = r'CABLE|CHARGER|WASHER|SWITCH|BOLT|STRAP|\bBOX\b|\bLUG\b|CLEANER|PROTECT|CONNECTOR|TERMINAL|HOLD DOWN|HOLDDOWN|DOWN HOLD|TRAY|LIGHT|MAINT|JUMP|CLAMP|DISCONN|SENSOR|CONTACTOR|RELAY|COVER|\bNUT\b|\bROD\b|FUSE|BLOCK|REGULATOR|SOLENOID|BLOWER|LATCH|SEALER|ELEC BATTERY|HOLD DOWN'
@@ -106,21 +106,34 @@ def parse(x):
     if not grp:
         m = re.search(r'Group ([A-Z0-9]+)', old)
         if m: grp = m.group(1)
+    # one Battery Type value (md) and one Use value (bu). Terminals, fit notes and brand words are left in the original description.
+    if not cell:
+        m2 = re.match(r'^(?:ENE|BK[E]?|EVEE?|ENCR|CFL)(CR)?(\d{4})', i)
+        if m2 and m2.group(2) in ('2032', '2450', '2016', '2025', '1620', '1632'): cell = 'CR' + m2.group(2)
+    if re.match(r'^CR\d{4}$', cell) and 'Lithium' not in ctype: ctype.append('Lithium')
+    if re.search(r'DCM$|^GC\d', grp or '') and 'Deep Cycle' not in duty: duty.append('Deep Cycle')
+    if 'AGM' in ctype: bt = 'AGM'
+    elif 'Gel' in ctype: bt = 'Gel'
+    elif 'HD' in duty: bt = 'Heavy Duty'
+    elif 'Deep Cycle' in duty: bt = 'Deep Cycle'
+    elif 'Sealed Lead Acid' in ctype: bt = 'Sealed Lead Acid'
+    elif 'Lithium' in ctype: bt = 'Lithium'
+    elif 'Alkaline' in ctype: bt = 'Alkaline'
+    elif 'Flooded' in ctype: bt = 'Standard'
+    else: bt = ''
+    bu = ''
+    for u in ('Marine', 'Lawn & Garden', 'Trailer', 'Lift', 'Auxiliary', 'Powersport'):
+        if u in use: bu = u; break
+    if not bu and 'Hybrid / EV' in duty: bu = 'Hybrid / EV'
+    if not bu and any(u in use for u in ('Coin Cell', 'Button', 'Key Fob', 'Watch')): bu = 'Coin Cell'
     sp = []
     if cell: sp.append(cell)
-    if volt: sp.append(volt + ' V')
+    elif volt and volt != '12': sp.append(volt + ' V')
     if ah: sp.append(ah + ' Ah')
     if pack: sp.append(pack)
-    md = ctype + duty + term + use
-    seen = []
-    for v in md:
-        if v not in seen: seen.append(v)
-    appm = re.search(r'(KUT KWICK MOWER|CONCRETE SAW|TAKEUCHI TB\d+|FORD TRAN CONN|GOLF|DIEHARD|FORD TRAN CONN)', raw)
-    if appm:
-        a = appm.group(1)
-        seen.append('DieHard' if a == 'DIEHARD' else 'For ' + title(a))
-    if re.search(r'2019 FORD TRAN CONN', raw): seen = [v for v in seen if not v.startswith('For ')] + ['For 2019 Ford Transit Connect']
-    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca
+    seen = [bt] if bt else []
+    bu_ = bu
+    return ', '.join(sp), ', '.join(seen), conf, bool(ctype or duty), grp, cca, bu_
 rows = []; byitem = {x['i']: x for x in I}
 ISBATT = lambda x: re.search(r'\bBATT?E?R?(Y|IES)\b|\bAGM\b|\bAMG\b|^ELEC BATTERY', (x.get('d') or '').upper()) is not None
 n = {'battery': 0, 'core': 0, 'moved': 0}
@@ -137,8 +150,9 @@ for x in I:
     if not re.match(r'^(BATTERY|BATTERIES|CORE|BATTERY,|ELEC BATTERY)', d) and not re.search(r'CORE;? ?(BATTERY|MOTORCRAFT BATTERY|OPTI BATTERY)|BATTERY; CORE|BATTERY CORE', d) and not x.get('c') == 'Batteries':
         continue
     before = (x['c'], x.get('pt'), x.get('sp'), x.get('md'))
-    sp, md, conf, known, bg, cca = parse(x)
-    x.pop('bg', None); x.pop('cca', None); x.pop('ca', None)
+    sp, md, conf, known, bg, cca, bu = parse(x)
+    x.pop('bg', None); x.pop('cca', None); x.pop('ca', None); x.pop('bu', None)
+    if bu: x['bu'] = bu
     if bg: x['bg'] = bg
     if cca: x['cca'] = int(cca)
     x['pt'] = 'Battery Core' if iscore else 'Battery'
@@ -148,14 +162,14 @@ for x in I:
         b = x['i'][:-4] if x['i'].upper().endswith('CORE') else ''
         if b in byitem: x['cf'] = b; byitem[b]['cr'] = x['i']
     n['core' if iscore else 'battery'] += 1
-    rows.append([x['i'], x['d'], before[0], before[1], x['c'], x['pt'], x['sp'], x['md'], conf if known or sp or bg else 'Needs lookup', bg, cca])
+    rows.append([x['i'], x['d'], before[0], before[1], x['c'], x['pt'], x['sp'], x['md'], conf if known or sp or bg else 'Needs lookup', bg, cca, bu])
 for x in I:
     if x.get('cf') and not x.get('sp') and not x.get('md') and not x.get('bg'):
         b = byitem[x['cf']]; x['sp'] = b.get('sp', ''); x['md'] = b.get('md', '')
-        for k in ('bg', 'cca'):
+        for k in ('bg', 'cca', 'bu'):
             if b.get(k) and not x.get(k): x[k] = b[k]
         for r in rows:
-            if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:11] = [x.get('bg', ''), x.get('cca', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
+            if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:12] = [x.get('bg', ''), x.get('cca', ''), x.get('bu', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
 json.dump(I, open('inventory.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(n)
 if len(sys.argv) > 1:
@@ -163,9 +177,9 @@ if len(sys.argv) > 1:
     from openpyxl.styles import Font, PatternFill
     from openpyxl.utils import get_column_letter
     wb = Workbook(); ws = wb.active; ws.title = 'Batteries'
-    ws.append(['Item #', 'Original description', 'Category before', 'Part before', 'Category now', 'Part now', 'Size / Spec now', 'Model or Variant now', 'Source of the details', 'Group', 'CCA'])
+    ws.append(['Item #', 'Original description', 'Category before', 'Part before', 'Category now', 'Part now', 'Size / Spec now', 'Battery Type now', 'Source of the details', 'Group', 'CCA', 'Use'])
     for c in ws[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='2F4B6E')
     rows.sort(key=lambda r: (r[5] or '', r[0]))
     for r in rows: ws.append(r)
-    for k, w in enumerate([22, 44, 20, 22, 14, 16, 26, 44, 26, 10, 8], 1): ws.column_dimensions[get_column_letter(k)].width = w
+    for k, w in enumerate([22, 44, 20, 22, 14, 16, 18, 18, 26, 10, 8, 14], 1): ws.column_dimensions[get_column_letter(k)].width = w
     ws.freeze_panes = 'A2'; ws.auto_filter.ref = ws.dimensions; wb.save(sys.argv[1])
