@@ -19,8 +19,9 @@ def spec(x):
             return out('Enclosed Trailer', 'Likely', 'Same Cargo Wagon line as the CW1622-102, 7 ft wide and tandem. Length matches the 20 ft already entered. GVWR for this model was not found.', length=20, width=84, axles=2)
         if M == 'WHD716T2':
             w = 'Wagon HD 7 x 16 tandem, 7,000 lb GVWR, 4,645 lb payload (dealer listing).'
-            if exlen and exlen != 16: w += " This unit was entered as %d' but the model is a 16 ft body. Check the unit." % exlen
-            return out('Enclosed Trailer', 'Confirmed', w, gvwr=7000, capacity=4645, length=16, width=84, axles=2, hitch='Bumper Pull')
+            ln = 16
+            if exlen and exlen != 16: w += " Entered as %d' but the model is a 16 ft body, so the entered length was kept. Check the unit." % exlen; ln = exlen
+            return out('Enclosed Trailer', 'Confirmed' if ln == 16 else 'Likely', w, gvwr=7000, capacity=4645, length=ln, width=84, axles=2, hitch='Bumper Pull')
         if M == 'RF7X162':
             return out('Enclosed Trailer', 'Likely', 'Road Force 7 x 16 with 2 axles (the same code style on a dealer list reads RF6X121 as 6 x 12, 1 axle). 7,000 lb is the Road Force 7 x 16 tandem rating.', gvwr=7000, length=16, width=84, axles=2)
         if M == 'WSVG612S':
