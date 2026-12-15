@@ -1732,7 +1732,7 @@
           '<input type="'+(f[2]==='n'?'number" step="any':'text')+'" id="'+id+'" value="'+esc(val)+'"'+(VLISTS.indexOf(k)>=0?' list="dl_'+k+'"':'')+' autocomplete="off"'+(k==='asset'?' maxlength="30"':'')+'>';
         return '<label'+(k==='comments'?' class="wide"':'')+'>'+esc(f[1])+(k==='asset'?' <span class="req">required</span>':'')+inp+(k==='asset'?'<span class="sm" id="dvnote"></span>':'')+'</label>';
       }).join('')+'</div></fieldset>';
-    }).join('')+'<fieldset class="dgrp" id="dvprot" style="display:none"><legend>Protected fields</legend><div class="sm" style="margin-bottom:8px">This vehicle came from Collective Data. Year, make, model, VIN, category, type, class code, FEMA code, purchase and life cycle fields are locked so the original record stays as it was loaded. Everything else can be edited normally. To change a locked field, unlock it and give a reason. The change is logged and can be reverted.</div><div class="dact"><label class="dck"><input type="checkbox" id="vf__unlock"> Unlock protected fields</label><input type="text" id="vf__why" placeholder="Reason for the change" style="min-width:280px;font-size:14px;padding:6px 8px"></div></fieldset><div class="dact"><button class="btn pri" data-sh="dsave" id="dvsavebtn">Add vehicle</button> <button class="btn" data-sh="dload">Load existing values</button> <button class="btn" data-sh="dclear">Clear form</button></div>';
+    }).join('')+'<fieldset class="dgrp"><legend>Tags</legend><div class="dform"><label class="wide">Add tags, separated by commas<input type="text" id="dvtags" value="'+esc(DV.ctags.join(', '))+'" list="dl_dvtags" autocomplete="off"></label></div><div class="sm">Pick from the list or type a new tag. Adding K9 or Beach also adds its PM schedule. Tags can be removed from the vehicle page.</div><datalist id="dl_dvtags">'+TAGLIST.map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist></fieldset><fieldset class="dgrp" id="dvprot" style="display:none"><legend>Protected fields</legend><div class="sm" style="margin-bottom:8px">This vehicle came from Collective Data. Year, make, model, VIN, category, type, class code, FEMA code, purchase and life cycle fields are locked so the original record stays as it was loaded. Everything else can be edited normally. To change a locked field, unlock it and give a reason. The change is logged and can be reverted.</div><div class="dact"><label class="dck"><input type="checkbox" id="vf__unlock"> Unlock protected fields</label><input type="text" id="vf__why" placeholder="Reason for the change" style="min-width:280px;font-size:14px;padding:6px 8px"></div></fieldset><div class="dact"><button class="btn pri" data-sh="dsave" id="dvsavebtn">Add vehicle</button> <button class="btn" data-sh="dload">Load existing values</button> <button class="btn" data-sh="dclear">Clear form</button></div>';
     dvNote();
   }
   function dvRead(){
@@ -1751,7 +1751,7 @@
   function dvLoad(){
     var e=document.getElementById('vf_asset'),a=vAsset(e&&e.value);
     if(!a||!BY[a]){DV.err='Type the number of a vehicle that already exists.';DV.msg='';dvMsg();return}
-    DV.form={};dvFill(BY[a]);DV.err='';DV.msg='Loaded '+esc(a)+'.';dvForm();dvMsg();
+    DV.form={};dvFill(BY[a]);DV.ctags=[];DV.err='';DV.msg='Loaded '+esc(a)+'.';dvForm();dvMsg();
   }
   function dvSave(){
     if(needSignIn())return;
@@ -1774,8 +1774,9 @@
         if(why.length<4){DV.err='Enter a reason for changing protected fields.';DV.msg='';dvMsg();return}
       }
     }
+    var te=document.getElementById('dvtags'),tl=te?te.value.split(',').map(function(t){return t.trim()}).filter(Boolean):[];
     var res=dvCommit(a,fields,'form','',why);
-    if(res.action==='add'&&DV.ctags.length){applyVeh();DV.ctags.forEach(function(t){addTag(a,t)})}
+    if(tl.length){applyVeh();tl.forEach(function(t){addTag(a,t)})}
     DV.from='';DV.ctags=[];
     DV.err='';DV.form={};
     DV.msg=res.action==='add'?'Added <b>'+esc(a)+'</b>. <a href="#'+encodeURIComponent(a)+'">Open it</a>.':res.action==='update'?'Updated <b>'+esc(a)+'</b> ('+res.n+' field'+(res.n===1?'':'s')+' changed). <a href="#'+encodeURIComponent(a)+'">Open it</a>.':'Nothing changed for '+esc(a)+'.';
