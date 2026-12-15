@@ -33,7 +33,7 @@
   .searchwrap input:focus{outline:3px solid #7fb0ff}
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
-  .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;display:flex;flex-direction:column-reverse}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;min-width:210px;display:flex;flex-direction:column-reverse}.tiles.tight .tile .n{text-align:right}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
@@ -2613,9 +2613,9 @@
       (L.length?'<div class="tablewrap static"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
   }
   function ivTiles(){
-    var used=0,spend=0;INV.forEach(function(x){if(ivUnit(x))used++});
-    if(IVU)Object.keys(IVU).forEach(function(k){spend+=IVU[k].cost});
-    return '<div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Parts in system</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Parts used on WO\'s</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Cost of parts used</div></div>'}
+    var used=0,spend=0;
+    if(IVU)Object.keys(IVU).forEach(function(k){spend+=IVU[k].cost;used+=IVU[k].qty});
+    return '<div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Parts in system</div></div><div class="tile"><div class="n">'+Math.round(used).toLocaleString()+'</div><div class="l">Parts used</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Cost of parts used</div></div>'}
   function renderInventory(){
     setMode('i');document.title='Inventory | Fleet Command';bindShop();
     if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
