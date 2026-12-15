@@ -1718,7 +1718,7 @@
     if(cm){var ca=vAsset(decodeURIComponent(cm[1]));if(ca&&BY[ca]){DV.tab='add';DV.form={};dvClone(BY[ca]);DV.from=ca}}
     else if(arg){var a=vAsset(decodeURIComponent(arg));if(a&&BY[a]){DV.tab='add';DV.form={};dvFill(BY[a]);DV.load=a}}
     var warn=KV.mode==='local'?'<div class="prebar">No shared database is connected, so changes save on this device only.</div>':'';
-    app.innerHTML='<div class="titlebar"><h1>Data</h1><span class="sub">Add vehicles, or update them from an Excel or CSV file</span></div>'+warn+'<div id="shsess"></div>'+
+    app.innerHTML=warn+'<div id="shsess"></div>'+
       '<div class="tabs"><button class="tab'+(DV.tab==='add'?' on':'')+'" data-sh="dtab:add">Add or Edit a Vehicle</button><button class="tab'+(DV.tab==='up'?' on':'')+'" data-sh="dtab:up">Upload a File</button><button class="tab'+(DV.tab==='log'?' on':'')+'" data-sh="dtab:log">Recent Changes</button></div><div id="dvmsg"></div><div id="dtab"></div>';
     dataSess();dvMsg();
     if(!DV.bound){DV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(!id)return;if(DSESS)DSESS.last=Date.now();if(id==='vf_asset'||id==='vf__unlock')dvNote();else if(id==='dvallow'){DV.allow=t.checked;dvPreview()}else if(id==='dvwhy'){DV.why=t.value}else if(id==='dvmode'){DV.mode=t.value;dvPreview()}else if(id.indexOf('dmap')===0){DV.up.map[+id.slice(4)]=t.value;dvPreview()}})}
@@ -1740,7 +1740,7 @@
       for(key in TAGTPL){if(key.toLowerCase()!==tl[i])continue;t=TAGTPL[key].f;
         for(k in t){if(done[k])continue;e=document.getElementById('vf_'+k);if(!e||e.disabled||e.value!=='')continue;e.value=t[k];done[k]=1;names.push(VFB[k]?VFB[k][1]:k)}}
     }
-    if(nt)nt.textContent=names.length?' Filled in '+names.join(', ')+' from the tags.':'';
+    
   }
   function dvForm(){
     var el=document.getElementById('dtab');if(!el)return;
@@ -1749,7 +1749,7 @@
     groups.splice(1,0,['__tags',[]]);
     var tagsHtml='<div class="dgt">Tags</div><fieldset class="dgrp"><div class="dform dvf"><label style="width:340px;max-width:100%">Tags, separated by commas<input type="text" id="dvtags" value="'+esc(DV.ctags.join(', '))+'" list="dl_dvtags" autocomplete="off"></label><div class="sm" style="align-self:flex-end;padding-bottom:6px;flex:1;min-width:220px">Tags like K9, Beach and Heavy Truck add their PM schedule when you save.<span id="dvtfn"></span></div></div><datalist id="dl_dvtags">'+TAGLIST.map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist></fieldset>';
     var dl=VLISTS.map(function(k){return '<datalist id="dl_'+k+'">'+dvOptList(k).map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'}).join('');
-    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>. Year, make, model, codes, department, contact, supervisor and tags are filled in'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'. Enter the new Asset #, and add the VIN and plate. Nothing is saved until you click Add vehicle.</div>':'')+'<div class="sm" style="margin-bottom:10px">Only the Asset # is required. Type an asset number that already exists to update that vehicle. Blank fields are left as they are.</div><div class="sm dvnote" id="dvnote"></div>'+groups.map(function(g){
+    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>. Year, make, model, codes, department, contact, supervisor and tags are filled in'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'. Enter the new Asset #, and add the VIN and plate. Nothing is saved until you click Add vehicle.</div>':'')+'<div class="sm dvnote" id="dvnote"></div>'+groups.map(function(g){
       if(g[0]==='__tags')return tagsHtml;
       return '<div class="dgt">'+esc(g[0])+'</div><fieldset class="dgrp"><div class="dform dvf">'+g[1].map(function(f){
         var k=f[0],val=DV.form[k]==null?'':DV.form[k],id='vf_'+k;
