@@ -160,7 +160,7 @@
   .cx{text-align:center;font-size:11px;color:var(--muted);padding-top:6px}
   .lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
   .tip{white-space:pre-line;position:fixed;z-index:50;display:none;background:var(--nav);color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;pointer-events:none;max-width:320px}
-  .drl{cursor:pointer}.drl:hover{color:var(--accent);text-decoration:underline}.chip.drl:hover{text-decoration:none;filter:brightness(.93)}.drbar{flex-wrap:wrap}
+  .drl{cursor:pointer}.drl:hover{color:var(--accent);text-decoration:underline}.chip.drl:hover{text-decoration:none;filter:brightness(.93)}.drbar{flex-wrap:wrap}.drbar .chip{padding:4px 6px 4px 10px;font-size:13px}.drbar .chip .x{font-size:20px;line-height:1;margin-left:8px;padding:0 5px;opacity:.85;border-radius:50%}.drbar .chip .x:hover{background:rgba(0,0,0,.12);opacity:1}.drbar .btn{margin-left:auto}
   .prebar{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-bottom:12px}
   .att{display:flex;flex-direction:column}
   .dgrid.attwrap{grid-template-columns:minmax(0,fit-content(620px))}.dgrid.attwrap:has(.ar.open){grid-template-columns:minmax(0,1fr)}
@@ -1059,7 +1059,7 @@
       return '<tr data-id="'+esc(v.asset)+'"><td class="asset">'+esc(v.asset)+'</td><td>'+esc(v.year)+'</td><td>'+drl('make',v.make)+'</td><td>'+esc(v.model)+'</td><td>'+drl('dept',v.dept)+'</td><td>'+drl('division',v.division)+'</td><td>'+drl('contact',v.contact)+'</td><td>'+badge(v.status)+'</td><td>'+tagChips(v,1)+'</td></tr>';
     }).join('');
     app.innerHTML=
-      (f.tags.length||f.contact||f.make?'<div class="prebar drbar">Showing only'+f.tags.map(function(t){return '<span class="chip">'+esc(t)+'<span class="x" data-dx="tag" data-dxv="'+esc(t)+'" title="Remove">\u00d7</span></span>'}).join('')+(f.contact?'<span class="chip">Contact: '+esc(f.contact)+'<span class="x" data-dx="contact" title="Remove">\u00d7</span></span>':'')+(f.make?'<span class="chip">Make: '+esc(f.make)+'<span class="x" data-dx="make" title="Remove">\u00d7</span></span>':'')+'</div>':'')+
+      (f.tags.length||f.contact||f.make?'<div class="prebar drbar">Showing only'+f.tags.map(function(t){return '<span class="chip">'+esc(t)+'<span class="x" data-dx="tag" data-dxv="'+esc(t)+'" title="Remove">\u00d7</span></span>'}).join('')+(f.contact?'<span class="chip">Contact: '+esc(f.contact)+'<span class="x" data-dx="contact" title="Remove">\u00d7</span></span>':'')+(f.make?'<span class="chip">Make: '+esc(f.make)+'<span class="x" data-dx="make" title="Remove">\u00d7</span></span>':'')+'<button class="btn" id="drclr">Clear all</button></div>':'')+
       (vpre?'<div class="prebar">Showing <b>'+esc(vpre.label)+'</b><button class="btn" id="vpc">Show all vehicles</button></div>':'')+
       '<div class="tiles">'+
         '<div class="tile"><div class="n">'+filtered.length.toLocaleString()+'</div><div class="l">Vehicles shown (of '+(DATA.length-(showEq?0:EQN)-(showNT?0:NTN)).toLocaleString()+')</div></div>'+
@@ -1092,6 +1092,7 @@
     document.getElementById('feq').onchange=function(){showEq=this.checked;page=0;applyFilters();renderList()};
     document.getElementById('fnt').onchange=function(){showNT=this.checked;page=0;applyFilters();renderList()};
     Array.prototype.forEach.call(app.querySelectorAll('[data-dx]'),function(el){el.onclick=function(){var k=el.getAttribute('data-dx');if(k==='tag'){var t=el.getAttribute('data-dxv');f.tags=f.tags.filter(function(x){return x!==t})}else f[k]='';page=0;applyFilters();renderList()}});
+    var drc=document.getElementById('drclr');if(drc)drc.onclick=function(){f.tags=[];f.contact='';f.make='';page=0;applyFilters();renderList()};
     var vpc=document.getElementById('vpc');if(vpc)vpc.onclick=function(){vpre=null;applyFilters();renderList()};
     document.getElementById('clr').onclick=function(){vpre=null;showEq=false;showNT=false;f=newF();query='';q.value='';page=0;applyFilters();renderList()};
     document.getElementById('pp').onclick=function(){page--;renderList();window.scrollTo(0,0)};
