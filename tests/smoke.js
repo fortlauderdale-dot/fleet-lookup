@@ -315,6 +315,8 @@ readXlsx(fs.readFileSync(path.join(ROOT,'tests/fixtures/vehicles_upload.xlsx')).
   chk('xlsx date cell becomes a serial that converts',vDate(rows[1][4]).v==='03/05/2026');
   var am2=autoMap(rows[0]);chk('xlsx headers map',am2[0]==='asset'&&am2[4]==='inServiceDate'&&am2[5]==='purchaseAmount'&&am2[7]==='hasGPS');
 }).catch(function(e){console.log('EXC FAIL xlsx',e&&e.message);process.exit(1)});
+DV.form={};var cv=DATA.filter(function(v){return v.vin&&v.make&&v.classCode})[0]||DATA[0];dvClone(cv);chk('clone copies basics only',DV.form.make===dstr(cv.make)&&DV.form.model===dstr(cv.model)&&DV.form.year===dstr(cv.year)&&DV.form.classCode===dstr(cv.classCode)&&DV.form.vin===undefined&&DV.form.plate===undefined&&DV.form.asset===undefined&&DV.form.status===undefined);
+chk('clone keeps tags',JSON.stringify(DV.ctags)===JSON.stringify(cv.tags||[]));
 clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0&&Object.keys(KV.cache.pbill).length===0&&Object.keys(KV.cache.wojobs).length===0);
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
