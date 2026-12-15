@@ -160,7 +160,7 @@
   .cx{text-align:center;font-size:11px;color:var(--muted);padding-top:6px}
   .lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
   .tip{white-space:pre-line;position:fixed;z-index:50;display:none;background:var(--nav);color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;pointer-events:none;max-width:320px}
-  .drl{cursor:pointer}.drl:hover{color:var(--accent);text-decoration:underline}.chip.drl:hover{text-decoration:none;filter:brightness(.93)}.drbar{flex-wrap:wrap}.drbar .chip{padding:4px 6px 4px 10px;font-size:13px}.drbar .chip .x{font-size:20px;line-height:1;margin-left:8px;padding:0 5px;opacity:.85;border-radius:50%}.drbar .chip .x:hover{background:rgba(0,0,0,.12);opacity:1}.drbar .btn{margin-left:auto}
+  .drl{cursor:pointer}.drl:hover{color:var(--accent);text-decoration:underline}.chip.drl:hover{text-decoration:none;filter:brightness(.93)}.ivtab th[draggable]{cursor:grab}.ivtab th.dgl{box-shadow:inset 3px 0 0 var(--accent)}.ivtab th.dgr{box-shadow:inset -3px 0 0 var(--accent)}.drbar{flex-wrap:wrap}.drbar .chip{padding:4px 6px 4px 10px;font-size:13px}.drbar .chip .x{font-size:20px;line-height:1;margin-left:8px;padding:0 5px;opacity:.85;border-radius:50%}.drbar .chip .x:hover{background:rgba(0,0,0,.12);opacity:1}.drbar .btn{margin-left:auto}
   .prebar{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-bottom:12px}
   .att{display:flex;flex-direction:column}
   .dgrid.attwrap{grid-template-columns:minmax(0,fit-content(620px))}.dgrid.attwrap:has(.ar.open){grid-template-columns:minmax(0,1fr)}
@@ -2572,17 +2572,32 @@
     function nc(a,b){return String(a||'').localeCompare(String(b||''),undefined,{numeric:true})}
     return L.sort(function(a,b){var x=val(a),y=val(b),r=typeof x==='string'?nc(x,y):x-y;return r?r*d:(k==='sp'||k==='tt'?(nc(a.sp,b.sp)||nc(a.tt,b.tt)||nc(a.mk||a.m,b.mk||b.m)||nc(a.md,b.md)):0)||nc(a.i,b.i)});
   }
-  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['c','Category'],['q','On Hand'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
+  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['c','Category'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
+  function ivOrd(cols){
+    var ord=[];try{ord=JSON.parse(localStorage.getItem('fc_ivord')||'[]')}catch(e){}
+    if(!ord.length)return cols;
+    var by={};cols.forEach(function(c){by[c[0]]=c});
+    var out=ord.filter(function(k){return by[k]}).map(function(k){return by[k]});
+    cols.forEach(function(c,i){if(ord.indexOf(c[0])>=0)return;var at=out.length,pk=i>0?cols[i-1][0]:null;if(pk){for(var j=0;j<out.length;j++)if(out[j][0]===pk){at=j+1;break}}else at=0;out.splice(at,0,c)});
+    return out}
+  function ivMove(from,to,after){
+    var cols=ivOrd(ivCols(IV.bat)).map(function(c){return c[0]});
+    var a=cols.indexOf(from);if(a<0||from===to)return;cols.splice(a,1);
+    var b=cols.indexOf(to);if(b<0)return;cols.splice(after?b+1:b,0,from);
+    try{localStorage.setItem('fc_ivord',JSON.stringify(cols))}catch(e){}
+    ivTable()}
   function ivIsBat(x){return x.pt==='Battery'||x.pt==='Battery Core'}
   function ivCols(bat){if(!bat)return IVCOLS;var o=[];IVCOLS.forEach(function(c){if(c[0]==='tt')return;o.push(c);if(c[0]==='sp'){o.push(['bg','Group']);o.push(['cca','CCA'])}});return o}
   function ivTable(){
     var el=document.getElementById('ivtab');if(!el||!INV)return;
     var L=ivFiltered(),PG=IV.pg==='all'?Math.max(1,L.length):(+IV.pg||100),pages=Math.max(1,Math.ceil(L.length/PG));if(IV.page>=pages)IV.page=pages-1;
     var sl=L.slice(IV.page*PG,IV.page*PG+PG);
-    var bat=L.length>0&&L.every(ivIsBat),cols=ivCols(bat);
-    var th=cols.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price|cca)$/.test(c[0])?' num':'')+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
+    var bat=L.length>0&&L.every(ivIsBat),cols=ivOrd(ivCols(bat));IV.bat=bat;
+    var th=cols.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price|cca)$/.test(c[0])?' num':'')+'" draggable="true" data-ck="'+c[0]+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
     var rows=sl.map(function(x){
-      var u=ivUnit(x),op=IV.open===x.i,r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'"><td class="asset nw">'+esc(x.i)+'</td><td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td><td class="nw">'+esc(x.sp||'')+'</td>'+(bat?'<td class="nw">'+esc(x.bg||'')+'</td><td class="num">'+(x.cca||'')+'</td>':'<td class="nw">'+esc(x.tt||'')+'</td>')+'<td class="nw">'+esc(x.mk||x.m||'')+'</td><td class="nw">'+esc(x.md||'')+'</td><td class="nw">'+esc(x.c||'')+'</td><td class="num">'+(x.q!=null?esc(x.q)+' <span class="sm">'+esc(x.u||'')+'</span>':'<span class="sm">Not tracked</span>')+'</td><td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td><td class="num">'+(u?rnd(u.qty):'')+'</td><td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td><td class="num">'+(u&&u.price?money2(u.price):'')+'</td></tr>';
+      var u=ivUnit(x),op=IV.open===x.i;
+      var cell={i:'<td class="asset nw">'+esc(x.i)+'</td>',pt:'<td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td>',sp:'<td class="nw">'+esc(x.sp||'')+'</td>',tt:'<td class="nw">'+esc(x.tt||'')+'</td>',bg:'<td class="nw">'+esc(x.bg||'')+'</td>',cca:'<td class="num">'+(x.cca||'')+'</td>',mk:'<td class="nw">'+esc(x.mk||x.m||'')+'</td>',md:'<td class="nw">'+esc(x.md||'')+'</td>',c:'<td class="nw">'+esc(x.c||'')+'</td>',uses:'<td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td>',qty:'<td class="num">'+(u?rnd(u.qty):'')+'</td>',last:'<td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td>',price:'<td class="num">'+(u&&u.price?money2(u.price):'')+'</td>'};
+      var r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'">'+cols.map(function(c){return cell[c[0]]}).join('')+'</tr>';
       if(op&&u){
         var rr=u.rows.slice().sort(function(a,b){return a[1]<b[1]?1:a[1]>b[1]?-1:0}).slice(0,12);
         r+='<tr class="ivdet"><td></td><td colspan="'+cols.length+'"><div class="sm" style="margin-bottom:4px">Original description: '+esc(x.d||'')+'. Original category '+esc(x.c0||'')+'.'+(x.fu?' Used on '+esc(x.fu)+'.':'')+' Unit '+esc(x.u||'Each')+'. Spent '+money2(u.cost)+' across '+u.wos+' work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'. Most recent '+rr.length+' shown.</div><table class="wdtbl"><thead><tr><th>Work Order</th><th>Date</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>'+rr.map(function(z){return '<tr><td><a href="#wo/'+z[0]+'" target="_blank">'+z[0]+'</a></td><td>'+esc(z[1]?fmtD(z[1]):'')+'</td><td class="num">'+esc(z[2])+'</td><td class="num">'+money2(z[3])+'</td><td class="num">'+money2(z[4])+'</td></tr>'}).join('')+'</tbody></table></div></td></tr>';
@@ -2590,7 +2605,7 @@
       return r;
     }).join('');
     var pgs=[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
-    el.innerHTML='<div class="sm" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>'+L.length.toLocaleString()+' items'+(L.length?', showing '+(IV.page*PG+1).toLocaleString()+' to '+Math.min(L.length,IV.page*PG+PG).toLocaleString():'')+'. Click a column to sort and a row to see its work orders. Drag the edge of a column heading to resize it.</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label></div>'+
+    el.innerHTML='<div class="sm" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>'+L.length.toLocaleString()+' items'+(L.length?', showing '+(IV.page*PG+1).toLocaleString()+' to '+Math.min(L.length,IV.page*PG+PG).toLocaleString():'')+'. Click a column to sort and a row to see its work orders. Drag the edge of a column heading to resize it, or drag a heading to move it.</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label></div>'+
       (L.length?'<div class="tablewrap static"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
   }
   function renderInventory(){
@@ -2606,7 +2621,13 @@
       '<div class="tiles"><div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Items in the item master</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Used on work orders'+(IVSPAN?' ('+esc(IVSPAN)+')':'')+'</div></div><div class="tile"><div class="n">'+onh+'</div><div class="l">With a quantity on hand recorded</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Parts used, same period</div></div></div>'+
       '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label></div>'+
       '<div id="ivtab"></div>';
-    if(!IV.bound){IV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else if(id==='ivpg')IV.pg=t.value;else return;IV.page=0;ivTable()})}
+    if(!IV.bound){IV.bound=true;
+      app.addEventListener('mousedown',function(e){IV.fromH=!!(e.target.closest&&e.target.closest('.rzh'))});
+      app.addEventListener('dragstart',function(e){var th=e.target.closest&&e.target.closest('th[data-ck]');if(!th)return;if(IV.fromH){e.preventDefault();return}IV.drag=th.getAttribute('data-ck');try{e.dataTransfer.setData('text/plain',IV.drag);e.dataTransfer.effectAllowed='move'}catch(x){}});
+      app.addEventListener('dragover',function(e){var th=e.target.closest&&e.target.closest('th[data-ck]');if(!th||!IV.drag)return;e.preventDefault();var r=th.getBoundingClientRect(),aft=e.clientX>r.left+r.width/2;Array.prototype.forEach.call(th.parentNode.children,function(t){t.classList.remove('dgl','dgr')});if(th.getAttribute('data-ck')!==IV.drag)th.classList.add(aft?'dgr':'dgl')});
+      app.addEventListener('drop',function(e){var th=e.target.closest&&e.target.closest('th[data-ck]');if(!th||!IV.drag)return;e.preventDefault();var r=th.getBoundingClientRect(),f0=IV.drag;IV.drag=null;ivMove(f0,th.getAttribute('data-ck'),e.clientX>r.left+r.width/2)});
+      app.addEventListener('dragend',function(){IV.drag=null;var q=app.querySelectorAll('.dgl,.dgr');Array.prototype.forEach.call(q,function(t){t.classList.remove('dgl','dgr')})});
+app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else if(id==='ivpg')IV.pg=t.value;else return;IV.page=0;ivTable()})}
     ivTable();
   }
 
