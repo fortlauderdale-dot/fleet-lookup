@@ -33,7 +33,7 @@
   .searchwrap input:focus{outline:3px solid #7fb0ff}
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
-  .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;display:flex;flex-direction:column-reverse}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
@@ -112,7 +112,7 @@
   .nav button.on{opacity:1;background:rgba(255,255,255,.18)}
   .seg{display:flex}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:7px 0 0 7px;margin-left:0}.seg .btn:last-child{border-radius:0 7px 7px 0}
   .seg .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .filters input[type=date]{padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit}
+  .filters input[type=date],.filters input[type=text],.filters select{height:34px;box-sizing:border-box}.filters input[type=date],.filters input[type=text]{padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit}
   .filters .ck{flex-direction:row;align-items:center;gap:6px;padding-bottom:8px;color:var(--ink)}
   td.clip{max-width:380px;overflow:hidden;text-overflow:ellipsis}
   td.num,th.num{text-align:right}
@@ -2609,13 +2609,13 @@
       return r;
     }).join('');
     var pgs=[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
-    el.innerHTML='<div class="sm" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>'+L.length.toLocaleString()+' items'+(L.length?', showing '+(IV.page*PG+1).toLocaleString()+' to '+Math.min(L.length,IV.page*PG+PG).toLocaleString():'')+'. Click a column to sort and a row to see its work orders. Drag the edge of a column heading to resize it, or drag a heading to move it.</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label></div>'+
+    el.innerHTML='<div class="sm ivbar"><span>'+L.length.toLocaleString()+' items</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label><span>Click a column to sort and a row to see its work orders. Drag the edge of a column heading to resize it, or drag a heading to move it.</span></div>'+
       (L.length?'<div class="tablewrap static"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
   }
   function ivTiles(){
     var used=0,spend=0;INV.forEach(function(x){if(ivUnit(x))used++});
     if(IVU)Object.keys(IVU).forEach(function(k){spend+=IVU[k].cost});
-    return '<div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Items in the item master</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Items used on work orders</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Parts used</div></div>'}
+    return '<div class="tile"><div class="n">'+INV.length.toLocaleString()+'</div><div class="l">Parts in system</div></div><div class="tile"><div class="n">'+used.toLocaleString()+'</div><div class="l">Parts used on WO\'s</div></div><div class="tile"><div class="n">'+money(spend)+'</div><div class="l">Cost of parts used</div></div>'}
   function renderInventory(){
     setMode('i');document.title='Inventory | Fleet Command';bindShop();
     if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
