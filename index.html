@@ -801,7 +801,7 @@
 
     /* needs attention */
     var noWO12=active.filter(function(v){return v.status==='In Service'&&!(WOBY[v.asset]||[]).some(function(w){return w.d.slice(0,10)>=dayStr(new Date(nowD.getTime()-365*864e5))})});
-    var zeroMi=active.filter(function(v){return v.meterType!=='No Meter'&&!v.meter});
+    var zeroMi=active.filter(function(v){return v.meterType!=='No Meter'&&!v.meter&&(v.tags||[]).indexOf('No Odometer')<0});
     var zeroCost=WOD.filter(function(w){return w.s==='Closed'&&!w.k});
     var orphan=WOD.filter(function(w){return !BY[w.a]});
     var oosSet={};oosNoWO.forEach(function(v){oosSet[v.asset]=1});
