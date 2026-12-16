@@ -714,6 +714,8 @@
     var waiting=open.filter(function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'});
     var parts=open.filter(function(w){return w.s==='Parts Available'});
     var old30=open.filter(function(w){return ageDays(w)>30});
+    var atV=open.filter(function(w){return w.s==='Vendor'}),atVveh={};atV.forEach(function(w){if(w.a)atVveh[w.a]=1});
+    var gV=goWO('work orders at a vendor',function(w){return w.s==='Vendor'},'Open');
     var flagged=open.filter(function(w){return !!flagOf(w)}),lateEta=flagged.filter(function(w){return flagOf(w).kind==='eta'});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
     var nVeh=Object.keys(openBy).length;
@@ -832,10 +834,20 @@
       var rows=m.slice(0,LIM).map(function(o){var w=o.w;return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+esc(w.a||'(none)')+'</td><td>'+shopPill(w.l)+'</td><td>'+badge(w.s)+'</td><td class="nw">'+esc(fmtSpan(o.f.days*864e5))+'</td><td>'+esc(o.f.why)+'</td></tr>'}).join('');
       return '<div class="tablewrap static"><table><thead>'+th2(['WO #','Vehicle','Shop','Status','In Status','Why'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(m.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(m.length)+'. <button class="btn" data-go="'+all+'">See all '+cnt(m.length)+' in the work order list</button></div>':'');
     }
+    var VENDORS=[[/arrigo\s+margate/i,'Arrigo Margate'],[/arrigo\s+sawgrass/i,'Arrigo Sawgrass'],[/sawgrass\s+ford/i,'Sawgrass Ford'],[/plantation\s+ford/i,'Plantation Ford'],[/ed\s+morse/i,'Ed Morse'],[/lorenzo\s+nissan/i,'Lorenzo Nissan'],[/hollywood\s+collision/i,'Hollywood Collision'],[/platinum\s+collision/i,'Platinum Collision'],[/hector\s+turf/i,'Hector Turf'],[/strobes?\s+r\s+us/i,'Strobe R Us'],[/freightliner/i,'Freightliner'],[/gary.?s\s+auto\s+body/i,"Gary's Auto Body"],[/hendrickson\s+toyota/i,'Hendrickson Toyota'],[/rechtien/i,'Rechtien'],[/auto\s*nation\s+dodge/i,'AutoNation Dodge'],[/bobcat\s+of\s+broward/i,'Bobcat of Broward'],[/everglades\s+farm/i,'Everglades Farm Equipment'],[/auto\s+gal?ss|auto\s+glass/i,'Auto Glass Specialist']];
+    function vendorOf(w){var t=woText(w),i;for(i=0;i<VENDORS.length;i++){if(VENDORS[i][0].test(t))return VENDORS[i][1]}return ''}
+    function vendSince(w){return (Date.now()-prSince(w).at)/864e5}
+    function vendDays(w){var sn=prSince(w),d=Math.max(0,(Date.now()-sn.at)/864e5);return sn.tracked?fdays(d):'<span style=\"color:var(--muted)\">'+fdays(d)+'</span>'}
+    function vendTable(arr,all){
+      arr=arr.slice().sort(function(x,y){return vendSince(y)-vendSince(x)});
+      var rows=arr.slice(0,LIM).map(function(w){return '<tr data-wo=\"'+w.n+'\"><td class=\"asset\">'+w.n+'</td><td>'+esc(w.a||'(none)')+'</td><td class=\"clip\" style=\"max-width:150px\">'+esc(vdesc(w.a))+'</td><td>'+esc(vendorOf(w))+'</td><td class=\"num\">'+vendDays(w)+'</td></tr>'}).join('');
+      return '<div class=\"tablewrap static\"><table><thead>'+th2(['WO #','Vehicle','Description','Vendor','Days at Vendor'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(arr.length>LIM?'<div class=\"amore\">Showing '+LIM+' of '+cnt(arr.length)+'. <button class=\"btn\" data-go=\"'+all+'\">See all '+cnt(arr.length)+' in the work order list</button></div>':'');
+    }
     var gF=goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),gE=goWO('work orders with parts past their ETA',function(w){var f=flagOf(w);return !!f&&f.kind==='eta'},'Open');
     var att=
       ar('Stuck in a status','Past the limit for the status. Ordered parts with a future ETA are not flagged',flagged.length,flagTable(flagged,gF))+
       ar('Parts past their ETA','Ordered parts whose ETA has passed',lateEta.length,flagTable(lateEta,gE))+
+      ar('Vehicles at vendor','',atV.length,vendTable(atV,gV))+
       ar('Out of Service with no open work order','The vehicle is marked down but nothing is open on it',oosNoWO.length,vTable(oosNoWO,g1,'Status',function(v){return v.status}))+
       ar('Status does not match assignment','',limbo.length,woTable(limbo,g7))+
       ar('Open more than 30 days','Open work orders to review for a stuck status',old30.length,woTable(old30,g2,function(x,y){return y.days-x.days}))+
