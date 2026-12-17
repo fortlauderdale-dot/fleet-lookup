@@ -100,6 +100,7 @@
   .grp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin-bottom:12px}
   .grp h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
   .kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 18px}
+  .kvg.fit{display:flex;flex-wrap:wrap;gap:8px 28px}.kvg.fit .kv b{white-space:nowrap;overflow-wrap:normal}
   .kv span{display:block;font-size:11px;color:var(--muted)} .kv b{font-weight:500;overflow-wrap:anywhere} .kv .none{color:var(--muted);font-style:normal}
   .tog{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer}
   .cmt{padding:12px 16px}.cmeta{color:var(--muted);font-size:12px;margin-bottom:2px}
@@ -387,7 +388,7 @@
   function lbs(n){return isE(n)||!Number(n)?'':Number(n).toLocaleString()+' lb'}
   function isE(x){return x===undefined||x===null||x===''}
   function kv(label,val,dk){ if(isE(val)&&!showEmpty) return ''; return '<div class="kv"><span>'+esc(label)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(dk?drl(dk,val):esc(val)))+'</b></div>' }
-  function grp(title,items){ var h=items.join(''); if(!h) return ''; return '<section class="grp"><h3>'+esc(title)+'</h3><div class="kvg">'+h+'</div></section>' }
+  function grp(title,items,cls){ var h=items.join(''); if(!h) return ''; return '<section class="grp"><h3>'+esc(title)+'</h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>' }
   function stat(label,val,sub){ return '<div class="stat"><div class="sl">'+esc(label)+'</div><div class="sv">'+(isE(val)?'&mdash;':esc(val))+'</div>'+(sub?'<div class="ss">'+esc(sub)+'</div>':'')+'</div>' }
   function yn(b){return b?'Yes':''}
   function rnd(n){return Math.round(Number(n)).toLocaleString('en-US')}
@@ -462,8 +463,8 @@
         '</div><div>'+
           eqBox(v)+
           grp('Assignment',[kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',v.fund)])+
-          grp('Contact',[kv('Name',v.contact,'contact'),kv('Email',v.contactEmail),kv('Phone',v.contactPhone)])+
-          grp('Supervisor',[kv('Name',v.supervisor,'supervisor'),kv('Email',v.supervisorEmail),kv('Phone',v.supervisorPhone)])+
+          grp('Contact',[kv('Name',v.contact,'contact'),kv('Email',v.contactEmail),kv('Phone',v.contactPhone)],'fit')+
+          grp('Supervisor',[kv('Name',v.supervisor,'supervisor'),kv('Email',v.supervisorEmail),kv('Phone',v.supervisorPhone)],'fit')+
           grp('Replacement',[kv('Score',''),kv('Condition','')])+
         '</div></div>';
     },
