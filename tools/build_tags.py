@@ -30,6 +30,7 @@ def kinds(x):
         elif n == 21: out = ['Pickup']
         elif n == 22: out = ['Utility Truck'] if L == 'B' else ['Pickup']
         elif n == 23: out = {'A': ['Pickup'], 'B': ['Utility Truck'], 'C': ['Flatbed Truck'], 'D': ['Dump Truck'], 'E': ['Box Truck']}.get(L, ['Pickup'])
+        elif n in (24, 25, 26) and 'box van' in typ: out = ['Box Truck']
         elif n == 24: out = {'A': ['Utility Truck'], 'B': ['Flatbed Truck'], 'C': ['Dump Truck'], 'D': ['Aerial Truck'], 'E': ['Vac Truck'], 'F': ['Box Truck']}.get(L, ['Heavy Truck'])
         elif n == 25: out = {'A': ['Utility Truck'], 'B': ['Flatbed Truck'], 'C': ['Dump Truck'], 'D': ['Aerial Truck'], 'F': ['Crane Truck'], 'J': ['Fuel Truck']}.get(L, ['Heavy Truck'])
         elif n == 26: out = {'A': ['Utility Truck'], 'C': ['Dump Truck'], 'D': ['Crane Truck']}.get(L, ['Heavy Truck'])
