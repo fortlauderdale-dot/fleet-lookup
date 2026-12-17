@@ -272,7 +272,9 @@
 (function(){
   var DATA=[], BY={}, filtered=[], sortKey='asset', sortDir=1, page=0, PAGE=100;
   function newF(){return {dept:'',division:'',status:'',supervisor:'',tags:[],contact:'',make:'',x:{}}}
-  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){return v.meter?'Has a reading':'Zero or blank'}]];
+  var NOODO=['Trailer','Mower','Turf Equipment','Heavy Equipment','Tractor','Generator','Boat','Golf Cart','Cart or ATV','Lift or Forklift','Shop Equipment','Shop Tools'];
+  function noOdo(v){var t=v.tags||[],i;if(t.indexOf('No Odometer')>=0)return true;for(i=0;i<NOODO.length;i++)if(t.indexOf(NOODO[i])>=0)return true;return false}
+  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){return noOdo(v)?'No odometer':v.meter?'Has a reading':'Zero or blank'}]];
   var MF={k:''};
   function mfDef(k){var i;for(i=0;i<MFD.length;i++)if(MFD[i][0]===k)return MFD[i];return null}
   function mfVals(k){var d=mfDef(k),c={},o=[];if(!d)return o;DATA.forEach(function(v){var x=String(d[2](v)==null?'':d[2](v));c[x]=(c[x]||0)+1});for(var x in c)o.push([x,c[x]]);o.sort(function(a,b){if(k==='year')return String(b[0]).localeCompare(String(a[0]));return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});return o}
@@ -806,7 +808,7 @@
 
     /* needs attention */
     var noWO12=active.filter(function(v){return v.status==='In Service'&&!(WOBY[v.asset]||[]).some(function(w){return w.d.slice(0,10)>=dayStr(new Date(nowD.getTime()-365*864e5))})});
-    var zeroMi=active.filter(function(v){return v.meterType!=='No Meter'&&!v.meter&&(v.tags||[]).indexOf('No Odometer')<0});
+    var zeroMi=active.filter(function(v){return v.meterType!=='No Meter'&&!v.meter&&!noOdo(v)});
     var zeroCost=WOD.filter(function(w){return w.s==='Closed'&&!w.k});
     var orphan=WOD.filter(function(w){return !BY[w.a]});
     var oosSet={};oosNoWO.forEach(function(v){oosSet[v.asset]=1});
