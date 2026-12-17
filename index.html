@@ -110,6 +110,7 @@
   .note{color:var(--muted);padding:6px 2px}
   .tabempty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:48px 20px;text-align:center;color:var(--muted)}
   .tabempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+  .vcw{position:relative;align-self:flex-end}.vcp{position:absolute;z-index:30;top:100%;left:0;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:190px;box-shadow:0 6px 18px rgba(0,0,0,.15)}.vcp label.ck{padding:0;font-size:13px}.vcp .btn{margin-top:4px}
   .eqbox{display:flex;flex-direction:column;gap:3px;justify-content:flex-end;align-self:flex-end}
   .filters .eqbox label.ck{padding-bottom:0;font-size:13px;line-height:1.25}
   .nav{display:flex;gap:4px}
@@ -541,7 +542,7 @@
     if(k==='asset') r=num(a.asset)-num(b.asset);
     else if(k==='year') r=(parseInt(a.year)||0)-(parseInt(b.year)||0);
     else if(k==='tags'){var ta=(a.tags||[]).join(', ')||'\uffff',tb=(b.tags||[]).join(', ')||'\uffff';r=ta<tb?-1:ta>tb?1:0}
-    else r=String(a[k]).localeCompare(String(b[k]),undefined,{numeric:true});
+    else r=String(a[k]==null?'':a[k]).localeCompare(String(b[k]==null?'':b[k]),undefined,{numeric:true});
     if(r===0) r=num(a.asset)-num(b.asset);
     return r*sortDir;
   }
@@ -1078,6 +1079,10 @@
     window.scrollTo(0,0);
   }
 
+  var VCOLS=[['year','Year',function(v){return esc(v.year)}],['make','Make',function(v){return drl('make',v.make)}],['model','Model',function(v){return esc(v.model)}],['dept','Department',function(v){return drl('dept',v.dept)}],['division','Division',function(v){return drl('division',v.division)}],['contact','Contact',function(v){return drl('contact',v.contact)}],['status','Status',function(v){return badge(v.status)}],['tags','Tags',function(v){return tagChips(v,1)}],['category','Category',function(v){return esc(v.category)}],['type','Type',function(v){return esc(v.type)}],['subType','Sub Type',function(v){return esc(v.subType)}],['classCode','Class Code',function(v){return esc(v.classCode)}],['plate','License Plate',function(v){return esc(v.plate)}],['vin','VIN',function(v){return esc(v.vin)}],['meterType','Meter Type',function(v){return esc(v.meterType)}],['meter','Meter Reading',function(v){return esc(usage(v))}],['supervisor','Supervisor',function(v){return esc(v.supervisor)}],['fund','Fund',function(v){return esc(v.fund)}],['glCode','GL Code',function(v){return esc(v.glCode)}]],VCDEF=['year','make','model','dept','division','contact','status','tags'],VCSEL=null,VCOPEN=false;
+  function vcSel(){if(VCSEL)return VCSEL;var a=null;try{a=JSON.parse(localStorage.getItem('fc_vcols')||'null')}catch(e){}VCSEL=(a&&a.length)?a:VCDEF.slice();return VCSEL}
+  function vcSave(){try{localStorage.setItem('fc_vcols',JSON.stringify(VCSEL))}catch(e){}}
+  function vcList(){var sel=vcSel();return VCOLS.filter(function(c){return sel.indexOf(c[0])>=0})}
   function renderList(){
     document.title='Vehicles | Fleet Command';
     var inSvc=0,out=0,oth=0,ret=0;
@@ -1090,8 +1095,9 @@
     var pages=Math.max(1,Math.ceil(filtered.length/PAGE)); if(page>=pages)page=pages-1;
     var slice=filtered.slice(page*PAGE,page*PAGE+PAGE);
     function th(k,l){return '<th data-k="'+k+'">'+l+(sortKey===k?' <span class="arr">'+(sortDir>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}
+    var vcols=vcList();
     var rows=slice.map(function(v){
-      return '<tr data-id="'+esc(v.asset)+'"><td class="asset">'+esc(v.asset)+'</td><td>'+esc(v.year)+'</td><td>'+drl('make',v.make)+'</td><td>'+esc(v.model)+'</td><td>'+drl('dept',v.dept)+'</td><td>'+drl('division',v.division)+'</td><td>'+drl('contact',v.contact)+'</td><td>'+badge(v.status)+'</td><td>'+tagChips(v,1)+'</td></tr>';
+      return '<tr data-id="'+esc(v.asset)+'"><td class="asset">'+esc(v.asset)+'</td>'+vcols.map(function(c){return '<td>'+c[2](v)+'</td>'}).join('')+'</tr>';
     }).join('');
     var xChips='';for(var xk0 in f.x){(f.x[xk0]||[]).forEach(function(xv){var xd0=mfDef(xk0);xChips+='<span class="chip">'+esc(xd0?xd0[1]:xk0)+': '+esc(xv||'(blank)')+'<span class="x" data-dx="x" data-dxk="'+esc(xk0)+'" data-dxv="'+esc(xv)+'" title="Remove">\u00d7</span></span>'})}
     app.innerHTML=
@@ -1113,11 +1119,12 @@
         '<label>More<select id="fmf"><option value="">+ Add a filter</option>'+MFD.map(function(d){return '<option value="'+d[0]+'"'+(MF.k===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
         (MF.k?'<label>'+esc(mfDef(MF.k).slice(1,2)[0])+'<select id="fmv"><option value="">Choose...</option>'+mfVals(MF.k).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[0]||'(blank)')+' ('+o[1]+')</option>'}).join('')+'</select></label>':'')+
         '<button class="btn" id="clr">Clear filters</button>'+
+        '<span class="vcw"><button class="btn" id="vcb">Columns</button>'+(VCOPEN?'<div class="vcp">'+VCOLS.map(function(c){return '<label class="ck"><input type="checkbox" data-vc="'+c[0]+'"'+(vcSel().indexOf(c[0])>=0?' checked':'')+'> '+c[1]+'</label>'}).join('')+'<button class="btn" id="vcr">Reset columns</button></div>':'')+'</span>'+
         '<span class="vadd"><a class="btn pri" href="#data">Add Vehicle</a> <a class="btn" href="#data/upload">Upload File</a></span>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="feq"'+(showEq?' checked':'')+'> Fleet Equipment ('+EQN+')</label><label class="ck"><input type="checkbox" id="fnt"'+(showNT?' checked':'')+'> Non Targeted ('+NTN+')</label></div>'+
       '</div>'+
       '<div class="tablewrap">'+(filtered.length?
-        '<table><thead><tr>'+th('asset','Vehicle No.')+th('year','Year')+th('make','Make')+th('model','Model')+th('dept','Department')+th('division','Division')+th('contact','Contact')+th('status','Status')+th('tags','Tags')+'</tr></thead><tbody>'+rows+'</tbody></table>'
+        '<table><thead><tr>'+th('asset','Vehicle No.')+vcols.map(function(c){return th(c[0],c[1])}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'
         :'<div class="empty">No vehicles match.</div>')+'</div>'+
       '<div class="pager"><span>'+(filtered.length?('Showing '+(page*PAGE+1)+' to '+Math.min(filtered.length,page*PAGE+PAGE)+' of '+filtered.length.toLocaleString()):'')+'</span>'+
         '<span><button class="btn" id="pp"'+(page===0?' disabled':'')+'>Previous</button> <button class="btn" id="pn"'+(page>=pages-1?' disabled':'')+'>Next</button></span></div>';
@@ -1134,6 +1141,9 @@
     Array.prototype.forEach.call(app.querySelectorAll('[data-dx]'),function(el){el.onclick=function(){var k=el.getAttribute('data-dx');if(k==='tag'){var t=el.getAttribute('data-dxv');f.tags=f.tags.filter(function(x){return x!==t})}else if(k==='x'){var xk=el.getAttribute('data-dxk'),xv=el.getAttribute('data-dxv');f.x[xk]=(f.x[xk]||[]).filter(function(y){return y!==xv});if(!f.x[xk].length)delete f.x[xk]}else f[k]='';page=0;applyFilters();renderList()}});
     var drc=document.getElementById('drclr');if(drc)drc.onclick=function(){f.tags=[];f.contact='';f.make='';f.x={};page=0;applyFilters();renderList()};
     var vpc=document.getElementById('vpc');if(vpc)vpc.onclick=function(){vpre=null;applyFilters();renderList()};
+    document.getElementById('vcb').onclick=function(){VCOPEN=!VCOPEN;renderList()};
+    Array.prototype.forEach.call(app.querySelectorAll('[data-vc]'),function(el){el.onchange=function(){var k=el.getAttribute('data-vc'),a=vcSel().slice(),i=a.indexOf(k);if(el.checked&&i<0)a.push(k);else if(!el.checked&&i>=0)a.splice(i,1);VCSEL=VCOLS.map(function(c){return c[0]}).filter(function(x){return a.indexOf(x)>=0});if(sortKey===k&&!el.checked){sortKey='asset';sortDir=1;applyFilters()}vcSave();renderList()}});
+    var vcr=document.getElementById('vcr');if(vcr)vcr.onclick=function(){VCSEL=VCDEF.slice();vcSave();renderList()};
     document.getElementById('clr').onclick=function(){MF.k='';vpre=null;showEq=false;showNT=false;f=newF();query='';q.value='';page=0;applyFilters();renderList()};
     document.getElementById('pp').onclick=function(){page--;renderList();window.scrollTo(0,0)};
     document.getElementById('pn').onclick=function(){page++;renderList();window.scrollTo(0,0)};
