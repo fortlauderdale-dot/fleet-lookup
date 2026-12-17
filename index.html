@@ -276,7 +276,7 @@
   function meterRule(tags){var i;tags=tags||[];for(i=0;i<METERHRS.length;i++)if(tags.indexOf(METERHRS[i])>=0)return 'Engine Hours';for(i=0;i<METERNONE.length;i++)if(tags.indexOf(METERNONE[i])>=0)return 'No Meter';return ''}
   function meterFix(v){var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
-  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){return noOdo(v)?'No meter':v.meter?'Has a reading':'Zero or blank'}]];
+  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){return noOdo(v)?'No meter':v.meter?'Has a reading':v.meterType==='Engine Hours'?'Hours blank':'Mileage zero or blank'}]];
   var MF={k:''};
   function mfDef(k){var i;for(i=0;i<MFD.length;i++)if(MFD[i][0]===k)return MFD[i];return null}
   function mfVals(k){var d=mfDef(k),c={},o=[];if(!d)return o;DATA.forEach(function(v){if(hiddenAsset(v.asset,showEq,showNT))return;var x=String(d[2](v)==null?'':d[2](v));c[x]=(c[x]||0)+1});for(var x in c)o.push([x,c[x]]);o.sort(function(a,b){if(k==='year')return String(b[0]).localeCompare(String(a[0]));return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});return o}
@@ -810,7 +810,7 @@
 
     /* needs attention */
     var noWO12=active.filter(function(v){return v.status==='In Service'&&!(WOBY[v.asset]||[]).some(function(w){return w.d.slice(0,10)>=dayStr(new Date(nowD.getTime()-365*864e5))})});
-    var zeroMi=active.filter(function(v){return !v.meter&&!noOdo(v)});
+    var zeroMi=active.filter(function(v){return v.meterType==='Miles'&&!v.meter&&!noOdo(v)});
     var zeroCost=WOD.filter(function(w){return w.s==='Closed'&&!w.k});
     var orphan=WOD.filter(function(w){return !BY[w.a]});
     var oosSet={};oosNoWO.forEach(function(v){oosSet[v.asset]=1});
@@ -861,7 +861,7 @@
       ar('Status does not match assignment','',limbo.length,woTable(limbo,g7))+
       ar('Open more than 30 days','Open work orders to review for a stuck status',old30.length,woTable(old30,g2,function(x,y){return y.days-x.days}))+
       ar('In service, no work order in 12 months','Could be unused, or work not getting recorded',noWO12.length,vTable(noWO12,g3,'Work orders',lastWO))+
-      ar('Meter reading is zero or blank','Active vehicles that should have a mileage or hours reading',zeroMi.length,vTable(zeroMi,g4,'Meter type',function(v){return v.meterType||''}))+
+      ar('Mileage is zero or blank','Active vehicles that track mileage',zeroMi.length,vTable(zeroMi,g4,'Meter type',function(v){return v.meterType||''}))+
       ar('Closed with $0 total cost','Closed work orders with no cost recorded',zeroCost.length,woTable(zeroCost,g5))+
       ar('Vehicle not in the asset list','Work orders on assets that are not in the current vehicle list',orphan.length,woTable(orphan,g6));
 
