@@ -1,0 +1,1065 @@
+{
+ "V11713": {
+  "f": {
+   "year": "2021"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10781": {
+  "f": {
+   "year": "2018",
+   "make": "Ram",
+   "model": "2500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11222": {
+  "f": {
+   "year": "2009"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7440": {
+  "f": {
+   "year": "2027"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10485": {
+  "f": {
+   "year": "2017"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10504": {
+  "f": {
+   "year": "2018"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10443": {
+  "f": {
+   "year": "2018"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7214": {
+  "f": {
+   "year": "2024"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V6869": {
+  "f": {
+   "year": "2014"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11099": {
+  "f": {
+   "year": "2019"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10610": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10611": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10612": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10707": {
+  "f": {
+   "make": "Ram",
+   "model": "2500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10808": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10810": {
+  "f": {
+   "make": "Ram",
+   "model": "3500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10878": {
+  "f": {
+   "make": "Ram",
+   "model": "2500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10961": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10989": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10990": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11070": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11112": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11115": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11120": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11121": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11149": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11150": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11330": {
+  "f": {
+   "make": "Ram",
+   "model": "3500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11355": {
+  "f": {
+   "make": "Ram",
+   "model": "3500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11361": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11577": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11578": {
+  "f": {
+   "make": "Ram",
+   "model": "1500"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12017": {
+  "f": {
+   "type": "Police Vehicle, Suv 4X4",
+   "classCode": "Class 1 / 4WD - Unmarked Detective SUV"
+  },
+  "tag+": [
+   "4x4"
+  ],
+  "tag-": []
+ },
+ "V7302": {
+  "f": {
+   "type": "4X2",
+   "classCode": "Class 1 / 2WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": [
+   "4x4"
+  ]
+ },
+ "V7365": {
+  "f": {
+   "type": "4X2",
+   "classCode": "Class 1 / 2WD - Hybrid Pickup"
+  },
+  "tag+": [],
+  "tag-": [
+   "4x4"
+  ]
+ },
+ "V7403": {
+  "f": {
+   "type": "4X4",
+   "classCode": "Class 1 / AWD - Hybrid Pickup"
+  },
+  "tag+": [
+   "4x4"
+  ],
+  "tag-": []
+ },
+ "V7163": {
+  "f": {
+   "classCode": "Class 3 / 2WD - Utility Body"
+  },
+  "tag+": [],
+  "tag-": [
+   "4x4"
+  ]
+ },
+ "V7112": {
+  "f": {
+   "classCode": "Class 1 / 2WD - Hybrid Pickup"
+  },
+  "tag+": [],
+  "tag-": [
+   "4x4"
+  ]
+ },
+ "V7413": {
+  "f": {
+   "classCode": "Class 1 / 2WD - Hybrid Pickup"
+  },
+  "tag+": [],
+  "tag-": [
+   "4x4"
+  ]
+ },
+ "V7290": {
+  "f": {
+   "classCode": "Class 5 / 2WD - Dump"
+  },
+  "tag+": [],
+  "tag-": [
+   "4x4"
+  ]
+ },
+ "V7141": {
+  "f": {
+   "classCode": "Class 4 / 2WD - Step Van"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12060": {
+  "f": {
+   "classCode": "Class 2 / 4WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7410": {
+  "f": {
+   "classCode": "Class 2 / 2WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10309": {
+  "f": {
+   "classCode": "Class 3 / 2WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7159": {
+  "f": {
+   "classCode": "Class 3 / 2WD - Utility Body"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12121": {
+  "f": {
+   "classCode": "Class 3 / 2WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10697": {
+  "f": {
+   "classCode": "Class 5 / 2WD - Utility Body"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10188": {
+  "f": {
+   "classCode": "Class 5 / 2WD - Step Van"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10389": {
+  "f": {
+   "classCode": "Class 4 / 2WD - Step Van"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11156": {
+  "f": {
+   "classCode": "Class 5 / 2WD - Misc Body"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12186": {
+  "f": {
+   "classCode": "Class 5 / 2WD - Utility Body"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7446": {
+  "f": {
+   "classCode": "Class 6 / 2WD - Box Truck"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7452": {
+  "f": {
+   "classCode": "Class 6 / 2WD - Box Truck"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11734": {
+  "f": {
+   "classCode": "Class 5 / 2WD - Step Van"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10121": {
+  "f": {
+   "classCode": "Class 8 / 2WD - Claw Truck"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10212": {
+  "f": {
+   "classCode": "Class 8 / 2WD - Claw Truck"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7346": {
+  "f": {
+   "classCode": "Class 8 / 2WD - Misc Body"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7339": {
+  "f": {
+   "classCode": "Class 8 / 2WD - Claw Truck"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12055": {
+  "f": {
+   "classCode": "Class 3 / 4WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12056": {
+  "f": {
+   "classCode": "Class 3 / 4WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12057": {
+  "f": {
+   "classCode": "Class 3 / 4WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12113": {
+  "f": {
+   "classCode": "Class 3 / 4WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12114": {
+  "f": {
+   "classCode": "Class 3 / 4WD - Pickup"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10440": {
+  "f": {
+   "classCode": "Class 8 / 2WD - Crane"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10441": {
+  "f": {
+   "classCode": "Class 8 / 2WD - Crane"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11175": {
+  "f": {
+   "classCode": "Class 7 / 2WD - Dump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11180": {
+  "f": {
+   "classCode": "Class 4 / 2WD - Dump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V5007": {
+  "f": {
+   "classCode": "Class 2 / 2WD - Fire Command Van"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11819": {
+  "f": {
+   "classCode": "Class 1 / 2WD - Unmarked Detective SUV"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11461": {
+  "f": {
+   "category": "Trailer"
+  },
+  "tag+": [
+   "Trailer"
+  ],
+  "tag-": []
+ },
+ "V11462": {
+  "f": {
+   "category": "Trailer"
+  },
+  "tag+": [
+   "Trailer"
+  ],
+  "tag-": []
+ },
+ "V10416": {
+  "f": {
+   "category": "Vans"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7428": {
+  "f": {
+   "category": "Vans"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10609": {
+  "f": {
+   "category": "Vans"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12141": {
+  "f": {
+   "category": "Tractors , Implements, & Lifts"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12142": {
+  "f": {
+   "category": "Tractors , Implements, & Lifts"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12144": {
+  "f": {
+   "category": "Tractors , Implements, & Lifts"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12177": {
+  "f": {
+   "category": "Tractors , Implements, & Lifts"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12178": {
+  "f": {
+   "category": "Tractors , Implements, & Lifts"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11635": {
+  "f": {
+   "category": "Police Other"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11636": {
+  "f": {
+   "category": "Police Other"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11188": {
+  "f": {
+   "category": "Trucks, General Use"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7221": {
+  "f": {
+   "make": "Air-Tow Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7430": {
+  "f": {
+   "make": "Air-Tow Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V2215": {
+  "f": {
+   "make": "Air-Tow Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V2216": {
+  "f": {
+   "make": "Air-Tow Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10527": {
+  "f": {
+   "make": "Anderson Mfg."
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11585": {
+  "f": {
+   "make": "JBH Custom Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11388": {
+  "f": {
+   "make": "Forest River"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12167": {
+  "f": {
+   "make": "Forest River"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11063": {
+  "f": {
+   "make": "JDCI Enterprises"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11243": {
+  "f": {
+   "make": "JDCI Enterprises"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11739": {
+  "f": {
+   "make": "Continental Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V6858": {
+  "f": {
+   "make": "Continental Trailers"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10729": {
+  "f": {
+   "make": "Triple-L"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10731": {
+  "f": {
+   "make": "Triple-L"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10786": {
+  "f": {
+   "make": "Triple-L"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10820": {
+  "f": {
+   "make": "Triple-L"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10979": {
+  "f": {
+   "make": "Triple-L"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7211": {
+  "f": {
+   "make": "K & K Systems"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7212": {
+  "f": {
+   "make": "K & K Systems"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V6405": {
+  "f": {
+   "make": "CAM Superline"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7526": {
+  "f": {
+   "make": "MWI Pump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7527": {
+  "f": {
+   "make": "MWI Pump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7528": {
+  "f": {
+   "make": "MWI Pump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7529": {
+  "f": {
+   "make": "MWI Pump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7530": {
+  "f": {
+   "make": "MWI Pump"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11131": {
+  "f": {
+   "make": "LGS Industries"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10885": {
+  "f": {
+   "make": "Aluminum Trailer Co."
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7335": {
+  "f": {
+   "make": "Shook Mobile Technology"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11392": {
+  "f": {
+   "make": "Forest River"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11393": {
+  "f": {
+   "make": "Forest River"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10034": {
+  "f": {
+   "make": "Sundowner"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10998": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7398": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11397": {
+  "f": {
+   "make": "Big Tex"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11721": {
+  "f": {
+   "make": "Forest River"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10463": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10997": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11456": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11486": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10458": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10890": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10822": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10830": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11420": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10402": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10865": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12172": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7122": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11318": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10442": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10836": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10837": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11380": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10438": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11686": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11687": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11691": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V11723": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10446": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V10447": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V7213": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V12171": {
+  "f": {
+   "make": "Texas Trailers Sales and Service"
+  },
+  "tag+": [],
+  "tag-": []
+ },
+ "V6587": {
+  "f": {
+   "make": "Criminalistics"
+  },
+  "tag+": [],
+  "tag-": []
+ }
+}
