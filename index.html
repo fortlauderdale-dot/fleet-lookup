@@ -271,7 +271,11 @@
 <script>
 (function(){
   var DATA=[], BY={}, filtered=[], sortKey='asset', sortDir=1, page=0, PAGE=100;
-  function newF(){return {dept:'',division:'',status:'',supervisor:'',tags:[],contact:'',make:''}}
+  function newF(){return {dept:'',division:'',status:'',supervisor:'',tags:[],contact:'',make:'',x:{}}}
+  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){return v.meter?'Has a reading':'Zero or blank'}]];
+  var MF={k:''};
+  function mfDef(k){var i;for(i=0;i<MFD.length;i++)if(MFD[i][0]===k)return MFD[i];return null}
+  function mfVals(k){var d=mfDef(k),c={},o=[];if(!d)return o;DATA.forEach(function(v){var x=String(d[2](v)==null?'':d[2](v));c[x]=(c[x]||0)+1});for(var x in c)o.push([x,c[x]]);o.sort(function(a,b){if(k==='year')return String(b[0]).localeCompare(String(a[0]));return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});return o}
   var f=newF(), query='', tab='Overview', showEmpty=false;
   var app=document.getElementById('app'), q=document.getElementById('q');
 
@@ -548,6 +552,7 @@
       if(f.tags.length&&!f.tags.every(function(t){return (v.tags||[]).indexOf(t)>=0}))return false;
       if(f.contact&&v.contact!==f.contact)return false;
       if(f.make&&v.make!==f.make)return false;
+      for(var xk in f.x){var xl=f.x[xk];if(xl&&xl.length){var xd=mfDef(xk);if(xd&&xl.indexOf(String(xd[2](v)==null?'':xd[2](v)))<0)return false}}
       if(vpre&&!vpre.fn(v))return false;
       if(!toks.length&&hiddenAsset(v.asset,showEq,showNT))return false;
       if(!toks.length)return true;
@@ -1084,8 +1089,9 @@
     var rows=slice.map(function(v){
       return '<tr data-id="'+esc(v.asset)+'"><td class="asset">'+esc(v.asset)+'</td><td>'+esc(v.year)+'</td><td>'+drl('make',v.make)+'</td><td>'+esc(v.model)+'</td><td>'+drl('dept',v.dept)+'</td><td>'+drl('division',v.division)+'</td><td>'+drl('contact',v.contact)+'</td><td>'+badge(v.status)+'</td><td>'+tagChips(v,1)+'</td></tr>';
     }).join('');
+    var xChips='';for(var xk0 in f.x){(f.x[xk0]||[]).forEach(function(xv){var xd0=mfDef(xk0);xChips+='<span class="chip">'+esc(xd0?xd0[1]:xk0)+': '+esc(xv||'(blank)')+'<span class="x" data-dx="x" data-dxk="'+esc(xk0)+'" data-dxv="'+esc(xv)+'" title="Remove">\u00d7</span></span>'})}
     app.innerHTML=
-      (f.tags.length||f.contact||f.make?'<div class="prebar drbar">Showing only'+f.tags.map(function(t){return '<span class="chip">'+esc(t)+'<span class="x" data-dx="tag" data-dxv="'+esc(t)+'" title="Remove">\u00d7</span></span>'}).join('')+(f.contact?'<span class="chip">Contact: '+esc(f.contact)+'<span class="x" data-dx="contact" title="Remove">\u00d7</span></span>':'')+(f.make?'<span class="chip">Make: '+esc(f.make)+'<span class="x" data-dx="make" title="Remove">\u00d7</span></span>':'')+'<button class="btn" id="drclr">Clear all</button></div>':'')+
+      (f.tags.length||f.contact||f.make||xChips?'<div class="prebar drbar">Showing only'+xChips+f.tags.map(function(t){return '<span class="chip">'+esc(t)+'<span class="x" data-dx="tag" data-dxv="'+esc(t)+'" title="Remove">\u00d7</span></span>'}).join('')+(f.contact?'<span class="chip">Contact: '+esc(f.contact)+'<span class="x" data-dx="contact" title="Remove">\u00d7</span></span>':'')+(f.make?'<span class="chip">Make: '+esc(f.make)+'<span class="x" data-dx="make" title="Remove">\u00d7</span></span>':'')+'<button class="btn" id="drclr">Clear all</button></div>':'')+
       (vpre?'<div class="prebar">Showing <b>'+esc(vpre.label)+'</b><button class="btn" id="vpc">Show all vehicles</button></div>':'')+
       '<div class="tiles">'+
         '<div class="tile"><div class="n">'+filtered.length.toLocaleString()+'</div><div class="l">Vehicles shown (of '+(DATA.length-(showEq?0:EQN)-(showNT?0:NTN)).toLocaleString()+')</div></div>'+
@@ -1100,6 +1106,8 @@
         '<label>Status<select id="fs">'+opts(statuses,f.status,'All statuses')+'</select></label>'+
         '<label>Supervisor<select id="fu">'+opts(sups,f.supervisor,'All supervisors')+'</select></label>'+
         (TAGLIST.length?'<label>Tag<select id="ft">'+opts(TAGLIST,f.tags[0]||'','All tags')+'</select></label>':'')+
+        '<label>More<select id="fmf"><option value="">+ Add a filter</option>'+MFD.map(function(d){return '<option value="'+d[0]+'"'+(MF.k===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
+        (MF.k?'<label>'+esc(mfDef(MF.k).slice(1,2)[0])+'<select id="fmv"><option value="">Choose...</option>'+mfVals(MF.k).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[0]||'(blank)')+' ('+o[1]+')</option>'}).join('')+'</select></label>':'')+
         '<button class="btn" id="clr">Clear filters</button>'+
         '<span class="vadd"><a class="btn pri" href="#data">Add Vehicle</a> <a class="btn" href="#data/upload">Upload File</a></span>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="feq"'+(showEq?' checked':'')+'> Fleet Equipment ('+EQN+')</label><label class="ck"><input type="checkbox" id="fnt"'+(showNT?' checked':'')+'> Non Targeted ('+NTN+')</label></div>'+
@@ -1115,12 +1123,14 @@
     document.getElementById('fs').onchange=function(){f.status=this.value;page=0;applyFilters();renderList()};
     document.getElementById('fu').onchange=function(){f.supervisor=this.value;page=0;applyFilters();renderList()};
     var ftg=document.getElementById('ft');if(ftg)ftg.onchange=function(){f.tags=this.value?[this.value]:[];page=0;applyFilters();renderList()};
+    document.getElementById('fmf').onchange=function(){MF.k=this.value;renderList();var m=document.getElementById('fmv');if(m)m.focus()};
+    var fmv=document.getElementById('fmv');if(fmv)fmv.onchange=function(){var val=this.value,k=MF.k;if(!k)return;MF.k='';if(k==='make'||k==='contact')f[k]=val;else{var a=f.x[k]||(f.x[k]=[]);if(a.indexOf(val)<0)a.push(val)}page=0;applyFilters();renderList()};
     document.getElementById('feq').onchange=function(){showEq=this.checked;page=0;applyFilters();renderList()};
     document.getElementById('fnt').onchange=function(){showNT=this.checked;page=0;applyFilters();renderList()};
-    Array.prototype.forEach.call(app.querySelectorAll('[data-dx]'),function(el){el.onclick=function(){var k=el.getAttribute('data-dx');if(k==='tag'){var t=el.getAttribute('data-dxv');f.tags=f.tags.filter(function(x){return x!==t})}else f[k]='';page=0;applyFilters();renderList()}});
-    var drc=document.getElementById('drclr');if(drc)drc.onclick=function(){f.tags=[];f.contact='';f.make='';page=0;applyFilters();renderList()};
+    Array.prototype.forEach.call(app.querySelectorAll('[data-dx]'),function(el){el.onclick=function(){var k=el.getAttribute('data-dx');if(k==='tag'){var t=el.getAttribute('data-dxv');f.tags=f.tags.filter(function(x){return x!==t})}else if(k==='x'){var xk=el.getAttribute('data-dxk'),xv=el.getAttribute('data-dxv');f.x[xk]=(f.x[xk]||[]).filter(function(y){return y!==xv});if(!f.x[xk].length)delete f.x[xk]}else f[k]='';page=0;applyFilters();renderList()}});
+    var drc=document.getElementById('drclr');if(drc)drc.onclick=function(){f.tags=[];f.contact='';f.make='';f.x={};page=0;applyFilters();renderList()};
     var vpc=document.getElementById('vpc');if(vpc)vpc.onclick=function(){vpre=null;applyFilters();renderList()};
-    document.getElementById('clr').onclick=function(){vpre=null;showEq=false;showNT=false;f=newF();query='';q.value='';page=0;applyFilters();renderList()};
+    document.getElementById('clr').onclick=function(){MF.k='';vpre=null;showEq=false;showNT=false;f=newF();query='';q.value='';page=0;applyFilters();renderList()};
     document.getElementById('pp').onclick=function(){page--;renderList();window.scrollTo(0,0)};
     document.getElementById('pn').onclick=function(){page++;renderList();window.scrollTo(0,0)};
     Array.prototype.forEach.call(app.querySelectorAll('th[data-k]'),function(el){
