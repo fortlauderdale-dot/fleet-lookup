@@ -272,7 +272,7 @@
 (function(){
   var DATA=[], BY={}, filtered=[], sortKey='asset', sortDir=1, page=0, PAGE=100;
   function newF(){return {dept:'',division:'',status:'',supervisor:'',tags:[],contact:'',make:'',x:{}}}
-  var METERHRS=['Heavy Equipment','Mower','Turf Equipment','Tractor','Generator','Boat','Lift or Forklift','Cart or ATV','Golf Cart'],METERNONE=['Trailer','Shop Equipment','Shop Tools'];
+  var METERHRS=['Heavy Equipment','Turf Equipment','Tractor','Generator','Boat','Lift or Forklift','Cart or ATV','Golf Cart'],METERNONE=['Trailer','Shop Equipment','Shop Tools'];
   function meterRule(tags){var i;tags=tags||[];for(i=0;i<METERHRS.length;i++)if(tags.indexOf(METERHRS[i])>=0)return 'Engine Hours';for(i=0;i<METERNONE.length;i++)if(tags.indexOf(METERNONE[i])>=0)return 'No Meter';return ''}
   function meterFix(v){var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
