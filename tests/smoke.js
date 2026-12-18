@@ -53,6 +53,7 @@ VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa column
 var rbd=rbNew();rbd.cols=['asset','nhEngine','sf0','nhSafeN'];rbd.filters=[{k:'sf0',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
 MAN=${JSON.stringify(require('../manuals.json'))};var ma=Object.keys(MAN.A)[0];tab='Overview';location.hash='#'+ma;render();chk('manual link '+ma,htmlOut.indexOf("Owner's manual")>0&&htmlOut.indexOf('href="https://')>0);
 var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
+chk('model cleaned',bv&&bv.model==='F250'&&bv.cab==='Crew');
 chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===6);
 WOLOADED=false;tab='Maintenance';location.hash='#'+any;render();chk('maint loading',htmlOut.indexOf('Loading work orders')>=0);
 location.hash='';render();chk('vehicle list',htmlOut.indexOf('Vehicles shown')>=0);
