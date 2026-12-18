@@ -294,7 +294,7 @@
   var CABN={'Crew/Super Crew/Crew Max':'Crew','Extra/Super/Quad/Double/King/Extended':'Extended','MDHD: CBE (Cab Behind Engine)':'Cab Behind Engine','MDHD: COE (Cab Over Engine)':'Cab Over Engine'};
   function nhCabOf(n,v){if(v&&v.cab)return v.cab;var c=n&&n.cab||'';return CABN[c]||c}
   function nhDriveOf(n,v){return v&&v.drive||n&&n.dv||''}
-  function fuelOf(n,v){var f=String(v&&v.fuel||n&&n.fu||'');return /Ethanol|Flexible Fuel|FFV/.test(f)?'Gasoline / Flex Fuel':f}
+  function fuelOf(n,v){var f=String(v&&v.fuel||n&&n.fu||'');return /Ethanol|Flexible Fuel|FFV/.test(f)?'Gasoline':f}
   var BSN={'Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]':'SUV','Sedan/Saloon':'Sedan','Hatchback/Liftback/Notchback':'Hatchback','Crossover Utility Vehicle [CUV]':'Crossover','Motorcycle - Unknown Body Class':'Motorcycle'};
   function nhBodyOf(n){var b=n&&n.bc||'';return BSN[b]||b.replace(/^Incomplete - /,'').replace(/ \(([^)]*)\)/,', $1')}
   function nhElecOf(n){return n&&n.el&&!n.fu?n.el:''}
