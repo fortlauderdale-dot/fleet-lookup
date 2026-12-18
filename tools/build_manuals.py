@@ -45,6 +45,21 @@ def links(v):
                 out.append(('2018 Charger Owner\'s Manual (Mopar)', MOP + '2018/Charger/8633.pdf'))
                 out.append(('2018 Charger Police Supplement (Mopar)', MOP + '2018/Charger/8627.pdf'))
             if y == '2021': out.append(('2021 Charger Police Supplement (Mopar)', MOP + '2021/Charger/101686_21_LD_PC_SU_EN_USC_DIGITAL_E1_V2.pdf'))
+    elif mk == 'Nissan':
+        NT = 'https://owners.nissanusa.com/content/techpub/ManualsAndGuides/'
+        ND = 'https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/'
+        if m == 'Frontier' and y in ('2017', '2018', '2019'):
+            out.append((y + ' Frontier Owner\'s Manual (Nissan)', NT + 'Frontier/' + y + '/' + y + '-Frontier-owner-manual.pdf'))
+        elif m == 'Frontier' and y in ('2023', '2024', '2025'):
+            out.append((y + ' Frontier Owner\'s Manual (Nissan)', ND + 'frontier/' + y + '/' + y + '-nissan-frontier-owner-manual.pdf'))
+        elif m == 'Pathfinder' and y == '2018':
+            out.append(('2018 Pathfinder Owner\'s Manual (Nissan)', NT + 'Pathfinder/2018/2018-Pathfinder-owner-manual.pdf'))
+        elif m == 'Pathfinder' and y == '2025':
+            out.append(('2025 Pathfinder Owner\'s Manual (Nissan)', ND + 'pathfinder/2025/2025-nissan-pathfinder-owner-manual.pdf'))
+        elif m == 'Altima' and y == '2018':
+            out.append(('2018 Altima Owner\'s Manual (Nissan)', NT + 'Altima/2018/2018-Altima-owner-manual.pdf'))
+    elif mk == 'Ram' and m == '1500' and y == '2019':
+        out.append(('2019 Ram 1500 Owner\'s Manual (Mopar)', 'https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2019/1500/9854.pdf'))
     elif mk == 'Toyota' and 2016 <= yi <= 2026:
         sl = {'RAV4': 'rav4', 'Camry': 'camry', 'Tacoma': 'tacoma', 'Sienna': 'sienna', 'Highlander': 'highlander'}.get(m)
         if sl: out.append((y + ' ' + m + ' Owner\'s Manual (Toyota)', tpage(sl, y)))
