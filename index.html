@@ -551,7 +551,7 @@
       var repBy=isE(v.replacedBy)?'':'<div class="kv"><span>Replaced by</span><b>'+(BY[v.replacedBy]?'<a class="vl" href="#'+esc(v.replacedBy)+'" target="_blank" rel="noopener">'+esc(v.replacedBy)+'</a>':esc(v.replacedBy))+'</b></div>';
       return '<div class="vlay"><div class="vcol">'+
         vg('Vehicle',vgrid([kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),bodyRow(v),kv('Body detail',v.body,'body'),kv('Cab type',nhCabOf(n,v)),kv('Fuel type',fuelOf(n,v)),kv('Electrification',nhElecOf(n)),kv('Category',v.category),kv(v.meterType==='Engine Hours'?'Engine hours':'Mileage',usage(v)),kv('Type',v.type),kv('Sub type',v.subType),kv('Service class',v.serviceClass),kv('VIN / serial',v.vin,'',1)]))+
-        vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||'','',1),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
+        vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||'','',1),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Oil capacity',v.oilCap),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
         vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
         vsafety(v)+
         vg('Tires',vgrid([kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')]))+
@@ -1798,6 +1798,7 @@
     ['meter','Current meter','n','Meter and equipment',['meter','current meter','odometer','mileage','miles','hours','meter reading']],
     ['fuelTank','Fuel tank','s','Meter and equipment',['fuel tank','tank']],
     ['oilType','Oil type','s','Meter and equipment',['oil type','oil']],
+    ['oilCap','Oil capacity','s','Meter and equipment',['oil capacity','oil qt']],
     ['hydraulicType','Hydraulic fluid','s','Meter and equipment',['hydraulic fluid','hydraulic','hydraulic type','hydraulic oil']],
     ['wheelConfig','Wheel config','s','Meter and equipment',['wheel config','wheel configuration']],
     ['hasGPS','Has GPS','b','Meter and equipment',['has gps','gps']],
@@ -1902,7 +1903,7 @@
     if(!DV.bound){DV.bound=true;app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(!id)return;if(DSESS)DSESS.last=Date.now();if(id==='vf_asset'||id==='vf__unlock')dvNote();else if(id==='dvallow'){DV.allow=t.checked;dvPreview()}else if(id==='dvwhy'){DV.why=t.value}else if(id==='dvmode'){DV.mode=t.value;dvPreview()}else if(id.indexOf('dmap')===0){DV.up.map[+id.slice(4)]=t.value;dvPreview()}})}
     if(DV.tab==='add')dvForm();else if(DV.tab==='up')dvUpload();else dvRecent();
   }
-  var CLONE_KEYS=['year','make','model','category','type','subType','classCode','fema','dept','division','glCode','fund','contact','contactEmail','contactPhone','supervisor','supervisorEmail','supervisorPhone','lifeCycle','meterType','fuelTank','oilType','hydraulicType','wheelConfig','gvwr','capacity','length','width','axles','hitch'];
+  var CLONE_KEYS=['year','make','model','category','type','subType','classCode','fema','dept','division','glCode','fund','contact','contactEmail','contactPhone','supervisor','supervisorEmail','supervisorPhone','lifeCycle','meterType','fuelTank','oilType','oilCap','hydraulicType','wheelConfig','gvwr','capacity','length','width','axles','hitch'];
   function dvClone(v){DV.tagsFor='';
     CLONE_KEYS.forEach(function(k){var x=v[k];DV.form[k]=x==null?'':dstr(x)});
     DV.ctags=(v.tags||[]).slice();
