@@ -54,6 +54,7 @@ var rbd=rbNew();rbd.cols=['asset','nhEngine','sf0','nhSafeN'];rbd.filters=[{k:'s
 MAN=${JSON.stringify(require('../manuals.json'))};var ma=Object.keys(MAN.A)[0];tab='Overview';location.hash='#'+ma;render();chk('manual link '+ma,htmlOut.indexOf("Owner's manual")>0&&htmlOut.indexOf('href="https://')>0);
 var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
 chk('model cleaned',bv&&bv.model==='F250'&&bv.cab==='Crew');
+var b2=DATA.filter(function(v){return v.asset==='V12185'})[0],r4=DATA.filter(function(v){return v.asset==='V10839'})[0],hy=DATA.filter(function(v){return v.asset==='V11645'})[0];chk('body and wheels',b2.model==='F550'&&b2.body==='Enclosed Utility Body'&&b2.wheelConfig==='Dual Rear Wheel'&&b2.bodyType==='Utility Truck');chk('rav4 awd, hybrid fuel',nhDriveOf(nh(r4),r4)==='AWD'&&r4.model==='RAV4'&&fuelOf(nh(hy),hy)==='Gasoline / Electric'&&hy.model==='Escape');
 chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===6);
 WOLOADED=false;tab='Maintenance';location.hash='#'+any;render();chk('maint loading',htmlOut.indexOf('Loading work orders')>=0);
 location.hash='';render();chk('vehicle list',htmlOut.indexOf('Vehicles shown')>=0);
