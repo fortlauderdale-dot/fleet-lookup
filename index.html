@@ -281,7 +281,8 @@
   function meterFix(v){var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
   var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}],['safety','Safety Feature (NHTSA)',function(v){return nhSafe(nh(v))}],['nhDrive','Drive Type (NHTSA)',function(v){var n=nh(v);return n&&n.dv||''}],['nhFuel','Fuel Type (NHTSA)',function(v){var n=nh(v);return n&&n.fu||''}],['nhBody','Body Style (NHTSA)',function(v){var n=nh(v);return n&&n.bc||''}],['nhCab','Cab Type (NHTSA)',function(v){var n=nh(v);return n&&n.cab||''}],['nhTrans','Transmission (NHTSA)',function(v){var n=nh(v);return n&&n.tr||''}],['nhEngine','Engine (NHTSA)',function(v){return nhEng(nh(v))}],['nhTrim','Trim (NHTSA)',function(v){var n=nh(v);return n&&n.t||''}]];
-  var NH={}, NHLOADED=false;
+  var NH={}, NHLOADED=false, MAN={L:[],A:{}};
+  function manualBox(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section class="grp"><h3>Owner\'s manual</h3>'+ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join('')+'</section>'}
   var SFN=['Crash Imminent Braking','Blind Spot Warning','Backup Camera'];
   function nh(v){return NH[v.asset]||null}
   function nhEng(n){if(!n||!n.dc&&!n.cy)return '';var c=/V-Shaped/i.test(n.cfg||'')?'V':/In-Line|Inline/i.test(n.cfg||'')?'I':'';return (n.dc?n.dc+'L ':'')+(n.cy?(c?c+n.cy:n.cy+'-cyl'):'')+(n.tb&&n.tb!=='No'?' Turbo':'')}
@@ -504,6 +505,7 @@
           grp('Tires',[kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')])+
         '</div><div>'+
           eqBox(v)+
+          manualBox(v)+
           safetyBox(v)+
           grp('Assignment',[kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',v.fund)])+
           grp('Contact',[kv('Name',v.contact,'contact'),kv('Email',v.contactEmail),kv('Phone',v.contactPhone)],'fit')+
@@ -3460,6 +3462,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   fetch('vehicles.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     DATA=d;fillContacts(d);d.forEach(function(v){BY[v.asset]=v;if(isEq(v.asset)){if(isNT(v.asset)){v.category='Non Targeted';NTN++}else{v.category='Fleet Equipment';EQN++}}});
     VLOADED=true;VAPPL={};applyVeh();
+    fetch('manuals.json').then(function(r){return r.ok?r.json():{}}).then(function(d){if(d&&d.L){MAN=d;render()}}).catch(function(){});
     fetch('nhtsa.json').then(function(r){return r.ok?r.json():{}}).then(function(d){NH=d||{};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});NHLOADED=true;applyFilters();render()}).catch(function(){});
     applyFilters();render();
     fetch('tagtpl.json').then(function(r){return r.ok?r.json():{}}).then(function(d){TAGTPL=d||{}}).catch(function(){});
