@@ -62,6 +62,8 @@ for v in V:
     new = re.sub(r'^(Charger|Durango) Pursuit\b', r'\1 PPV', new)
     new = re.sub(r'^F150 Police Responder\b', 'F150 PPV', new)
     if v.get('make') == 'Ford' and re.match(r'(Explorer\s+(Police|Interceptor|PIU)|Police Interceptor Utility)', new, re.I): new = 'Explorer PPV'
+    if v.get('make') == 'John Deere':  # Deere writes the line first (Gator TX, Gator HPX615E, Pro Gator 2020A)
+        new = re.sub(r'^(\S+) Gator$', r'Gator \1', new); new = re.sub(r'^(\S+) Pro Gator$', r'Pro Gator \1', new)
     if 'K9' in tg or 'K-9' in tg: new = re.sub(r'\s+K-9$', '', new)
     # police package from NHTSA trim when the model lacks it
     if n and POL.search(n.get('t') or '') and not re.search(r'ppv|ssv', new, re.I):
