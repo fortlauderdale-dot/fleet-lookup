@@ -47,10 +47,10 @@ tab='Comments/Notes';location.hash='#'+any;render();chk('comments stream',htmlOu
 var withNote=WO.filter(function(w){return w.m&&BY[w.a]})[0];tab='Comments/Notes';location.hash='#'+withNote.a;render();chk('wo note shown',htmlOut.indexOf('WO note')>=0);
 ['Overview','Life Cycle','Maintenance','Fuel and Meter','Files'].forEach(function(t){tab=t;render()});chk('other tabs',true);
 tab='Overview';location.hash='#V2000';render();chk('nhtsa overview',htmlOut.indexOf('Safety features')>0&&htmlOut.indexOf('Crash Imminent Braking')>0&&htmlOut.indexOf('6.8L V8')>0);
-f=newF();f.x.safety=['Crash Imminent Braking'];applyFilters();var cibN=filtered.length;chk('safety filter '+cibN,cibN>300&&filtered.every(function(v){return nhSafe(nh(v)).indexOf('Crash Imminent Braking')>=0}));f=newF();applyFilters();
+f=newF();f.x.safety=['Crash Imminent Braking'];applyFilters();var cibN=filtered.length;chk('safety filter '+cibN,cibN>300&&SFN.length===3&&filtered.every(function(v){return nhSafe(nh(v)).indexOf('Crash Imminent Braking')>=0}));f=newF();applyFilters();
 tab='Maintenance';location.hash='#'+any;render();chk('maint has pm and wo',htmlOut.indexOf('PM Schedule')>0&&htmlOut.indexOf('Work Orders')>0);
 VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa columns',htmlOut.indexOf('Engine (NHTSA)')>0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('6.8L V8')>0);VCSEL=null;
-var rbd=rbNew();rbd.cols=['asset','nhEngine','sf4','nhSafeN'];rbd.filters=[{k:'sf4',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
+var rbd=rbNew();rbd.cols=['asset','nhEngine','sf0','nhSafeN'];rbd.filters=[{k:'sf0',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
 chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===6);
 WOLOADED=false;tab='Maintenance';location.hash='#'+any;render();chk('maint loading',htmlOut.indexOf('Loading work orders')>=0);
 location.hash='';render();chk('vehicle list',htmlOut.indexOf('Vehicles shown')>=0);
