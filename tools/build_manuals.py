@@ -22,6 +22,8 @@ SILV = {
 MOP = 'https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/'
 FS = 'https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/'
 FP = 'https://www.ford.com/support/vehicle/'
+def tpage(slug, y): return 'https://www.toyota.com/owners/warranty-owners-manuals/vehicle/' + slug + '/' + y
+MPJ = 'https://vehicleinfo.mopar.com/assets/publications/en-us/Jeep/'
 def fpage(slug, y): return FP + slug + '/' + y + '/owner-manuals/'
 
 def links(v):
@@ -43,6 +45,12 @@ def links(v):
                 out.append(('2018 Charger Owner\'s Manual (Mopar)', MOP + '2018/Charger/8633.pdf'))
                 out.append(('2018 Charger Police Supplement (Mopar)', MOP + '2018/Charger/8627.pdf'))
             if y == '2021': out.append(('2021 Charger Police Supplement (Mopar)', MOP + '2021/Charger/101686_21_LD_PC_SU_EN_USC_DIGITAL_E1_V2.pdf'))
+    elif mk == 'Toyota' and 2016 <= yi <= 2026:
+        sl = {'RAV4': 'rav4', 'Camry': 'camry', 'Tacoma': 'tacoma', 'Sienna': 'sienna', 'Highlander': 'highlander'}.get(m)
+        if sl: out.append((y + ' ' + m + ' Owner\'s Manual (Toyota)', tpage(sl, y)))
+    elif mk == 'Jeep' and m == 'Grand Cherokee':
+        if y == '2025': out.append(('2025 Grand Cherokee Owner Handbook (Mopar)', MPJ + '2025/Grand_Cherokee/103714_45_WL_OH_EN_USC_DIGITAL_E4.pdf'))
+        if y == '2024': out.append(('2024 Grand Cherokee Owner Handbook (Mopar)', MPJ + '2024/Grand_Cherokee_L/100621_24_WL_OH_EN_USC_DIGITAL_E3.pdf'))
     elif mk == 'Ford' and 2017 <= yi <= 2026:
         if m.startswith('F150 Lightning'):
             pass
