@@ -14,6 +14,7 @@ DATA=${JSON.stringify(V)};DATA.forEach(function(v){BY[v.asset]=v;if(isEq(v.asset
 var d=${JSON.stringify(W)};
 d.forEach(function(w){var end=w.c?new Date(w.c).getTime():NOW;w.days=Math.max(0,(end-new Date(w.d).getTime())/864e5);w._h=norm([w.n,w.a,w.ad,w.x,w.cx,w.m,w.t,w.l,w.s,w.ss,w.cb,w.qb].join(' '));WOIDX[w.n]=w;if(w.a){(WOBY[w.a]=WOBY[w.a]||[]).push(w)}});
 WO=d;WOLOADED=true;
+NH=${JSON.stringify(require('../nhtsa.json'))};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});
 var any0='V10060';function chk(label,cond){if(!cond)throw new Error('FAIL '+label);console.log('ok',label)}
 query='0110';applyFilters();chk('search finds equipment',filtered.some(function(v){return v.asset==='0110'}));query='z';applyFilters();console.log('z search',filtered.length);query='';showEq=true;applyFilters();chk('show fe only',filtered.length===DATA.length-NTN);showNT=true;applyFilters();chk('show both',filtered.length===DATA.length);showEq=false;applyFilters();chk('nt only',filtered.length===DATA.length-EQN);showNT=false;applyFilters();
 wf.view='All';applyWO();var nEq=WO.filter(function(w){return isEq(w.a)}).length;chk('wo hidden '+nEq,wfiltered.length===WO.length-nEq);wf.eq=true;wf.nt=true;applyWO();chk('wo eq shown',wfiltered.length===WO.length);wf.eq=false;wf.nt=false;wf.view='Open';
@@ -44,7 +45,13 @@ mq='zzzzqq';render();chk('maint nomatch',htmlOut.indexOf('No work orders match')
 var none=Object.keys(BY).filter(function(a){return !WOBY[a]})[0];location.hash='#'+none;render();chk('maint none '+none,htmlOut.indexOf('No work orders on file')>=0);
 tab='Comments/Notes';location.hash='#'+any;render();chk('comments stream',htmlOut.indexOf('cbody')>0&&htmlOut.indexOf('Work order')>0);
 var withNote=WO.filter(function(w){return w.m&&BY[w.a]})[0];tab='Comments/Notes';location.hash='#'+withNote.a;render();chk('wo note shown',htmlOut.indexOf('WO note')>=0);
-['Overview','Life Cycle','Scheduling','Part Usage','Fuel','Meter Updates'].forEach(function(t){tab=t;render()});chk('other tabs',true);
+['Overview','Life Cycle','Maintenance','Fuel and Meter','Files'].forEach(function(t){tab=t;render()});chk('other tabs',true);
+tab='Overview';location.hash='#V2000';render();chk('nhtsa overview',htmlOut.indexOf('Safety features')>0&&htmlOut.indexOf('Crash Imminent Braking')>0&&htmlOut.indexOf('6.8L V8')>0);
+f=newF();f.x.safety=['Crash Imminent Braking'];applyFilters();var cibN=filtered.length;chk('safety filter '+cibN,cibN>300&&filtered.every(function(v){return nhSafe(nh(v)).indexOf('Crash Imminent Braking')>=0}));f=newF();applyFilters();
+tab='Maintenance';location.hash='#'+any;render();chk('maint has pm and wo',htmlOut.indexOf('PM Schedule')>0&&htmlOut.indexOf('Work Orders')>0);
+VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa columns',htmlOut.indexOf('Engine (NHTSA)')>0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('6.8L V8')>0);VCSEL=null;
+var rbd=rbNew();rbd.cols=['asset','nhEngine','sf4','nhSafeN'];rbd.filters=[{k:'sf4',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
+chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===6);
 WOLOADED=false;tab='Maintenance';location.hash='#'+any;render();chk('maint loading',htmlOut.indexOf('Loading work orders')>=0);
 location.hash='';render();chk('vehicle list',htmlOut.indexOf('Vehicles shown')>=0);
 console.log('days sample',WOIDX[6101385].days.toFixed(3));

@@ -98,6 +98,8 @@
   .stat .sl{font-size:12px;color:var(--muted)} .stat .sv{font-size:20px;font-weight:650;line-height:1.25} .stat .ss{font-size:12px;color:var(--muted)}
   .chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}.chip .x{cursor:pointer;margin-left:6px;opacity:.55}.chip .x:hover{opacity:1}.chip.add{cursor:pointer;background:transparent;border:1px dashed var(--accent)}.tagin{font:inherit;font-size:12px;padding:2px 10px;border:1px solid var(--accent);border-radius:999px;width:150px;outline:none}.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 11px;font-size:12px;font-weight:600}
   .grp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin-bottom:12px}
+  .sech{margin:18px 0 8px;font-size:13px;font-weight:700}.sech:first-child{margin-top:4px}
+  .src{font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;letter-spacing:.03em;vertical-align:1px}.sfo{background:transparent;color:var(--muted);border:1px dashed var(--line)}
   .grp h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
   .kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 18px}
   .kvg.fit{display:flex;flex-wrap:wrap;gap:8px 28px}.kvg.fit .kv b{white-space:nowrap;overflow-wrap:normal}
@@ -278,19 +280,25 @@
   function meterRule(tags){var i;tags=tags||[];for(i=0;i<METERHRS.length;i++)if(tags.indexOf(METERHRS[i])>=0)return 'Engine Hours';for(i=0;i<METERNONE.length;i++)if(tags.indexOf(METERNONE[i])>=0)return 'No Meter';return ''}
   function meterFix(v){var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
-  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}]];
+  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}],['safety','Safety Feature (NHTSA)',function(v){return nhSafe(nh(v))}],['nhDrive','Drive Type (NHTSA)',function(v){var n=nh(v);return n&&n.dv||''}],['nhFuel','Fuel Type (NHTSA)',function(v){var n=nh(v);return n&&n.fu||''}],['nhBody','Body Style (NHTSA)',function(v){var n=nh(v);return n&&n.bc||''}],['nhCab','Cab Type (NHTSA)',function(v){var n=nh(v);return n&&n.cab||''}],['nhTrans','Transmission (NHTSA)',function(v){var n=nh(v);return n&&n.tr||''}],['nhEngine','Engine (NHTSA)',function(v){return nhEng(nh(v))}],['nhTrim','Trim (NHTSA)',function(v){var n=nh(v);return n&&n.t||''}]];
+  var NH={}, NHLOADED=false;
+  var SFN=['ABS','Electronic Stability Control','Traction Control','Tire Pressure Monitoring','Crash Imminent Braking','Dynamic Brake Support','Forward Collision Warning','Pedestrian Automatic Emergency Braking','Rear Automatic Emergency Braking','Lane Departure Warning','Lane Keep Assist','Lane Centering','Blind Spot Warning','Blind Spot Intervention','Rear Cross Traffic Alert','Backup Camera','Adaptive Cruise Control','Park Assist','Auto Reverse (Windows)','Daytime Running Lights','Adaptive Driving Beam','Automatic High Beams','Keyless Ignition','Automatic Crash Notification','Event Data Recorder'];
+  function nh(v){return NH[v.asset]||null}
+  function nhEng(n){if(!n||!n.dc&&!n.cy)return '';var c=/V-Shaped/i.test(n.cfg||'')?'V':/In-Line|Inline/i.test(n.cfg||'')?'I':'';return (n.dc?n.dc+'L ':'')+(n.cy?(c?c+n.cy:n.cy+'-cyl'):'')+(n.tb&&n.tb!=='No'?' Turbo':'')}
+  function nhSafe(n){return n&&n.sf?n.sf.map(function(i){return SFN[i]}):[]}
+  function nhOpt(n){return n&&n.so?n.so.map(function(i){return SFN[i]}):[]}
+  function nhNum(x){return x==null||x===''?'':Number(String(x).replace(/,/g,''))||''}
+  var NHF=[['nhTrim','Trim',function(v){var n=nh(v);return n&&n.t||''}],['nhBody','Body Style',function(v){var n=nh(v);return n&&n.bc||''}],['nhCab','Cab Type',function(v){var n=nh(v);return n&&n.cab||''}],['nhDoors','Doors',function(v){var n=nh(v);return n&&n.dr||''}],['nhDrive','Drive Type',function(v){var n=nh(v);return n&&n.dv||''}],['nhFuel','Fuel Type',function(v){var n=nh(v);return n&&n.fu||''}],['nhElec','Electrification',function(v){var n=nh(v);return n&&n.el||''}],['nhEngine','Engine',function(v){return nhEng(nh(v))}],['nhHP','Horsepower',function(v){var n=nh(v);return n?nhNum(n.hp):''}],['nhTrans','Transmission',function(v){var n=nh(v);return n&&n.tr||''}],['nhBrakes','Brakes',function(v){var n=nh(v);return n&&n.br||''}],['nhWB','Wheelbase (in)',function(v){var n=nh(v);return n?nhNum(n.wb):''}],['nhCurb','Curb Weight (lb)',function(v){var n=nh(v);return n?nhNum(n.cw):''}],['nhGVWR','GVWR Class',function(v){var n=nh(v);return n&&n.gc||''}],['nhSeats','Seats',function(v){var n=nh(v);return n&&n.se||''}],['nhAxles','Axles',function(v){var n=nh(v);return n&&n.ax||''}],['nhPlant','Built In',function(v){var n=nh(v);return n&&n.pl||''}],['nhTrlType','Trailer Hitch Type',function(v){var n=nh(v);return n&&n.tt||''}],['nhTrlBody','Trailer Body',function(v){var n=nh(v);return n&&n.tbd||''}],['nhTrlLen','Trailer Length (ft)',function(v){var n=nh(v);return n?nhNum(n.tl):''}],['nhSafety','Safety Features',function(v){return nhSafe(nh(v)).join(', ')}],['nhSafeN','Safety Feature Count',function(v){var n=nh(v);return n?nhSafe(n).length:''}]];
   var MF={k:''};
+  function xany(sel,g){if(g instanceof Array){if(!g.length)return sel.indexOf('')>=0;for(var i=0;i<g.length;i++)if(sel.indexOf(String(g[i]))>=0)return true;return false}return sel.indexOf(String(g==null?'':g))>=0}
   function mfDef(k){var i;for(i=0;i<MFD.length;i++)if(MFD[i][0]===k)return MFD[i];return null}
-  function mfVals(k){var d=mfDef(k),c={},o=[];if(!d)return o;DATA.forEach(function(v){if(hiddenAsset(v.asset,showEq,showNT))return;var x=String(d[2](v)==null?'':d[2](v));c[x]=(c[x]||0)+1});for(var x in c)o.push([x,c[x]]);o.sort(function(a,b){if(k==='year')return String(b[0]).localeCompare(String(a[0]));return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});return o}
+  function mfVals(k){var d=mfDef(k),c={},o=[];if(!d)return o;DATA.forEach(function(v){if(hiddenAsset(v.asset,showEq,showNT))return;var g=d[2](v);(g instanceof Array?(g.length?g:['']):[g]).forEach(function(y){var x=String(y==null?'':y);c[x]=(c[x]||0)+1})});for(var x in c)o.push([x,c[x]]);o.sort(function(a,b){if(k==='year')return String(b[0]).localeCompare(String(a[0]));return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});return o}
   var f=newF(), query='', tab='Overview', showEmpty=false;
   var app=document.getElementById('app'), q=document.getElementById('q');
 
-  var TABS=['Overview','Life Cycle','Scheduling','Maintenance','Part Usage','Fuel','Meter Updates','Comments/Notes','Documents','Pictures','Occupants','Recalls','Purchase Orders'];
-  var TABNOTE={
-    'Documents':'Every file for this vehicle will live here, in one place.',
-    'Purchase Orders':'Purchase orders will be created and tracked here.'
-  };
-  var subtab='Services';
+  var TABS=['Overview','Life Cycle','Maintenance','Fuel and Meter','Comments/Notes','Files'];
+  var OLDTAB={'Scheduling':'Maintenance','Part Usage':'Maintenance','Recalls':'Maintenance','Fuel':'Fuel and Meter','Meter Updates':'Fuel and Meter','Documents':'Files','Pictures':'Files','Occupants':'Overview','Purchase Orders':'Life Cycle'};
+  var TABNOTE={'Files':'Documents and pictures for this vehicle will live here, in one place.'};
   var WO=[], WOIDX={}, WOBY={}, WOLOADED=false, WOERR='', curMode='v';
   var wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,pre:null,eq:false,nt:false}, wq='', wsort={k:'d',dir:-1}, wpage=0, wfiltered=[], mq='', cq='';
   var TAGLIST=[], TAGBASE=[], SEED={}, TX={}, TAGDB=null, tagBound=false, EQN=0, NTN=0, NOW=Date.now(), dper='12m', gos=[], vpre=null, showEq=false, showNT=false;
@@ -388,6 +396,12 @@
   function lbs(n){return isE(n)||!Number(n)?'':Number(n).toLocaleString()+' lb'}
   function isE(x){return x===undefined||x===null||x===''}
   function kv(label,val,dk){ if(isE(val)&&!showEmpty) return ''; return '<div class="kv"><span>'+esc(label)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(dk?drl(dk,val):esc(val)))+'</b></div>' }
+  function grpN(title,items,cls){var h=items.join('');if(!h)return '';return '<section class="grp"><h3>'+esc(title)+'<span class="src">NHTSA</span></h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>'}
+  function safetyBox(v){var n=nh(v);if(!n||!(n.sf||n.so))return '';var h='';
+    nhSafe(n).forEach(function(x){h+='<span class="chip drl" data-dk="safety" data-dv="'+esc(x)+'" title="Show only vehicles with '+esc(x)+'" style="margin:0 4px 4px 0">'+esc(x)+'</span>'});
+    var o=nhOpt(n);if(o.length)h+='<div class="sm" style="margin:8px 0 4px;color:var(--muted)">Optional on this model, not confirmed</div>'+o.map(function(x){return '<span class="chip sfo" style="margin:0 4px 4px 0">'+esc(x)+'</span>'}).join('');
+    if(n.ab&&n.ab.length)h+='<div class="sm" style="margin:8px 0 4px;color:var(--muted)">Airbags</div><div>'+esc(n.ab.join(', '))+'</div>';
+    return '<section class="grp"><h3>Safety features<span class="src">NHTSA</span></h3>'+h+'</section>'}
   function grp(title,items,cls){ var h=items.join(''); if(!h) return ''; return '<section class="grp"><h3>'+esc(title)+'</h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>' }
   function stat(label,val,sub){ return '<div class="stat"><div class="sl">'+esc(label)+'</div><div class="sv">'+(isE(val)?'&mdash;':esc(val))+'</div>'+(sub?'<div class="ss">'+esc(sub)+'</div>':'')+'</div>' }
   function yn(b){return b?'Yes':''}
@@ -441,6 +455,35 @@
     }).join('');
   }
 
+  function woSection(v){
+      if(!WOLOADED) return '<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';
+      var L=WOBY[v.asset]||[];
+      if(!L.length) return '<div class="tabempty"><b>No work orders on file</b>This vehicle has no work orders in the report that was loaded.</div>';
+      var open=0,cost=0,dsum=0,dn=0;
+      L.forEach(function(w){cost+=w.k||0;if(w.s==='Closed'){dsum+=w.days;dn++}else open++});
+      return '<div class="stats">'+
+          stat('Work orders',L.length.toLocaleString(),open?open+' open now':'None open')+
+          stat('Total cost',money(cost),'Avg '+money(cost/L.length)+' per work order')+
+          stat('Average days down',dn?fdays(dsum/dn):'',dn?'Across '+dn+' closed':'')+
+          stat('Last opened',fmtD(L[0].d),L[0].x||'')+
+        '</div>'+
+        '<div class="qf"><input id="mf" value="'+esc(mq)+'" placeholder="Filter this vehicle\'s work orders (repair, technician, WO #, shop)" aria-label="Filter work orders"></div>'+
+        '<div class="tablewrap static"><table><thead><tr><th>Work Order</th><th>Status</th><th>Opened</th><th>Closed</th><th class="num">Days Down</th><th>Shop</th><th>Technician</th><th>Description</th><th class="num">Total Cost</th></tr></thead><tbody id="mbody">'+mRows(v)+'</tbody></table></div>';
+    }
+  function partsSection(v){
+    if(!WOLOADED)return '';
+    if(WOP===null){loadWOP(function(){if(curMode==='v'&&tab==='Maintenance')render()});return '<h3 class="sech">Parts Used</h3><div class="empty">Loading parts...</div>'}
+    var rows=[],tot=0;
+    (WOBY[v.asset]||[]).forEach(function(w){(WOP[String(w.n)]||[]).forEach(function(l){rows.push([w.d,w.n,l]);tot+=l[4]||0})});
+    if(!rows.length)return '';
+    rows.sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:0});
+    return '<h3 class="sech">Parts Used<span class="sm" style="font-weight:400;margin-left:10px">'+rows.length.toLocaleString()+' lines, '+money(tot)+'</span></h3><div class="tablewrap static"><table><thead><tr><th>Date</th><th>Work Order</th><th>Item #</th><th>Description</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+
+      rows.slice(0,300).map(function(r){var l=r[2];return '<tr><td class="nw">'+esc(fmtD(r[0]))+'</td><td><a class="vl" href="#wo/'+r[1]+'">'+r[1]+'</a></td><td class="nw">'+esc(l[0])+'</td><td>'+esc(l[1])+'</td><td class="num">'+esc(l[3])+'</td><td class="num">'+money(l[4])+'</td></tr>'}).join('')+'</tbody></table></div>'+(rows.length>300?'<div class="sm" style="margin-top:6px">Showing the 300 most recent lines.</div>':'');
+  }
+  function recallSection(v){
+    if(!v.recalls||!v.recalls.length)return '';
+    return '<h3 class="sech">Recalls</h3>'+tblRows(['Campaign','Component','Summary','Status'],v.recalls.map(function(r){return [r.id,r.comp,r.sum,r.st]}));
+  }
   var TABFN={
     'Overview':function(v){
       var hrs=v.meterType==='Engine Hours';
@@ -457,11 +500,13 @@
           '<section class="grp"><h3>Tags</h3><div class="chips" style="margin:0">'+chips+'</div></section>'+
           grp('Vehicle',[kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),kv('Category',v.category),kv('Type',v.type),kv('Sub type',v.subType),kv('Class code',v.classCode),kv('Service class',v.serviceClass),kv('FEMA code',v.fema),kv('VIN / serial',v.vin),(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':isE(v.plate)&&(v.meterType!=='Miles'||noOdo(v))?'':kv('License plate',v.plate)),kv('Key code',''),kv('Replaces',v.replaced),kv('Replaced by',v.replacedBy)])+
           grp('Size and capacity',[kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)])+
-          grp('Fuel and fluids',[kv('Fuel type',''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size','')])+
-          grp('Engine and drivetrain',[kv('Engine code',''),kv('Engine size',''),kv('Engine make',''),kv('Engine model',''),kv('Size/CID',''),kv('HP',''),kv('Transmission make',''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase)])+
+          grp('Fuel and fluids',[kv('Fuel type',nh(v)&&nh(v).fu||''),kv('Electrification',nh(v)&&nh(v).el||''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size','')])+
+          grpN('Engine and drivetrain',[kv('Engine',nhEng(nh(v))),kv('Horsepower',nh(v)&&nh(v).hp||''),kv('Engine model',nh(v)&&nh(v).em||''),kv('Transmission',nh(v)&&nh(v).tr||''),kv('Drive type',nh(v)&&nh(v).dv||''),kv('Brakes',nh(v)&&nh(v).br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(nh(v)&&nh(v).wb?nh(v).wb+' in':''))])+
+          grpN('Body and weight',[kv('Trim',nh(v)&&nh(v).t||''),kv('Body style',nh(v)&&nh(v).bc||''),kv('Cab type',nh(v)&&nh(v).cab||''),kv('Doors',nh(v)&&nh(v).dr||''),kv('Seats',nh(v)&&nh(v).se||''),kv('Curb weight',nh(v)&&nh(v).cw?lbs(nhNum(nh(v).cw)):''),kv('GVWR class',nh(v)&&nh(v).gc||''),kv('Trailer hitch type',nh(v)&&nh(v).tt||''),kv('Trailer body',nh(v)&&nh(v).tbd||''),kv('Trailer length',nh(v)&&nh(v).tl?nh(v).tl+' ft':''),kv('Built in',nh(v)&&nh(v).pl||'')])+
           grp('Tires',[kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')])+
         '</div><div>'+
           eqBox(v)+
+          safetyBox(v)+
           grp('Assignment',[kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',v.fund)])+
           grp('Contact',[kv('Name',v.contact,'contact'),kv('Email',v.contactEmail),kv('Phone',v.contactPhone)],'fit')+
           grp('Supervisor',[kv('Name',v.supervisor,'supervisor'),kv('Email',v.supervisorEmail),kv('Phone',v.supervisorPhone)],'fit')+
@@ -478,52 +523,19 @@
       '</div></div>';
     },
     'Maintenance':function(v){
-      if(!WOLOADED) return '<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';
-      var L=WOBY[v.asset]||[];
-      if(!L.length) return '<div class="tabempty"><b>No work orders on file</b>This vehicle has no work orders in the report that was loaded.</div>';
-      var open=0,cost=0,dsum=0,dn=0;
-      L.forEach(function(w){cost+=w.k||0;if(w.s==='Closed'){dsum+=w.days;dn++}else open++});
-      return '<div class="stats">'+
-          stat('Work orders',L.length.toLocaleString(),open?open+' open now':'None open')+
-          stat('Total cost',money(cost),'Avg '+money(cost/L.length)+' per work order')+
-          stat('Average days down',dn?fdays(dsum/dn):'',dn?'Across '+dn+' closed':'')+
-          stat('Last opened',fmtD(L[0].d),L[0].x||'')+
-        '</div>'+
-        '<div class="qf"><input id="mf" value="'+esc(mq)+'" placeholder="Filter this vehicle\'s work orders (repair, technician, WO #, shop)" aria-label="Filter work orders"></div>'+
-        '<div class="tablewrap static"><table><thead><tr><th>Work Order</th><th>Status</th><th>Opened</th><th>Closed</th><th class="num">Days Down</th><th>Shop</th><th>Technician</th><th>Description</th><th class="num">Total Cost</th></tr></thead><tbody id="mbody">'+mRows(v)+'</tbody></table></div>';
+      return '<h3 class="sech">PM Schedule</h3>'+pmVehTable(v)+'<h3 class="sech">Work Orders</h3>'+woSection(v)+partsSection(v)+recallSection(v);
     },
-    'Part Usage':function(v){
-      return qf('Quick filter (description, part, request ID)')+
-        tbl(['Part #','Category','Type','Sub Type','Manufacturer','Quantity','Cost','PO','Status','Issue Date'])+
-        '<div style="height:16px"></div>'+
-        sec('Parts',grid(fld('Actual WO','','s3')+fld('Work Order','','s3')+chk2('Use Managed Part')+
-          fld('Description (required)','','s2')+fld('Part Category','','s4')+
-          fld('Status','','s2')+fld('Date','','s2')+fld('Quantity','','s2')+fld('Part Failure','','s6')+
-          fld('Part Cost','','s2')+fld('Total','','s2')+
-          '<div class="f s2"><div class="checks"><label><input type="checkbox" disabled> This part is billable</label><label><input type="checkbox" disabled> Is this part taxable?</label></div></div>'))+
-        sec('Part Inventory Cost','<div class="note">Waiting on the inventory cost fields.</div>');
-    },
-    'Fuel':function(v){
-      return qf('Quick filter')+tbl(['Fuel #','Asset','Fuel Type','Meter 1','Meter 2','Transaction Date']);
-    },
-    'Meter Updates':function(v){
+    'Fuel and Meter':function(v){
       var cols=['Meter','Meter Type','Elapsed Meter','Date of Reading','Source of Reading'];
       var rows=[];
       if(v.meter!=null) rows.push(['Meter 1',v.meterType||'',meter(v.meter),'','Collective Data export (11/24/2026)']);
-      return '<div class="grid" style="max-width:520px;margin-bottom:12px">'+fld('Meter Type','','s3')+fld('Readings Since','','s3')+'</div>'+
-        qf('Quick filter')+(rows.length?tblRows(cols,rows):tbl(cols))+
-        '<div class="note">This is the latest reading carried over from Collective Data. The date of each reading is not in the export. Readings from the EJ Ward fuel system will add rows here in a later phase.</div>';
+      return '<h3 class="sech">Meter Readings</h3>'+(rows.length?tblRows(cols,rows):tbl(cols))+
+        '<h3 class="sech">Fuel Transactions</h3>'+tbl(['Fuel #','Fuel Type','Meter 1','Meter 2','Transaction Date']);
     },
     'Comments/Notes':function(v){
       return sec('Comments','<div class="f s6"><label>Add a comment</label><div class="box tall" style="min-height:90px"></div></div>')+
         '<div class="qf"><input id="cf" value="'+esc(cq)+'" placeholder="Search this vehicle\'s comments and work order notes" aria-label="Search comments"></div>'+
         '<div class="tablewrap static" id="cbody">'+cRows(v)+'</div>';
-    },
-    'Scheduling':function(v){
-      var subs=['Services','Warranty','Registration','Notification'];
-      var bar='<div class="tabs sub">'+subs.map(function(s){return '<button class="tab'+(s===subtab?' on':'')+'" data-st="'+s+'">'+s+'</button>'}).join('')+'</div>';
-      if(subtab!=='Services') return bar+'<div class="tabempty"><b>'+subtab+'</b>Nothing here yet. This fills in once the data is loaded.</div>';
-      return bar+pmVehTable(v);
     }
   };
 
@@ -558,7 +570,7 @@
       if(f.tags.length&&!f.tags.every(function(t){return (v.tags||[]).indexOf(t)>=0}))return false;
       if(f.contact&&v.contact!==f.contact)return false;
       if(f.make&&v.make!==f.make)return false;
-      for(var xk in f.x){var xl=f.x[xk];if(xl&&xl.length){var xd=mfDef(xk);if(xd&&xl.indexOf(String(xd[2](v)==null?'':xd[2](v)))<0)return false}}
+      for(var xk in f.x){var xl=f.x[xk];if(xl&&xl.length){var xd=mfDef(xk);if(xd&&!xany(xl,xd[2](v)))return false}}
       if(vpre&&!vpre.fn(v))return false;
       if(!toks.length&&hiddenAsset(v.asset,showEq,showNT))return false;
       if(!toks.length)return true;
@@ -610,7 +622,7 @@
     if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
     setMode(wm?'w':'v');
     if(wm){ if(id.length>3) renderWODetail(id.slice(3)); else renderWO(); return }
-    var tp=id.split('~');if(tp.length>1){id=tp[0];if(TABS.indexOf(tp[1])>=0)tab=tp[1]}
+    var tp=id.split('~');if(tp.length>1){id=tp[0];var tn=OLDTAB[tp[1]]||tp[1];if(TABS.indexOf(tn)>=0)tab=tn}
     if(id&&BY[id]) renderDetail(BY[id]); else renderList();
   }
 
@@ -1081,6 +1093,7 @@
   }
 
   var VCOLS=[['year','Year',function(v){return esc(v.year)}],['make','Make',function(v){return drl('make',v.make)}],['model','Model',function(v){return esc(v.model)}],['dept','Department',function(v){return drl('dept',v.dept)}],['division','Division',function(v){return drl('division',v.division)}],['contact','Contact',function(v){return drl('contact',v.contact)}],['status','Status',function(v){return badge(v.status)}],['tags','Tags',function(v){return tagChips(v,1)}],['category','Category',function(v){return esc(v.category)}],['type','Type',function(v){return esc(v.type)}],['subType','Sub Type',function(v){return esc(v.subType)}],['classCode','Class Code',function(v){return esc(v.classCode)}],['plate','License Plate',function(v){return esc(v.plate)}],['vin','VIN',function(v){return esc(v.vin)}],['meterType','Meter Type',function(v){return esc(v.meterType)}],['meter','Meter Reading',function(v){return esc(usage(v))}],['supervisor','Supervisor',function(v){return esc(v.supervisor)}],['fund','Fund',function(v){return esc(v.fund)}],['glCode','GL Code',function(v){return esc(v.glCode)}]],VCDEF=['year','make','model','dept','division','contact','status','tags'],VCSEL=null,VCOPEN=false;
+  NHF.forEach(function(x){VCOLS.push([x[0],x[1]+' (NHTSA)',function(v){return esc(v[x[0]])}])});
   function vcSel(){if(VCSEL)return VCSEL;var a=null;try{a=JSON.parse(localStorage.getItem('fc_vcols')||'null')}catch(e){}VCSEL=(a&&a.length)?a:VCDEF.slice();return VCSEL}
   function vcSave(){try{localStorage.setItem('fc_vcols',JSON.stringify(VCSEL))}catch(e){}}
   function vcList(){var sel=vcSel();return VCOLS.filter(function(c){return sel.indexOf(c[0])>=0})}
@@ -1160,6 +1173,7 @@
     var onList=location.hash.length<2;
     if(!onList){var a=curAsset();f=newF();vpre=null;query='';q.value='';if(a&&isEq(a)){if(isNT(a))showNT=true;else showEq=true}}
     if(k==='tag'){if(f.tags.indexOf(v)<0)f.tags.push(v)}
+    else if(k==='safety'){var sa=f.x.safety||(f.x.safety=[]);if(sa.indexOf(v)<0)sa.push(v)}
     else if(k==='dept'){f.dept=v;f.division=''}
     else if(k==='contact'||k==='make'||k==='division'||k==='supervisor')f[k]=v;
     page=0;applyFilters();
@@ -1171,7 +1185,7 @@
     if(!k||!v)return;
     e.stopPropagation();e.preventDefault();drill(k,v);
   },true);
-  function openAsset(id){tab='Overview';subtab='Services';mq='';cq='';location.hash=encodeURIComponent(id)}
+  function openAsset(id){tab='Overview';mq='';cq='';location.hash=encodeURIComponent(id)}
 
   function fld(label,val,span){
     var has=val!==undefined&&val!==null&&String(val)!=='';
@@ -1205,9 +1219,6 @@
     if(next)document.getElementById('nx').onclick=function(){openAsset(next)};
     Array.prototype.forEach.call(app.querySelectorAll('.tab[data-t]'),function(el){
       el.onclick=function(){tab=el.getAttribute('data-t');renderDetail(v)}
-    });
-    Array.prototype.forEach.call(app.querySelectorAll('.tab[data-st]'),function(el){
-      el.onclick=function(){subtab=el.getAttribute('data-st');renderDetail(v)}
     });
     var mf=document.getElementById('mf'); if(mf)mf.oninput=function(){mq=mf.value;document.getElementById('mbody').innerHTML=mRows(v);bindWO()};
     var cf=document.getElementById('cf'); if(cf)cf.oninput=function(){cq=cf.value;document.getElementById('cbody').innerHTML=cRows(v)};
@@ -2312,7 +2323,7 @@
   function pmVehicle(a){
     var v=BY[a],its=PMBY[a]||[],tpls=pmTplNames();
     function opt(sel){return '<option value="">Choose</option>'+tpls.map(function(t){return '<option'+(t===sel?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')}
-    app.innerHTML='<div class="titlebar"><h1>'+esc(a)+'</h1><span class="sub">'+esc(pmDesc(a)||'Not in the vehicle list')+'</span>'+(v?'<a class="btn" href="#'+encodeURIComponent(a)+'~Scheduling">Vehicle page</a>':'')+'<a class="btn" href="#pm">All PM schedules</a></div><div id="shsess"></div><div id="dvmsg"></div>'+
+    app.innerHTML='<div class="titlebar"><h1>'+esc(a)+'</h1><span class="sub">'+esc(pmDesc(a)||'Not in the vehicle list')+'</span>'+(v?'<a class="btn" href="#'+encodeURIComponent(a)+'~Maintenance">Vehicle page</a>':'')+'<a class="btn" href="#pm">All PM schedules</a></div><div id="shsess"></div><div id="dvmsg"></div>'+
       '<div class="sm" style="margin:6px 0">Changing the interval or PM service here does not move the due date. Due dates and meters come from the import and from completed PM work orders.</div>'+pmAdminNote()+
       '<div class="dact" style="margin-bottom:10px"><label class="sm">Reason for the change <input type="text" id="pmwhy" style="min-width:320px;font-size:14px;padding:6px 8px" placeholder="Needed to save, remove or add"></label></div>'+
       (its.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Interval</th><th>Last service</th><th>Last meter</th><th>Due meter</th><th>Due date</th><th>Days left</th><th>Meter left</th><th>Status</th><th></th></tr></thead><tbody>'+its.map(function(it){
@@ -2400,7 +2411,7 @@
   }
   /* vehicle page table */
   function pmVehTable(v){
-    if(!PMD){loadPM(function(){if(curMode==='v'&&tab==='Scheduling')render()});return '<div class="empty">'+esc(PMERR||'Loading PM schedules...')+'</div>'}
+    if(!PMD){loadPM(function(){if(curMode==='v'&&tab==='Maintenance')render()});return '<div class="empty">'+esc(PMERR||'Loading PM schedules...')+'</div>'}
     pmBuild();var its=PMBY[v.asset]||[];
     var head='<div class="dact" style="margin-bottom:8px"><a class="btn" href="#pm/'+encodeURIComponent(v.asset)+'">Edit PM schedules</a><span class="sm">Imported from '+esc(PMD.source)+', as of '+esc(pmDate(PMD.run))+'.</span></div>';
     if(!its.length)return head+'<div class="tabempty"><b>No PM schedule</b>This vehicle has no PM service on file.</div>';
@@ -2418,6 +2429,8 @@
     if(src==='veh'){
       VF.forEach(function(x){f.push(rbF(x[0],x[1],x[2]))});
       f.push(rbF('tags','Tags','s',function(r){return (r.tags||[]).join(', ')}));
+      NHF.forEach(function(x){f.push(rbF(x[0],x[1]+' (NHTSA)',/^(nhHP|nhWB|nhCurb|nhTrlLen|nhSafeN)$/.test(x[0])?'n':'s',function(r){return x[2](r)}))});
+      SFN.forEach(function(nm,i){f.push(rbF('sf'+i,nm+' (NHTSA)','s',function(r){var n=nh(r);if(!n)return '';return n.sf&&n.sf.indexOf(i)>=0?'Standard':n.so&&n.so.indexOf(i)>=0?'Optional':'No'}))});
       f.push(rbF('schedFY','Scheduled replacement FY','s',function(r){return fyOf(r.projDate)}));
       f.push(rbF('specSrc','Size data confidence','s'));
       Object.keys(RBEX).forEach(function(k){f.push(rbF(k,RBEX[k],/Date$/.test(k)?'d':/^(replaced|replacedBy|serviceClass|meterType2|wheelBase)$/.test(k)?'s':'n'))});
@@ -3449,6 +3462,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   fetch('vehicles.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     DATA=d;fillContacts(d);d.forEach(function(v){BY[v.asset]=v;if(isEq(v.asset)){if(isNT(v.asset)){v.category='Non Targeted';NTN++}else{v.category='Fleet Equipment';EQN++}}});
     VLOADED=true;VAPPL={};applyVeh();
+    fetch('nhtsa.json').then(function(r){return r.ok?r.json():{}}).then(function(d){NH=d||{};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});NHLOADED=true;applyFilters();render()}).catch(function(){});
     applyFilters();render();
     fetch('tagtpl.json').then(function(r){return r.ok?r.json():{}}).then(function(d){TAGTPL=d||{}}).catch(function(){});
     fetch('tags.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(t){TAGBASE=t.list||[];SEED=t.assets||{};bindTags();rebuildTags();applyFilters();render();connectTagDb()}).catch(function(){});
