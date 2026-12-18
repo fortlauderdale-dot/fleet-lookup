@@ -313,7 +313,7 @@
   function vper(role,name,email,phone,dk){if(isE(name)&&isE(email)&&isE(phone))return '';return '<div class="vper"><div class="pn">'+(isE(name)?'<i class="none">&mdash;</i>':drl(dk,name))+'</div><div class="pr">'+esc(role)+'</div><div class="pc">'+(isE(phone)?'':'<span>'+esc(phone)+'</span>')+(isE(email)?'':'<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>')+'</div></div>'}
   var VCK='<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',VCX='<svg width="11" height="11" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function veqBox(v){function it(l,on){return '<span class="i"><span class="vic'+(on?' on':'')+'" role="img" aria-label="'+l+(on?' installed':' not installed')+'">'+(on?VCK:VCX)+'</span>'+l+'</span>'}return vg('Equipment','<div class="veq">'+it('GPS',v.hasGPS)+it('Camera',v.hasCamera)+it('Canceiver',v.hasCanceiver)+'</div>')}
-  function vmanual(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return vg("Owner's manual",ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join(''))}
+  function vmanual(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section><h3 class="vgt" style="gap:14px"><span style="white-space:nowrap">Owner\'s manual</span>'+ix.map(function(i){var l=MAN.L[i];return '<a class="vl" style="font-weight:500" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>'}).join('')+'</h3></section>'}
   function vsafety(v){var n=nh(v);if(!n||!n.sf)return '';var h='';nhSafe(n).forEach(function(x){h+='<span class="chip drl" data-dk="safety" data-dv="'+esc(x)+'" title="Show only vehicles with '+esc(x)+'" style="margin:0 6px 4px 0">'+esc(x)+'</span>'});return vg('Safety features',h,1)}
   function nextPmFact(v){
     if(!PMD){loadPM(function(){if(curMode==='v')render()});return ['','']}
@@ -555,7 +555,7 @@
         vg('Department and contacts',vgrid([kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',v.fund)],'two')+(people?'<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">'+people+'</div>':''))+
         veqBox(v)+
         vmanual(v)+
-        vg('Life cycle',vgrid([kv('In service',v.inServiceDate),rep,repBy,kv('Scheduled replacement',fyOf(v.projDate)),kv('Scheduled cost',v.projCost?money(v.projCost):''),kv('Annual escrow',v.calcEscrow?money(v.annualEscrow):''),kv('Miles equivalent',eqShown(v)?rnd(v.milesEq)+' miles':'')],'two'))+
+        vg('Life cycle',vgrid([kv('In service',v.inServiceDate),rep,repBy,kv('Life cycle',v.lifeCycle>0?v.lifeCycle+' years':''),kv('Planned replacement',fyOf(v.projDate)),kv('Purchase price',v.purchaseAmount?money(v.purchaseAmount):''),kv('Replacement cost',v.projCost?money(v.projCost):''),kv('Replacement model',v.replacementModel==='Standard Replacement Model'?'':v.replacementModel),kv('Miles equivalent',eqShown(v)?rnd(v.milesEq)+' miles':'')],'two'))+
       '</div></div>';
     },
     'Life Cycle':function(v){
