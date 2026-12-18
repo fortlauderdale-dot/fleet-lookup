@@ -47,6 +47,11 @@ RULES = [
  ('Chevrolet', eq('Equinox'), (2023, 2026), ('1.5',), None, '0W-20 dexos1', '4.2 qt FWD, 5.3 qt AWD', GMT),
  ('Ford', eq('F250', 'F350'), (2017, 2022), ('6.2',), None, '5W-30', '7.0 qt', 'Ford 2016 and 2022 Super Duty owner manuals'),
  ('Ford', eq('Explorer PPV'), (2025, 2026), ('3.3',), None, '5W-30', '6.0 qt', 'AMSOIL lookup 2025 Police Interceptor Utility, confirm in manual'),
+ ('Ford', eq('Explorer', 'Explorer Active'), (2022, 2026), ('2.3',), None, '5W-30', '', 'Motorcraft Oil Quick Reference Chart (2.3L EB Explorer), capacity sources conflict'),
+ ('Ford', eq('Explorer PPV'), (2023, 2026), ('3.0',), None, '5W-30', '6.5 qt', 'Ford 2025 Explorer technical specifications (3.0L EcoBoost)'),
+ ('Toyota', eq('Tacoma'), (2024, 2026), ('2.4',), None, '0W-20', '', 'Toyota 2024 Tacoma owner manual (0W-20), capacity sources conflict'),
+ ('Freightliner', m('M2-106', 'B2'), (2016, 2027), ('6.7',), None, '15W-40 CK-4', '', 'Cummins B6.7 primary recommendation, capacity depends on oil pan'),
+ ('International', m('4300', '7300', 'MV607'), (2016, 2027), ('6.7',), None, '15W-40 CK-4', '', 'Cummins B6.7 primary recommendation, capacity depends on oil pan'),
  ('Toyota', eq('RAV4'), (2019, 2026), ('2.5',), None, '0W-16', '', 'Toyota owner manual (0W-20 acceptable if 0W-16 is not available)'),
  ('Toyota', eq('Camry'), (2018, 2026), ('2.5',), None, '0W-16', '', 'Toyota owner manual (0W-20 acceptable if 0W-16 is not available)'),
 ]
