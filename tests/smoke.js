@@ -37,7 +37,7 @@ wq='brake';renderWO();console.log('brake',(htmlOut.match(/<div class="n">([\\d,]
 wq='';wf.road=true;renderWO();console.log('road',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);wf.road=false;
 wf.from='2026-11-01';wf.to='2026-11-10';renderWO();console.log('nov1-10',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);wf.from='';wf.to='';
 ['n','a','d','c','days','s','l','t','x','k'].forEach(function(k){wsort={k:k,dir:1};renderWO()});chk('sorts',true);
-location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('Work Order 6101387')>=0&&htmlOut.indexOf('Work Details')>=0&&htmlOut.indexOf('class="wdjob"')>=0&&htmlOut.indexOf('No parts requested')>=0);
+location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('Work Order 6101387')>=0&&htmlOut.indexOf('Work details')>=0&&htmlOut.indexOf('class="wdjob"')>=0&&htmlOut.indexOf('No parts requested')>=0);
 location.hash='#wo/999';render();chk('wo missing',htmlOut.indexOf('not found')>=0);
 var any=Object.keys(WOBY).filter(function(a){return BY[a]}).sort()[0];
 tab='Maintenance';location.hash='#'+any;render();chk('maint tab '+any,htmlOut.indexOf('mbody')>0&&htmlOut.indexOf('Work orders')>0);
@@ -102,7 +102,8 @@ MPANEL={tech:'Alex Mastrapa'};mgrPanel();chk('tech panel',document.getElementByI
 location.hash='#wo/'+qn.n;render();chk('wo detail shows assignment',htmlOut.indexOf('assigned by Drew Newstrom')>=0);
 location.hash='#shop';render();chk('tech mode back',curMode==='s');
 
-chk('assign moved to In Shop',WOIDX[qn.n].s==='In Shop'&&WOIDX[qn.n].ss==='Assigned'&&s0==='Awaiting Shop');
+chk('assign keeps Awaiting Shop and marks it Assigned',WOIDX[qn.n].s==='Awaiting Shop'&&WOIDX[qn.n].ss==='Assigned'&&s0==='Awaiting Shop');
+chk('assigned work order has no turn clock yet',!KV.cache.wostatus[String(qn.n)].shopAt);clockIn(KV.cache.assign[String(qn.n)].tech,qn.n);chk('clock in moves it to In Shop',WOIDX[qn.n].s==='In Shop'&&WOIDX[qn.n].ss==='Assigned');endClock(KV.cache.assign[String(qn.n)].tech);
 chk('turn clock started',!!KV.cache.wostatus[String(qn.n)].shopAt);chk('status logged',Object.keys(KV.cache.wolog).some(function(k){return KV.cache.wolog[k].wo===qn.n&&KV.cache.wolog[k].to==='In Shop'}));
 location.hash='#wo/'+qn.n;render();chk('detail shows turn time',htmlOut.indexOf('Turn time (in shop)')>=0&&htmlOut.indexOf('and counting')>=0);
 var un=queueFor('Heavy Duty').filter(function(w){return w.s==='Awaiting Shop'})[0];
@@ -117,7 +118,7 @@ MPANEL={tech:'Alex Mastrapa'};MSESS={name:'Drew Newstrom',last:Date.now()};mgrPa
 SESS={name:'Andre Young',last:Date.now()};var wN=WO.filter(function(w){return w.s!=='Closed'&&!isEq(w.a)&&BY[w.a]})[0];clockIn('Andre Young',wN.n);SESS={name:'Andre Young',last:Date.now()};curMode='s';shopSess();var sp=document.getElementById('shsess').innerHTML;
 chk('session has note box and close',sp.indexOf('id="shnote"')>=0&&sp.indexOf('✕ Close')>=0);
 chk('empty note rejected',saveNote('Andre Young',wN.n,'   ')===false);chk('note saved',saveNote('Andre Young',wN.n,'Replaced front pads and rotors')===true&&noteList(wN.n).length===1);
-location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('WO Notes')>=0&&htmlOut.indexOf('Replaced front pads')>=0&&(htmlOut.match(/WO Notes/g)||[]).length===1&&htmlOut.indexOf('Tech Notes')<0);
+location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('Work and notes')>=0&&htmlOut.indexOf('Replaced front pads')>=0&&(htmlOut.match(/Work and notes/g)||[]).length===1&&htmlOut.indexOf('Tech Notes')<0);
 tab='Comments/Notes';location.hash='#'+wN.a;render();chk('stream shows tech note',htmlOut.indexOf('Tech note')>=0||htmlOut.indexOf('Replaced front pads')>=0);
 
 // ---- parts flow
@@ -144,7 +145,7 @@ location.hash='#shop';render();chk('tech card shows parts in',document.getElemen
 SESS={name:'Andre Young',last:Date.now()};shopSess();chk('session lists my parts',document.getElementById('shsess').innerHTML.indexOf('My parts are in')>=0&&document.getElementById('shsess').innerHTML.indexOf('pick:')>=0);var sh2=document.getElementById('shsess').innerHTML;chk('my work orders box shows parts status',sh2.indexOf('class="mine"')>=0&&sh2.indexOf('Parts available</div>')>=0&&/open [0-9.]+ days/.test(sh2));
 pickUp(R1.id,'Andre Young');chk('first pickup recorded, tech working',KV.cache.preq[R1.id].status==='Picked Up'&&WOIDX[wP.n].s==='In Shop'&&readyFor('Andre Young').length===1);
 pickUp(R2.id,'Andre Young');chk('last pickup -> in shop and clocked in',WOIDX[wP.n].s==='In Shop'&&KV.cache.clocks[slug('Andre Young')]&&KV.cache.clocks[slug('Andre Young')].wo===wP.n);
-location.hash='#wo/'+wP.n;render();chk('wo detail shows parts requests',htmlOut.indexOf('Work Details')>=0&&htmlOut.indexOf('wdpart')>=0&&htmlOut.indexOf('id="wocards"')>=0&&htmlOut.indexOf('PR 1 Picked Up')>=0&&htmlOut.indexOf('Andre Young')>0);
+location.hash='#wo/'+wP.n;WOTAB='Overview';render();var ovH=htmlOut;WOTAB='Parts';render();chk('wo detail shows parts requests',ovH.indexOf('Work details')>=0&&ovH.indexOf('wdpart')>=0&&htmlOut.indexOf('id="wocards"')>=0&&htmlOut.indexOf('Andre Young')>0);WOTAB='Activity';render();chk('wo activity tab lists the pickup',htmlOut.indexOf('PR 1 Picked Up')>=0);WOTAB='Overview';
 location.hash='#parts';render();chk('picked up work order leaves review queue',!prQueue().some(function(x){return x.n===wP.n}));
 chk('local persisted',!!store0['fleetkv:clocks']);
 
@@ -191,9 +192,9 @@ KV.cache.clocks={a:{name:RR[0].n,wo:6101387,asset:'V10060',since:Date.now()},b:{
 render();var tt=(htmlOut.match(/<div class="dn">([\\d,]+)<\\/div><div class="dl">Techs clocked in<\\/div><div class="ds">([^<]*)</)||[]);chk('dash tile counts techs '+tt[1]+' '+tt[2],tt[1]==='3'&&tt[2].indexOf('On 2 work orders')===0);
 var tg=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Techs clocked in/);chk('tile found',!!tg);gos[+tg[1]]();chk('tile opens manager view',location.hash==='#mgr');
 KV.cache.clocks=clk0;
-var sv1=SESS,sv2=MSESS,sv3=PSESS,sv4=DSESS;SESS=null;MSESS=null;PSESS=null;DSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('Sign in to add a note')>=0&&htmlOut.indexOf('id="wna"')<0);SESS=sv1;MSESS=sv2;PSESS=sv3;DSESS=sv4;
+var sv1=SESS,sv2=MSESS,sv3=PSESS,sv4=DSESS;SESS=null;MSESS=null;PSESS=null;DSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('id="wna"')<0);SESS=sv1;MSESS=sv2;PSESS=sv3;DSESS=sv4;
 SESS={name:'Andre Young',last:Date.now()};location.hash='#wo/'+wN.n;render();chk('add note shows when signed in',htmlOut.indexOf('id="wna"')>=0&&htmlOut.indexOf('Add note as Andre Young')>=0);
-var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&(htmlOut.match(/WO Notes/g)||[]).length===1);SESS=null;
+var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&(htmlOut.match(/Work and notes/g)||[]).length===1);SESS=null;
 var wj=WO[0],wjOld=wj.j;wj.j=[{x:'Engine',s:'In Shop',k:100},{x:'PM - Bucket Truck',s:'Awaiting Shop',k:20}];
 var rq0=KV.cache.preq;KV.cache.preq={z:{num:9001,wo:wj.n,job:'PM - Bucket Truck',status:'Ordered',at:Date.now(),by:'Andre Young',items:[{qty:2,pn:'AF123',name:'Air filter',cost:10}]},y:{num:9002,wo:wj.n,status:'Requested',at:Date.now(),by:'Andre Young',items:[{qty:1,pn:'OIL5',name:'Oil 5W30',cost:30}]}};
 location.hash='#wo/'+wj.n;render();var wdh=htmlOut,pe=wdh.indexOf('Engine'),pm=wdh.indexOf('PM - Bucket Truck'),af=wdh.indexOf('Air filter'),ol=wdh.indexOf('Oil 5W30');
@@ -246,8 +247,8 @@ chk('eta and action share one row, eta first',pd.indexOf('class="prbar"')>0&&pd.
 chk('drill-in closed by default',pd.indexOf('class="prid"')<0&&pd.indexOf('prtog:it:'+pr5.id+':0')>0);
 PRV.open['it:'+pr5.id+':0']=true;prDet();pd=els.prdet.innerHTML;
 chk('part drill-in shows receipts, remaining and receive control',pd.indexOf('class="prid"')>0&&pd.indexOf('Still waiting on <b>1</b>')>0&&pd.indexOf('Received 4')>0&&pd.indexOf('pq:rcv|'+pr5.id+'|0')>0&&pd.indexOf('id="prrc'+pr5.id+'_0"')>0);
-location.hash='#wo/'+pr5.wo;render();var wh=htmlOut;
-chk('wo page shows request cards and activity',wh.indexOf('id="wocards"')>0&&wh.indexOf('id="woact"')>0&&wh.indexOf('Part Requests')>0&&wh.indexOf('What Happened')>0&&wh.indexOf('PR '+pr5.num+' Received')>0&&wh.indexOf('PR '+pr5.num+' Ordered')>0&&wh.indexOf('>Status<')>0&&wh.indexOf('Opened')>0);
+location.hash='#wo/'+pr5.wo;render();WOTAB='Parts';render();var wh=htmlOut;WOTAB='Activity';render();wh+=htmlOut;WOTAB='Overview';
+chk('wo page shows request cards and activity',wh.indexOf('id="wocards"')>0&&wh.indexOf('id="woact"')>0&&wh.indexOf('Part requests')>0&&wh.indexOf('What Happened')>0&&wh.indexOf('PR '+pr5.num+' Received')>0&&wh.indexOf('PR '+pr5.num+' Ordered')>0&&wh.indexOf('>Status<')>0&&wh.indexOf('Opened')>0);
 chk('wo page cards are read only',wh.indexOf('pq:rdy')<0&&wh.indexOf('pq:rcv')<0&&wh.indexOf('peta:')<0&&wh.indexOf('class="preta"')<0&&wh.indexOf('Show more info')<0);
 els.wocards={innerHTML:''};els.woact={innerHTML:''};PRV.open['it:'+pr5.id+':0']=true;woPartsRefresh();chk('wo page part drill-in opens in place',els.wocards.innerHTML.indexOf('Still waiting on <b>1</b>')>0&&els.wocards.innerHTML.indexOf('prrc')<0&&els.woact.innerHTML.indexOf('What Happened')>0);
 location.hash='#parts';render();PRV.sel=pr5.wo;
@@ -358,6 +359,71 @@ var rp=rbRun({src:'veh',cols:[],filters:[],sort:{k:'n',d:-1},group:'dept',agg:{k
 var rpm=rbRun({src:'pm',cols:['a','tpl'],filters:[{k:'st',op:'eq',v:'Overdue'}],sort:{k:'',d:1},group:'',agg:{k:'',fn:'sum'}});chk('report on pm schedules',rpm.rows.length>0);
 var rn=rbRun({src:'veh',cols:['asset'],filters:[{k:'purchaseAmount',op:'gt',v:'50000'}],sort:{k:'',d:1},group:'',agg:{k:'',fn:'sum'}});chk('numeric filter',rn.rows.length>0&&rn.rows.length<DATA.length);
 clearDemo();chk('clear sample data removes everything demo',demoCount()===0&&Object.keys(KV.cache.wolog).length===0&&Object.keys(KV.cache.wonotes).length===0&&Object.keys(KV.cache.preq).length===0&&Object.keys(KV.cache.pbill).length===0&&Object.keys(KV.cache.wojobs).length===0);
+// ---- lifecycle: walkthroughs, status engine, intake
+var lsv=[SESS,MSESS,PSESS,DSESS];SESS=null;MSESS=null;PSESS=null;DSESS=null;
+WALKS.forEach(function(S,si){
+  walkReset();WSTATE.sc=si;WSTATE.step=-1;WSTATE.res=[];WSTATE.ctx={};
+  var n=0,bad='';
+  while(walkRun()){n++;location.hash='#wo/'+WSTATE.ctx.wo;['Overview','Parts','Activity'].forEach(function(t){WOTAB=t;WOTABID=String(WSTATE.ctx.wo);render();if(htmlOut.indexOf('undefined')>=0||htmlOut.indexOf('NaN')>=0)bad=S.k+' step '+n+' '+t});WOTAB='Overview'}
+  chk('walk '+S.k+': every step ran',n===S.steps.length);
+  chk('walk '+S.k+': status after every step is the expected one',WSTATE.res.every(function(r){return r.ok}));
+  chk('walk '+S.k+': pages render clean at every step '+bad,bad==='');
+  renderWalk();chk('walk '+S.k+': walkthrough page renders',htmlOut.indexOf('Run next step')>=0&&htmlOut.indexOf('undefined')<0);
+});
+walkReset();WSTATE.sc=0;WSTATE.step=-1;while(walkRun());
+var W0=WOIDX[WSTATE.ctx.wo];
+chk('routine repair closes with pickup recorded',W0.s==='Closed'&&woFlow(W0.n).pickedBy==='Driver'&&!!W0.c&&W0.qc===1&&W0.pe===1);
+chk('labor hours come from the tech clock',W0.h===2.5&&laborCost(W0)===125);
+chk('assigned tech message was marked seen at clock in',notifFor(WA.t1).length===0&&woNotifs(W0.n).length===1);
+chk('walkthrough ids are far from real work orders',W0.n>=WALK0&&!WO.some(function(w){return !w._nw&&w.n>=FC_WO0}));
+walkReset();WSTATE.sc=1;WSTATE.step=-1;while(walkRun());
+var W1=WOIDX[WSTATE.ctx.wo];
+chk('two shipment parts flow ends closed with 2.75 labor hours',W1.s==='Closed'&&W1.h===2.75);
+chk('tech was messaged when parts arrived and it was marked seen at pickup',woNotifs(W1.n).some(function(m){return m.to===WA.t1&&/^Parts are in/.test(m.text)&&m.seen}));
+chk('parts request ends picked up',woReqs(W1.n).length===1&&woReqs(W1.n)[0].status==='Picked Up');
+walkReset();WSTATE.sc=2;WSTATE.step=-1;while(walkRun());
+var W2=WOIDX[WSTATE.ctx.wo];
+chk('approval flow notified both approvers',woNotifs(W2.n).filter(function(m){return /needs approval/.test(m.text)}).length===2&&W2.s==='Closed');
+walkReset();WSTATE.sc=3;WSTATE.step=-1;while(walkRun());
+var W3=WOIDX[WSTATE.ctx.wo];
+chk('denied request returned the work order to In Shop and told the tech',woNotifs(W3.n).some(function(m){return m.to===WA.t1&&/denied/.test(m.text)})&&W3.s==='Completed');
+walkReset();WSTATE.sc=4;WSTATE.step=-1;while(walkRun());
+var W4=WOIDX[WSTATE.ctx.wo];
+chk('road call uses the after hours rate',W4.rc===1&&afterOn(W4)&&laborRate(W4)===75&&W4.s==='Closed');
+walkReset();WSTATE.sc=5;WSTATE.step=-1;while(walkRun());
+var W5=WOIDX[WSTATE.ctx.wo];
+chk('failed quality check is logged and the tech was told',woLogs(W5.n).some(function(x){return /Failed quality check/.test(x.note)})&&woNotifs(W5.n).some(function(m){return m.to===WA.t1&&/quality check/.test(m.text)})&&W5.s==='Closed');
+// partial run: gating and next step
+walkReset();WSTATE.sc=0;WSTATE.step=-1;for(var wi=0;wi<4;wi++)walkRun();
+var WP1=WOIDX[WSTATE.ctx.wo];
+chk('attention lists the work order that needs a quality check',attention().some(function(x){return x.w.n===WP1.n&&x.k==='Needs a quality check'}));
+PSESS={name:'Glen',last:Date.now()};location.hash='#wo/'+WP1.n;WOTABID='';render();
+chk('a parts counter user does not get the manager buttons',htmlOut.indexOf('wfx:qc|')<0&&htmlOut.indexOf('A manager takes the next step')>=0);
+PSESS={name:'Drew Newstrom',last:Date.now()};render();
+chk('a manager gets the quality check buttons',htmlOut.indexOf('wfx:qc|'+WP1.n)>=0&&htmlOut.indexOf('wfx:qcf|'+WP1.n)>=0);
+chk('close is refused before the quality check passes',opClose(WP1.n,'Drew Newstrom','Driver').indexOf('quality check')>=0&&WOIDX[WP1.n].s==='Completed');
+chk('failing the check needs a reason',opQC(WP1.n,'Drew Newstrom',false,'').indexOf('Say what')>=0);
+// status engine
+walkReset();WSTATE.sc=1;WSTATE.step=-1;for(var wj=0;wj<4;wj++)walkRun();
+var WE=WOIDX[WSTATE.ctx.wo];
+chk('engine: parts requested means Awaiting Parts',WE.s==='Awaiting Parts'&&wantStatus(WE)[0]==='Awaiting Parts');
+chk('engine: finishing is refused while parts are open',opFinish(WA.t1,WE.n,'').indexOf('Parts are still open')>=0&&WOIDX[WE.n].s==='Awaiting Parts');
+PSESS={name:'Glen',last:Date.now()};var ov1=doWOStatus(WE.n,2,'x');PSESS={name:'Drew Newstrom',last:Date.now()};var ov2=doWOStatus(WE.n,2,'');chk('engine: manual override needs an admin and a reason',ov1===false&&ov2===false&&WOIDX[WE.n].s==='Awaiting Parts');
+chk('engine: override with a reason works and is noted',doWOStatus(WE.n,2,'Parts came from stock')===true&&WOIDX[WE.n].s==='In Shop'&&noteList(WE.n).some(function(n){return /override/i.test(n.text)}));
+// intake
+walkReset();PSESS={name:'Drew Newstrom',last:Date.now()};window.__nwgrab=null;
+NEWWO={a:any0,x:'Check engine light',cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:''};
+woNewGo();
+var NW=WO.filter(function(w){return w._nw&&!isWalk(w.n)})[0];
+chk('intake creates a work order in the Fleet Command number range',!!NW&&NW.n>=FC_WO0&&NW.n<WALK0&&NW.s==='Awaiting Shop'&&NW.cb==='Drew Newstrom'&&WOIDX[NW.n]===NW&&WOBY[any0].indexOf(NW)>=0);
+location.hash='#wo/'+NW.n;WOTABID='';render();
+chk('new work order page offers assign',htmlOut.indexOf('Waiting for a technician')>=0&&htmlOut.indexOf('wfx:asg|'+NW.n)>=0);
+els.wxt={value:'Test Tech'};woAct('asg',NW.n);
+chk('assigning from the page moves it to Awaiting Shop Assigned and tells the tech',WOIDX[NW.n].s==='Awaiting Shop'&&WOIDX[NW.n].ss==='Assigned'&&notifFor('Test Tech').length===1);
+renderWONew();chk('intake form renders',htmlOut.indexOf('New Work Order')>=0&&htmlOut.indexOf('undefined')<0);
+kvDel('newwo',String(NW.n));applyOverlay();chk('removing an intake record removes it from the list',!WOIDX[NW.n]&&WO.every(function(w){return w.n!==NW.n}));
+KV.cache.assign={};KV.cache.notif={};KV.cache.wostatus={};KV.cache.woflow={};applyOverlay();
+SESS=lsv[0];MSESS=lsv[1];PSESS=lsv[2];DSESS=lsv[3];
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
 })();
