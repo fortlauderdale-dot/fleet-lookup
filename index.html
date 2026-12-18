@@ -278,9 +278,13 @@
   function newF(){return {dept:'',division:'',status:'',supervisor:'',tags:[],contact:'',make:'',x:{}}}
   var METERHRS=['Heavy Equipment','Turf Equipment','Tractor','Generator','Boat','Lift or Forklift','Cart or ATV','Golf Cart'],METERNONE=['Trailer','Shop Equipment','Shop Tools'];
   function meterRule(tags){var i;tags=tags||[];for(i=0;i<METERHRS.length;i++)if(tags.indexOf(METERHRS[i])>=0)return 'Engine Hours';for(i=0;i<METERNONE.length;i++)if(tags.indexOf(METERNONE[i])>=0)return 'No Meter';return ''}
-  function meterFix(v){var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
+  var BODYT=['Ambulance','Fire Apparatus','Bus','Sedan','SUV','Pickup','Van','Utility Truck','Flatbed Truck','Dump Truck','Box Truck','Vac Truck','Aerial Truck','Crane Truck','Fuel Truck','Heavy Truck','Sweeper','Specialty Vehicle','Motorcycle','Trailer','Cart or ATV','Golf Cart','Tractor','Turf Equipment','Mower','Heavy Equipment','Lift or Forklift','Boat','Generator','Shop Equipment','Shop Tools'],DEPTSET=null;
+  function bodyOf(tags){tags=tags||[];for(var i=0;i<BODYT.length;i++)if(tags.indexOf(BODYT[i])>=0)return BODYT[i];return ''}
+  function hideTag(t){if(BODYT.indexOf(t)>=0)return true;if(!DEPTSET){DEPTSET={};DATA.forEach(function(v){if(v.dept)DEPTSET[v.dept]=1})}return !!DEPTSET[t]}
+  function shownTags(v){return (v.tags||[]).filter(function(t){return !hideTag(t)})}
+  function meterFix(v){v.bodyType=bodyOf(v.tags);var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
-  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}],['safety','Safety Feature (NHTSA)',function(v){return nhSafe(nh(v))}],['nhDrive','Drive Type (NHTSA)',function(v){var n=nh(v);return n&&n.dv||''}],['nhFuel','Fuel Type (NHTSA)',function(v){var n=nh(v);return n&&n.fu||''}],['nhBody','Body Style (NHTSA)',function(v){var n=nh(v);return n&&n.bc||''}],['nhCab','Cab Type (NHTSA)',function(v){var n=nh(v);return nhCabOf(n)}],['nhTrans','Transmission (NHTSA)',function(v){var n=nh(v);return n&&n.tr||''}],['nhEngine','Engine (NHTSA)',function(v){return nhEng(nh(v))}],['nhTrim','Trim (NHTSA)',function(v){var n=nh(v);return n&&n.t||''}]];
+  var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['bodyType','Body Type',function(v){return v.bodyType}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}],['safety','Safety Feature (NHTSA)',function(v){return nhSafe(nh(v))}],['nhDrive','Drive Type (NHTSA)',function(v){var n=nh(v);return n&&n.dv||''}],['nhFuel','Fuel Type (NHTSA)',function(v){var n=nh(v);return n&&n.fu||''}],['nhBody','Body Style (NHTSA)',function(v){var n=nh(v);return n&&n.bc||''}],['nhCab','Cab Type (NHTSA)',function(v){var n=nh(v);return nhCabOf(n)}],['nhTrans','Transmission (NHTSA)',function(v){var n=nh(v);return n&&n.tr||''}],['nhEngine','Engine (NHTSA)',function(v){return nhEng(nh(v))}],['nhTrim','Trim (NHTSA)',function(v){var n=nh(v);return n&&n.t||''}]];
   var NH={}, NHLOADED=false, MAN={L:[],A:{}};
   function manualBox(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section class="grp"><h3>Owner\'s manual</h3>'+ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join('')+'</section>'}
   var SFN=['Crash Imminent Braking','Blind Spot Warning','Backup Camera'];
@@ -307,11 +311,12 @@
   var wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,pre:null,eq:false,nt:false}, wq='', wsort={k:'d',dir:-1}, wpage=0, wfiltered=[], mq='', cq='';
   var TAGLIST=[], TAGBASE=[], SEED={}, TX={}, TAGDB=null, tagBound=false, EQN=0, NTN=0, NOW=Date.now(), dper='12m', gos=[], vpre=null, showEq=false, showNT=false;
   function drl(k,x){return isE(x)?'':'<span class="drl" data-dk="'+k+'" data-dv="'+esc(x)+'" title="Show only '+esc(x)+'">'+esc(x)+'</span>'}
-  function tagChips(v,lnk){return (v.tags||[]).map(function(t){return '<span class="chip'+(lnk?' drl':'')+'"'+(lnk?' data-dk="tag" data-dv="'+esc(t)+'" title="Show only '+esc(t)+'"':'')+' style="margin-right:4px">'+esc(t)+'</span>'}).join('')}
+  function tagChips(v,lnk){return shownTags(v).map(function(t){return '<span class="chip'+(lnk?' drl':'')+'"'+(lnk?' data-dk="tag" data-dv="'+esc(t)+'" title="Show only '+esc(t)+'"':'')+' style="margin-right:4px">'+esc(t)+'</span>'}).join('')}
   function tagEdit(v){
     if(!TAGDB)return tagChips(v,1);
-    return (v.tags||[]).map(function(t){return '<span class="chip"><span class="drl" data-dk="tag" data-dv="'+esc(t)+'" title="Show all vehicles tagged '+esc(t)+'">'+esc(t)+'</span><span class="x" data-rmtag="'+esc(t)+'" title="Remove tag">\u00d7</span></span>'}).join('');
+    return shownTags(v).map(function(t){return '<span class="chip"><span class="drl" data-dk="tag" data-dv="'+esc(t)+'" title="Show all vehicles tagged '+esc(t)+'">'+esc(t)+'</span><span class="x" data-rmtag="'+esc(t)+'" title="Remove tag">\u00d7</span></span>'}).join('');
   }
+  function bodyRow(v){if(!TAGDB)return kv('Body type',v.bodyType,'bodyType');return '<div class="kv"><span>Body type</span><b><select id="bodysel"><option value="">'+(v.bodyType?'':'Not set')+'</option>'+BODYT.slice().sort().map(function(t){return '<option'+(t===v.bodyType?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></b></div>'}
   function tagAdd(){return TAGDB?'<span class="chip add" data-addtag="1">+ Add tag</span>':''}
   function rebuildTags(){
     DATA.forEach(function(v){var b=SEED[v.asset]||[],x=TX[v.asset]||{},add=x.add||[],rm=x.rm||[];var r=b.filter(function(t){return rm.indexOf(t)<0});add.forEach(function(t){if(r.indexOf(t)<0)r.push(t)});v.tags=r;meterFix(v)});
@@ -339,6 +344,10 @@
           n.outerHTML='<input class="tagin" id="tagin" list="tagopts" placeholder="Tag name" maxlength="30">'+dl;
           var i=document.getElementById('tagin');if(i)i.focus();return}
         n=n.parentNode}
+    });
+    app.addEventListener('change',function(e){
+      if(!e.target||e.target.id!=='bodysel')return;var a=curAsset(),nv=e.target.value;if(!a)return;
+      tagChange(a,function(x){BODYT.forEach(function(t){if(t===nv)return;if(x.add.indexOf(t)>=0)x.add=x.add.filter(function(r){return r!==t});else if(((SEED[a]||[]).indexOf(t)>=0)&&x.rm.indexOf(t)<0)x.rm.push(t)});if(nv){x.rm=x.rm.filter(function(r){return r!==nv});if((SEED[a]||[]).indexOf(nv)<0&&x.add.indexOf(nv)<0)x.add.push(nv)}})
     });
     app.addEventListener('keydown',function(e){
       if(!e.target||e.target.id!=='tagin')return;
@@ -500,7 +509,7 @@
         '<div class="cols2">'+
         '<div>'+
           '<section class="grp"><h3>Tags</h3><div class="chips" style="margin:0">'+chips+'</div></section>'+
-          grp('Vehicle',[kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),kv('Category',v.category),kv('Type',v.type),kv('Sub type',v.subType),kv('Class code',v.classCode),kv('Service class',v.serviceClass),kv('FEMA code',v.fema),kv('VIN / serial',v.vin),(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':isE(v.plate)&&(v.meterType!=='Miles'||noOdo(v))?'':kv('License plate',v.plate)),kv('Key code',''),kv('Replaces',v.replaced),kv('Replaced by',v.replacedBy)])+
+          grp('Vehicle',[kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),kv('Category',v.category),bodyRow(v),kv('Type',v.type),kv('Sub type',v.subType),kv('Class code',v.classCode),kv('Service class',v.serviceClass),kv('FEMA code',v.fema),kv('VIN / serial',v.vin),(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':isE(v.plate)&&(v.meterType!=='Miles'||noOdo(v))?'':kv('License plate',v.plate)),kv('Key code',''),kv('Replaces',v.replaced),kv('Replaced by',v.replacedBy)])+
           grp('Size and capacity',[kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)])+
           grp('Fuel and fluids',[kv('Fuel type',nh(v)&&nh(v).fu||''),kv('Electrification',nhElecOf(nh(v))),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size','')])+
           grpN('Engine and drivetrain',[kv('Engine',nhEng(nh(v))),kv('Horsepower',nh(v)&&nh(v).hp||''),kv('Transmission',nh(v)&&nh(v).tr||''),kv('Drive type',nh(v)&&nh(v).dv||''),kv('Brakes',nh(v)&&nh(v).br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(nh(v)&&nh(v).wb?nh(v).wb+' in':''))])+
@@ -1095,7 +1104,7 @@
     window.scrollTo(0,0);
   }
 
-  var VCOLS=[['year','Year',function(v){return esc(v.year)}],['make','Make',function(v){return drl('make',v.make)}],['model','Model',function(v){return esc(v.model)}],['dept','Department',function(v){return drl('dept',v.dept)}],['division','Division',function(v){return drl('division',v.division)}],['contact','Contact',function(v){return drl('contact',v.contact)}],['status','Status',function(v){return badge(v.status)}],['tags','Tags',function(v){return tagChips(v,1)}],['category','Category',function(v){return esc(v.category)}],['type','Type',function(v){return esc(v.type)}],['subType','Sub Type',function(v){return esc(v.subType)}],['classCode','Class Code',function(v){return esc(v.classCode)}],['plate','License Plate',function(v){return esc(v.plate)}],['vin','VIN',function(v){return esc(v.vin)}],['meterType','Meter Type',function(v){return esc(v.meterType)}],['meter','Meter Reading',function(v){return esc(usage(v))}],['supervisor','Supervisor',function(v){return esc(v.supervisor)}],['fund','Fund',function(v){return esc(v.fund)}],['glCode','GL Code',function(v){return esc(v.glCode)}]],VCDEF=['year','make','model','dept','division','contact','status','tags'],VCSEL=null,VCOPEN=false;
+  var VCOLS=[['year','Year',function(v){return esc(v.year)}],['make','Make',function(v){return drl('make',v.make)}],['model','Model',function(v){return esc(v.model)}],['bodyType','Body Type',function(v){return drl('bodyType',v.bodyType)}],['dept','Department',function(v){return drl('dept',v.dept)}],['division','Division',function(v){return drl('division',v.division)}],['contact','Contact',function(v){return drl('contact',v.contact)}],['status','Status',function(v){return badge(v.status)}],['tags','Tags',function(v){return tagChips(v,1)}],['category','Category',function(v){return esc(v.category)}],['type','Type',function(v){return esc(v.type)}],['subType','Sub Type',function(v){return esc(v.subType)}],['classCode','Class Code',function(v){return esc(v.classCode)}],['plate','License Plate',function(v){return esc(v.plate)}],['vin','VIN',function(v){return esc(v.vin)}],['meterType','Meter Type',function(v){return esc(v.meterType)}],['meter','Meter Reading',function(v){return esc(usage(v))}],['supervisor','Supervisor',function(v){return esc(v.supervisor)}],['fund','Fund',function(v){return esc(v.fund)}],['glCode','GL Code',function(v){return esc(v.glCode)}]],VCDEF=['year','make','model','bodyType','dept','division','contact','status','tags'],VCSEL=null,VCOPEN=false;
   NHF.forEach(function(x){VCOLS.push([x[0],x[1]+' (NHTSA)',function(v){return esc(v[x[0]])}])});
   function vcSel(){if(VCSEL)return VCSEL;var a=null;try{a=JSON.parse(localStorage.getItem('fc_vcols')||'null')}catch(e){}VCSEL=(a&&a.length)?a:VCDEF.slice();return VCSEL}
   function vcSave(){try{localStorage.setItem('fc_vcols',JSON.stringify(VCSEL))}catch(e){}}
@@ -1176,6 +1185,7 @@
     var onList=location.hash.length<2;
     if(!onList){var a=curAsset();f=newF();vpre=null;query='';q.value='';if(a&&isEq(a)){if(isNT(a))showNT=true;else showEq=true}}
     if(k==='tag'){if(f.tags.indexOf(v)<0)f.tags.push(v)}
+    else if(k==='bodyType'){var bt=f.x.bodyType||(f.x.bodyType=[]);if(bt.indexOf(v)<0)bt.push(v)}
     else if(k==='safety'){var sa=f.x.safety||(f.x.safety=[]);if(sa.indexOf(v)<0)sa.push(v)}
     else if(k==='dept'){f.dept=v;f.division=''}
     else if(k==='contact'||k==='make'||k==='division'||k==='supervisor')f[k]=v;
@@ -2431,7 +2441,8 @@
     var f=[];
     if(src==='veh'){
       VF.forEach(function(x){f.push(rbF(x[0],x[1],x[2]))});
-      f.push(rbF('tags','Tags','s',function(r){return (r.tags||[]).join(', ')}));
+      f.push(rbF('bodyType','Body Type','s'));
+      f.push(rbF('tags','Tags','s',function(r){return shownTags(r).join(', ')}));
       NHF.forEach(function(x){f.push(rbF(x[0],x[1]+' (NHTSA)',/^(nhHP|nhWB|nhCurb|nhTrlLen|nhSafeN)$/.test(x[0])?'n':'s',function(r){return x[2](r)}))});
       SFN.forEach(function(nm,i){f.push(rbF('sf'+i,nm+' (NHTSA)','s',function(r){var n=nh(r);if(!n)return '';return n.sf&&n.sf.indexOf(i)>=0?'Standard':'No'}))});
       f.push(rbF('schedFY','Scheduled replacement FY','s',function(r){return fyOf(r.projDate)}));
