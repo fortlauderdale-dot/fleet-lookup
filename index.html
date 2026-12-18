@@ -321,8 +321,12 @@
     its.sort(function(a,b){var x=a.dd||'9',y=b.dd||'9';return x<y?-1:x>y?1:0});var it=its[0];
     return [pmDate(it.dd)||(it.dm==null?'':Math.round(it.dm).toLocaleString()+(it.mt==='eng hr'?' hr':' mi')),pmMeterLeft(it)?pmMeterLeft(it)+' left':'']
   }
-  function openWoFact(v){if(!WOLOADED)return '';var n=0;(WOBY[v.asset]||[]).forEach(function(w){if(w.s!=='Closed')n++});return String(n)}
-  function vfact(l,val,sub,extra){return '<div class="vf"><span>'+esc(l)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(extra||esc(val)))+(sub?'<i>'+esc(sub)+'</i>':'')+'</b></div>'}
+  function openWoList(v){if(!WOLOADED)return null;return (WOBY[v.asset]||[]).filter(function(w){return w.s!=='Closed'}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})}
+  function openWoFact(v){var L=openWoList(v);if(!L)return vfact('Open work orders','');if(!L.length)return vfact('Open work orders','0');
+    if(L.length===1)return vfact('Open work orders',L[0].n,L[0].s,'<a class="vl" href="#wo/'+L[0].n+'">'+L[0].n+'</a>',' data-wo="'+L[0].n+'" style="cursor:pointer"');
+    var lk=L.slice(0,3).map(function(w){return '<a class="vl" href="#wo/'+w.n+'">'+w.n+'</a>'}).join(', ')+(L.length>3?' +'+(L.length-3):'');
+    return vfact('Open work orders',String(L.length),'',L.length+'<i>'+lk+'</i>')}
+  function vfact(l,val,sub,extra,attr){return '<div class="vf"'+(attr||'')+'><span>'+esc(l)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(extra||esc(val)))+(sub?'<i>'+esc(sub)+'</i>':'')+'</b></div>'}
   function manualBox(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section class="grp"><h3>Owner\'s manual</h3>'+ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join('')+'</section>'}
   var SFN=['Crash Imminent Braking','Blind Spot Warning','Backup Camera'];
   function nh(v){return NH[v.asset]||null}
@@ -1257,10 +1261,10 @@
       '<div class="vband"><div class="vtop"><h1>'+esc(v.asset)+'</h1><span class="vname">'+esc(desc)+'</span>'+badge(v.status)+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+
       '<span class="vtags">'+tagEdit(v)+tagAdd()+'</span>'+
       '<span class="vnav"><button class="btn" id="back">All vehicles</button><button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button><span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span><button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></span></div></div>'+
-      '<div class="vfacts">'+vfact('Department',v.dept,'',v.dept?drl('dept',v.dept):'')+vfact(v.meterType==='Engine Hours'?'Engine hours':'Mileage',usage(v))+vfact('Next PM due',pm[0],pm[1])+vfact('Open work orders',owo,'',owo===''?'':'<a class="vl" href="#" data-gotab="Maintenance">'+esc(owo)+'</a>')+
+      '<div class="vfacts">'+vfact('Department',v.dept,'',v.dept?drl('dept',v.dept):'')+vfact(v.meterType==='Engine Hours'?'Engine hours':'Mileage',usage(v))+vfact('Next PM due',pm[0],pm[1])+owo+
       '<span class="vact">'+((tab==='Overview'||tab==='Life Cycle')?toggle():'')+'<a class="btn" href="#data/'+esc(v.asset)+'">Edit</a><a class="btn" href="#data/clone/'+esc(v.asset)+'">Clone</a></span></div>'+
       '<div class="tabs vtabs">'+tabs+'</div>'+body;
-    Array.prototype.forEach.call(app.querySelectorAll('[data-gotab]'),function(el){el.onclick=function(e){e.preventDefault();tab=el.getAttribute('data-gotab');renderDetail(v)}});
+    Array.prototype.forEach.call(app.querySelectorAll('[data-wo]'),function(el){el.onclick=function(e){if(e.target.tagName==='A')return;location.hash='wo/'+el.getAttribute('data-wo')}});
     document.getElementById('back').onclick=function(){location.hash=''};
     var se=document.getElementById('se'); if(se)se.onchange=function(){showEmpty=se.checked;renderDetail(v)};
     if(prev)document.getElementById('pv').onclick=function(){openAsset(prev)};
