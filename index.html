@@ -8,7 +8,7 @@
 <style>
   :root{
     --bg:#f4f6f8; --panel:#ffffff; --ink:#1b2733; --muted:#5d6b78; --line:#d9dfe5;
-    --nav:#e6eaee; --nav-ink:#1b2733; --nav-line:#cdd5de; --nav-on:#ffffff; --nav-hover:rgba(0,0,0,.06); --accent:#1f6feb; --accent-soft:#e8f0fe;
+    --band:#244a6e; --nav:#e6eaee; --nav-ink:#1b2733; --nav-line:#cdd5de; --nav-on:#ffffff; --nav-hover:rgba(0,0,0,.06); --accent:#1f6feb; --accent-soft:#e8f0fe;
     --ok:#1a7f45; --ok-bg:#e3f4ea; --bad:#b42318; --bad-bg:#fde8e6;
     --info:#175cd3; --info-bg:#e5eefc; --warn:#9a5b00; --warn-bg:#fdf1d9;
     --field:#f7f9fb;
@@ -260,6 +260,27 @@
   .ivd{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ivrow{cursor:pointer}.ivrow.sel td,.ivrow:hover td{background:var(--field)}.ivdet td{background:var(--field);padding:8px 12px 12px}.ivtab th.num,.ivtab td.num{text-align:right}.filters input[type=text]{min-width:240px}
   .cols2{display:block;column-count:2;column-gap:16px}.cols2>div{display:contents}.cols2 .grp{break-inside:avoid;display:block}@media (max-width:900px){.cols2{column-count:1}}
   .dgrp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px 14px;margin:0 0 12px}.dgrp legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--muted)}.dform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px}.dform label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.dform label.wide{grid-column:1/-1}.rbcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 12px}.dck{display:flex;align-items:center;gap:8px;font-size:14px;color:inherit;padding:7px 0}.dck input{width:auto}.dform input,.dform select{font-size:14px;padding:6px 8px}.dform.dvf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}.dform.dvf label{width:var(--w,180px);max-width:100%}.dform.dvf label.wide{width:100%}.dform.dvf input,.dform.dvf select{width:100%;box-sizing:border-box;height:34px;font:inherit;font-size:14px;padding:0 8px}.dform.dvf input[type=date]{padding:0 6px}.dform.dvf .dck{width:auto;height:34px;padding:0}.dform.dvf .dck input{width:auto;height:auto}.dform.dvf input[type=number]{-moz-appearance:textfield}.dform.dvf input[type=number]::-webkit-inner-spin-button,.dform.dvf input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.dgt{font-weight:650;font-size:13px;color:var(--muted);margin:0 0 3px 2px}.dgt+.dgrp{padding-top:4px;padding-bottom:10px;margin-bottom:8px}.dgt+.dgrp .dform.dvf{gap:8px 14px}.dvnote{margin-bottom:8px}.dvnote:empty{display:none}.req{color:#d92d20;font-size:14px;font-weight:700;margin-left:2px;white-space:nowrap}.dform.dvf input.reqin{background:#fff3b0;color:#1b2733;border-color:#d9b92e}.vadd{margin-left:auto;display:flex;gap:8px}.dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dgrp2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+
+  .vband{margin:-20px -28px 0;background:var(--band,#244a6e);color:#fff;padding:12px 28px}
+  .vtop{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+  .vtop h1{margin:0;font-size:30px;line-height:1;letter-spacing:-.02em}
+  .vname{font-size:18px;opacity:.9}
+  .vtags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:6px}.vtags .chip{margin:0}
+  .vnav{margin-left:auto;display:flex;align-items:center;gap:8px}.vnav .pos{opacity:.85;font-size:13px}
+  .vband .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}.vband .btn:hover{background:rgba(255,255,255,.26)}.vband .btn[disabled]{opacity:.4}
+  .vfacts{margin:0 -28px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center}
+  .vf{padding:8px 28px;border-right:1px solid var(--line)}.vf>span{display:block;font-size:12px;color:var(--muted)}.vf b .drl{display:inline;font-size:inherit;color:inherit}.vf b{font-size:18px;font-weight:600;line-height:1.3}.vf i{font-style:normal;font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
+  .vact{margin-left:auto;display:flex;gap:10px;align-items:center;padding:6px 28px}
+  .tabs.vtabs{margin:0 -28px 18px;padding:0 20px;background:var(--panel)}.vtabs .tab.on{color:var(--ink);border-bottom-color:var(--band,#244a6e)}
+  .vlay{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px 24px;align-items:start}
+  .vcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+  @media (max-width:920px){.vlay{grid-template-columns:minmax(0,1fr)}.vf{padding:8px 16px}.vband,.vtabs{padding-left:16px;padding-right:16px}}
+  .vgt{margin:0 0 6px 2px;font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center}.vgt .src{margin-left:8px}
+  .vbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .vbox .kvg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 22px}.vbox .kvg.two{grid-template-columns:1fr 1fr}
+  .vper{padding:10px 0;border-top:1px solid var(--line)}.vper:first-child{border-top:0;padding-top:0}.vper:last-child{padding-bottom:0}.vper .pn{font-weight:600}.vper .pr{font-size:12px;color:var(--muted)}.vper .pc{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:2px}
+  .veq{display:flex;flex-wrap:wrap;gap:8px 24px}.veq span.i{display:flex;align-items:center;gap:8px}
+  .vic{width:20px;height:20px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--bad-bg);color:var(--bad)}.vic.on{background:var(--ok-bg);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -286,6 +307,22 @@
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
   var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['bodyType','Body Type',function(v){return v.bodyType}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}],['safety','Safety Feature (NHTSA)',function(v){return nhSafe(nh(v))}],['nhDrive','Drive Type',function(v){return nhDriveOf(nh(v),v)}],['nhFuel','Fuel Type',function(v){return fuelOf(nh(v),v)}],['body','Body Detail',function(v){return v.body}],['nhBody','Body Style (NHTSA)',function(v){return nhBodyOf(nh(v))}],['nhCab','Cab Type',function(v){return nhCabOf(nh(v),v)}],['nhTrans','Transmission (NHTSA)',function(v){var n=nh(v);return n&&n.tr||''}],['nhEngine','Engine (NHTSA)',function(v){return nhEng(nh(v))}],['nhTrim','Trim (NHTSA)',function(v){var n=nh(v);return n&&n.t||''}]];
   var NH={}, NHLOADED=false, MAN={L:[],A:{}};
+
+  function vg(title,body,nh){return body?'<section><h3 class="vgt">'+title+(nh?'<span class="src">NHTSA</span>':'')+'</h3><div class="vbox">'+body+'</div></section>':''}
+  function vgrid(items,cls){var h=items.join('');return h?'<div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div>':''}
+  function vper(role,name,email,phone,dk){if(isE(name)&&isE(email)&&isE(phone))return '';return '<div class="vper"><div class="pn">'+(isE(name)?'<i class="none">&mdash;</i>':drl(dk,name))+'</div><div class="pr">'+esc(role)+'</div><div class="pc">'+(isE(phone)?'':'<span>'+esc(phone)+'</span>')+(isE(email)?'':'<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>')+'</div></div>'}
+  var VCK='<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',VCX='<svg width="11" height="11" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function veqBox(v){function it(l,on){return '<span class="i"><span class="vic'+(on?' on':'')+'" role="img" aria-label="'+l+(on?' installed':' not installed')+'">'+(on?VCK:VCX)+'</span>'+l+'</span>'}return vg('Equipment','<div class="veq">'+it('GPS',v.hasGPS)+it('Camera',v.hasCamera)+it('Canceiver',v.hasCanceiver)+'</div>')}
+  function vmanual(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return vg("Owner's manual",ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join(''))}
+  function vsafety(v){var n=nh(v);if(!n||!n.sf)return '';var h='';nhSafe(n).forEach(function(x){h+='<span class="chip drl" data-dk="safety" data-dv="'+esc(x)+'" title="Show only vehicles with '+esc(x)+'" style="margin:0 6px 4px 0">'+esc(x)+'</span>'});return vg('Safety features',h,1)}
+  function nextPmFact(v){
+    if(!PMD){loadPM(function(){if(curMode==='v')render()});return ['','']}
+    pmBuild();var its=(PMBY[v.asset]||[]).filter(function(x){return !x.ph});if(!its.length)return ['',''];
+    its.sort(function(a,b){var x=a.dd||'9',y=b.dd||'9';return x<y?-1:x>y?1:0});var it=its[0];
+    return [pmDate(it.dd)||(it.dm==null?'':Math.round(it.dm).toLocaleString()+(it.mt==='eng hr'?' hr':' mi')),pmMeterLeft(it)?pmMeterLeft(it)+' left':'']
+  }
+  function openWoFact(v){if(!WOLOADED)return '';var n=0;(WOBY[v.asset]||[]).forEach(function(w){if(w.s!=='Closed')n++});return String(n)}
+  function vfact(l,val,sub,extra){return '<div class="vf"><span>'+esc(l)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(extra||esc(val)))+(sub?'<i>'+esc(sub)+'</i>':'')+'</b></div>'}
   function manualBox(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section class="grp"><h3>Owner\'s manual</h3>'+ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join('')+'</section>'}
   var SFN=['Crash Imminent Braking','Blind Spot Warning','Backup Camera'];
   function nh(v){return NH[v.asset]||null}
@@ -501,33 +538,25 @@
   }
   var TABFN={
     'Overview':function(v){
-      var hrs=v.meterType==='Engine Hours';
-      var chips=tagEdit(v)+tagAdd();
-      return '<div class="stats">'+
-          stat(hrs?'Engine hours':'Mileage',usage(v))+
-          (eqShown(v)?stat('Miles equivalent',rnd(v.milesEq)+' miles'):'')+
-          stat('In service',v.inServiceDate)+
-          stat('Scheduled replacement',fyOf(v.projDate),v.projCost?money(v.projCost):'')+
-          stat('Annual escrow',v.calcEscrow?money(v.annualEscrow):'Not calculated')+
-        '</div>'+
-        '<div class="cols2">'+
-        '<div>'+
-          '<section class="grp"><h3>Tags</h3><div class="chips" style="margin:0">'+chips+'</div></section>'+
-          grp('Vehicle',[kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),kv('Category',v.category),bodyRow(v),kv('Body detail',v.body,'body'),kv('Type',v.type),kv('Sub type',v.subType),kv('Class code',v.classCode),kv('Service class',v.serviceClass),kv('FEMA code',v.fema),kv('VIN / serial',v.vin),(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':isE(v.plate)&&(v.meterType!=='Miles'||noOdo(v))?'':kv('License plate',v.plate)),kv('Key code',''),kv('Replaces',v.replaced),kv('Replaced by',v.replacedBy)])+
-          grp('Size and capacity',[kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)])+
-          grp('Fuel and fluids',[kv('Fuel type',fuelOf(nh(v),v)),kv('Electrification',nhElecOf(nh(v))),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size','')])+
-          grpN('Engine and drivetrain',[kv('Engine',nhEng(nh(v))),kv('Horsepower',nh(v)&&nh(v).hp||''),kv('Transmission',nh(v)&&nh(v).tr||''),kv('Drive type',nhDriveOf(nh(v),v)),kv('Brakes',nh(v)&&nh(v).br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(nh(v)&&nh(v).wb?nh(v).wb+' in':''))])+
-          grpN('Body and weight',[kv('Trim',nh(v)&&nh(v).t||''),kv('Cab type',nhCabOf(nh(v),v)),kv('Seats',nh(v)&&nh(v).se||''),kv('Curb weight',nh(v)&&nh(v).cw?lbs(nhNum(nh(v).cw)):''),kv('GVWR class',nh(v)&&nh(v).gc||''),kv('Trailer hitch type',nh(v)&&nh(v).tt||''),kv('Trailer body',nh(v)&&nh(v).tbd||''),kv('Trailer length',nh(v)&&nh(v).tl?nh(v).tl+' ft':'')])+
-          grp('Tires',[kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')])+
-        '</div><div>'+
-          eqBox(v)+
-          manualBox(v)+
-          safetyBox(v)+
-          grp('Assignment',[kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',v.fund)])+
-          grp('Contact',[kv('Name',v.contact,'contact'),kv('Email',v.contactEmail),kv('Phone',v.contactPhone)],'fit')+
-          grp('Supervisor',[kv('Name',v.supervisor,'supervisor'),kv('Email',v.supervisorEmail),kv('Phone',v.supervisorPhone)],'fit')+
-          grp('Replacement',[kv('Score',''),kv('Condition','')])+
-        '</div></div>';
+      var n=nh(v);
+      var plate=(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0)?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':kv('License plate',v.plate);
+      if(isE(v.plate)&&noOdo(v)&&(v.tags||[]).indexOf('Trailer')<0)plate='';
+      var same=!isE(v.contact)&&v.contact===v.supervisor;
+      var people=same?vper('Contact and supervisor',v.contact,v.contactEmail||v.supervisorEmail,v.contactPhone||v.supervisorPhone,'contact'):vper('Contact',v.contact,v.contactEmail,v.contactPhone,'contact')+vper('Supervisor',v.supervisor,v.supervisorEmail,v.supervisorPhone,'supervisor');
+      var rep=isE(v.replaced)?'':'<div class="kv"><span>Replaced</span><b><a class="vl" href="#'+esc(v.replaced)+'" target="_blank" rel="noopener">'+esc(v.replaced)+'</a></b></div>';
+      var repBy=isE(v.replacedBy)?'':'<div class="kv"><span>Replaced by</span><b><a class="vl" href="#'+esc(v.replacedBy)+'" target="_blank" rel="noopener">'+esc(v.replacedBy)+'</a></b></div>';
+      return '<div class="vlay"><div class="vcol">'+
+        vg('Vehicle',vgrid([kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),bodyRow(v),kv('Body detail',v.body,'body'),kv('Fuel type',fuelOf(n,v)),kv('Electrification',nhElecOf(n)),kv('Cab type',nhCabOf(n,v)),kv('Category',v.category),kv('Type',v.type),kv('Sub type',v.subType),kv('Service class',v.serviceClass),kv('VIN / serial',v.vin)]))+
+        vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||''),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode),kv('FEMA code',v.fema),plate]),1)+
+        vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
+        vsafety(v)+
+        vg('Tires',vgrid([kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')]))+
+      '</div><div class="vcol">'+
+        vg('Department and contacts',vgrid([kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',v.fund)],'two')+(people?'<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">'+people+'</div>':''))+
+        veqBox(v)+
+        vmanual(v)+
+        vg('Life cycle',vgrid([kv('In service',v.inServiceDate),rep,repBy,kv('Scheduled replacement',fyOf(v.projDate)),kv('Scheduled cost',v.projCost?money(v.projCost):''),kv('Annual escrow',v.calcEscrow?money(v.annualEscrow):''),kv('Miles equivalent',eqShown(v)?rnd(v.milesEq)+' miles':'')],'two'))+
+      '</div></div>';
     },
     'Life Cycle':function(v){
       return '<div class="cols2"><div>'+
@@ -1223,13 +1252,15 @@
     } else {
       body='<div class="tabempty"><b>'+esc(tab)+'</b>'+esc(TABNOTE[tab]||'Nothing here yet. This fills in once the data is loaded.')+'</div>';
     }
+    var pm=nextPmFact(v),owo=openWoFact(v);
     app.innerHTML=
-      '<div class="crumbs"><button class="btn" id="back">&larr; All vehicles</button>'+
-      '<button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button>'+
-      '<span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span>'+
-      '<button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></div>'+
-      '<div class="titlebar"><h1>'+esc(v.asset)+'</h1><span class="sub">'+esc(desc)+'</span>'+badge(v.status)+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+'<a class="btn" href="#data/'+esc(v.asset)+'">Edit</a><a class="btn" href="#data/clone/'+esc(v.asset)+'">Clone</a>'+((tab==='Overview'||tab==='Life Cycle')?'<span style="margin-left:auto">'+toggle()+'</span>':'')+'</div>'+
-      '<div class="tabs">'+tabs+'</div>'+body;
+      '<div class="vband"><div class="vtop"><h1>'+esc(v.asset)+'</h1><span class="vname">'+esc(desc)+'</span>'+badge(v.status)+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+
+      '<span class="vtags">'+tagEdit(v)+tagAdd()+'</span>'+
+      '<span class="vnav"><button class="btn" id="back">All vehicles</button><button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button><span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span><button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></span></div></div>'+
+      '<div class="vfacts">'+vfact('Department',v.dept,'',v.dept?drl('dept',v.dept):'')+vfact(v.meterType==='Engine Hours'?'Engine hours':'Mileage',usage(v))+vfact('Next PM due',pm[0],pm[1])+vfact('Open work orders',owo,'',owo===''?'':'<a class="vl" href="#" data-gotab="Maintenance">'+esc(owo)+'</a>')+
+      '<span class="vact">'+((tab==='Overview'||tab==='Life Cycle')?toggle():'')+'<a class="btn" href="#data/'+esc(v.asset)+'">Edit</a><a class="btn" href="#data/clone/'+esc(v.asset)+'">Clone</a></span></div>'+
+      '<div class="tabs vtabs">'+tabs+'</div>'+body;
+    Array.prototype.forEach.call(app.querySelectorAll('[data-gotab]'),function(el){el.onclick=function(e){e.preventDefault();tab=el.getAttribute('data-gotab');renderDetail(v)}});
     document.getElementById('back').onclick=function(){location.hash=''};
     var se=document.getElementById('se'); if(se)se.onchange=function(){showEmpty=se.checked;renderDetail(v)};
     if(prev)document.getElementById('pv').onclick=function(){openAsset(prev)};
