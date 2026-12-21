@@ -34,7 +34,7 @@
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
   .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;min-width:210px;display:flex;flex-direction:column-reverse}.tiles.tight .tile .n{text-align:right}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-  .wtop{display:flex;align-items:stretch;gap:12px;margin-bottom:14px}.wtop .btn{margin:0;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 18px;font-size:19px;font-weight:700;border-radius:9px;box-shadow:0 2px 6px rgba(26,115,232,.35)}.wtop .tiles{display:flex;gap:0;margin:0 0 0 150px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}.wtop .tw{flex:0 0 auto;padding:0 22px;border-left:1px solid var(--line)}.wtop .tw:first-child{border-left:0;padding-left:0}.wtop .tl{font-size:12px;color:var(--muted);margin:0 0 3px;white-space:nowrap;line-height:13px}.wtop .tile{height:46px;box-sizing:border-box;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:center}.wtop .tile .n{font-size:22px;font-weight:750;line-height:1.1}.wtop .tile.stk{padding:0}.wtop .tile.stk .sr{display:flex;align-items:baseline;gap:6px;line-height:20px}.wtop .tile.stk .sr b{font-size:16px;font-weight:750}.wtop .tile.stk .sr span{font-size:11px;color:var(--muted)}
+  .wtop{display:flex;align-items:stretch;gap:12px;margin-bottom:14px}.wtop .btn{margin:0;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 18px;font-size:19px;font-weight:700;border-radius:9px;box-shadow:0 2px 6px rgba(26,115,232,.35)}.wtop .tiles{display:flex;gap:0;margin:0 0 0 150px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}.wtop .tw{flex:0 0 auto;padding:0 22px;border-left:1px solid var(--line)}.wtop .tw:first-child{border-left:0;padding-left:0}.wtop .tl{font-size:12px;color:var(--muted);margin:0 0 3px;white-space:nowrap;line-height:13px}.wtop .tgo{color:inherit;text-decoration:none;cursor:pointer}.wtop .tgo:hover{color:var(--accent);text-decoration:underline}.wtop .tile{height:46px;box-sizing:border-box;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:center}.wtop .tile .n{font-size:22px;font-weight:750;line-height:1.1}.wtop .tile.stk{padding:0}.wtop .tile.stk .sr{display:flex;align-items:baseline;gap:6px;line-height:20px}.wtop .tile.stk .sr b{font-size:16px;font-weight:750}.wtop .tile.stk .sr span{font-size:11px;color:var(--muted)}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
@@ -1055,9 +1055,10 @@
     });
     wfiltered.sort(cmpWO);
   }
-  function wtile(label,tip,val,stk,tags){
-    tags=tags||['all','w/o accidents'];
-    var inner=stk?'<div class="sr"><b>'+val[0]+'</b><span>'+tags[0]+'</span></div><div class="sr"><b>'+val[1]+'</b><span>'+tags[1]+'</span></div>':'<div class="n">'+val+'</div>';
+  function wtile(label,tip,val,stk,tags,go){
+    tags=tags||['all','w/o accidents'];go=go||[];
+    function lk(t,k){return k?'<a class="tgo" data-sh="wgo:'+k+'">'+t+'</a>':t}
+    var inner=stk?'<div class="sr"><b>'+lk(val[0],go[0])+'</b><span>'+tags[0]+'</span></div><div class="sr"><b>'+lk(val[1],go[1])+'</b><span>'+tags[1]+'</span></div>':'<div class="n">'+lk(val,go[0])+'</div>';
     return '<div class="tw"><div class="tl"'+(tip?' data-tip="'+esc(tip)+'"':'')+'>'+esc(label)+'</div><div class="tile'+(stk?' stk':'')+'">'+inner+'</div></div>';
   }
   var MONTHN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1067,6 +1068,15 @@
     var ym=todayISO().slice(0,7),done=0,due=0,i,r,dn,du;
     for(i=0;i<PMD.items.length;i++){r=PMD.items[i];if(r[15]||r[18])continue;dn=String(r[13]||'').slice(0,7)===ym;du=String(r[9]||'').slice(0,7)===ym;if(dn)done++;if(du&&!dn)due++}
     return {name:MONTHN[+ym.slice(5)-1],done:done,total:done+due};
+  }
+  function wgoRun(k){
+    var td=todayISO();
+    function fresh(label,fn){wf={view:'All',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:{label:label,fn:fn}};wq='';wpage=0;wsort={k:'d',dir:-1};renderWO()}
+    if(k==='op')fresh('work orders opened today',function(w){return String(w.d||'').slice(0,10)===td});
+    else if(k==='cl')fresh('work orders closed today',function(w){return String(w.c||'').slice(0,10)===td});
+    else if(k==='rc'){wf.road=true;wpage=0;renderWO()}
+    else if(k==='pm'){PM.mo=td.slice(0,7);PM.tab='due';PM.q='';PM.tpl='';PM.dept='';PM.st='all';PM.page=0;location.hash='pm';if(curMode!=='q')renderPM(undefined)}
+    else if(k==='pmclear'){PM.mo='';PM.st='';PM.page=0;renderPM(undefined)}
   }
   function renderWO(){
     document.title='Work Orders | Fleet Command';
@@ -1097,9 +1107,9 @@
         (wf.view==='All'?wtile('Open','',open.toLocaleString()):'')+
         (wf.view==='Closed'?'':wtile('Days Down','Days down for each vehicle with an open work order, added together. A vehicle with two open work orders counts once, using the longer one. The second line leaves out work orders with the Accident sub status.',[Math.round(dA.t).toLocaleString(),Math.round(dB.t).toLocaleString()],1)+wtile('Avg Days Down','',[fdays(dA.a),fdays(dB.a)],1))+
         (wf.view==='Open'?'':wtile('Avg Days Down (Closed)','',dn?fdays(dsum/dn):'&mdash;'))+
-        (pmm?wtile(pmm.name+' PMs','PM work done this month (last PM work order dated this month) out of the PMs due this month plus those already done. The Collective Data PM export is as of Dec 15, so later completions show once the export is refreshed.',[pmm.done.toLocaleString()+' of '+pmm.total.toLocaleString(),(pmm.total?Math.round(pmm.done/pmm.total*100):0)+'%'],1,['done','complete']):'')+
-        wtile('Today','Work orders opened and closed today',[opT.toLocaleString(),clT.toLocaleString()],1,['opened','closed'])+
-        wtile('Road Calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString())+
+        (pmm?wtile(pmm.name+' PMs','',[pmm.done.toLocaleString()+' of '+pmm.total.toLocaleString(),(pmm.total?Math.round(pmm.done/pmm.total*100):0)+'%'],1,['done','complete'],['pm','']):'')+
+        wtile('Today','Work orders opened and closed today',[opT.toLocaleString(),clT.toLocaleString()],1,['opened','closed'],['op','cl'])+
+        wtile('Road Calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString(),0,0,['rc'])+
       '</div></div>'+
       '<div class="filters">'+
         '<div class="seg">'+['Open','Closed','All'].map(function(x){return '<button class="btn'+(wf.view===x?' on':'')+'" data-view="'+x+'">'+x+'</button>'}).join('')+'</div>'+
@@ -1791,6 +1801,7 @@
       else if(k==='pq'){var bar=v.indexOf('|'),pop=v.slice(0,bar),pid=v.slice(bar+1);if(PSESS){PSESS.last=Date.now();doPQ(pop,pid)}else{PPEND={op:pop,id:pid};PPICK=true;partsSess()}}
       else if(k==='dpick'){DPICK=true;dataSess()}
       else if(k==='dstaff'){DPICK=false;var dk='dat-'+slug(v);PINST={name:v,buf:'',first:'',step:KV.cache.techs[dk]&&KV.cache.techs[dk].pin?'enter':'new',role:'d'};dataSess()}
+      else if(k==='wgo'){wgoRun(v)}
       else if(k==='pmtab'){PM.tab=v;PM.page=0;PM.confirm='';renderPM(undefined)}
       else if(k==='pmsort'){if(PM.sort===v)PM.dir=-PM.dir;else{PM.sort=v;PM.dir=1}pmList()}
       else if(k==='pmpage'){PM.page+=+v;pmList()}
@@ -2719,7 +2730,7 @@
 
   /* ---------------- PM Schedules ---------------- */
   var PMD=null,PMERR='',PMLOADING=false,PMW=[],PMX=null,PMBY={},PMCD=null,PMEXC=null,PMBOUND=false;
-  var PM={tab:'due',q:'',tpl:'',st:'',dept:'',sort:'days',dir:1,page:0,xt:'',tedit:'',confirm:''};
+  var PM={tab:'due',mo:'',q:'',tpl:'',st:'',dept:'',sort:'days',dir:1,page:0,xt:'',tedit:'',confirm:''};
   var PMPAGE=100;
   function pmParse(o){
     o=String(o||'').trim();var r={mi:0,hr:0,mo:0,ok:false},m;
@@ -2841,14 +2852,15 @@
     if(PM.tab==='exc'){pmChecks(el);return}
     var tpls=pmTplNames(),depts=uniq(DATA.map(function(v){return v.dept}));
     function o(list,sel,all){return '<option value="">'+all+'</option>'+list.map(function(x){return '<option'+(x===sel?' selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')}
-    el.innerHTML='<div class="filters"><label>Search<input id="pmq" type="search" value="'+esc(PM.q)+'" placeholder="Vehicle, make, model, PM, work order"></label><label>PM service<select id="pmtplf">'+o(tpls,PM.tpl,'All PM services')+'</select></label><label>Department<select id="pmdeptf">'+o(depts,PM.dept,'All departments')+'</select></label><label>Status<select id="pmstf"><option value="">Overdue and due soon</option><option value="all"'+(PM.st==='all'?' selected':'')+'>Everything</option><option value="over"'+(PM.st==='over'?' selected':'')+'>Overdue</option><option value="soon"'+(PM.st==='soon'?' selected':'')+'>Due soon</option><option value="ok"'+(PM.st==='ok'?' selected':'')+'>Current</option><option value="none"'+(PM.st==='none'?' selected':'')+'>Not scheduled</option><option value="ph"'+(PM.st==='ph'?' selected':'')+'>Placeholders</option></select></label></div><div id="pmlist"></div>';
+    el.innerHTML=(PM.mo?'<div class="prebar">Showing <b>'+MONTHN[+PM.mo.slice(5)-1]+' PMs, done or due</b><button class="btn" data-sh="wgo:pmclear">Remove this filter</button></div>':'')+'<div class="filters"><label>Search<input id="pmq" type="search" value="'+esc(PM.q)+'" placeholder="Vehicle, make, model, PM, work order"></label><label>PM service<select id="pmtplf">'+o(tpls,PM.tpl,'All PM services')+'</select></label><label>Department<select id="pmdeptf">'+o(depts,PM.dept,'All departments')+'</select></label><label>Status<select id="pmstf"><option value="">Overdue and due soon</option><option value="all"'+(PM.st==='all'?' selected':'')+'>Everything</option><option value="over"'+(PM.st==='over'?' selected':'')+'>Overdue</option><option value="soon"'+(PM.st==='soon'?' selected':'')+'>Due soon</option><option value="ok"'+(PM.st==='ok'?' selected':'')+'>Current</option><option value="none"'+(PM.st==='none'?' selected':'')+'>Not scheduled</option><option value="ph"'+(PM.st==='ph'?' selected':'')+'>Placeholders</option></select></label></div><div id="pmlist"></div>';
     pmList();
   }
   function pmRows(){
     var q=norm(PM.q),rows=[];
     pmBuild().forEach(function(it){
       var c=pmCalc(it),v=BY[it.a]||{};
-      if(PM.st===''){if(c.k!=='over'&&c.k!=='soon')return}else if(PM.st!=='all'&&c.k!==PM.st)return;
+      if(PM.mo){if(it.ph||(String(it.wod||'').slice(0,7)!==PM.mo&&String(it.dd||'').slice(0,7)!==PM.mo))return}
+      else if(PM.st===''){if(c.k!=='over'&&c.k!=='soon')return}else if(PM.st!=='all'&&c.k!==PM.st)return;
       if(PM.tpl&&it.tpl!==PM.tpl)return;if(PM.dept&&v.dept!==PM.dept)return;
       if(q&&norm([it.a,pmDesc(it.a),v.dept,it.tpl,it.wo,v.plate].join(' ')).indexOf(q)<0)return;
       rows.push({it:it,c:c,v:v});

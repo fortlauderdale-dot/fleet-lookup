@@ -410,6 +410,11 @@ chk('engine: parts requested means Awaiting Parts',WE.s==='Awaiting Parts'&&want
 chk('engine: finishing is refused while parts are open',opFinish(WA.t1,WE.n,'').indexOf('Parts are still open')>=0&&WOIDX[WE.n].s==='Awaiting Parts');
 PSESS={name:'Glen',last:Date.now()};var ov1=doWOStatus(WE.n,2,'x');PSESS={name:'Drew Newstrom',last:Date.now()};var ov2=doWOStatus(WE.n,2,'');chk('engine: manual override needs an admin and a reason',ov1===false&&ov2===false&&WOIDX[WE.n].s==='Awaiting Parts');
 chk('engine: override with a reason works and is noted',doWOStatus(WE.n,2,'Parts came from stock')===true&&WOIDX[WE.n].s==='In Shop'&&noteList(WE.n).some(function(n){return /override/i.test(n.text)}));
+// stat clicks
+location.hash='#wo';render();wgoRun('rc');chk('road calls click filters the list',wf.road===true&&wfiltered.every(function(w){return w.rc}));
+wgoRun('op');chk('opened today click uses a filter',!!wf.pre&&wf.pre.label.indexOf('opened today')>=0&&wfiltered.every(function(w){return String(w.d).slice(0,10)===todayISO()}));
+wgoRun('cl');chk('closed today click uses a filter',!!wf.pre&&wf.pre.label.indexOf('closed today')>=0);
+wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:null};
 // intake
 walkReset();PSESS={name:'Drew Newstrom',last:Date.now()};window.__nwgrab=null;
 NEWWO={a:any0,x:'Check engine light',cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:'Pat Lee',cp:'954-555-0101',ce:'pat@example.com',cm:'Text'};
