@@ -3209,7 +3209,7 @@
       var t=ts[i];if(t.getAttribute('data-rz')||/ptab|wfix/.test(t.className||''))continue;
       var n=t.parentNode,nested=false;while(n&&n!==root){if(n.tagName==='TD'||n.tagName==='TH'){nested=true;break}n=n.parentNode}
       if(nested)continue;
-      var ths=t.querySelectorAll('thead th');if(ths.length<3)continue;
+      var ths=t.querySelectorAll('thead th');if(ths.length<2)continue;
       var bad=false;for(j=0;j<ths.length;j++)if(ths[j].colSpan>1)bad=true;if(bad)continue;
       var inA=!!(t.closest&&t.closest('.apanel'));
       if(inA&&!t.getAttribute('data-rok')){var ok=cwKey(ths);t.setAttribute('data-rok',ok);var so=coLoad()[ok];if(so&&so.length===ths.length){coApply(t,so);ths=t.querySelectorAll('thead th')}}
@@ -3220,7 +3220,7 @@
       t.setAttribute('data-rz','1');t.setAttribute('data-rzk',key);t.className=(t.className?t.className+' ':'')+'rz';
       cwSet(t,w.slice());
       for(j=0;j<ths.length;j++){var h=document.createElement('span');h.className='rzh';h.setAttribute('data-rzi',j);ths[j].appendChild(h);if(inA)ths[j].setAttribute('draggable','true')}
-      if(fresh&&!inA&&t.rows.length>1){for(j=0;j<ths.length;j++)cwFit(t,j,true)}
+      if(fresh&&t.rows.length>1){for(j=0;j<ths.length;j++)cwFit(t,j,true)}
     }
   }
   function cwReset(t){
