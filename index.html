@@ -1361,7 +1361,8 @@
   NHF.forEach(function(x){VCOLS.push([x[0],x[1]+(/^(nhCab|nhDrive|nhFuel)$/.test(x[0])?'':' (NHTSA)'),function(v){return esc(v[x[0]])}])});
   function vcSel(){if(VCSEL)return VCSEL;var a=null;try{a=JSON.parse(localStorage.getItem('fc_vcols')||'null')}catch(e){}VCSEL=(a&&a.length)?a:VCDEF.slice();return VCSEL}
   function vcSave(){try{localStorage.setItem('fc_vcols',JSON.stringify(VCSEL))}catch(e){}}
-  function vcList(){var sel=vcSel();return VCOLS.filter(function(c){return sel.indexOf(c[0])>=0})}
+  var SPF={dept:'Department',division:'Division',status:'Status',supervisor:'Supervisor',tag:'Tag'};
+  function vcList(){var sel=vcSel(),o=[];sel.forEach(function(k){for(var i=0;i<VCOLS.length;i++)if(VCOLS[i][0]===k){o.push(VCOLS[i]);break}});return o}
   function renderList(){
     document.title='Vehicles | Fleet Command';
     var inSvc=0,out=0,oth=0,ret=0;
@@ -1390,13 +1391,14 @@
         '<div class="tile"><div class="n">'+oth.toLocaleString()+'</div><div class="l">Prep or awaiting pickup</div></div>'+
       '</div>'+
       '<div class="filters">'+
-        '<label>Department<select id="fd">'+opts(depts,f.dept,'All departments')+'</select></label>'+
-        '<label>Division<select id="fv">'+opts(divs,f.division,'All divisions')+'</select></label>'+
-        '<label>Status<select id="fs">'+opts(statuses,f.status,'All statuses')+'</select></label>'+
-        '<label>Supervisor<select id="fu">'+opts(sups,f.supervisor,'All supervisors')+'</select></label>'+
-        (TAGLIST.length?'<label>Tag<select id="ft">'+opts(TAGLIST,f.tags[0]||'','All tags')+'</select></label>':'')+
-        '<label>More<select id="fmf"><option value="">+ Add a filter</option>'+MFD.map(function(d){return '<option value="'+d[0]+'"'+(MF.k===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
-        (MF.k?'<label>'+esc(mfDef(MF.k).slice(1,2)[0])+'<select id="fmv"><option value="">Choose...</option>'+mfVals(MF.k).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[0]||'(blank)')+' ('+o[1]+')</option>'}).join('')+'</select></label>':'')+
+        (f.dept?'<label>Department<select id="fd">'+opts(depts,f.dept,'All departments')+'</select></label>':'')+
+        (f.division?'<label>Division<select id="fv">'+opts(divs,f.division,'All divisions')+'</select></label>':'')+
+        (f.status?'<label>Status<select id="fs">'+opts(statuses,f.status,'All statuses')+'</select></label>':'')+
+        (f.supervisor?'<label>Supervisor<select id="fu">'+opts(sups,f.supervisor,'All supervisors')+'</select></label>':'')+
+        (TAGLIST.length&&f.tags.length?'<label>Tag<select id="ft">'+opts(TAGLIST,f.tags[0]||'','All tags')+'</select></label>':'')+
+        '<label>Add a filter<select id="fmf"><option value="">Choose a field...</option>'+[['dept','Department'],['division','Division'],['status','Status'],['supervisor','Supervisor'],['tag','Tag']].map(function(d){return '<option value="'+d[0]+'"'+(MF.k===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+MFD.map(function(d){return '<option value="'+d[0]+'"'+(MF.k===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
+        (MF.k&&SPF[MF.k]?'<label>'+SPF[MF.k]+'<select id="fmv"><option value="">Choose...</option>'+(MF.k==='dept'?depts:MF.k==='division'?divs:MF.k==='status'?statuses:MF.k==='supervisor'?sups:TAGLIST).map(function(o){return '<option value="'+esc(o)+'">'+esc(o)+'</option>'}).join('')+'</select></label>':'')+
+        (MF.k&&!SPF[MF.k]?'<label>'+esc(mfDef(MF.k).slice(1,2)[0])+'<select id="fmv"><option value="">Choose...</option>'+mfVals(MF.k).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[0]||'(blank)')+' ('+o[1]+')</option>'}).join('')+'</select></label>':'')+
         '<button class="btn" id="clr">Clear filters</button>'+
         '<span class="vcw"><button class="btn" id="vcb">Columns</button>'+(VCOPEN?'<div class="vcp">'+VCOLS.map(function(c){return '<label class="ck"><input type="checkbox" data-vc="'+c[0]+'"'+(vcSel().indexOf(c[0])>=0?' checked':'')+'> '+c[1]+'</label>'}).join('')+'<button class="btn" id="vcr">Reset columns</button></div>':'')+'</span>'+
         '<span class="vadd"><a class="btn pri" href="#data">Add Vehicle</a> <a class="btn" href="#data/upload">Upload File</a></span>'+
@@ -1408,20 +1410,20 @@
       '<div class="pager"><span>'+(filtered.length?('Showing '+(page*PAGE+1)+' to '+Math.min(filtered.length,page*PAGE+PAGE)+' of '+filtered.length.toLocaleString()):'')+'</span>'+
         '<span><button class="btn" id="pp"'+(page===0?' disabled':'')+'>Previous</button> <button class="btn" id="pn"'+(page>=pages-1?' disabled':'')+'>Next</button></span></div>';
 
-    document.getElementById('fd').onchange=function(){f.dept=this.value;f.division='';page=0;applyFilters();renderList()};
-    document.getElementById('fv').onchange=function(){f.division=this.value;page=0;applyFilters();renderList()};
-    document.getElementById('fs').onchange=function(){f.status=this.value;page=0;applyFilters();renderList()};
-    document.getElementById('fu').onchange=function(){f.supervisor=this.value;page=0;applyFilters();renderList()};
+    var e_fd=document.getElementById('fd');if(e_fd)e_fd.onchange=function(){f.dept=this.value;f.division='';page=0;applyFilters();renderList()};
+    var e_fv=document.getElementById('fv');if(e_fv)e_fv.onchange=function(){f.division=this.value;page=0;applyFilters();renderList()};
+    var e_fs=document.getElementById('fs');if(e_fs)e_fs.onchange=function(){f.status=this.value;page=0;applyFilters();renderList()};
+    var e_fu=document.getElementById('fu');if(e_fu)e_fu.onchange=function(){f.supervisor=this.value;page=0;applyFilters();renderList()};
     var ftg=document.getElementById('ft');if(ftg)ftg.onchange=function(){f.tags=this.value?[this.value]:[];page=0;applyFilters();renderList()};
     document.getElementById('fmf').onchange=function(){MF.k=this.value;renderList();var m=document.getElementById('fmv');if(m)m.focus()};
-    var fmv=document.getElementById('fmv');if(fmv)fmv.onchange=function(){var val=this.value,k=MF.k;if(!k)return;MF.k='';if(k==='make'||k==='contact')f[k]=val;else{var a=f.x[k]||(f.x[k]=[]);if(a.indexOf(val)<0)a.push(val)}page=0;applyFilters();renderList()};
+    var fmv=document.getElementById('fmv');if(fmv)fmv.onchange=function(){var val=this.value,k=MF.k;if(!k)return;MF.k='';if(SPF[k]){if(k==='tag'){if(f.tags.indexOf(val)<0)f.tags.push(val)}else f[k]=val;if(k==='dept')f.division='';page=0;applyFilters();renderList();return}if(k==='make'||k==='contact')f[k]=val;else{var a=f.x[k]||(f.x[k]=[]);if(a.indexOf(val)<0)a.push(val)}page=0;applyFilters();renderList()};
     document.getElementById('feq').onchange=function(){showEq=this.checked;page=0;applyFilters();renderList()};
     document.getElementById('fnt').onchange=function(){showNT=this.checked;page=0;applyFilters();renderList()};
     Array.prototype.forEach.call(app.querySelectorAll('[data-dx]'),function(el){el.onclick=function(){var k=el.getAttribute('data-dx');if(k==='tag'){var t=el.getAttribute('data-dxv');f.tags=f.tags.filter(function(x){return x!==t})}else if(k==='x'){var xk=el.getAttribute('data-dxk'),xv=el.getAttribute('data-dxv');f.x[xk]=(f.x[xk]||[]).filter(function(y){return y!==xv});if(!f.x[xk].length)delete f.x[xk]}else f[k]='';page=0;applyFilters();renderList()}});
     var drc=document.getElementById('drclr');if(drc)drc.onclick=function(){f.tags=[];f.contact='';f.make='';f.x={};page=0;applyFilters();renderList()};
     var vpc=document.getElementById('vpc');if(vpc)vpc.onclick=function(){vpre=null;applyFilters();renderList()};
     document.getElementById('vcb').onclick=function(){VCOPEN=!VCOPEN;renderList()};
-    Array.prototype.forEach.call(app.querySelectorAll('[data-vc]'),function(el){el.onchange=function(){var k=el.getAttribute('data-vc'),a=vcSel().slice(),i=a.indexOf(k);if(el.checked&&i<0)a.push(k);else if(!el.checked&&i>=0)a.splice(i,1);VCSEL=VCOLS.map(function(c){return c[0]}).filter(function(x){return a.indexOf(x)>=0});if(sortKey===k&&!el.checked){sortKey='asset';sortDir=1;applyFilters()}vcSave();renderList()}});
+    Array.prototype.forEach.call(app.querySelectorAll('[data-vc]'),function(el){el.onchange=function(){var k=el.getAttribute('data-vc'),a=vcSel().slice(),i=a.indexOf(k);if(el.checked&&i<0)a.push(k);else if(!el.checked&&i>=0)a.splice(i,1);VCSEL=a;if(sortKey===k&&!el.checked){sortKey='asset';sortDir=1;applyFilters()}vcSave();renderList()}});
     var vcr=document.getElementById('vcr');if(vcr)vcr.onclick=function(){VCSEL=VCDEF.slice();vcSave();renderList()};
     document.getElementById('clr').onclick=function(){MF.k='';vpre=null;showEq=false;showNT=false;f=newF();query='';q.value='';page=0;applyFilters();renderList()};
     document.getElementById('pp').onclick=function(){page--;renderList();window.scrollTo(0,0)};
@@ -1429,6 +1431,12 @@
     Array.prototype.forEach.call(app.querySelectorAll('th[data-k]'),function(el){
       el.onclick=function(){var k=el.getAttribute('data-k');if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}applyFilters();renderList()}
     });
+    (function(){var dk=null;Array.prototype.forEach.call(app.querySelectorAll('th[data-k]'),function(el){var k=el.getAttribute('data-k');if(k==='asset')return;el.setAttribute('draggable','true');
+      el.ondragstart=function(e){if(IV.fromH){e.preventDefault();return}dk=k;try{e.dataTransfer.setData('text/plain',k);e.dataTransfer.effectAllowed='move'}catch(x){}};
+      el.ondragover=function(e){if(dk&&dk!==k){e.preventDefault();el.style.boxShadow='inset 3px 0 0 #1a73e8'}};
+      el.ondragleave=function(){el.style.boxShadow=''};
+      el.ondrop=function(e){e.preventDefault();el.style.boxShadow='';if(!dk||dk===k)return;var a=vcSel().slice(),fi=a.indexOf(dk),ti=a.indexOf(k);if(fi<0||ti<0)return;a.splice(fi,1);a.splice(ti,0,dk);VCSEL=a;dk=null;vcSave();renderList()};
+      el.ondragend=function(){dk=null}})})();
     Array.prototype.forEach.call(app.querySelectorAll('tbody tr'),function(el){
       el.onclick=function(){openNew(encodeURIComponent(el.getAttribute('data-id')))}
     });
