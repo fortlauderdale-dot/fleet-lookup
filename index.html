@@ -1078,16 +1078,16 @@
         (wf.view==='Closed'?'':'<div class="tile"><div class="n">'+open.toLocaleString()+'</div><div class="l">Open</div></div>')+
         '<div class="tile"><div class="n">'+money(cost).replace(/\.\d\d$/,'')+'</div><div class="l">Total cost</div></div>'+
         (wf.view==='Open'?'':'<div class="tile"><div class="n">'+(dn?fdays(dsum/dn):'&mdash;')+'</div><div class="l">Avg days down (closed)</div></div>')+
-        '<div class="tile"><div class="n">'+rc.toLocaleString()+'</div><div class="l">Road calls</div></div>'+
+        '<div class="tile"><div class="n">'+rc.toLocaleString()+'</div><div class="l" data-tip="Work orders marked as a road call, whatever shop did the repair">Marked road calls</div></div>'+
       '</div></div>'+
       '<div class="filters">'+
         '<div class="seg">'+['Open','Closed','All'].map(function(x){return '<button class="btn'+(wf.view===x?' on':'')+'" data-view="'+x+'">'+x+'</button>'}).join('')+'</div>'+
         '<label>Status<select id="ws">'+opts(uniq(base.map(function(w){return w.s})),wf.status,'All statuses')+'</select></label>'+
-        '<label>Shop<select id="wl">'+opts(uniq(WO.map(function(w){return w.l})),wf.loc,'All shops')+'</select></label>'+
+        '<label data-tip="Where the repair was done. Road Call means it was done in the field.">Shop<select id="wl">'+opts(uniq(WO.map(function(w){return w.l})),wf.loc,'All shops')+'</select></label>'+
         '<label>Technician<select id="wt">'+opts(uniq(WO.map(function(w){return w.t})),wf.tech,'All technicians')+'</select></label>'+
         '<label>Opened from<input type="date" id="wfr" value="'+esc(wf.from)+'"></label>'+
         '<label>Opened to<input type="date" id="wto" value="'+esc(wf.to)+'"></label>'+(wf.view!=='Open'?'<label>Closed from<input type="date" id="wcf" value="'+esc(wf.cfrom||'')+'"></label><label>Closed to<input type="date" id="wct" value="'+esc(wf.cto||'')+'"></label>':'')+
-        '<label class="ck"><input type="checkbox" id="wrc"'+(wf.road?' checked':'')+'> Road calls only</label>'+
+        '<label class="ck" data-tip="Only work orders marked as a road call (a breakdown or call out). This is separate from the Shop filter, where Road Call means the repair was done in the field. A road call can still be repaired in a shop."><input type="checkbox" id="wrc"'+(wf.road?' checked':'')+'> Marked as road call</label>'+
         '<button class="btn" id="wclr">Clear filters</button>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="weq"'+(wf.eq?' checked':'')+'> Fleet Equipment</label><label class="ck"><input type="checkbox" id="wnt"'+(wf.nt?' checked':'')+'> Non Targeted</label></div>'+
         '<span style="margin-left:auto;display:flex;gap:8px"><a class="btn" href="#walk">Walkthrough</a></span>'+
