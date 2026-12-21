@@ -212,7 +212,7 @@ PRV.st['Parts On Order']=0;PRV.st['Awaiting Parts']=0;var onlyAvail=prQueue();ch
 PRV.sel=pw.n;KV.cache.preq={q:{id:'q',num:9100,wo:pw.n,status:'Ordered',at:Date.now(),by:'Andre Young',tech:'Andre Young',items:[{qty:3,pn:'BR1',name:'Brake pad set',cost:40}]}};WOP={};WOP[String(pw.n)]=[['X1','OIL FILTER',5,2,10,'Filter']];
 prDet();var pd=els.prdet.innerHTML;chk('parts review detail',pd.indexOf('WO '+pw.n)>=0&&pd.indexOf('Brake pad set')>0&&pd.indexOf('On Order')>0&&pd.indexOf('OIL FILTER')>0&&pd.indexOf('$120.00')>0&&pd.indexOf('Parts used $10.00')>0&&pd.indexOf('<legend>Notes</legend>')>0&&pd.indexOf('#wo/'+pw.n)>0);
 PRV.q='zzzznomatch';prList();chk('parts review search empty',els.prlist.innerHTML.indexOf('No work orders match')>=0);PRV.q='';
-location.hash='#parts';render();chk('parts route shows parts review',htmlOut.indexOf('Parts Review')>=0&&htmlOut.indexOf('id="prlist"')>0);
+location.hash='#parts';render();chk('parts route shows parts review',htmlOut.indexOf('<h1>Parts</h1>')>=0&&htmlOut.indexOf('id="prlist"')>0);
 KV.cache.preq=pq0;
 var ds=Date.now(),D1=864e5,pq1=KV.cache.preq,wl1=KV.cache.wolog,pn1=pw.n;
 KV.cache.preq={a:{id:'a',num:1,wo:pn1,status:'Ready',at:ds-3*D1,by:'Andre Young',tech:'Andre Young',orderedAt:ds-1*D1,orderedBy:'Glen',readyAt:ds,readyBy:'Glen',items:[{qty:1,name:'Pad',cost:10}]},b:{id:'b',num:2,wo:pn1,status:'Ordered',at:ds-2*D1,by:'Andre Young',tech:'Andre Young',orderedAt:ds-1*D1,orderedBy:'Glen',eta:'2020-01-01',etaLog:[{eta:'2020-01-01',by:'Glen',at:ds}],etaBy:'Glen',etaAt:ds,items:[{qty:1,name:'Rotor',cost:20}]}};
