@@ -133,7 +133,7 @@
   .ck2{display:inline-block;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-right:6px}
   :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--track:#eef1f4}
   @media (prefers-color-scheme: dark){:root{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--track:#223140}}
-  .dhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-8px 0 2px}.dhead h1{margin:0;font-size:18px}.dhead .note{margin-left:auto;padding:0}
+  .dhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-8px 0 2px}.dhead h1{display:none}.dhead .note{margin-left:auto;padding:0}
   .dsec{margin:10px 0 6px;font-size:14px;font-weight:650;color:var(--muted)}
   .dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .dt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
@@ -1076,6 +1076,8 @@
     else if(k==='cl')fresh('work orders closed today',function(w){return String(w.c||'').slice(0,10)===td});
     else if(k==='rc'){wf.road=true;wpage=0;renderWO()}
     else if(k==='pm'){PM.mo=td.slice(0,7);PM.tab='due';PM.q='';PM.tpl='';PM.dept='';PM.st='all';PM.page=0;location.hash='pm';if(curMode!=='q')renderPM(undefined)}
+    else if(k==='seed'){walkToday();wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:null};wq='';wpage=0;wsort={k:'d',dir:-1};renderWO()}
+    else if(k==='unseed'){walkReset();renderWO()}
     else if(k==='pmclear'){PM.mo='';PM.st='';PM.page=0;renderPM(undefined)}
   }
   function renderWO(){
@@ -1121,7 +1123,7 @@
         '<label class="ck" data-tip="Only work orders marked as a road call (a breakdown or call out). This is separate from the Shop filter, where Road Call means the repair was done in the field. A road call can still be repaired in a shop."><input type="checkbox" id="wrc"'+(wf.road?' checked':'')+'> Marked as road call</label>'+
         '<button class="btn" id="wclr">Clear filters</button>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="weq"'+(wf.eq?' checked':'')+'> Fleet Equipment</label><label class="ck"><input type="checkbox" id="wnt"'+(wf.nt?' checked':'')+'> Non Targeted</label></div>'+
-        '<span style="margin-left:auto;display:flex;gap:8px"><a class="btn" href="#walk">Walkthrough</a></span>'+
+        '<span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-sh="wgo:seed">Add test work orders</button>'+(walkCount()?'<button class="btn" data-sh="wgo:unseed">Clear test work orders</button>':'')+'<a class="btn" href="#walk">Walkthrough</a></span>'+
       '</div>'+
       '<div class="tablewrap">'+(wfiltered.length?
         '<table><thead><tr>'+th('n','WO #')+th('a','Vehicle')+'<th>Vehicle description</th>'+th('d','Opened')+(wf.view==='Open'?'':th('c','Closed'))+th('days','Days Down','num')+th('s','Status')+th('l','Shop')+th('t','Technician')+th('x','Description')+th('k','Total Cost','num')+'</tr></thead><tbody>'+rows+'</tbody></table>'
@@ -2267,6 +2269,15 @@
     Object.keys(KV.cache.newwo).forEach(function(id){var r=KV.cache.newwo[id];if(r&&isWalk(r.n))kvDel('newwo',id)});
     applyOverlay();
     WSTATE.step=-1;WSTATE.ctx={};WSTATE.res=[];WSTATE.seenN=[];
+  }
+  function walkToday(){
+    var depths=[6,6,4,3,2,1,0],i,j,c,S=WALKS[0];
+    walkTechs();
+    for(i=0;i<depths.length;i++){
+      c={v:walkVeh(S.v)};if(!c.v)break;
+      for(j=0;j<=depths[i];j++)S.steps[j].run(c);
+    }
+    applyOverlay();
   }
   function walkCount(){var n=0,c=KV.cache.newwo,k;for(k in c)if(c[k]&&isWalk(c[k].n))n++;return n}
   function renderWalk(){

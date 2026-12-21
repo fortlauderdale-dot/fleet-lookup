@@ -415,6 +415,10 @@ location.hash='#wo';render();wgoRun('rc');chk('road calls click filters the list
 wgoRun('op');chk('opened today click uses a filter',!!wf.pre&&wf.pre.label.indexOf('opened today')>=0&&wfiltered.every(function(w){return String(w.d).slice(0,10)===todayISO()}));
 wgoRun('cl');chk('closed today click uses a filter',!!wf.pre&&wf.pre.label.indexOf('closed today')>=0);
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:null};
+walkReset();wgoRun('seed');var td7=todayISO();
+chk('test work orders: 7 opened today',WO.filter(function(w){return isWalk(w.n)&&String(w.d).slice(0,10)===td7}).length===7);
+chk('test work orders: 2 closed today',WO.filter(function(w){return isWalk(w.n)&&w.s==='Closed'&&String(w.c).slice(0,10)===td7}).length===2);
+wgoRun('unseed');chk('clear test work orders removes them',walkCount()===0);
 // intake
 walkReset();PSESS={name:'Drew Newstrom',last:Date.now()};window.__nwgrab=null;
 NEWWO={a:any0,x:'Check engine light',cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:'Pat Lee',cp:'954-555-0101',ce:'pat@example.com',cm:'Text'};
