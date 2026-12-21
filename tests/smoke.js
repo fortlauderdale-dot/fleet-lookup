@@ -30,7 +30,7 @@ chk('all '+okc+' drilldowns render',okc>40);
 renderDash();var mm=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Waiting on parts/);gos[+mm[1]]();render();var order=wfiltered.map(function(w){return w.s});console.log('waiting sort',wsort.k,order.slice(0,3),order.slice(-3));chk('waiting sorted by status',order.every(function(x,i){return i===0||order[i-1]<=x}));
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,pre:null};vpre=null;
 location.hash='';openNew(encodeURIComponent(any0)+'~Maintenance');render();chk('new tab hash opens maintenance',htmlOut.indexOf('mbody')>0||htmlOut.indexOf('No work orders on file')>=0);openNew('wo/6101387');render();chk('new tab wo',htmlOut.indexOf('Work Order 6101387')>=0);tab='Overview';
-location.hash='#wo';render();chk('wo list open',htmlOut.indexOf('Work orders shown')>=0&&htmlOut.indexOf('data-wo=')>0);
+location.hash='#wo';render();chk('wo list open',htmlOut.indexOf('>Work Orders<')>=0&&htmlOut.indexOf('data-wo=')>0);
 var openN=(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1];console.log('open shown',openN);
 wf.view='All';renderWO();console.log('all shown',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);
 wq='brake';renderWO();console.log('brake',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);
