@@ -95,4 +95,4 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Checks card (Dec 21). Tire depths entered, Quality check, Contact notified, Road call and After hours. Quality check and Contact notified are checkboxes a manager can tick once the work order reaches that step (they run `opQC` and `opNotice` through `woAct`), and they show who did it and when.
 - PINs (Dec 21). Anyone without a saved PIN signs in with `DEFPIN` (1111), so no first time setup. PINs people already chose still work. There is no change PIN screen yet.
 - WO tech view parts (Dec 21). The tech page shows the same part request cards as Parts Review (read only, `woCardsHTML`) above the inspection.
-
+- Installed (Dec 21). Techs mark parts Installed on #wo/N/tech (`techParts`, `instCell`, `pinst`). The box turns on once the part is Received or Picked up and needs a signed in tech (the sign in modal opens if nobody is). The WO view Installed column is read only and shows who and when. The WO view Overview now also carries the full Part Requests cards (same as Parts Review, read only) above the inspection.

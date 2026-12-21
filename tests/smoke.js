@@ -200,7 +200,7 @@ var rq0=KV.cache.preq;KV.cache.preq={z:{num:9001,wo:wj.n,job:'PM - Bucket Truck'
 location.hash='#wo/'+wj.n;render();var wdh=htmlOut,pe=wdh.indexOf('Engine'),pm=wdh.indexOf('PM - Bucket Truck'),af=wdh.indexOf('Air filter'),ol=wdh.indexOf('Oil 5W30');
 chk('multiple jobs listed',(wdh.match(/class="wdjob"/g)||[]).length===2&&pe>0&&pm>pe);
 chk('parts sit under their job',ol>pe&&ol<pm&&af>pm&&wdh.indexOf('$20.00')>0&&wdh.indexOf('Parts requested $50.00')>=0);
-WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut,uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Used <')>0);
+WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut;ud=ud.slice(ud.indexOf('Work details'));var uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Used <')>0);
 WOP={};render();chk('no parts used when none on file',htmlOut.indexOf('Parts used $')<0);
 wj.j=wjOld;if(wjOld===undefined)delete wj.j;KV.cache.preq=rq0;
 var pw=WO.filter(function(x){return x.s==='Parts On Order'})[0],pq0=KV.cache.preq;KV.cache.preq={};
