@@ -28,8 +28,8 @@
   header.top{background:var(--nav);color:var(--nav-ink);border-bottom:1px solid var(--nav-line);display:flex;align-items:center;gap:20px;padding:10px 20px;position:sticky;top:0;z-index:10}
   .brand{font-weight:650;font-size:16px;white-space:nowrap;cursor:pointer}
   .brand small{display:block;font-weight:400;font-size:11px;opacity:.7}
-  .searchwrap{position:relative;flex:1;max-width:560px}
-  .searchwrap input{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--nav-line);font-size:15px;background:#fff;color:#1b2733}
+  .searchwrap{position:relative;flex:0 1 260px;min-width:200px}
+  .searchwrap input{width:100%;box-sizing:border-box;text-overflow:ellipsis;padding:10px 14px;border-radius:8px;border:1px solid var(--nav-line);font-size:15px;background:#fff;color:#1b2733}
   .searchwrap input:focus{outline:3px solid #7fb0ff}
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
@@ -182,7 +182,7 @@
   .drl{cursor:pointer}.drl:hover{color:var(--accent);text-decoration:underline}.chip.drl:hover{text-decoration:none;filter:brightness(.93)}.tablewrap{overflow:visible}th{top:var(--tophh,58px);z-index:3}.apanel th,.shpanel th{top:0}.ivtab th[draggable]{cursor:grab}.ivtab th.dgl{box-shadow:inset 3px 0 0 var(--accent)}.ivtab th.dgr{box-shadow:inset -3px 0 0 var(--accent)}.drbar{flex-wrap:wrap}.drbar .chip{padding:4px 6px 4px 10px;font-size:13px}.drbar .chip .x{font-size:20px;line-height:1;margin-left:8px;padding:0 5px;opacity:.85;border-radius:50%}.drbar .chip .x:hover{background:rgba(0,0,0,.12);opacity:1}.drbar .btn{margin-left:auto}
   .prebar{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-bottom:12px}
   .att{display:flex;flex-direction:column}
-  .dgrid.attwrap{grid-template-columns:minmax(0,fit-content(620px))}.dgrid.attwrap:has(.ar.open){grid-template-columns:minmax(0,1fr)}
+  .dgrid.dtwo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.dtwo>div>.card,.dstack>.card{margin:0}.dstack{display:grid;gap:12px}@media (max-width:1000px){.dgrid.dtwo{grid-template-columns:1fr}}.dgrid.attwrap{grid-template-columns:minmax(0,fit-content(620px))}.dgrid.attwrap:has(.ar.open){grid-template-columns:minmax(0,1fr)}
   .ar{cursor:pointer;align-items:center}.ar:hover{background:var(--accent-soft)}.ar>div:first-child::before{content:'\25B8';display:inline-block;width:16px;color:var(--muted)}.ar.open>div:first-child::before{content:'\25BE'}
   .ar>div:first-child{display:block}
   .apanel{display:none;padding:4px 6px 12px 22px;max-height:380px;overflow:auto}.ar.open+.apanel{display:block}
@@ -326,7 +326,7 @@
 <header class="top">
   <div class="brand" id="brand">Fleet Command<small>City of Fort Lauderdale</small></div>
   <div class="searchwrap">
-    <input id="q" type="search" autocomplete="off" placeholder="Type a vehicle number (V10060), plate, VIN, make, model, contact, notes..." aria-label="Search vehicles">
+    <input id="q" type="search" autocomplete="off" placeholder="Search vehicles" title="Vehicle number, plate, VIN, make, model, contact, notes" aria-label="Search vehicles">
   </div>
   <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navq">PM Schedules</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
 </header>
@@ -699,7 +699,7 @@
     document.getElementById('navg').className=m==='g'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
-      q.placeholder=m==='w'?'Search work orders: WO #, vehicle, repair, complaint, technician, shop...':'Type a vehicle number (V10060), plate, VIN, make, model, contact, notes...'}
+      q.placeholder=m==='w'?'Search work orders':'Search vehicles';q.title=m==='w'?'WO number, vehicle, repair, complaint, technician, shop':'Vehicle number, plate, VIN, make, model, contact, notes'}
   }
   function render(){
     ensureAuto();
@@ -845,15 +845,11 @@
     TECHGO=reg(function(){location.hash='mgr'});
     var now=
       dtile('Open work orders',cnt(open.length),cnt(nVeh)+' vehicles',goWO('open work orders',isOpenW,'Open'))+
-      '<div id="dtechs" style="display:contents">'+techTile(TECHGO)+'</div>'+
       dtile('Out of Service vehicles',cnt(oos.length),oosNoWO.length+' with no open work order',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}),oos.length?'alert':'')+
       dtile('Waiting on parts',cnt(waiting.length),'',goWO('work orders waiting on parts',function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'},'Open',{k:'s',dir:1}))+
       dtile('Parts available',cnt(parts.length),'',goWO('work orders with parts available',function(w){return w.s==='Parts Available'},'Open'))+
       dtile('Open over 30 days',cnt(old30.length),'',goWO('open work orders older than 30 days',function(w){return isOpenW(w)&&ageDays(w)>30},'Open'),old30.length?'alert':'')+
-      dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'')+
-      dtile('Opened today',cnt(openToday.length),'',goWO('work orders opened today',function(w){return w.d.slice(0,10)===today}))+
-      dtile('Closed today',cnt(closedToday.length),'',goWO('work orders closed today',function(w){return w.c&&w.c.slice(0,10)===today}))+
-      dtile('Opened yesterday',cnt(openYest.length),'',goWO('work orders opened yesterday',function(w){return w.d.slice(0,10)===yest}));
+      dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'');
 
     /* period tiles */
     var dd=closedPer.map(function(w){return w.days});
@@ -1014,14 +1010,10 @@
     app.innerHTML=
       '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
       '<div class="dsec">Right Now</div><div class="dtiles">'+now+'</div>'+
-      '<div class="dgrid attwrap">'+card('Needs attention','','<div class="att">'+att+'</div>')+'</div>'+
-      '<div class="dgrid">'+
+      '<div class="dgrid dtwo"><div>'+card('Needs attention','','<div class="att">'+att+'</div>')+'</div><div class="dstack">'+
         card('Open work orders by status','',hbars(stItems))+
         card('How long open work orders have been open','',hbars(agItems))+
-        card('Vehicles by status','',pie(fstItems,cnt(DV.length)))+
-      '</div>'+
-      '<div class="dsec">Parts and Status Time</div><div class="dtiles">'+pst+'</div>'+
-      '<div class="dgrid">'+card('Average time in each status','Changes made in Fleet Command, '+perName.toLowerCase(),hbars(tsItems))+'</div>'+
+      '</div></div>'+
       '<div class="dsec">'+esc(tc(perName))+'</div><div class="dtiles">'+pt+'</div>'+
       '<div class="dgrid">'+
         card('Maintenance cost by month and shop','Average '+cm(avgCost)+'/month',cols(months,mser,{fmt:cm,tfmt:money,go:mgo,h:190,avg:avgCost,tipCol:function(i){return wotip(opened[i],costTot[i])},tipSeg:function(i,si){return wotip(ccount[si][i],mser[si].v[i])}}),'wide')+
@@ -3979,7 +3971,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var cbs=PRSTAT.map(function(s){return '<label><input type="checkbox" data-go="'+reg(function(){PRV.st[s]=PRV.st[s]?0:1;renderPartsReview()})+'"'+(PRV.st[s]?' checked':'')+'> '+esc(s)+'</label>'}).join('');
     cbs+='<label><input type="checkbox" data-go="'+reg(function(){PRV.flag=PRV.flag?0:1;renderPartsReview()})+'"'+(PRV.flag?' checked':'')+'> Past ETA only</label>';
     app.innerHTML='<div class="dhead"><h1>Parts</h1></div><div id="shsess"></div><div id="prappr"></div>'+
-      '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><input type="text" id="prq" placeholder="Search WO, vehicle, work, technician" value="'+esc(PRV.q)+'"></div>'+
+      '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><input type="text" id="prq" placeholder="Search work orders" value="'+esc(PRV.q)+'"></div>'+
       '<div class="prgrid"><div id="prlist"></div><div id="prdet" class="prdet"></div></div>';
     partsSess();prAppr();prList();prDet();
     maybeSeed();
