@@ -3216,10 +3216,11 @@
       if(!t.offsetWidth)continue;
       var key=cwKey(ths),sv=cwLoad()[key],w=null;
       if(sv&&sv.length===ths.length)w=sv;else if(CW.mem[key]&&CW.mem[key].length===ths.length)w=CW.mem[key];
-      if(!w){w=[];for(j=0;j<ths.length;j++)w.push(Math.max(64,Math.min(480,Math.ceil(ths[j].getBoundingClientRect().width)+22)));CW.mem[key]=w}
+      var fresh=false;if(!w){fresh=true;w=[];for(j=0;j<ths.length;j++)w.push(Math.max(64,Math.min(480,Math.ceil(ths[j].getBoundingClientRect().width)+22)));CW.mem[key]=w}
       t.setAttribute('data-rz','1');t.setAttribute('data-rzk',key);t.className=(t.className?t.className+' ':'')+'rz';
       cwSet(t,w.slice());
       for(j=0;j<ths.length;j++){var h=document.createElement('span');h.className='rzh';h.setAttribute('data-rzi',j);ths[j].appendChild(h);if(inA)ths[j].setAttribute('draggable','true')}
+      if(fresh&&!inA&&t.rows.length>1){for(j=0;j<ths.length;j++)cwFit(t,j,true)}
     }
   }
   function cwReset(t){
@@ -3229,7 +3230,7 @@
     t.style.removeProperty('width');t.style.tableLayout='';t.removeAttribute('data-rz');t.className=t.className.replace(/\s?\brz\b/,'');
     cwEnhance(app);
   }
-  function cwFit(t,i){
+  function cwFit(t,i,auto){
     var rows=t.rows,w=cwWidths(t),best=64,n=Math.min(rows.length,400),r,c,cells=[],k,kid,rg,rc,l,rt,x,cs,pad;
     if(!w.length||i<0||i>=w.length)return;
     for(r=0;r<n;r++){c=rows[r].cells[i];if(c&&rows[r].cells.length===w.length)cells.push(c)}
@@ -3246,8 +3247,8 @@
       x=Math.ceil(rt-l)+pad+(c.tagName==='TH'?8:4);if(x>best)best=x;
     }
     for(k=0;k<cells.length;k++){cells[k].style.whiteSpace=cells[k]._ws||''}
-    w[i]=Math.min(700,best);cwSet(t,w);
-    var key=t.getAttribute('data-rzk');cwLoad()[key]=w;CW.mem[key]=w;cwSave();
+    w[i]=Math.min(auto?340:700,best);cwSet(t,w);
+    var key=t.getAttribute('data-rzk');CW.mem[key]=w;if(!auto){cwLoad()[key]=w;cwSave()}
   }
   function cwTable(h){var t=h;while(t&&t.tagName!=='TABLE')t=t.parentNode;return t}
   function cwIs(h){return !!(h&&h.className&&String(h.className).indexOf('rzh')>=0)}
