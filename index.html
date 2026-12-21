@@ -1034,7 +1034,6 @@
         card('Age of active vehicles','Average '+(an?(asum/an).toFixed(1):'')+' years',cols(AB.map(function(b){return {l:b[0],t:b[0]+' years old'}}),[{n:'Vehicles',c:'var(--s1)',v:ab}],{go:ageGo}))+
         card('Active vehicles by category','',hbars(catItems))+
         card('Active vehicles by department','',hbars(dpItems))+
-        (TAGLIST.length?card('Vehicles by tag','',hbars(tagItems)):'')+
       '</div>'+
       '';
     document.getElementById('dper').onchange=function(){dper=this.value;renderDash()};
