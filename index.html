@@ -968,8 +968,8 @@
       return '<div class="tablewrap static"><table><thead>'+th2(['Vehicle','Description','Lowest','Tire','Gauged','Days Ago','Next PM Due','Action'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(arr.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(arr.length)+'.</div>':'');
     }
     var att=
-      ar('Tires to replace now','Lowest tread under '+TREAD_REPLACE+'/32 on the last inspection',tfR.length,tfTable(tfR))+
-      ar('Tires to replace at next PM','Lowest tread '+TREAD_REPLACE+' to '+(TREAD_WATCH-1)+'/32. Follow up if the PM is overdue',tfS.length,tfTable(tfS))+
+      ar('Tires to replace now','At or below the replace limit for the vehicle type',tfR.length,tfTable(tfR))+
+      ar('Tires to replace at next PM','Under '+TREAD_GOOD+'/32 but above the replace limit. Follow up if the PM is overdue',tfS.length,tfTable(tfS))+
       ar('Stuck in a status','Past the limit for the status. Ordered parts with a future ETA are not flagged',flagged.length,flagTable(flagged,gF))+
       ar('Parts past their ETA','Ordered parts whose ETA has passed',lateEta.length,flagTable(lateEta,gE))+
       ar('Vehicles at vendor','',atV.length,vendTable(atV,gV))+
@@ -1237,18 +1237,26 @@
     return '<div class="wnext '+n.tone+'"><div class="wnt"><b>'+esc(n.title)+'</b><span>'+esc(n.text)+'</span>'+(fl?'<span class="wfl">'+esc(fl.why)+'</span>':'')+'</div><div class="wna">'+acts+'</div></div>';
   }
 
-  var TREAD_WATCH=6,TREAD_REPLACE=4;
+  var TREAD_GOOD=8,TREAD_PF=5,TREAD_ADMIN=4,TREAD_HEAVY_FRONT=5,TREAD_HEAVY_REAR=4;
+  var HEAVYT=['Heavy Truck','Dump Truck','Vac Truck','Crane Truck','Flatbed Truck','Fuel Truck','Box Truck','Bus','Aerial Truck','Sweeper','Heavy Equipment','Tractor','Fire Apparatus'],NOTIRE=['Shop Equipment','Shop Tools','Boat'];
+  function noTires(v){var tg=(v&&v.tags)||[],i;for(i=0;i<NOTIRE.length;i++)if(tg.indexOf(NOTIRE[i])>=0)return true;return false}
+  function treadLim(v,pos){
+    v=v||{};var tg=v.tags||[],i;
+    if(v.dept==='Police'||v.dept==='Fire'||tg.indexOf('Police')>=0||tg.indexOf('Fire')>=0)return TREAD_PF;
+    for(i=0;i<HEAVYT.length;i++)if(tg.indexOf(HEAVYT[i])>=0)return (pos==='LF'||pos==='RF')?TREAD_HEAVY_FRONT:TREAD_HEAVY_REAR;
+    return TREAD_ADMIN;
+  }
   var INSP_ITEMS=[['lights','Lights and signals'],['wipers','Wipers and washer'],['horn','Horn'],['fluids','Fluid levels'],['belts','Belts and hoses'],['batt','Battery and terminals'],['brakes','Brakes'],['steer','Steering and suspension'],['leaks','Leaks'],['body','Body, glass and mirrors']];
   var INSP_POS=[['LF','Left front'],['RF','Right front'],['LR','Left rear'],['RR','Right rear']];
   function inspGet(wo){return KV.cache.woinsp&&KV.cache.woinsp[String(wo)]||null}
   function inspSet(wo,mut,who){var o=inspGet(wo)||{wo:+wo,a:(WOIDX[wo]||{}).a||'',tires:{},items:{}};if(!o.tires)o.tires={};if(!o.items)o.items={};mut(o);o.by=who;o.at=Date.now();KV.cache.woinsp[String(wo)]=o;kvPush('set','woinsp',String(wo),o);return o}
-  function treadState(d){if(d===''||d==null||isNaN(d))return '';d=+d;return d>=TREAD_WATCH?'ok':d>=TREAD_REPLACE?'watch':'bad'}
+  function treadState(d,lim){if(d===''||d==null||isNaN(d))return '';d=+d;return d>=TREAD_GOOD?'ok':d>(lim==null?TREAD_ADMIN:lim)?'watch':'bad'}
   function inspPrev(asset,wo){var best=null,k,o;for(k in KV.cache.woinsp){o=KV.cache.woinsp[k];if(!o||o.a!==asset||String(o.wo)===String(wo)||!o.tires)continue;var has=false,p;for(p in o.tires)if(o.tires[p]&&o.tires[p].d!=null)has=true;if(has&&(!best||o.at>best.at))best=o}return best}
   function inspTires(o){var n=0,i;if(!o||!o.tires)return 0;for(i=0;i<INSP_POS.length;i++){var t=o.tires[INSP_POS[i][0]];if(t&&t.d!=null&&t.d!=='')n++}return n}
-  function inspTiresDone(wo){var o=inspGet(wo);return !!(o&&(o.nt||inspTires(o)>=4))}
+  function inspTiresDone(wo){var o=inspGet(wo),w=WOIDX[wo]||{};return noTires(BY[w.a])||!!(o&&inspTires(o)>=4)}
   function inspFind(o){
     var f=[],i,t,st;if(!o)return f;
-    for(i=0;i<INSP_POS.length;i++){t=o.tires&&o.tires[INSP_POS[i][0]];if(t&&t.d!=null&&t.d!==''){st=treadState(t.d);if(st==='bad')f.push([INSP_POS[i][1]+' tire '+t.d+'/32, replace','bad']);else if(st==='watch')f.push([INSP_POS[i][1]+' tire '+t.d+'/32, watch','watch'])}}
+    for(i=0;i<INSP_POS.length;i++){t=o.tires&&o.tires[INSP_POS[i][0]];if(t&&t.d!=null&&t.d!==''){st=treadState(t.d,treadLim(BY[o.a],INSP_POS[i][0]));if(st==='bad')f.push([INSP_POS[i][1]+' tire '+t.d+'/32, replace','bad']);else if(st==='watch')f.push([INSP_POS[i][1]+' tire '+t.d+'/32, watch','watch'])}}
     function pair(a,b,nm){var x=o.tires&&o.tires[a],y=o.tires&&o.tires[b];if(x&&y&&x.d!=null&&y.d!=null&&x.d!==''&&y.d!==''&&Math.abs(x.d-y.d)>=3)f.push(['Uneven wear on the '+nm+' ('+x.d+' and '+y.d+')','watch'])}
     pair('LF','RF','front');pair('LR','RR','rear');
     INSP_ITEMS.forEach(function(it){var x=o.items&&o.items[it[0]];if(x&&(x.s==='watch'||x.s==='fix'))f.push([it[1]+(x.s==='fix'?', fix':', watch')+(x.n?': '+x.n:''),x.s==='fix'?'bad':'watch'])});
@@ -1259,11 +1267,12 @@
   function isPM(w){return !!w&&/(^|[^A-Za-z])PM([^A-Za-z]|$)/.test(w.x||'')}
   function nextPmDue(asset){if(!PMD){if(!PMERR)loadPM();return ''}pmBuild();var L=(PMBY&&PMBY[asset])||[],best='',i;for(i=0;i<L.length;i++){if(L[i].ph||!L[i].dd)continue;if(!best||L[i].dd<best)best=L[i].dd}return best}
   function tireFlag(asset){
-    var o=null,k,x,mn=null,mp='';
-    for(k in KV.cache.woinsp){x=KV.cache.woinsp[k];if(x&&x.a===asset&&!x.nt&&inspTires(x)&&(!o||x.at>o.at))o=x}
+    var o=null,k,x,mn=null,mp='',rk=-1,v=BY[asset];
+    if(noTires(v))return null;
+    for(k in KV.cache.woinsp){x=KV.cache.woinsp[k];if(x&&x.a===asset&&inspTires(x)&&(!o||x.at>o.at))o=x}
     if(!o)return null;
-    ['LF','RF','LR','RR','LRI','RRI'].forEach(function(p){var t=o.tires[p];if(t&&t.d!=null&&t.d!==''&&(mn===null||+t.d<mn)){mn=+t.d;mp=p}});
-    var st=treadState(mn);if(st!=='bad'&&st!=='watch')return null;
+    ['LF','RF','LR','RR','LRI','RRI'].forEach(function(p){var t=o.tires[p];if(!t||t.d==null||t.d==='')return;var st=treadState(t.d,treadLim(v,p)),r=st==='bad'?2:st==='watch'?1:0;if(r>rk||(r===rk&&+t.d<mn)){rk=r;mn=+t.d;mp=p}});
+    if(rk<1)return null;var st=rk===2?'bad':'watch';
     var pm=nextPmDue(asset);
     return {a:asset,lvl:st==='bad'?'replace':'soon',min:mn,pos:POSN[mp]||mp,wo:o.wo,at:o.at,days:Math.floor((Date.now()-o.at)/864e5),pm:pm,late:!!(pm&&pm<dayStr(new Date()))};
   }
@@ -1284,13 +1293,13 @@
     var T=o.tires||{},I=o.items||{};
     function sv(pos){var t=T[pos];return t&&t.d!=null&&t.d!==''?t.d:''}
     function tbox(pos,label,x,y){
-      var t=T[pos]||{},st=treadState(t.d),pd=pv&&pv.tires&&pv.tires[pos]&&pv.tires[pos].d,dl='',dc='td';
+      var t=T[pos]||{},st=treadState(t.d,treadLim(v,pos)),pd=pv&&pv.tires&&pv.tires[pos]&&pv.tires[pos].d,dl='',dc='td';
       if(pd!=null&&t.d!=null&&t.d!==''){var df=t.d-pd;dl='was '+pd+(df<0?', down '+(-df):'');if(df<=-3)dc+=' dn'}else if(pd!=null)dl='was '+pd;
       return '<div class="tbx '+st+'" data-pos="'+pos+'" style="left:'+x+'px;top:'+y+'px"><div class="tl">'+label+'</div>'+
         (ed?'<input class="tin" type="number" inputmode="numeric" min="0" max="32" step="1" placeholder="/32" data-ip="t:'+pos+':d" value="'+(t.d==null?'':t.d)+'">'+'':'<div class="tv">'+(t.d==null?'-':t.d)+'</div>')+
         '<div class="'+dc+'">'+dl+'</div></div>';
     }
-    function wh(pos,x,y){var st=treadState((T[pos]||{}).d),c=st==='ok'?'#1e8e3e':st==='watch'?'#e37400':st==='bad'?'#c5221f':'#5f6368';return '<rect x="'+x+'" y="'+y+'" width="16" height="56" rx="5" fill="'+c+'"/>'}
+    function wh(pos,x,y){var st=treadState((T[pos]||{}).d,treadLim(v,pos)),c=st==='ok'?'#1e8e3e':st==='watch'?'#e37400':st==='bad'?'#c5221f':'#5f6368';return '<rect x="'+x+'" y="'+y+'" width="16" height="56" rx="5" fill="'+c+'"/>'}
     var svg='<svg width="340" height="330" viewBox="0 0 340 330"><rect x="115" y="14" width="110" height="302" rx="42" fill="#dadce0" stroke="#5f6368" stroke-width="2"/>'+
       '<path d="M132 78 Q170 64 208 78 L202 112 Q170 104 138 112 Z" fill="#8ab4f8" stroke="#5f6368"/><path d="M138 112 L202 112 L204 210 L136 210 Z" fill="#e8eaed" stroke="#9aa0a6"/>'+
       '<path d="M136 210 L204 210 L210 246 Q170 258 130 246 Z" fill="#8ab4f8" stroke="#5f6368"/><rect x="104" y="92" width="11" height="18" rx="4" fill="#9aa0a6"/><rect x="225" y="92" width="11" height="18" rx="4" fill="#9aa0a6"/>'+
@@ -1298,7 +1307,7 @@
       wh('LF',99,58)+wh('RF',225,58)+wh('LR',99,228)+wh('RR',225,228)+'</svg>';
     var diag='<div class="tdiag">'+svg+tbox('LF','Left front',4,34)+tbox('RF','Right front',240,34)+tbox('LR','Left rear',4,204)+tbox('RR','Right rear',240,204)+'</div>';
     var tx='<div class="tx">'+(dual?(ed?'<span>Inner rear</span><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="L /32" data-ip="t:LRI:d" value="'+((T.LRI||{}).d==null?'':T.LRI.d)+'"><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="R /32" data-ip="t:RRI:d" value="'+((T.RRI||{}).d==null?'':T.RRI.d)+'">':'Inner rear L '+sv('LRI')+' R '+sv('RRI')+' '):'')+
-      (ed?'<label class="ck"><input type="checkbox" data-ip="pok"'+(o.pok?' checked':'')+'> Tire pressure checked and good</label><label class="ck"><input type="checkbox" data-ip="nt"'+(o.nt?' checked':'')+'> No tires on this unit</label>':(o.pok?'<span class="ichip ok">Tire pressure checked and good</span>':'<span class="sm">Tire pressure not marked</span>'))+'</div>';
+      (ed?'<label class="ck"><input type="checkbox" data-ip="pok"'+(o.pok?' checked':'')+'> Tire pressure checked and good</label>':(o.pok?'<span class="ichip ok">Tire pressure checked and good</span>':'<span class="sm">Tire pressure not marked</span>'))+'</div>';
     var cr=carriedItems(w.a,wo),crm={};cr.forEach(function(c){crm[c.k]=c});
     var list=INSP_ITEMS.map(function(it){
       var x=I[it[0]]||{},s=x.s||'';
@@ -1307,14 +1316,15 @@
         (ed?'<span class="ib"><button class="'+(s==='ok'?'ok':'')+'" data-ipb="it:'+it[0]+':ok">Good</button><button class="'+(s==='watch'?'watch':'')+'" data-ipb="it:'+it[0]+':watch">Watch</button><button class="'+(s==='fix'?'fix':'')+'" data-ipb="it:'+it[0]+':fix">Fix</button></span>':(s?'<span class="ichip '+s+'">'+(s==='ok'?'Good':s==='watch'?'Watch':'Fix')+'</span>':'<span class="sm">Not checked</span>'))+
         ((s==='watch'||s==='fix')?(ed?'<input class="inote" data-ip="n:'+it[0]+'" placeholder="What did you see?" value="'+esc(x.n||'')+'">':(x.n?'<span class="sm" style="flex:1 1 100%">'+esc(x.n)+'</span>':'')):'')+'</div>';
     }).join('');
-    var fd=inspFind(o),gauged=inspTires(o),done=o.nt||gauged>=4;
-    var sum=(o.nt?'<span class="ok">No tires to gauge</span>':done?'<span class="ok">All 4 tires gauged</span>':'<span class="bad">Tires gauged '+gauged+' of 4</span>')+(fd.length?' &middot; <span class="bad">'+fd.length+' to look at</span>':'')+(o.by?' &middot; '+esc(o.by)+', '+esc(fmtDT(isoLocal(o.at))):'');
+    var nt=noTires(v),fd=inspFind(o),gauged=inspTires(o),done=gauged>=4;
+    var sum=(nt?'':done?'<span class="ok">All 4 tires gauged</span>':'<span class="bad">Tires gauged '+gauged+' of 4</span>')+(fd.length?' &middot; <span class="bad">'+fd.length+' to look at</span>':'')+(o.by?' &middot; '+esc(o.by)+', '+esc(fmtDT(isoLocal(o.at))):'');
     var find=fd.length?'<div class="ifind">'+fd.map(function(x){return '<span class="ichip '+x[1]+'">'+esc(x[0])+'</span>'}).join('')+'</div>':'';
+    var lf=treadLim(v,'LF'),lr=treadLim(v,'LR'),tnote='Tread depth in 32nds. Green '+TREAD_GOOD+' or more. '+(lf===lr?'Yellow '+(lf+1)+' to '+(TREAD_GOOD-1)+', red '+lf+' or less.':'Front red '+lf+' or less, rear red '+lr+' or less, yellow up to '+(TREAD_GOOD-1)+'.');
     var tf=tireFlag(w.a),ban='';
     if(tf)ban+='<div class="icarry bad"><b>Tires flagged</b>'+esc(tireFlagText(tf))+'</div>';
     if(cr.length)ban+='<div class="icarry"><b>Check these. They were marked last time.</b>'+cr.map(function(c){return '<div>'+esc(c.name)+' ('+(c.s==='fix'?'Fix':'Watch')+', WO '+c.wo+', '+esc(fmtD(isoLocal(c.at)))+')'+(c.n?': '+esc(c.n):'')+'</div>'}).join('')+'</div>';
     return '<div class="insp" data-wo="'+wo+'" data-who="'+esc(actor||'')+'"><div class="ihead"><b>Inspection</b><span class="isum">'+sum+'</span></div>'+ban+find+
-      '<div class="igrid"><div><div class="sm" style="margin-bottom:4px">Tread depth in 32nds. Green 6 or more, yellow 4 to 5, red under 4.</div>'+diag+tx+'</div><div class="ilist">'+list+(ed?'<div class="iact"><button class="btn" data-ipb="allgood">Mark the rest Good</button></div>':'')+'</div></div></div>';
+      '<div class="igrid">'+(nt?'':'<div><div class="sm" style="margin-bottom:4px">'+tnote+'</div>'+diag+tx+'</div>')+'<div class="ilist">'+list+(ed?'<div class="iact"><button class="btn" data-ipb="allgood">Mark the rest Good</button></div>':'')+'</div></div></div>';
   }
   function inspLive(c){
         var fresh=document.createElement('div');fresh.innerHTML=inspHTML(c.wo,c.who);var nb=fresh.firstChild;
@@ -1332,7 +1342,6 @@
       var el=e.target,k=el&&el.getAttribute&&el.getAttribute('data-ip');if(!k)return;var c=ctx(el);if(!c||!c.who)return;
       var a=k.split(':');
       if(k==='pok'){inspSet(c.wo,function(o){o.pok=el.checked?1:0},c.who);c.b.outerHTML=inspHTML(c.wo,c.who);return}
-      if(k==='nt'){inspSet(c.wo,function(o){o.nt=el.checked},c.who);c.b.outerHTML=inspHTML(c.wo,c.who);return}
       if(a[0]==='t'){var val=el.value===''?null:Math.max(0,Math.min(a[2]==='p'?200:32,Math.round(+el.value)));if(val!=null&&isNaN(val))val=null;
         inspSet(c.wo,function(o){var t=o.tires[a[1]]||(o.tires[a[1]]={});if(val==null)delete t[a[2]];else t[a[2]]=val;if(t.d==null&&t.p==null)delete o.tires[a[1]]},c.who);
         inspLive(c);
