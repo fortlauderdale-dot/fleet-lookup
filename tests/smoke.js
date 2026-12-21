@@ -412,7 +412,7 @@ PSESS={name:'Glen',last:Date.now()};var ov1=doWOStatus(WE.n,2,'x');PSESS={name:'
 chk('engine: override with a reason works and is noted',doWOStatus(WE.n,2,'Parts came from stock')===true&&WOIDX[WE.n].s==='In Shop'&&noteList(WE.n).some(function(n){return /override/i.test(n.text)}));
 // intake
 walkReset();PSESS={name:'Drew Newstrom',last:Date.now()};window.__nwgrab=null;
-NEWWO={a:any0,x:'Check engine light',cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:''};
+NEWWO={a:any0,x:'Check engine light',cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:'Pat Lee',cp:'954-555-0101',ce:'pat@example.com',cm:'Text'};
 woNewGo();
 var NW=WO.filter(function(w){return w._nw&&!isWalk(w.n)})[0];
 chk('intake creates a work order in the Fleet Command number range',!!NW&&NW.n>=FC_WO0&&NW.n<WALK0&&NW.s==='Awaiting Shop'&&NW.cb==='Drew Newstrom'&&WOIDX[NW.n]===NW&&WOBY[any0].indexOf(NW)>=0);
@@ -421,6 +421,12 @@ chk('new work order page offers assign',htmlOut.indexOf('Waiting for a technicia
 els.wxt={value:'Test Tech'};woAct('asg',NW.n);
 chk('assigning from the page moves it to Awaiting Shop Assigned and tells the tech',WOIDX[NW.n].s==='Awaiting Shop'&&WOIDX[NW.n].ss==='Assigned'&&notifFor('Test Tech').length===1);
 renderWONew();chk('intake form renders',htmlOut.indexOf('New Work Order')>=0&&htmlOut.indexOf('undefined')<0);
+var LC=lastContact(any0);chk('drop off contact saved on work order',NW.ct==='Pat Lee'&&NW.cp==='954-555-0101'&&NW.ce==='pat@example.com'&&NW.cm==='Text');
+chk('drop off contact pushed to vehicle history',!!LC&&LC.name==='Pat Lee'&&LC.wo===NW.n&&LC.pref==='Text'&&contactHist(any0).length===1);
+chk('vehicle page lists drop off contacts',contactHistBox(BY[any0]).indexOf('Pat Lee')>=0&&contactHistBox(BY[any0]).indexOf('Prefers text')>=0);
+NEWWO={a:any0,x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};renderWONew();chk('next intake prefills last drop off contact',htmlOut.indexOf('Pat Lee')>=0&&htmlOut.indexOf('954-555-0101')>=0);
+chk('work order next step offers text by preference',nextHTML(NW,'Drew Newstrom').length>0&&contactLine(NW).pref==='Text');
+kvDel('vcontact',any0+'~'+NW.n);
 kvDel('newwo',String(NW.n));applyOverlay();chk('removing an intake record removes it from the list',!WOIDX[NW.n]&&WO.every(function(w){return w.n!==NW.n}));
 KV.cache.assign={};KV.cache.notif={};KV.cache.wostatus={};KV.cache.woflow={};applyOverlay();
 SESS=lsv[0];MSESS=lsv[1];PSESS=lsv[2];DSESS=lsv[3];

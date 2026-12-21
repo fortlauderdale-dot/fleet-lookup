@@ -568,6 +568,12 @@
     if(!v.recalls||!v.recalls.length)return '';
     return '<h3 class="sech">Recalls</h3>'+tblRows(['Campaign','Component','Summary','Status'],v.recalls.map(function(r){return [r.id,r.comp,r.sum,r.st]}));
   }
+  function contactHistBox(v){
+    var h=contactHist(v.asset);if(!h.length)return '';
+    return vg('Drop off contacts',h.slice(0,8).map(function(x){
+      var bits=[x.phone,x.email,x.pref?'Prefers '+x.pref.toLowerCase():''].filter(Boolean).join(', ');
+      return '<div class="vper"><div class="pn">'+esc(x.name||'No name')+'</div><div class="sm">'+esc(fmtDT(isoLocal(x.at)))+' on <a class="vl" href="#wo/'+x.wo+'">WO '+x.wo+'</a>'+(bits?'<br>'+esc(bits):'')+'</div></div>'}).join(''));
+  }
   var TABFN={
     'Overview':function(v){
       var n=nh(v);
@@ -585,6 +591,7 @@
         vg('Tires',vgrid([kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')]))+
       '</div><div class="vcol">'+
         vg('Department and contacts',vgrid([kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',fundName(v.fund))],'two')+(people?'<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">'+people+'</div>':''))+
+        contactHistBox(v)+
         veqBox(v)+
         vmanual(v)+
         vg('Life cycle',vgrid([kv('In service',v.inServiceDate),rep,repBy,kv('Life cycle',v.lifeCycle>0?v.lifeCycle+' years':''),kv('Planned replacement',fyOf(v.projDate)),kv('Purchase price',v.purchaseAmount?money(v.purchaseAmount):''),kv('Replacement cost',v.projCost?money(v.projCost):''),kv('Replacement model',v.replacementModel==='Standard Replacement Model'?'':v.replacementModel)],'two'))+
@@ -1136,8 +1143,8 @@
     return '<ol class="wsteps">'+woSteps(w).map(function(x){return '<li class="'+x.s+'"><i></i><b>'+esc(x.l)+'</b>'+(x.at&&!isNaN(x.at)?'<span>'+esc(fmtDT(isoLocal(x.at)))+'</span>':'')+'</li>'}).join('')+'</ol>';
   }
   function contactLine(w){
-    var v=BY[w.a]||{},nm=w.ct||v.contact||'',ph=v.contactPhone||'',em=v.contactEmail||'';
-    return {name:nm,phone:ph,email:em};
+    var v=BY[w.a]||{},nm=w.ct||v.contact||'',own=!!(w.fc&&(w.cp||w.ce));
+    return {name:nm,phone:own?(w.cp||''):(v.contactPhone||''),email:own?(w.ce||''):(v.contactEmail||''),pref:w.cm||''};
   }
   function nextHTML(w,sig){
     var n=nextStep(w),acts='',nt=[];
@@ -1151,7 +1158,10 @@
       else if(op==='qcf')return;
       else if(op==='notice'){
         var sub='Vehicle '+w.a+' is ready for pickup',body='Work order '+w.n+' for '+w.a+(vdesc(w.a)?' ('+vdesc(w.a)+')':'')+' is complete and ready for pickup.';
-        acts+=(c.email?'<a class="btn" data-sh="wfx:notice|'+w.n+'" href="mailto:'+esc(c.email)+'?subject='+encodeURIComponent(sub)+'&amp;body='+encodeURIComponent(body)+'">'+esc(lab)+' by email</a>':'<button class="btn" data-sh="wfx:notice|'+w.n+'">Mark contact notified</button>');
+        var pf=c.pref,tel=String(c.phone||'').replace(/[^0-9+]/g,'');
+        if(pf==='Text'&&tel)acts+='<a class="btn" data-sh="wfx:notice|'+w.n+'" href="sms:'+esc(tel)+'?&amp;body='+encodeURIComponent(body)+'">Text '+esc(c.name||'the contact')+'</a>';
+        else if(pf==='Call'&&tel)acts+='<a class="btn" data-sh="wfx:notice|'+w.n+'" href="tel:'+esc(tel)+'">Call '+esc(c.name||'the contact')+' at '+esc(c.phone)+'</a>';
+        else acts+=(c.email?'<a class="btn" data-sh="wfx:notice|'+w.n+'" href="mailto:'+esc(c.email)+'?subject='+encodeURIComponent(sub)+'&amp;body='+encodeURIComponent(body)+'">'+esc(lab)+' by email</a>':'<button class="btn" data-sh="wfx:notice|'+w.n+'">Mark contact notified</button>');
       }
       else if(op==='close')acts+='<span class="wxg"><input id="wxp" class="tagin" placeholder="Picked up by" value="'+esc(c.name||'')+'"><button class="btn pri" data-sh="wfx:close|'+w.n+'">'+esc(lab)+'</button></span>';
       else if(op==='reopen')acts+='<span class="wxg"><input id="wxr" class="tagin" placeholder="Reason"><button class="btn" data-sh="wfx:reopen|'+w.n+'">'+esc(lab)+'</button></span>';
@@ -1168,7 +1178,7 @@
     var c=contactLine(w),hrs=w.h!=null?String(w.h):'';
     var det=vgrid([
       kv('Vehicle',w.a+(vdesc(w.a)?' '+vdesc(w.a):''),'',1),
-      kv('Contact',c.name),kv('Contact phone',c.phone),
+      kv(w.fc?'Dropped off by':'Contact',c.name),kv('Contact phone',c.phone),kv('Contact email',c.email,'',1),kv('Preferred contact',c.pref),
       kv(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in',w.mi!=null?rnd(w.mi):''),
       kv('Repair location',w.l),kv('Lead technician',lead,'',1),
       kv('Closed',fmtDT(w.c)),
@@ -1262,13 +1272,15 @@
     renderWODetail(String(wo));
   }
   /* open a work order */
-  var NEWWO={a:'',x:'',cx:'',l:'',mi:'',rc:false,ct:''};
+  var NEWWO={a:'',x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};
+  function lastContact(a){var c=KV.cache.vcontact||{},k,b=null;for(k in c)if(c[k]&&c[k].a===a&&(!b||c[k].at>b.at))b=c[k];return b}
+  function contactHist(a){var c=KV.cache.vcontact||{},k,o=[];for(k in c)if(c[k]&&c[k].a===a)o.push(c[k]);return o.sort(function(x,y){return y.at-x.at})}
   function renderWONew(pre){
     setMode('w');document.title='New Work Order | Fleet Command';
     if(!WOLOADED||!VLOADED){app.innerHTML='<div class="empty">Loading...</div>';return}
-    if(pre&&pre!==NEWWO.a){NEWWO={a:pre,x:'',cx:'',l:'',mi:'',rc:false,ct:''}}
+    if(pre&&pre!==NEWWO.a){NEWWO={a:pre,x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''}}
     var sig=curSigner(),v=BY[NEWWO.a],open=v?(WOBY[v.asset]||[]).filter(function(x){return x.s!=='Closed'}):[];
-    var shopsel=NEWWO.l||(v?guessShop(v.asset):'Light Shop');
+    var shopsel=NEWWO.l||(v?guessShop(v.asset):'Light Shop'),lc=v?lastContact(v.asset):null;
     app.innerHTML='<div class="dhead"><h1>New Work Order</h1></div><div id="shsess"></div>'+
       '<div class="vbox" style="max-width:760px"><div class="dform">'+
       '<label>Vehicle<input id="nwa" value="'+esc(NEWWO.a)+'" placeholder="V10060" autocomplete="off"></label>'+
@@ -1276,15 +1288,18 @@
       '<label class="wide">What needs to be done<input id="nwx" value="'+esc(NEWWO.x)+'" placeholder="Brakes grinding, PM, check engine light"></label>'+
       '<label class="wide">Details from the driver<textarea id="nwc" rows="3">'+esc(NEWWO.cx)+'</textarea></label>'+
       '<label>'+(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in')+'<input id="nwm" inputmode="numeric" value="'+esc(NEWWO.mi)+'"></label>'+
-      '<label>Contact<input id="nwt" value="'+esc(NEWWO.ct||(v&&v.contact)||'')+'"></label>'+
+      '<label>Dropped off by<input id="nwt" value="'+esc(NEWWO.ct!==''?NEWWO.ct:(lc?lc.name:(v&&v.contact)||''))+'" autocomplete="off"></label>'+
+      '<label>Phone<input id="nwp" type="tel" value="'+esc(NEWWO.cp!==''?NEWWO.cp:(lc?lc.phone:(v&&v.contactPhone)||''))+'" autocomplete="off"></label>'+
+      '<label>Email<input id="nwe" type="email" value="'+esc(NEWWO.ce!==''?NEWWO.ce:(lc?lc.email:(v&&v.contactEmail)||''))+'" autocomplete="off"></label>'+
+      '<label>Preferred contact<select id="nwk">'+['Call','Text','Email'].map(function(x){return '<option'+(x===(NEWWO.cm||(lc&&lc.pref)||'Call')?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
       '<label class="dck"><input type="checkbox" id="nwr"'+(NEWWO.rc?' checked':'')+'> Road call</label></div>'+
       '<div id="nwv" style="margin:8px 0">'+(v?'<b>'+esc(v.asset)+'</b> '+esc(vdesc(v.asset))+(open.length?'<div class="flagnote">This vehicle already has '+open.length+' open work order'+(open.length>1?'s':'')+', most recently '+open[open.length-1].n+' ('+esc(open[open.length-1].s)+').</div>':''):(NEWWO.a?'<span class="sm">No vehicle with that number.</span>':''))+'</div>'+
       (SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+
       '<button class="btn pri" data-sh="wnew:go">Open work order'+(sig?' as '+esc(sig):'')+'</button> <a class="btn" href="#wo">Cancel</a></div>';
     bindShop();partsSess();
-    function grab(){NEWWO.a=normAsset(document.getElementById('nwa').value)||document.getElementById('nwa').value.trim();NEWWO.x=document.getElementById('nwx').value;NEWWO.cx=document.getElementById('nwc').value;NEWWO.l=document.getElementById('nwl').value;NEWWO.mi=document.getElementById('nwm').value;NEWWO.ct=document.getElementById('nwt').value;NEWWO.rc=document.getElementById('nwr').checked}
+    function grab(){NEWWO.a=normAsset(document.getElementById('nwa').value)||document.getElementById('nwa').value.trim();NEWWO.x=document.getElementById('nwx').value;NEWWO.cx=document.getElementById('nwc').value;NEWWO.l=document.getElementById('nwl').value;NEWWO.mi=document.getElementById('nwm').value;NEWWO.ct=document.getElementById('nwt').value;NEWWO.cp=document.getElementById('nwp').value;NEWWO.ce=document.getElementById('nwe').value;NEWWO.cm=document.getElementById('nwk').value;NEWWO.rc=document.getElementById('nwr').checked}
     window.__nwgrab=grab;
-    var na=document.getElementById('nwa');if(na)na.onchange=function(){grab();NEWWO.l='';NEWWO.ct='';renderWONew()};
+    var na=document.getElementById('nwa');if(na)na.onchange=function(){grab();NEWWO.l='';NEWWO.ct='';NEWWO.cp='';NEWWO.ce='';NEWWO.cm='';renderWONew()};
   }
   function woNewGo(){
     var who=curSigner();if(!who){if(window.__nwgrab)window.__nwgrab();PPICK=true;partsSess();return}
@@ -1292,8 +1307,8 @@
     var N=NEWWO,v=BY[N.a];
     if(!v){SHMSG='Enter a vehicle number that exists';renderWONew();return}
     if(!String(N.x).trim()){SHMSG='Say what needs to be done';renderWONew();return}
-    var n=createWO({a:v.asset,x:N.x,cx:N.cx,l:N.l,mi:N.mi,rc:N.rc,ct:N.ct},who);
-    NEWWO={a:'',x:'',cx:'',l:'',mi:'',rc:false,ct:''};SHMSG='';
+    var n=createWO({a:v.asset,x:N.x,cx:N.cx,l:N.l,mi:N.mi,rc:N.rc,ct:N.ct,cp:N.cp,ce:N.ce,cm:N.cm},who);
+    NEWWO={a:'',x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};SHMSG='';
     location.hash='wo/'+n;
   }
 
@@ -1465,8 +1480,8 @@
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
   /* ---------------- Shop board ---------------- */
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},newwo:{},notif:{},woflow:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1951,13 +1966,16 @@
     var rec={n:n,a:o.a,d:isoLocal(now),s:'Awaiting Shop',ss:'',l:o.l||guessShop(o.a),x:String(o.x||'').slice(0,300),cx:String(o.cx||'').slice(0,1000),cb:by,rc:o.rc?1:0,k:0,fc:1};
     if(o.mi!=null&&o.mi!==''&&!isNaN(+o.mi))rec.mi=+o.mi;
     var ct=o.ct||v.contact||'';if(ct)rec.ct=ct;
+    var cp=String(o.cp||'').trim().slice(0,40),ce=String(o.ce||'').trim().slice(0,120),cm=o.cm||'';
+    if(cp)rec.cp=cp;if(ce)rec.ce=ce;if(cm)rec.cm=cm;
     kvSet('newwo',String(n),rec);
+    if(!walk&&(o.ct||cp||ce))kvSet('vcontact',o.a+'~'+n,{a:o.a,wo:n,name:String(o.ct||'').trim(),phone:cp,email:ce,pref:cm,at:now,by:by});
     return n;
   }
   function syncNew(){
     var c=KV.cache.newwo,k,i,r,w,p,l,j;
     for(i=WO.length-1;i>=0;i--)if(WO[i]._nw&&!c[String(WO[i].n)]){delete WOIDX[WO[i].n];l=WOBY[WO[i].a];if(l){j=l.indexOf(WO[i]);if(j>=0)l.splice(j,1)}WO.splice(i,1)}
-    for(k in c){r=c[k];if(!r||WOIDX[r.n])continue;w={};for(p in r)w[p]=r[p];w._nw=1;w.days=Math.max(0,(Date.now()-new Date(w.d).getTime())/864e5);w._h=norm([w.n,w.a,w.x,w.cx,w.t,w.l,w.s,w.cb].join(' '));WO.push(w);WOIDX[w.n]=w;(WOBY[w.a]=WOBY[w.a]||[]).push(w)}
+    for(k in c){r=c[k];if(!r||WOIDX[r.n])continue;w={};for(p in r)w[p]=r[p];w._nw=1;w.days=Math.max(0,(Date.now()-new Date(w.d).getTime())/864e5);w._h=norm([w.n,w.a,w.x,w.cx,w.t,w.l,w.s,w.cb,w.ct,w.cp,w.ce].join(' '));WO.push(w);WOIDX[w.n]=w;(WOBY[w.a]=WOBY[w.a]||[]).push(w)}
   }
   function trackedHrs(n){
     var ms=0,tl=KV.cache.timelog,ck=KV.cache.clocks,k;
