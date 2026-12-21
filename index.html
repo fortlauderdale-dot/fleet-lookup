@@ -2004,28 +2004,28 @@
     function unl(t){return String(t).split(',').map(function(x){return x.trim()}).filter(Boolean)}
     var st=[];Object.keys(STALL).forEach(function(k){st.push(n('stall:'+k,k,function(){return STALL[k]},function(v){STALL[k]=v},1,365))});
     SETG=[
-      {g:'Tire tread, in 32nds',items:[
+      {g:'Sign in',items:[
+        b('AUTH','Require name and PIN sign in',function(){return AUTH},function(v){AUTH=v}),
+        sx('AUTHUSER','Name recorded for manager, parts and admin actions while sign in is off',function(){return AUTHUSER},function(v){AUTHUSER=String(v||'').trim()||'Drew Newstrom'},1)]},
+      {g:'Labor',items:[
+        n('LABOR_RATE','Labor rate per hour',function(){return LABOR_RATE},function(v){LABOR_RATE=v},0,1000),
+        n('LABOR_AFTER','After hours labor rate per hour',function(){return LABOR_AFTER},function(v){LABOR_AFTER=v},0,1000)]},
+      {g:'Parts',items:[n('APPROVE_LIMIT','Part requests over this amount need approval',function(){return APPROVE_LIMIT},function(v){APPROVE_LIMIT=v},0,1000000)]},
+      {g:'Stalled work orders, days in a status before flagging',items:st},
+      {g:'Tires, tread in 32nds',items:[
         n('TREAD_GOOD','Good at or above',function(){return TREAD_GOOD},function(v){TREAD_GOOD=v},1,32),
         n('TREAD_PF','Police and Fire, replace now at or below',function(){return TREAD_PF},function(v){TREAD_PF=v},0,32),
         n('TREAD_ADMIN','All other vehicles, replace now at or below',function(){return TREAD_ADMIN},function(v){TREAD_ADMIN=v},0,32),
         n('TREAD_HEAVY_FRONT','Heavy front tires, replace now at or below',function(){return TREAD_HEAVY_FRONT},function(v){TREAD_HEAVY_FRONT=v},0,32),
         n('TREAD_HEAVY_REAR','Heavy rear tires, replace now at or below',function(){return TREAD_HEAVY_REAR},function(v){TREAD_HEAVY_REAR=v},0,32),
         tl('HEAVYT','Tags that count as heavy',function(){return HEAVYT.slice()},function(v){HEAVYT=Object.prototype.toString.call(v)==='[object Array]'?v.slice():unl(v)}),
-        tl('NOTIRE','Tags with no tires (no tire diagram)',function(){return NOTIRE.slice()},function(v){NOTIRE=Object.prototype.toString.call(v)==='[object Array]'?v.slice():unl(v)})]},
-      {g:'Tire depths required before Finished',items:[
+        tl('NOTIRE','Tags with no tires (no tire diagram)',function(){return NOTIRE.slice()},function(v){NOTIRE=Object.prototype.toString.call(v)==='[object Array]'?v.slice():unl(v)}),
+
         b('tr_pm','Every PM',function(){return TIREREQ.pm},function(v){TIREREQ.pm=v}),
         b('tr_work','Work written up for tires or wheels',function(){return TIREREQ.work},function(v){TIREREQ.work=v}),
         b('tr_bay','Any work order in the bay',function(){return TIREREQ.bay},function(v){TIREREQ.bay=v}),
         b('tr_road','Skip road calls',function(){return TIREREQ.road},function(v){TIREREQ.road=v}),
-        sx('tr_words','Words that mean tire work',function(){return TIREREQ.words},function(v){TIREREQ.words=v},1)]},
-      {g:'Sign in',items:[
-        b('AUTH','Require name and PIN sign in',function(){return AUTH},function(v){AUTH=v}),
-        sx('AUTHUSER','Name recorded for manager, parts and admin actions while sign in is off',function(){return AUTHUSER},function(v){AUTHUSER=String(v||'').trim()||'Drew Newstrom'},1)]},
-      {g:'Stalled work orders, days in a status before flagging',items:st},
-      {g:'Labor',items:[
-        n('LABOR_RATE','Labor rate per hour',function(){return LABOR_RATE},function(v){LABOR_RATE=v},0,1000),
-        n('LABOR_AFTER','After hours labor rate per hour',function(){return LABOR_AFTER},function(v){LABOR_AFTER=v},0,1000)]},
-      {g:'Parts',items:[n('APPROVE_LIMIT','Part requests over this amount need approval',function(){return APPROVE_LIMIT},function(v){APPROVE_LIMIT=v},0,1000000)]}
+        sx('tr_words','Words that mean tire work',function(){return TIREREQ.words},function(v){TIREREQ.words=v},1)]}
     ];
     SETG.forEach(function(g){g.items.forEach(function(it){it.def=it.get()})});
     return SETG;
