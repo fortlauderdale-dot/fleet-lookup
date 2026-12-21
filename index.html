@@ -34,7 +34,7 @@
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
   .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;min-width:210px;display:flex;flex-direction:column-reverse}.tiles.tight .tile .n{text-align:right}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-  .wtop{display:flex;align-items:stretch;gap:12px;margin-bottom:14px}.wtop .btn{margin:0;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 30px;font-size:16px;font-weight:700;border-radius:9px;box-shadow:0 2px 6px rgba(26,115,232,.35)}.wtop .tiles{display:flex;gap:0;margin:0 0 0 150px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}.wtop .tw{flex:0 0 auto;padding:0 22px;border-left:1px solid var(--line)}.wtop .tw:first-child{border-left:0;padding-left:0}.wtop .tl{font-size:12px;color:var(--muted);margin:0 0 3px;white-space:nowrap;line-height:13px}.wtop .tile{height:46px;box-sizing:border-box;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:center}.wtop .tile .n{font-size:22px;font-weight:750;line-height:1.1}.wtop .tile.stk{padding:0}.wtop .tile.stk .sr{display:flex;align-items:baseline;gap:6px;line-height:20px}.wtop .tile.stk .sr b{font-size:16px;font-weight:750}.wtop .tile.stk .sr span{font-size:11px;color:var(--muted)}
+  .wtop{display:flex;align-items:stretch;gap:12px;margin-bottom:14px}.wtop .btn{margin:0;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 34px;font-size:19px;font-weight:700;border-radius:9px;box-shadow:0 2px 6px rgba(26,115,232,.35)}.wtop .tiles{display:flex;gap:0;margin:0 0 0 150px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}.wtop .tw{flex:0 0 auto;padding:0 22px;border-left:1px solid var(--line)}.wtop .tw:first-child{border-left:0;padding-left:0}.wtop .tl{font-size:12px;color:var(--muted);margin:0 0 3px;white-space:nowrap;line-height:13px}.wtop .tile{height:46px;box-sizing:border-box;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:center}.wtop .tile .n{font-size:22px;font-weight:750;line-height:1.1}.wtop .tile.stk{padding:0}.wtop .tile.stk .sr{display:flex;align-items:baseline;gap:6px;line-height:20px}.wtop .tile.stk .sr b{font-size:16px;font-weight:750}.wtop .tile.stk .sr span{font-size:11px;color:var(--muted)}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
@@ -1082,10 +1082,10 @@
       (wf.pre?'<div class="prebar">Showing <b>'+esc(wf.pre.label)+'</b><button class="btn" id="wpc">Remove this filter</button></div>':'')+
       '<div class="wtop"><a class="btn pri" href="#wo/new">New Work Order</a><div class="tiles">'+
         wtile('Work orders shown','',wfiltered.length.toLocaleString())+
-        (wf.view==='Closed'?'':wtile('Open','',open.toLocaleString()))+
+        (wf.view==='All'?wtile('Open','',open.toLocaleString()):'')+
         (wf.view==='Closed'?'':wtile('Days down','Days down for each vehicle with an open work order, added together. A vehicle with two open work orders counts once, using the longer one. The second line leaves out work orders with the Accident sub status.',[Math.round(dA.t).toLocaleString(),Math.round(dB.t).toLocaleString()],1)+wtile('Avg days down','',[fdays(dA.a),fdays(dB.a)],1))+
         (wf.view==='Open'?'':wtile('Avg days down (closed)','',dn?fdays(dsum/dn):'&mdash;'))+
-        wtile('Marked road calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString())+
+        wtile('Road Calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString())+
       '</div></div>'+
       '<div class="filters">'+
         '<div class="seg">'+['Open','Closed','All'].map(function(x){return '<button class="btn'+(wf.view===x?' on':'')+'" data-view="'+x+'">'+x+'</button>'}).join('')+'</div>'+
