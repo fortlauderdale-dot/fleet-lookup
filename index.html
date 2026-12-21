@@ -1081,10 +1081,10 @@
     app.innerHTML=
       (wf.pre?'<div class="prebar">Showing <b>'+esc(wf.pre.label)+'</b><button class="btn" id="wpc">Remove this filter</button></div>':'')+
       '<div class="wtop"><a class="btn pri" href="#wo/new">New Work Order</a><div class="tiles">'+
-        wtile('Work orders shown','',wfiltered.length.toLocaleString())+
+        wtile('Work Orders','',wfiltered.length.toLocaleString())+
         (wf.view==='All'?wtile('Open','',open.toLocaleString()):'')+
-        (wf.view==='Closed'?'':wtile('Days down','Days down for each vehicle with an open work order, added together. A vehicle with two open work orders counts once, using the longer one. The second line leaves out work orders with the Accident sub status.',[Math.round(dA.t).toLocaleString(),Math.round(dB.t).toLocaleString()],1)+wtile('Avg days down','',[fdays(dA.a),fdays(dB.a)],1))+
-        (wf.view==='Open'?'':wtile('Avg days down (closed)','',dn?fdays(dsum/dn):'&mdash;'))+
+        (wf.view==='Closed'?'':wtile('Days Down','Days down for each vehicle with an open work order, added together. A vehicle with two open work orders counts once, using the longer one. The second line leaves out work orders with the Accident sub status.',[Math.round(dA.t).toLocaleString(),Math.round(dB.t).toLocaleString()],1)+wtile('Avg Days Down','',[fdays(dA.a),fdays(dB.a)],1))+
+        (wf.view==='Open'?'':wtile('Avg Days Down (Closed)','',dn?fdays(dsum/dn):'&mdash;'))+
         wtile('Road Calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString())+
       '</div></div>'+
       '<div class="filters">'+
