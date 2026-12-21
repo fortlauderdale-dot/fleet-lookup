@@ -1080,10 +1080,21 @@
     else if(k==='unseed'){walkReset();renderWO()}
     else if(k==='pmclear'){PM.mo='';PM.st='';PM.page=0;renderPM(undefined)}
   }
+  var WOSEEDING=false;
+  function maybeSeedWO(){
+    if(WOSEEDING||typeof fetch==='undefined'||!KV.mode||!VLOADED)return;
+    var fl=null;try{fl=localStorage.getItem('fleetkv:woSeeded')}catch(e){}
+    if(fl||walkCount())return;WOSEEDING=true;
+    setTimeout(function(){
+      WOSEEDING=false;if(walkCount())return;
+      try{localStorage.setItem('fleetkv:woSeeded','1')}catch(e){}
+      walkToday();if(curMode==='w'&&/^#wo\/?$/.test(location.hash))renderWO();
+    },KV.mode==='local'?300:3500);
+  }
   function renderWO(){
     document.title='Work Orders | Fleet Command';
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
-    applyWO();
+    applyWO();maybeSeedWO();
     if(!PMD)loadPM(function(){if(curMode==='w'&&/^#wo\/?$/.test(location.hash))renderWO()});
     var pmm=pmMonth(),td=todayISO(),opT=0,clT=0;
     WO.forEach(function(w){if(String(w.d||'').slice(0,10)===td)opT++;if(String(w.c||'').slice(0,10)===td)clT++});
@@ -1100,7 +1111,7 @@
     var rows=slice.map(function(w){
       var vcell=BY[w.a]?'<a class="vl" data-v="'+esc(w.a)+'" href="#'+esc(w.a)+'">'+esc(w.a)+'</a>':esc(w.a||'(none)');
       var vd=BY[w.a]?[BY[w.a].year,BY[w.a].make,BY[w.a].model].filter(Boolean).join(' '):(w.ad||'');
-      return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+vcell+'</td><td class="clip" style="max-width:220px">'+esc(vd)+'</td><td>'+fmtD(w.d)+'</td>'+(wf.view==='Open'?'':'<td>'+fmtD(w.c)+'</td>')+'<td class="num">'+fdays(w.days)+'</td><td>'+badge(w.s)+'</td><td>'+shopPill(w.l)+'</td><td>'+esc(w.t)+'</td><td class="clip" title="'+esc(woText(w))+'">'+esc(woText(w))+'</td><td class="num">'+money(w.k)+'</td></tr>';
+      return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+(isWalk(w.n)?' <span class="badge b-info">Test</span>':'')+'</td><td>'+vcell+'</td><td class="clip" style="max-width:220px">'+esc(vd)+'</td><td>'+fmtD(w.d)+'</td>'+(wf.view==='Open'?'':'<td>'+fmtD(w.c)+'</td>')+'<td class="num">'+fdays(w.days)+'</td><td>'+badge(w.s)+'</td><td>'+shopPill(w.l)+'</td><td>'+esc(w.t)+'</td><td class="clip" title="'+esc(woText(w))+'">'+esc(woText(w))+'</td></tr>';
     }).join('');
     app.innerHTML=
       (wf.pre?'<div class="prebar">Showing <b>'+esc(wf.pre.label)+'</b><button class="btn" id="wpc">Remove this filter</button></div>':'')+
@@ -1126,10 +1137,11 @@
         '<span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-sh="wgo:seed">Add test work orders</button>'+(walkCount()?'<button class="btn" data-sh="wgo:unseed">Clear test work orders</button>':'')+'<a class="btn" href="#walk">Walkthrough</a></span>'+
       '</div>'+
       '<div class="tablewrap">'+(wfiltered.length?
-        '<table><thead><tr>'+th('n','WO #')+th('a','Vehicle')+'<th>Vehicle description</th>'+th('d','Opened')+(wf.view==='Open'?'':th('c','Closed'))+th('days','Days Down','num')+th('s','Status')+th('l','Shop')+th('t','Technician')+th('x','Description')+th('k','Total Cost','num')+'</tr></thead><tbody>'+rows+'</tbody></table>'
+        '<table><thead><tr>'+th('n','WO #')+th('a','Vehicle')+'<th>Vehicle description</th>'+th('d','Opened')+(wf.view==='Open'?'':th('c','Closed'))+th('days','Days Down','num')+th('s','Status')+th('l','Shop')+th('t','Technician')+th('x','Description')+'</tr></thead><tbody>'+rows+'</tbody></table>'
         :'<div class="empty">No work orders match.</div>')+'</div>'+
       '<div class="pager"><span>'+(wfiltered.length?('Showing '+(wpage*PAGE+1)+' to '+Math.min(wfiltered.length,wpage*PAGE+PAGE)+' of '+wfiltered.length.toLocaleString()):'')+'</span>'+
         '<span><button class="btn" id="wpp"'+(wpage===0?' disabled':'')+'>Previous</button> <button class="btn" id="wpn"'+(wpage>=pages-1?' disabled':'')+'>Next</button></span></div>';
+    bindShop();
     function on(id,fn){document.getElementById(id).onchange=fn}
     on('ws',function(){wf.status=this.value;wpage=0;renderWO()});
     on('wl',function(){wf.loc=this.value;wpage=0;renderWO()});
@@ -1268,9 +1280,9 @@
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
     }
     app.innerHTML=
-      '<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+(fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+(isWalk(w.n)?'<span class="badge b-info">Walkthrough</span>':'')+
+      '<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+(fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+(isWalk(w.n)?'<span class="badge b-info">Test work order</span>':'')+
       '<span class="vnav"><button class="btn" id="wb">All work orders</button>'+(v?'<button class="btn" id="wv">Vehicle '+esc(w.a)+' &rsaquo;</button>':'')+'</span></div></div>'+
-      '<div class="vfacts">'+vfact('Status',w.s+(w.ss?' ('+w.ss+')':''),fmtSpan(Date.now()-sn.at))+vfact('Technician',as&&as.tech?as.tech:(w.t||''))+vfact('Opened',fmtD(w.d),w.cb?'by '+w.cb:'')+vfact('Days down',fdays(w.days))+vfact('Total',money2(w.k||0))+
+      '<div class="vfacts">'+vfact('Status',w.s+(w.ss?' ('+w.ss+')':''),fmtSpan(Date.now()-sn.at))+vfact('Technician',as&&as.tech?as.tech:(w.t||''))+vfact('Opened',fmtD(w.d),w.cb?'by '+w.cb:'')+vfact('Days down',fdays(w.days))+
       '<span class="vact">'+toggle()+'</span></div>'+
       '<div id="shsess" class="wosess"></div>'+
       stepsHTML(w)+
@@ -2271,11 +2283,12 @@
     WSTATE.step=-1;WSTATE.ctx={};WSTATE.res=[];WSTATE.seenN=[];
   }
   function walkToday(){
-    var depths=[6,6,4,3,2,1,0],i,j,c,S=WALKS[0];
+    var plan=[[0,6,0],[0,6,0],[0,4,0],[0,3,0],[0,2,0],[0,1,0],[0,0,0],[1,4,1],[1,6,2],[2,3,2],[4,3,3],[4,6,4]],i,j,c,S,r;
     walkTechs();
-    for(i=0;i<depths.length;i++){
-      c={v:walkVeh(S.v)};if(!c.v)break;
-      for(j=0;j<=depths[i];j++)S.steps[j].run(c);
+    for(i=0;i<plan.length;i++){
+      S=WALKS[plan[i][0]];c={v:walkVeh(S.v)};if(!c.v)break;
+      for(j=0;j<=plan[i][1]&&j<S.steps.length;j++)S.steps[j].run(c);
+      if(plan[i][2]&&c.wo){r=KV.cache.newwo[String(c.wo)];if(r){r.d=isoLocal(Date.now()-plan[i][2]*864e5);kvSet('newwo',String(c.wo),r);if(WOIDX[c.wo]){WOIDX[c.wo].d=r.d;WOIDX[c.wo].days=Math.max(0,(Date.now()-new Date(r.d).getTime())/864e5)}}}
     }
     applyOverlay();
   }

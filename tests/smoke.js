@@ -417,7 +417,7 @@ wgoRun('cl');chk('closed today click uses a filter',!!wf.pre&&wf.pre.label.index
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:null};
 walkReset();wgoRun('seed');var td7=todayISO();
 chk('test work orders: 7 opened today',WO.filter(function(w){return isWalk(w.n)&&String(w.d).slice(0,10)===td7}).length===7);
-chk('test work orders: 2 closed today',WO.filter(function(w){return isWalk(w.n)&&w.s==='Closed'&&String(w.c).slice(0,10)===td7}).length===2);
+chk('test work orders: some closed today',WO.filter(function(w){return isWalk(w.n)&&w.s==='Closed'&&String(w.c).slice(0,10)===td7}).length>=2);
 wgoRun('unseed');chk('clear test work orders removes them',walkCount()===0);
 // intake
 walkReset();PSESS={name:'Drew Newstrom',last:Date.now()};window.__nwgrab=null;
