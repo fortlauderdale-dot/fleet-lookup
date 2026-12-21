@@ -34,6 +34,7 @@
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
   .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;min-width:210px;display:flex;flex-direction:column-reverse}.tiles.tight .tile .n{text-align:right}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .wtop{display:flex;align-items:center;gap:14px;margin-bottom:14px}.wtop .btn{flex:0 0 auto}.wtop .tiles{display:flex;gap:8px;margin:0;flex-wrap:wrap}.wtop .tile{padding:6px 12px;min-width:0}.wtop .tile .n{font-size:18px}.wtop .tile .l{font-size:11px}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
@@ -1065,13 +1066,13 @@
     }).join('');
     app.innerHTML=
       (wf.pre?'<div class="prebar">Showing <b>'+esc(wf.pre.label)+'</b><button class="btn" id="wpc">Remove this filter</button></div>':'')+
-      '<div class="tiles">'+
+      '<div class="wtop"><a class="btn pri" href="#wo/new">New work order</a><div class="tiles">'+
         '<div class="tile"><div class="n">'+wfiltered.length.toLocaleString()+'</div><div class="l">Work orders shown</div></div>'+
         (wf.view==='Closed'?'':'<div class="tile"><div class="n">'+open.toLocaleString()+'</div><div class="l">Open</div></div>')+
         '<div class="tile"><div class="n">'+money(cost).replace(/\.\d\d$/,'')+'</div><div class="l">Total cost</div></div>'+
         (wf.view==='Open'?'':'<div class="tile"><div class="n">'+(dn?fdays(dsum/dn):'&mdash;')+'</div><div class="l">Avg days down (closed)</div></div>')+
         '<div class="tile"><div class="n">'+rc.toLocaleString()+'</div><div class="l">Road calls</div></div>'+
-      '</div>'+
+      '</div></div>'+
       '<div class="filters">'+
         '<div class="seg">'+['Open','Closed','All'].map(function(x){return '<button class="btn'+(wf.view===x?' on':'')+'" data-view="'+x+'">'+x+'</button>'}).join('')+'</div>'+
         '<label>Status<select id="ws">'+opts(uniq(base.map(function(w){return w.s})),wf.status,'All statuses')+'</select></label>'+
@@ -1082,7 +1083,7 @@
         '<label class="ck"><input type="checkbox" id="wrc"'+(wf.road?' checked':'')+'> Road calls only</label>'+
         '<button class="btn" id="wclr">Clear filters</button>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="weq"'+(wf.eq?' checked':'')+'> Fleet Equipment</label><label class="ck"><input type="checkbox" id="wnt"'+(wf.nt?' checked':'')+'> Non Targeted</label></div>'+
-        '<span style="margin-left:auto;display:flex;gap:8px"><a class="btn pri" href="#wo/new">New work order</a><a class="btn" href="#walk">Walkthrough</a></span>'+
+        '<span style="margin-left:auto;display:flex;gap:8px"><a class="btn" href="#walk">Walkthrough</a></span>'+
       '</div>'+
       '<div class="tablewrap">'+(wfiltered.length?
         '<table><thead><tr>'+th('n','WO #')+th('a','Vehicle')+'<th>Vehicle description</th>'+th('d','Opened')+(wf.view==='Open'?'':th('c','Closed'))+th('days','Days Down','num')+th('s','Status')+th('l','Shop')+th('t','Technician')+th('x','Description')+th('k','Total Cost','num')+'</tr></thead><tbody>'+rows+'</tbody></table>'
