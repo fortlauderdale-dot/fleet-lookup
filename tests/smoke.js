@@ -192,7 +192,7 @@ KV.cache.clocks={a:{name:RR[0].n,wo:6101387,asset:'V10060',since:Date.now()},b:{
 render();var tt=(htmlOut.match(/<div class="dn">([\\d,]+)<\\/div><div class="dl">Techs clocked in<\\/div><div class="ds">([^<]*)</)||[]);chk('dash tile counts techs '+tt[1]+' '+tt[2],tt[1]==='3'&&tt[2].indexOf('On 2 work orders')===0);
 var tg=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Techs clocked in/);chk('tile found',!!tg);gos[+tg[1]]();chk('tile opens manager view',location.hash==='#mgr');
 KV.cache.clocks=clk0;
-var sv1=SESS,sv2=MSESS,sv3=PSESS,sv4=DSESS;SESS=null;MSESS=null;PSESS=null;DSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('id="wna"')<0);SESS=sv1;MSESS=sv2;PSESS=sv3;DSESS=sv4;
+var sv1=SESS,sv2=MSESS,sv3=PSESS,sv4=DSESS;AUTH=true;SESS=null;MSESS=null;PSESS=null;DSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('id="wna"')<0);AUTH=false;SESS=sv1;MSESS=sv2;PSESS=sv3;DSESS=sv4;
 SESS={name:'Andre Young',last:Date.now()};location.hash='#wo/'+wN.n;render();chk('add note shows when signed in',htmlOut.indexOf('id="wna"')>=0&&htmlOut.indexOf('Add note as Andre Young')>=0);
 var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&(htmlOut.match(/Work and notes/g)||[]).length===1);SESS=null;
 var wj=WO[0],wjOld=wj.j;wj.j=[{x:'Engine',s:'In Shop',k:100},{x:'PM - Bucket Truck',s:'Awaiting Shop',k:20}];
@@ -397,10 +397,10 @@ chk('failed quality check is logged and the tech was told',woLogs(W5.n).some(fun
 walkReset();WSTATE.sc=0;WSTATE.step=-1;for(var wi=0;wi<4;wi++)walkRun();
 var WP1=WOIDX[WSTATE.ctx.wo];
 chk('attention lists the work order that needs a quality check',attention().some(function(x){return x.w.n===WP1.n&&x.k==='Needs a quality check'}));
-PSESS={name:'Glen',last:Date.now()};location.hash='#wo/'+WP1.n;WOTABID='';render();
+AUTH=true;MSESS=null;DSESS=null;PSESS={name:'Glen',last:Date.now()};location.hash='#wo/'+WP1.n;WOTABID='';render();
 chk('a parts counter user does not get the manager buttons',htmlOut.indexOf('wfx:qc|')<0&&htmlOut.indexOf('A manager takes the next step')>=0);
 PSESS={name:'Drew Newstrom',last:Date.now()};render();
-chk('a manager gets the quality check buttons',htmlOut.indexOf('wfx:qc|'+WP1.n)>=0&&htmlOut.indexOf('wfx:qcf|'+WP1.n)>=0);
+chk('a manager gets the quality check buttons',htmlOut.indexOf('wfx:qc|'+WP1.n)>=0&&htmlOut.indexOf('wfx:qcf|'+WP1.n)>=0);AUTH=false;
 chk('close is refused before the quality check passes',opClose(WP1.n,'Drew Newstrom','Driver').indexOf('quality check')>=0&&WOIDX[WP1.n].s==='Completed');
 chk('failing the check needs a reason',opQC(WP1.n,'Drew Newstrom',false,'').indexOf('Say what')>=0);
 // status engine
@@ -408,7 +408,7 @@ walkReset();WSTATE.sc=1;WSTATE.step=-1;for(var wj=0;wj<4;wj++)walkRun();
 var WE=WOIDX[WSTATE.ctx.wo];
 chk('engine: parts requested means Awaiting Parts',WE.s==='Awaiting Parts'&&wantStatus(WE)[0]==='Awaiting Parts');
 chk('engine: finishing is refused while parts are open',opFinish(WA.t1,WE.n,'').indexOf('Parts are still open')>=0&&WOIDX[WE.n].s==='Awaiting Parts');
-PSESS={name:'Glen',last:Date.now()};var ov1=doWOStatus(WE.n,2,'x');PSESS={name:'Drew Newstrom',last:Date.now()};var ov2=doWOStatus(WE.n,2,'');chk('engine: manual override needs an admin and a reason',ov1===false&&ov2===false&&WOIDX[WE.n].s==='Awaiting Parts');
+AUTH=true;MSESS=null;DSESS=null;PSESS={name:'Glen',last:Date.now()};var ov1=doWOStatus(WE.n,2,'x');PSESS={name:'Drew Newstrom',last:Date.now()};var ov2=doWOStatus(WE.n,2,'');chk('engine: manual override needs an admin and a reason',ov1===false&&ov2===false&&WOIDX[WE.n].s==='Awaiting Parts');AUTH=false;
 chk('engine: override with a reason works and is noted',doWOStatus(WE.n,2,'Parts came from stock')===true&&WOIDX[WE.n].s==='In Shop'&&noteList(WE.n).some(function(n){return /override/i.test(n.text)}));
 // stat clicks
 location.hash='#wo';render();wgoRun('rc');chk('road calls click filters the list',wf.road===true&&wfiltered.every(function(w){return w.rc}));
