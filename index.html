@@ -1055,14 +1055,26 @@
     });
     wfiltered.sort(cmpWO);
   }
-  function wtile(label,tip,val,stk){
-    var inner=stk?'<div class="sr"><b>'+val[0]+'</b><span>all</span></div><div class="sr"><b>'+val[1]+'</b><span>w/o accidents</span></div>':'<div class="n">'+val+'</div>';
+  function wtile(label,tip,val,stk,tags){
+    tags=tags||['all','w/o accidents'];
+    var inner=stk?'<div class="sr"><b>'+val[0]+'</b><span>'+tags[0]+'</span></div><div class="sr"><b>'+val[1]+'</b><span>'+tags[1]+'</span></div>':'<div class="n">'+val+'</div>';
     return '<div class="tw"><div class="tl"'+(tip?' data-tip="'+esc(tip)+'"':'')+'>'+esc(label)+'</div><div class="tile'+(stk?' stk':'')+'">'+inner+'</div></div>';
+  }
+  var MONTHN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function todayISO(){var d=new Date(),z=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+  function pmMonth(){
+    if(!PMD||!PMD.items)return null;
+    var ym=todayISO().slice(0,7),done=0,due=0,i,r,dn,du;
+    for(i=0;i<PMD.items.length;i++){r=PMD.items[i];if(r[15]||r[18])continue;dn=String(r[13]||'').slice(0,7)===ym;du=String(r[9]||'').slice(0,7)===ym;if(dn)done++;if(du&&!dn)due++}
+    return {name:MONTHN[+ym.slice(5)-1],done:done,total:done+due};
   }
   function renderWO(){
     document.title='Work Orders | Fleet Command';
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
     applyWO();
+    if(!PMD)loadPM(function(){if(curMode==='w'&&/^#wo\/?$/.test(location.hash))renderWO()});
+    var pmm=pmMonth(),td=todayISO(),opT=0,clT=0;
+    WO.forEach(function(w){if(String(w.d||'').slice(0,10)===td)opT++;if(String(w.c||'').slice(0,10)===td)clT++});
     var open=0,cost=0,dsum=0,dn=0,rc=0;
     wfiltered.forEach(function(w){cost+=w.k||0;if(w.rc)rc++;if(w.s==='Closed'){dsum+=w.days;dn++}else open++});
     var dd={},dn2={};wfiltered.forEach(function(w){if(w.s==='Closed')return;var k=w.a||('wo'+w.n);dd[k]=Math.max(dd[k]||0,w.days||0);if(w.ss!=='Accident')dn2[k]=Math.max(dn2[k]||0,w.days||0)});
@@ -1085,6 +1097,8 @@
         (wf.view==='All'?wtile('Open','',open.toLocaleString()):'')+
         (wf.view==='Closed'?'':wtile('Days Down','Days down for each vehicle with an open work order, added together. A vehicle with two open work orders counts once, using the longer one. The second line leaves out work orders with the Accident sub status.',[Math.round(dA.t).toLocaleString(),Math.round(dB.t).toLocaleString()],1)+wtile('Avg Days Down','',[fdays(dA.a),fdays(dB.a)],1))+
         (wf.view==='Open'?'':wtile('Avg Days Down (Closed)','',dn?fdays(dsum/dn):'&mdash;'))+
+        (pmm?wtile(pmm.name+' PMs','PM work done this month (last PM work order dated this month) out of the PMs due this month plus those already done. The Collective Data PM export is as of Dec 15, so later completions show once the export is refreshed.',[pmm.done.toLocaleString()+' of '+pmm.total.toLocaleString(),(pmm.total?Math.round(pmm.done/pmm.total*100):0)+'%'],1,['done','complete']):'')+
+        wtile('Today','Work orders opened and closed today',[opT.toLocaleString(),clT.toLocaleString()],1,['opened','closed'])+
         wtile('Road Calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString())+
       '</div></div>'+
       '<div class="filters">'+
