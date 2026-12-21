@@ -752,7 +752,8 @@
   function cnt(n){return Number(n).toLocaleString('en-US')}
   function reg(fn){gos.push(fn);return gos.length-1}
   function goWO(label,fn,view,srt){return reg(function(){wf={view:view||'All',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:{label:label,fn:fn}};wq='';wpage=0;wsort=srt||{k:'d',dir:-1};location.hash='wo'})}
-  function goV(label,fn){return reg(function(){vpre={label:label,fn:fn};f=newF();query='';q.value='';page=0;applyFilters();location.hash=''})}
+  function toList(){if(location.hash.length<2){setMode('v');render()}else location.hash=''}
+  function goV(label,fn){return reg(function(){vpre={label:label,fn:fn};f=newF();query='';q.value='';page=0;applyFilters();toList()})}
   function goAsset(a,t){return BY[a]?reg(function(){tab=t||'Maintenance';mq='';cq='';location.hash=encodeURIComponent(a)}):null}
   function vdesc(a){var v=BY[a];return v?[v.year,v.make,v.model].filter(Boolean).join(' '):''}
   function median(a){if(!a.length)return 0;a=a.slice().sort(function(x,y){return x-y});var m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
@@ -907,7 +908,7 @@
     var ageGo=AB.map(function(b){return goV('active vehicles aged '+b[0]+' years',function(v){var y=parseInt(v.year,10);if(!y||/^Retired/.test(v.status))return false;var a=yr-y;return a>=b[1]&&a<=b[2]})});
     var tagItems=TAGLIST.map(function(t){var n=DV.filter(function(v){return (v.tags||[]).indexOf(t)>=0}).length;return {l:t,v:n,vt:cnt(n),go:goV('vehicles tagged '+t,function(v){return (v.tags||[]).indexOf(t)>=0})}});
     var dpc={};active.forEach(function(v){dpc[v.dept]=(dpc[v.dept]||0)+1});
-    var dpItems=Object.keys(dpc).sort(function(a,b){return dpc[b]-dpc[a]}).map(function(k){return {l:k||'(none)',v:dpc[k],vt:cnt(dpc[k]),go:goV('active vehicles in '+k,function(v){return !/^Retired/.test(v.status)&&v.dept===k})}});
+    var dpItems=Object.keys(dpc).sort(function(a,b){return dpc[b]-dpc[a]}).map(function(k){return {l:k||'(none)',v:dpc[k],vt:cnt(dpc[k]),go:goV(k?'active vehicles in '+k:'active vehicles with no department',function(v){return !/^Retired/.test(v.status)&&v.dept===k})}});
 
     /* replacement */
     var ro=[],ov={c:0,n:0},nx={c:0,n:0},byY={},esc$=0;
@@ -1639,7 +1640,7 @@
     else if(k==='dept'){f.dept=v;f.division=''}
     else if(k==='contact'||k==='make'||k==='division'||k==='supervisor')f[k]=v;
     page=0;applyFilters();
-    if(onList){renderList();window.scrollTo(0,0)}else location.hash='';
+    if(onList){renderList();window.scrollTo(0,0)}else toList();
   }
   app.addEventListener('click',function(e){
     var el=e.target,k='',v='';
@@ -1692,7 +1693,7 @@
 
   q.addEventListener('input',function(){
     if(curMode==='s'||curMode==='m'||curMode==='p'||curMode==='i'||curMode==='x'||curMode==='q'||curMode==='g')return;
-    if(curMode==='d'){query=q.value;page=0;applyFilters();location.hash='';return}
+    if(curMode==='d'){query=q.value;page=0;applyFilters();toList();return}
     if(curMode==='w'){
       wq=q.value;wpage=0;
       if(location.hash.length>3){location.hash='wo'}else{renderWO()}
