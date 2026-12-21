@@ -1390,7 +1390,7 @@
     var bar;
     if(onThis)bar='<div class="tbar"><div><b>'+esc(SESS.name)+'</b> <span class="shon">on this work order for '+dur(now-mc.since)+'</span></div><span style="flex:1"></span><button class="btn pri" data-sh="out">Clock out</button><button class="btn" data-sh="parts">Need parts</button><button class="btn" data-sh="finish">Finished</button><button class="btn" data-sh="signout">Sign out</button></div>';
     else if(SESS)bar='<div class="tbar"><div><b>'+esc(SESS.name)+'</b> '+(mc?'<span class="sm">is clocked in on '+esc(mc.asset)+' (WO '+esc(mc.wo)+')</span>':'<span class="sm">is not clocked in</span>')+'</div><span style="flex:1"></span><button class="btn pri" data-sh="in:'+w.n+'">Clock in to this work order</button><a class="btn" href="#shop">Tech View</a><button class="btn" data-sh="signout">Sign out</button></div>';
-    else bar='<div class="tbar"><div>'+(here.length?'<b>'+here.map(function(c){return esc(c.name)}).join(', ')+'</b> <span class="shon">clocked in</span>':'<span class="sm">'+(t.length?'Assigned to '+esc(t.join(', ')):'No tech assigned')+'</span>')+'</div><span style="flex:1"></span><a class="btn pri" href="#shop">Sign in on Tech View</a></div>';
+    else bar='<div class="tbar"><div>'+(here.length?'<b>'+here.map(function(c){return esc(c.name)}).join(', ')+'</b> <span class="shon">clocked in</span>':'<span class="sm">'+(t.length?'Assigned to '+esc(t.join(', ')):'No tech assigned')+'</span>')+'</div><span style="flex:1"></span><button class="btn pri" data-sh="wsign">Sign in</button></div>';
     var msg=SHMSG?'<div class="perr" style="margin-bottom:8px">'+esc(SHMSG)+'</div>':'';
     var what='<div class="twhat">'+esc(w.x||w.cx||'No description')+'</div>'+(w.cx&&w.cx!==w.x?'<div class="blk">Complaint: '+esc(w.cx)+'</div>':'')+(w.m?'<div class="blk">'+esc(w.m)+'</div>':'')+(w.rc?'<div class="sm" style="margin-top:4px">Road call</div>':'');
     var plist=reqs.length?reqs.map(function(r){return '<div class="tpart"><div class="sm"><b>'+esc(plabelR(r))+'</b></div>'+(r.items||[]).map(function(i){return '<div>'+esc(i.qty)+' x '+esc((i.pn?i.pn+' ':'')+i.name)+'</div>'}).join('')+'</div>'}).join(''):'<div class="sm">No parts requested</div>';
@@ -1923,7 +1923,18 @@
     opAssign(wo,tech,MSESS.name);
     MPANEL=null;PEND=null;shopBoard();mgrPanel();openNew('wo/'+wo,true);
   }
+  var WSIGN=false;
+  function techWOSign(){
+    var id=location.hash.slice(4).replace(/\/tech$/,''),old=document.getElementById('wsm');
+    if(old)old.parentNode.removeChild(old);
+    if(!PINST&&!WSIGN){renderWOTech(id);return}
+    var m=document.createElement('div'),h;m.id='wsm';m.className='wmodal';
+    if(PINST)h=padPanel();
+    else h='<div class="shpanel"><div class="pt">Who is signing in?</div><div style="max-height:60vh;overflow:auto">'+roster().slice().sort(function(a,b){return a.n.localeCompare(b.n)}).map(function(r){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="tech:'+esc(r.n)+'">'+esc(r.n)+'</button>'}).join('')+'</div><button class="pk" style="width:100%;font-size:16px" data-sh="wclose">Cancel</button></div>';
+    m.innerHTML='<div>'+h+'</div>';app.appendChild(m);
+  }
   function shopSess(){
+    if(onTechWO()){techWOSign();return}
     var el=document.getElementById('shsess');if(!el)return;
     if(curMode==='p'||onWOPage()){partsSess();return}
     if(curMode==='x'||curMode==='q'){dataSess();return}
@@ -1953,7 +1964,7 @@
       '<h3>Another work order</h3><div class="shrow"><input id="shother" class="tagin" style="width:160px" inputmode="numeric" placeholder="WO number"><button class="btn" data-sh="other">Clock in</button></div></div>';
   }
   function signInM(name){MSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PICK=false;if(PEND){var pe=PEND;if(pe.tech)doAssign(pe.wo,pe.tech);else doStatus(pe.wo,pe.idx)}else{shopBoard();mgrPanel()}}
-  function signIn(name){SESS={name:name,last:Date.now()};PINST=null;SHMSG='';shopSess();shopBoard()}
+  function signIn(name){SESS={name:name,last:Date.now()};PINST=null;WSIGN=false;SHMSG='';shopSess();shopBoard()}
   function pinKey(k){
     var P=PINST;if(!P||P.buf.length>=4)return;P.buf+=k;SHMSG='';
     if(P.buf.length<4){shopSess();return}
@@ -1987,14 +1998,16 @@
       if(k==='tech'){SHMSG='';if(SESS&&SESS.name===v)return;PINST={name:v,buf:'',first:'',step:KV.cache.techs[slug(v)]&&KV.cache.techs[slug(v)].pin?'enter':'new'};SESS=null;shopSess();shopBoard()}
       else if(k==='key')pinKey(v);
       else if(k==='pinback'){if(PINST){PINST.buf=PINST.buf.slice(0,-1);if(curMode==='m')mgrPanel();else shopSess()}}
-      else if(k==='pincancel'){PINST=null;PEND=null;PPEND=null;SHMSG='';if(curMode==='m')mgrPanel();else shopSess()}
-      else if(k==='signout'){SESS=null;SHMSG='';shopSess();shopBoard();if(onTechWO())location.hash='shop'}
+      else if(k==='wsign'){WSIGN=true;SHMSG='';shopSess()}
+      else if(k==='wclose'){WSIGN=false;PINST=null;SHMSG='';shopSess()}
+      else if(k==='pincancel'){WSIGN=false;PINST=null;PEND=null;PPEND=null;SHMSG='';if(curMode==='m')mgrPanel();else shopSess()}
+      else if(k==='signout'){SESS=null;SHMSG='';shopSess();shopBoard()}
       else if(k==='note'&&SESS){var nb=document.getElementById('shnote'),c3=KV.cache.clocks[slug(SESS.name)];if(nb&&c3&&saveNote(SESS.name,c3.wo,nb.value)){nb.value='';if(onTechWO())renderWOTech(String(c3.wo));else{SHMSG='';shopSess()}}}
       else if(k==='wot')openNew('wo/'+v+'/tech');
       else if(k==='ackw'){ACKW[v]=1;if(onTechWO())renderWOTech(v)}
-      else if(k==='out'&&SESS){var c2=KV.cache.clocks[slug(SESS.name)],n2=document.getElementById('shnote');if(c2&&n2)saveNote(SESS.name,c2.wo,n2.value);endClock(SESS.name);SESS=null;shopSess();shopBoard();if(onTechWO())location.hash='shop'}
+      else if(k==='out'&&SESS){var c2=KV.cache.clocks[slug(SESS.name)],n2=document.getElementById('shnote');if(c2&&n2)saveNote(SESS.name,c2.wo,n2.value);endClock(SESS.name);SESS=null;shopSess();shopBoard()}
       else if(k==='parts'&&SESS){openReq();if(onTechWO())location.hash='shop'}
-      else if(k==='finish'&&SESS){var c0=KV.cache.clocks[slug(SESS.name)],nt=document.getElementById('shnote');if(c0){var fm=opFinish(SESS.name,c0.wo,nt&&nt.value);if(fm){SHMSG=fm;shopSess();if(onTechWO())renderWOTech(String(c0.wo));return}}SESS=null;shopSess();shopBoard();if(onTechWO())location.hash='shop'}
+      else if(k==='finish'&&SESS){var c0=KV.cache.clocks[slug(SESS.name)],nt=document.getElementById('shnote');if(c0){var fm=opFinish(SESS.name,c0.wo,nt&&nt.value);if(fm){SHMSG=fm;shopSess();if(onTechWO())renderWOTech(String(c0.wo));return}}SESS=null;shopSess();shopBoard()}
       else if(k==='pick'&&SESS){pickUp(v,SESS.name);var pc=KV.cache.clocks[slug(SESS.name)];if(pc)goTechWO(pc.wo);else{SESS=null;shopSess();shopBoard()}}
       else if(k==='rq'&&TREQ){var rr=v.split('|'),ri=+rr[1],ln=TREQ.lines[ri];if(ln){if(rr[0]==='p')ln.qty++;else if(rr[0]==='m'){if(ln.qty>1)ln.qty--}else TREQ.lines.splice(ri,1)}shopSess()}
       else if(k==='rqadd'&&TREQ&&CAT){var cp=CAT[+v];if(cp){var ex=TREQ.lines.filter(function(l){return l.pn===cp.pn&&l.name===(cp.d||cp.name)})[0];if(ex)ex.qty++;else TREQ.lines.push({pn:cp.pn,name:cp.d||cp.name,qty:1,cost:cp.cost,cat:cp.cat,sub:cp.sub,t:cp.t,sp:cp.sp,v:cp.v,pos:cp.pos,br:cp.br})}shopSess();var sq=document.getElementById('shpq');if(sq)sq.focus()}
