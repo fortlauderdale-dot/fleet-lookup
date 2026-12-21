@@ -97,4 +97,5 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - WO tech view parts (Dec 21). The tech page shows the same part request cards as Parts Review (read only, `woCardsHTML`) above the inspection.
 - Installed (Dec 21). Techs mark parts Installed on #wo/N/tech (`techParts`, `instCell`, `pinst`). The box turns on once the part is Received or Picked up and needs a signed in tech (the sign in modal opens if nobody is). The WO view Installed column is read only and shows who and when. The WO view Overview now also carries the full Part Requests cards (same as Parts Review, read only) above the inspection.
 - Settings tag lists (Dec 21). `HEAVYT` and `NOTIRE` are edited as tag chips (item type `tl` in `setDefs`, `tpHTML`, `tpAdd`, `tpSet`). Type in the box to search the tag list (`TAGLIST`) and pick one to add, click the x on a chip to remove it, then Save settings.
+- Needs attention box (Dec 21, `attnHTML`). One row per group with a count badge and a pill for each vehicle number (links to the work order, WO number in the tooltip). Shows the first 10 and a Show all or Show less button (`ATTX`, `attx`).
 
