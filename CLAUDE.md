@@ -105,3 +105,4 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - The dashboard Vehicles by tag card was removed (over 50 bars). Tags are still filterable from the Vehicles list through Add a filter and the tag links.
 - Dashboard click throughs to the Vehicles list use `toList()`, which renders the list directly when the address has no hash (setting an empty hash to an empty hash fires no event, so the click used to do nothing and the dashboard stayed).
 - The top search box placeholder just says Search. The Vehicles list table wrap (`.vlist`) scrolls on its own both ways with the heading pinned inside it, so a table wider than the page no longer spills outside its white panel.
+- New tab links (Dec 21). `openNew` opens the same tab when the app runs inside the artifact viewer (a frame), because the viewer blocks new tabs (claude.ai refused to connect). On the GitHub Pages site it still opens a new tab.

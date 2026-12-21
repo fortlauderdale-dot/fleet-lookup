@@ -514,7 +514,9 @@
     }).join('');
   }
   function openNew(h,soft){
-    var w=null;
+    var w=null,fr=false;
+    try{fr=window.self!==window.top}catch(e){fr=true}
+    if(fr){location.hash=h;return}
     try{w=window.open(location.href.split('#')[0]+'#'+h,'_blank')}catch(e){}
     if(!w&&!soft)location.hash=h;
   }
