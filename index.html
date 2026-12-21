@@ -34,6 +34,13 @@
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
   .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;min-width:210px;display:flex;flex-direction:column-reverse}.tiles.tight .tile .n{text-align:right}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .insp{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;margin:0 0 12px}.insp .ihead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}.insp .ihead b{font-size:15px}.insp .isum{font-size:13px;color:var(--muted)}.insp .isum .bad{color:#c5221f;font-weight:700}.insp .isum .ok{color:#1e8e3e;font-weight:700}
+  .insp .igrid{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}.insp .tdiag{position:relative;width:340px;height:330px;flex:0 0 auto}.insp .tdiag svg{position:absolute;left:0;top:0}
+  .insp .tbx{position:absolute;width:96px;box-sizing:border-box;text-align:center;border:2px solid var(--line);border-radius:10px;background:#fff;padding:4px 4px 6px}.insp .tbx.ok{border-color:#1e8e3e;background:#e6f4ea}.insp .tbx.watch{border-color:#e37400;background:#fef7e0}.insp .tbx.bad{border-color:#c5221f;background:#fce8e6}
+  .insp .tbx .tl{font-size:12px;font-weight:700;color:var(--muted)}.insp .tin{width:100%;box-sizing:border-box;font:inherit;font-size:22px;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:7px;padding:4px 2px;height:44px}.insp .tin.psi{font-size:14px;font-weight:500;height:30px;margin-top:4px}.insp .tv{font-size:22px;font-weight:700;height:36px;line-height:36px}.insp .td{font-size:11px;color:var(--muted);min-height:14px;margin-top:2px}.insp .td.dn{color:#c5221f;font-weight:700}
+  .insp .tx{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;align-items:center}.insp .tx .tin{width:64px;height:34px;font-size:16px}
+  .insp .ilist{flex:1 1 280px;min-width:260px}.insp .irow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}.insp .irow .il{flex:1 1 150px;font-size:14px}.insp .ib{display:inline-flex}.insp .ib button{font:inherit;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:34px}.insp .ib button:first-child{border-radius:7px 0 0 7px}.insp .ib button:last-child{border-radius:0 7px 7px 0}.insp .ib button.ok{background:#1e8e3e;color:#fff;border-color:#1e8e3e}.insp .ib button.watch{background:#e37400;color:#fff;border-color:#e37400}.insp .ib button.fix{background:#c5221f;color:#fff;border-color:#c5221f}
+  .insp .inote{flex:1 1 100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;box-sizing:border-box}.insp .ichip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}.insp .ichip.ok{background:#e6f4ea;color:#1e8e3e}.insp .ichip.watch{background:#fef7e0;color:#b06000}.insp .ichip.fix,.insp .ichip.bad{background:#fce8e6;color:#c5221f}.insp .ifind{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.insp .iact{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .wtop{display:flex;align-items:stretch;gap:12px;margin-bottom:14px}.wtop .btn{margin:0;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 18px;font-size:19px;font-weight:700;border-radius:9px;box-shadow:0 2px 6px rgba(26,115,232,.35)}.wtop .tiles{display:flex;gap:0;margin:0 0 0 150px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}.wtop .tw{flex:0 0 auto;padding:0 22px;border-left:1px solid var(--line)}.wtop .tw:first-child{border-left:0;padding-left:0}.wtop .tl{font-size:12px;color:var(--muted);margin:0 0 3px;white-space:nowrap;line-height:13px}.wtop .tgo{color:inherit;text-decoration:none;cursor:pointer}.wtop .tgo:hover{color:var(--accent);text-decoration:underline}.wtop .tile{height:46px;box-sizing:border-box;padding:0;border:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:center}.wtop .tile .n{font-size:22px;font-weight:750;line-height:1.1}.wtop .tile.stk{padding:0}.wtop .tile.stk .sr{display:flex;align-items:baseline;gap:6px;line-height:20px}.wtop .tile.stk .sr b{font-size:16px;font-weight:750}.wtop .tile.stk .sr span{font-size:11px;color:var(--muted)}
   .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
@@ -588,7 +595,7 @@
         vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||'','',1),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Oil capacity',String(v.oilCap||'').replace(/(\d)\.0\b/g,'$1')),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
         vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
         vsafety(v)+
-        vg('Tires',vgrid([kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')]))+
+        vg('Tires',vgrid([kv('Last tread depth',treadLast(v.asset),'',1),kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')]))+
       '</div><div class="vcol">'+
         vg('Department and contacts',vgrid([kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',fundName(v.fund))],'two')+(people?'<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">'+people+'</div>':''))+
         contactHistBox(v)+
@@ -1218,6 +1225,88 @@
     var fl=flagOf(w);
     return '<div class="wnext '+n.tone+'"><div class="wnt"><b>'+esc(n.title)+'</b><span>'+esc(n.text)+'</span>'+(fl?'<span class="wfl">'+esc(fl.why)+'</span>':'')+'</div><div class="wna">'+acts+'</div></div>';
   }
+
+  var TREAD_WATCH=6,TREAD_REPLACE=4;
+  var INSP_ITEMS=[['lights','Lights and signals'],['wipers','Wipers and washer'],['horn','Horn'],['fluids','Fluid levels'],['belts','Belts and hoses'],['batt','Battery and terminals'],['brakes','Brakes'],['steer','Steering and suspension'],['leaks','Leaks'],['body','Body, glass and mirrors']];
+  var INSP_POS=[['LF','Left front'],['RF','Right front'],['LR','Left rear'],['RR','Right rear']];
+  function inspGet(wo){return KV.cache.woinsp&&KV.cache.woinsp[String(wo)]||null}
+  function inspSet(wo,mut,who){var o=inspGet(wo)||{wo:+wo,a:(WOIDX[wo]||{}).a||'',tires:{},items:{}};if(!o.tires)o.tires={};if(!o.items)o.items={};mut(o);o.by=who;o.at=Date.now();KV.cache.woinsp[String(wo)]=o;kvPush('set','woinsp',String(wo),o);return o}
+  function treadState(d){if(d===''||d==null||isNaN(d))return '';d=+d;return d>=TREAD_WATCH?'ok':d>=TREAD_REPLACE?'watch':'bad'}
+  function inspPrev(asset,wo){var best=null,k,o;for(k in KV.cache.woinsp){o=KV.cache.woinsp[k];if(!o||o.a!==asset||String(o.wo)===String(wo)||!o.tires)continue;var has=false,p;for(p in o.tires)if(o.tires[p]&&o.tires[p].d!=null)has=true;if(has&&(!best||o.at>best.at))best=o}return best}
+  function inspTires(o){var n=0,i;if(!o||!o.tires)return 0;for(i=0;i<INSP_POS.length;i++){var t=o.tires[INSP_POS[i][0]];if(t&&t.d!=null&&t.d!=='')n++}return n}
+  function inspTiresDone(wo){var o=inspGet(wo);return !!(o&&(o.nt||inspTires(o)>=4))}
+  function inspFind(o){
+    var f=[],i,t,st;if(!o)return f;
+    for(i=0;i<INSP_POS.length;i++){t=o.tires&&o.tires[INSP_POS[i][0]];if(t&&t.d!=null&&t.d!==''){st=treadState(t.d);if(st==='bad')f.push([INSP_POS[i][1]+' tire '+t.d+'/32, replace','bad']);else if(st==='watch')f.push([INSP_POS[i][1]+' tire '+t.d+'/32, watch','watch'])}}
+    function pair(a,b,nm){var x=o.tires&&o.tires[a],y=o.tires&&o.tires[b];if(x&&y&&x.d!=null&&y.d!=null&&x.d!==''&&y.d!==''&&Math.abs(x.d-y.d)>=3)f.push(['Uneven wear on the '+nm+' ('+x.d+' and '+y.d+')','watch'])}
+    pair('LF','RF','front');pair('LR','RR','rear');
+    INSP_ITEMS.forEach(function(it){var x=o.items&&o.items[it[0]];if(x&&(x.s==='watch'||x.s==='fix'))f.push([it[1]+(x.s==='fix'?', fix':', watch')+(x.n?': '+x.n:''),x.s==='fix'?'bad':'watch'])});
+    return f;
+  }
+  function treadLast(asset){var o=null,k,x;for(k in KV.cache.woinsp){x=KV.cache.woinsp[k];if(x&&x.a===asset&&inspTires(x)&&(!o||x.at>o.at))o=x}if(!o)return '';return INSP_POS.map(function(p){var t=o.tires[p[0]];return p[0]+' '+(t&&t.d!=null?t.d:'-')}).join('   ')+'   (32nds, WO '+o.wo+', '+fmtD(isoLocal(o.at))+')'}
+  function inspHTML(wo,actor){
+    var w=WOIDX[wo]||{},o=inspGet(wo)||{tires:{},items:{}},ed=!!actor,pv=inspPrev(w.a,wo),v=BY[w.a]||{},dual=/dual/i.test(v.wheelConfig||''),i;
+    var T=o.tires||{},I=o.items||{};
+    function sv(pos){var t=T[pos];return t&&t.d!=null&&t.d!==''?t.d:''}
+    function tbox(pos,label,x,y){
+      var t=T[pos]||{},st=treadState(t.d),pd=pv&&pv.tires&&pv.tires[pos]&&pv.tires[pos].d,dl='',dc='td';
+      if(pd!=null&&t.d!=null&&t.d!==''){var df=t.d-pd;dl='was '+pd+(df<0?', down '+(-df):'');if(df<=-3)dc+=' dn'}else if(pd!=null)dl='was '+pd;
+      return '<div class="tbx '+st+'" data-pos="'+pos+'" style="left:'+x+'px;top:'+y+'px"><div class="tl">'+label+'</div>'+
+        (ed?'<input class="tin" type="number" inputmode="numeric" min="0" max="32" step="1" placeholder="/32" data-ip="t:'+pos+':d" value="'+(t.d==null?'':t.d)+'">'+'<input class="tin psi" type="number" inputmode="numeric" min="0" max="200" placeholder="PSI" data-ip="t:'+pos+':p" value="'+(t.p==null?'':t.p)+'">':'<div class="tv">'+(t.d==null?'-':t.d)+'</div>'+(t.p!=null?'<div class="td">'+t.p+' PSI</div>':''))+
+        '<div class="'+dc+'">'+dl+'</div></div>';
+    }
+    function wh(pos,x,y){var st=treadState((T[pos]||{}).d),c=st==='ok'?'#1e8e3e':st==='watch'?'#e37400':st==='bad'?'#c5221f':'#5f6368';return '<rect x="'+x+'" y="'+y+'" width="16" height="56" rx="5" fill="'+c+'"/>'}
+    var svg='<svg width="340" height="330" viewBox="0 0 340 330"><rect x="115" y="14" width="110" height="302" rx="42" fill="#dadce0" stroke="#5f6368" stroke-width="2"/>'+
+      '<path d="M132 78 Q170 64 208 78 L202 112 Q170 104 138 112 Z" fill="#8ab4f8" stroke="#5f6368"/><path d="M138 112 L202 112 L204 210 L136 210 Z" fill="#e8eaed" stroke="#9aa0a6"/>'+
+      '<path d="M136 210 L204 210 L210 246 Q170 258 130 246 Z" fill="#8ab4f8" stroke="#5f6368"/><rect x="104" y="92" width="11" height="18" rx="4" fill="#9aa0a6"/><rect x="225" y="92" width="11" height="18" rx="4" fill="#9aa0a6"/>'+
+      '<text x="170" y="40" text-anchor="middle" font-size="11" fill="#5f6368">FRONT</text>'+
+      wh('LF',99,58)+wh('RF',225,58)+wh('LR',99,228)+wh('RR',225,228)+'</svg>';
+    var diag='<div class="tdiag">'+svg+tbox('LF','Left front',4,34)+tbox('RF','Right front',240,34)+tbox('LR','Left rear',4,204)+tbox('RR','Right rear',240,204)+'</div>';
+    var tx='';
+    if(ed){
+      tx='<div class="tx">'+(dual?'<span>Inner rear</span><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="L /32" data-ip="t:LRI:d" value="'+((T.LRI||{}).d==null?'':T.LRI.d)+'"><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="R /32" data-ip="t:RRI:d" value="'+((T.RRI||{}).d==null?'':T.RRI.d)+'">':'')+
+        '<span>Spare</span><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="/32" data-ip="t:SP:d" value="'+((T.SP||{}).d==null?'':T.SP.d)+'"><label class="ck"><input type="checkbox" data-ip="nt"'+(o.nt?' checked':'')+'> No tires on this unit</label></div>';
+    }else if(dual||(T.SP&&T.SP.d!=null)){tx='<div class="tx">'+(dual?'Inner rear L '+sv('LRI')+' R '+sv('RRI')+' ':'')+(T.SP&&T.SP.d!=null?'Spare '+T.SP.d:'')+'</div>'}
+    var list=INSP_ITEMS.map(function(it){
+      var x=I[it[0]]||{},s=x.s||'';
+      return '<div class="irow"><span class="il">'+esc(it[1])+'</span>'+
+        (ed?'<span class="ib"><button class="'+(s==='ok'?'ok':'')+'" data-ipb="it:'+it[0]+':ok">Good</button><button class="'+(s==='watch'?'watch':'')+'" data-ipb="it:'+it[0]+':watch">Watch</button><button class="'+(s==='fix'?'fix':'')+'" data-ipb="it:'+it[0]+':fix">Fix</button></span>':(s?'<span class="ichip '+s+'">'+(s==='ok'?'Good':s==='watch'?'Watch':'Fix')+'</span>':'<span class="sm">Not checked</span>'))+
+        ((s==='watch'||s==='fix')?(ed?'<input class="inote" data-ip="n:'+it[0]+'" placeholder="What did you see?" value="'+esc(x.n||'')+'">':(x.n?'<span class="sm" style="flex:1 1 100%">'+esc(x.n)+'</span>':'')):'')+'</div>';
+    }).join('');
+    var fd=inspFind(o),gauged=inspTires(o),done=o.nt||gauged>=4;
+    var sum=(o.nt?'<span class="ok">No tires to gauge</span>':done?'<span class="ok">All 4 tires gauged</span>':'<span class="bad">Tires gauged '+gauged+' of 4</span>')+(fd.length?' &middot; <span class="bad">'+fd.length+' to look at</span>':'')+(o.by?' &middot; '+esc(o.by)+', '+esc(fmtDT(isoLocal(o.at))):'');
+    var find=fd.length?'<div class="ifind">'+fd.map(function(x){return '<span class="ichip '+x[1]+'">'+esc(x[0])+'</span>'}).join('')+'</div>':'';
+    return '<div class="insp" data-wo="'+wo+'" data-who="'+esc(actor||'')+'"><div class="ihead"><b>Inspection</b><span class="isum">'+sum+'</span></div>'+find+
+      '<div class="igrid"><div><div class="sm" style="margin-bottom:4px">Tread depth in 32nds. Green 6 or more, yellow 4 to 5, red under 4.</div>'+diag+tx+'</div><div class="ilist">'+list+(ed?'<div class="iact"><button class="btn" data-ipb="allgood">Mark the rest Good</button></div>':'')+'</div></div></div>';
+  }
+  function inspLive(c){
+        var fresh=document.createElement('div');fresh.innerHTML=inspHTML(c.wo,c.who);var nb=fresh.firstChild;
+        var bx=c.b.querySelectorAll('.tbx'),nx=nb.querySelectorAll('.tbx'),i;for(i=0;i<bx.length;i++){bx[i].className=nx[i].className;bx[i].querySelector('.td:last-child')&&(bx[i].querySelector('.td:last-child').outerHTML=nx[i].querySelector('.td:last-child').outerHTML)}
+        c.b.querySelector('.isum').innerHTML=nb.querySelector('.isum').innerHTML;var of=c.b.querySelector('.ifind'),nf=nb.querySelector('.ifind');
+        if(of&&nf)of.innerHTML=nf.innerHTML;else if(of&&!nf)of.parentNode.removeChild(of);else if(!of&&nf)c.b.querySelector('.ihead').insertAdjacentElement('afterend',nf);
+        var rs=c.b.querySelectorAll('svg rect[width="16"]'),ns=nb.querySelectorAll('svg rect[width="16"]');for(i=0;i<rs.length;i++)rs[i].setAttribute('fill',ns[i].getAttribute('fill'));
+  }
+  var INSPBOUND=false;
+  function inspBind(){
+    if(INSPBOUND)return;INSPBOUND=true;
+    function ctx(el){var b=el.closest&&el.closest('.insp');return b?{b:b,wo:b.getAttribute('data-wo'),who:b.getAttribute('data-who')}:null}
+    app.addEventListener('change',function(e){
+      var el=e.target,k=el&&el.getAttribute&&el.getAttribute('data-ip');if(!k)return;var c=ctx(el);if(!c||!c.who)return;
+      var a=k.split(':');
+      if(k==='nt'){inspSet(c.wo,function(o){o.nt=el.checked},c.who);c.b.outerHTML=inspHTML(c.wo,c.who);return}
+      if(a[0]==='t'){var val=el.value===''?null:Math.max(0,Math.min(a[2]==='p'?200:32,Math.round(+el.value)));if(val!=null&&isNaN(val))val=null;
+        inspSet(c.wo,function(o){var t=o.tires[a[1]]||(o.tires[a[1]]={});if(val==null)delete t[a[2]];else t[a[2]]=val;if(t.d==null&&t.p==null)delete o.tires[a[1]]},c.who);
+        inspLive(c);
+        return}
+      if(a[0]==='n'){inspSet(c.wo,function(o){var x=o.items[a[1]]||(o.items[a[1]]={});x.n=el.value.slice(0,200)},c.who);inspLive(c)}
+    });
+    app.addEventListener('click',function(e){
+      var el=e.target.closest&&e.target.closest('[data-ipb]');if(!el)return;var c=ctx(el);if(!c||!c.who)return;var a=el.getAttribute('data-ipb').split(':');
+      if(a[0]==='allgood'){inspSet(c.wo,function(o){INSP_ITEMS.forEach(function(it){if(!o.items[it[0]]||!o.items[it[0]].s)(o.items[it[0]]=o.items[it[0]]||{}).s='ok'})},c.who)}
+      else if(a[0]==='it'){inspSet(c.wo,function(o){var x=o.items[a[1]]||(o.items[a[1]]={});x.s=(x.s===a[2])?'':a[2];if(x.s!=='watch'&&x.s!=='fix')delete x.n},c.who)}
+      c.b.outerHTML=inspHTML(c.wo,c.who);
+    });
+  }
   function woSideHTML(w,v,lead,sn,fl,sig){
     var c=contactLine(w),hrs=w.h!=null?String(w.h):'';
     var det=vgrid([
@@ -1229,7 +1318,7 @@
       kv('Labor hours',hrs),kv('Labor rate',w.h!=null?money2(laborRate(w))+'/hr':''),kv('Labor cost',w.h!=null?money2(laborCost(w)):'')
     ],'two');
     function ck(label,on){return '<label class="wck"><input type="checkbox" disabled'+(on?' checked':'')+'> '+esc(label)+'</label>'}
-    var chk='<div class="wchecks">'+ck('Quality check'+(w.qb?' by '+w.qb:''),w.qc)+ck('Contact notified'+(woFlow(w.n).noticeBy?' by '+woFlow(w.n).noticeBy:''),w.pe)+ck('Road call',w.rc)+(w.rc?'<label class="wck"><input type="checkbox" data-sh="wafter:'+w.n+'|'+(afterOn(w)?0:1)+'"'+(afterOn(w)?' checked':'')+'> After hours</label>':'')+'</div>';
+    var chk='<div class="wchecks">'+ck('Tire depths entered',inspTiresDone(w.n))+ck('Quality check'+(w.qb?' by '+w.qb:''),w.qc)+ck('Contact notified'+(woFlow(w.n).noticeBy?' by '+woFlow(w.n).noticeBy:''),w.pe)+ck('Road call',w.rc)+(w.rc?'<label class="wck"><input type="checkbox" data-sh="wafter:'+w.n+'|'+(afterOn(w)?0:1)+'"'+(afterOn(w)?' checked':'')+'> After hours</label>':'')+'</div>';
     var sg=woSegSum(w),segs='';
     if(sg.length)segs='<div class="vper">'+sg.map(function(x){return '<div class="wseg"><span>'+esc(x[0])+'</span><b>'+esc(fmtSpan(x[1]))+'</b></div>'}).join('')+'</div>';
     var more=[kv('Turn time (as reported)',w.tt!=null?String(w.tt):''),kv('Turn time (in shop)',(function(){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?dur((o.doneAt||Date.now())-o.shopAt)+(o.doneAt?'':' and counting'):''})())].join('');
@@ -1274,6 +1363,7 @@
     }else{
       body='<div class="vlay"><div class="vcol">'+
         nextHTML(w,sig)+
+        inspHTML(w.n,sig)+
         vg('Work and notes','<div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div>'+(sig?'<textarea id="wnn" class="shnote" rows="2" placeholder="Add a note"></textarea><div style="margin-top:6px"><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':''))+
         vg('Work details','<div class="tablewrap static"><table class="wdtbl wfix"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th><th class="bc">Installed</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+tot)+
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
@@ -1286,7 +1376,7 @@
       '<div id="shsess" class="wosess"></div>'+
       stepsHTML(w)+
       '<div class="tabs vtabs">'+tabs+'</div>'+body;
-    bindShop();
+    bindShop();inspBind();
     var wna=document.getElementById('wna');if(wna)wna.onclick=function(){var t=document.getElementById('wnn');if(saveNote(sig,w.n,t&&t.value))renderWODetail(id)};
     document.getElementById('wb').onclick=function(){location.hash='wo'};
     Array.prototype.forEach.call(app.querySelectorAll('.tab[data-wt]'),function(el){el.onclick=function(){WOTAB=el.getAttribute('data-wt');renderWODetail(id)}});
@@ -1532,8 +1622,8 @@
   document.getElementById('navv').onclick=function(){if(location.hash.length<2)render();else location.hash=''};
   /* ---------------- Shop board ---------------- */
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1658,7 +1748,7 @@
   }
   function shopRefresh(){pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
     if(curMode==='p'&&document.getElementById('prlist')){prRefresh();return}
-    if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote');if(!(nt0&&nt0.value)&&!TREQ)shopSess()}}}
+    if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote'),ae=document.activeElement;if(!(nt0&&nt0.value)&&!TREQ&&!(ae&&ae.closest&&ae.closest('.insp')))shopSess()}}}
   function shopBoard(){
     var el=document.getElementById('shboard');if(!el)return;
     var R=roster(),mine=openMine(),now=Date.now(),cl=KV.cache.clocks;
@@ -1743,6 +1833,7 @@
     function row(w){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+'</span></div><button class="btn pri" data-sh="in:'+w.n+'"'+(c&&c.wo===w.n?' disabled':'')+'>Clock in</button></div>'}
     el.innerHTML='<div class="shpanel wide"><div class="shtop"><div><b>'+esc(SESS.name)+'</b> '+(c?'<span class="shon">on <b>'+esc(c.asset)+'</b> (WO '+esc(c.wo)+') for '+dur(now-c.since)+'</span>':'<span class="shoff">not clocked in</span>')+'</div><div>'+
       (c?'<button class="btn pri" data-sh="out">Clock out</button> <button class="btn" data-sh="parts">Need parts</button> <button class="btn" data-sh="finish">Finished</button> ':'')+'<button class="btn" data-sh="signout">\u2715 Close</button></div></div>'+
+      (c?inspHTML(c.wo,SESS.name):'')+
       (c?'<textarea id="shnote" class="shnote" rows="3" placeholder="What did you do on this vehicle? (optional)"></textarea><div style="margin:6px 0"><button class="btn pri" data-sh="note">Save note</button></div>':'')+
       (SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
       msgHTML(SESS.name)+
@@ -1775,6 +1866,7 @@
     seenFor(w.n,name,/^You were assigned/);
   }
   function bindShop(){
+    inspBind();
     if(SHBOUND)return;SHBOUND=true;
     app.addEventListener('input',function(e){if(SESS)SESS.last=Date.now();if(e.target&&e.target.id==='shjob'&&TREQ)TREQ.job=e.target.value;if(e.target&&e.target.id==='shpq'&&TREQ){TREQ.q=e.target.value;var rs=document.getElementById('shpres');if(rs)rs.innerHTML=resHtml()}});
     app.addEventListener('click',function(e){
@@ -2280,8 +2372,9 @@
   }
   WSTATE.seenN=[];
   function walkReset(clearOnly){
+    cwFresh();
     var k,n;
-    ['preq','wolog','wonotes','wostatus','assign','woflow','notif','woafter','pinst','pbill'].forEach(function(cname){var o=KV.cache[cname];Object.keys(o).forEach(function(id){var r=o[id],wo=r&&(r.wo!=null?r.wo:parseInt(id,10));if(r&&wo!=null&&isWalk(wo))kvDel(cname,id)})});
+    ['preq','wolog','wonotes','wostatus','assign','woflow','notif','woafter','pinst','pbill','woinsp'].forEach(function(cname){var o=KV.cache[cname];Object.keys(o).forEach(function(id){var r=o[id],wo=r&&(r.wo!=null?r.wo:parseInt(id,10));if(r&&wo!=null&&isWalk(wo))kvDel(cname,id)})});
     Object.keys(KV.cache.timelog).forEach(function(id){var r=KV.cache.timelog[id];if(r&&isWalk(r.wo))kvDel('timelog',id)});
     Object.keys(KV.cache.clocks).forEach(function(id){var r=KV.cache.clocks[id];if(r&&isWalk(r.wo))kvDel('clocks',id)});
     Object.keys(KV.cache.techs).forEach(function(id){var r=KV.cache.techs[id];if(r&&r.demo)kvDel('techs',id)});
@@ -2290,11 +2383,13 @@
     WSTATE.step=-1;WSTATE.ctx={};WSTATE.res=[];WSTATE.seenN=[];
   }
   function walkToday(){
+    cwFresh();
     var plan=[[0,6,0],[0,6,0],[0,4,0],[0,3,0],[0,2,0],[0,1,0],[0,0,0],[1,4,1],[1,6,2],[2,3,2],[4,3,3],[4,6,4]],i,j,c,S,r;
     walkTechs();
     for(i=0;i<plan.length;i++){
       S=WALKS[plan[i][0]];c={v:walkVeh(S.v)};if(!c.v)break;
       for(j=0;j<=plan[i][1]&&j<S.steps.length;j++)S.steps[j].run(c);
+      if(c.wo&&plan[i][1]>=3){(function(n,k){inspSet(n,function(o){var b=[[8,8,7,7],[9,9,6,6],[7,6,5,4],[10,10,9,9],[6,3,6,6],[8,7,7,7]][k%6];['LF','RF','LR','RR'].forEach(function(p,q){o.tires[p]={d:b[q],p:34+q%2}});if(k%3===0)o.items.brakes={s:'watch',n:'Front pads getting thin'};o.items.lights={s:'ok'};o.items.horn={s:'ok'}},'Jordan Reyes (demo)')})(c.wo,i)}
       if(plan[i][2]&&c.wo){r=KV.cache.newwo[String(c.wo)];if(r){r.d=isoLocal(Date.now()-plan[i][2]*864e5);kvSet('newwo',String(c.wo),r);if(WOIDX[c.wo]){WOIDX[c.wo].d=r.d;WOIDX[c.wo].days=Math.max(0,(Date.now()-new Date(r.d).getTime())/864e5)}}}
     }
     applyOverlay();
