@@ -58,7 +58,7 @@ var dov=DATA.filter(function(v){return (v.tags||[]).indexOf('Department Owned')>
 var b2=DATA.filter(function(v){return v.asset==='V12185'})[0],r4=DATA.filter(function(v){return v.asset==='V10839'})[0],hy=DATA.filter(function(v){return v.asset==='V11645'})[0];chk('body and wheels',b2.model==='F550'&&b2.body==='Enclosed Utility Body'&&b2.wheelConfig==='Dual Rear Wheel'&&b2.bodyType==='Utility Truck');chk('rav4 awd, hybrid fuel',nhDriveOf(nh(r4),r4)==='AWD'&&r4.model==='RAV4'&&fuelOf(nh(hy),hy)==='Gasoline / Electric'&&hy.model==='Escape');
 chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===6);
 WOLOADED=false;tab='Maintenance';location.hash='#'+any;render();chk('maint loading',htmlOut.indexOf('Loading work orders')>=0);
-location.hash='';render();chk('vehicle list',htmlOut.indexOf('Vehicles shown')>=0);
+location.hash='';render();chk('vehicle list',htmlOut.indexOf('>Vehicles<')>=0);
 console.log('days sample',WOIDX[6101385].days.toFixed(3));
 
 // ---- shop tests

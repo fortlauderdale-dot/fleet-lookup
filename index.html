@@ -1383,13 +1383,13 @@
     app.innerHTML=
       (f.tags.length||f.contact||f.make||xChips?'<div class="prebar drbar">Showing only'+xChips+f.tags.map(function(t){return '<span class="chip">'+esc(t)+'<span class="x" data-dx="tag" data-dxv="'+esc(t)+'" title="Remove">\u00d7</span></span>'}).join('')+(f.contact?'<span class="chip">Contact: '+esc(f.contact)+'<span class="x" data-dx="contact" title="Remove">\u00d7</span></span>':'')+(f.make?'<span class="chip">Make: '+esc(f.make)+'<span class="x" data-dx="make" title="Remove">\u00d7</span></span>':'')+'<button class="btn" id="drclr">Clear all</button></div>':'')+
       (vpre?'<div class="prebar">Showing <b>'+esc(vpre.label)+'</b><button class="btn" id="vpc">Show all vehicles</button></div>':'')+
-      '<div class="tiles">'+
-        '<div class="tile"><div class="n">'+filtered.length.toLocaleString()+'</div><div class="l">Vehicles shown (of '+(DATA.length-(showEq?0:EQN)-(showNT?0:NTN)).toLocaleString()+')</div></div>'+
-        '<div class="tile"><div class="n">'+inSvc.toLocaleString()+'</div><div class="l">In Service</div></div>'+
-        '<div class="tile"><div class="n">'+out.toLocaleString()+'</div><div class="l">Out of Service</div></div>'+
-        '<div class="tile"><div class="n">'+ret.toLocaleString()+'</div><div class="l">Retired, awaiting disposal</div></div>'+
-        '<div class="tile"><div class="n">'+oth.toLocaleString()+'</div><div class="l">Prep or awaiting pickup</div></div>'+
-      '</div>'+
+      '<div class="wtop"><a class="btn pri" href="#data">Add Vehicle</a><div class="tiles">'+
+        wtile('Vehicles','',filtered.length.toLocaleString())+
+        wtile('In Service','',inSvc.toLocaleString())+
+        wtile('Out of Service','',out.toLocaleString())+
+        wtile('Retired','Retired, awaiting disposal',ret.toLocaleString())+
+        wtile('Prep','Prep or awaiting pickup',oth.toLocaleString())+
+      '</div></div>'+
       '<div class="filters">'+
         (f.dept?'<label>Department<select id="fd">'+opts(depts,f.dept,'All departments')+'</select></label>':'')+
         (f.division?'<label>Division<select id="fv">'+opts(divs,f.division,'All divisions')+'</select></label>':'')+
@@ -1401,7 +1401,7 @@
         (MF.k&&!SPF[MF.k]?'<label>'+esc(mfDef(MF.k).slice(1,2)[0])+'<select id="fmv"><option value="">Choose...</option>'+mfVals(MF.k).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[0]||'(blank)')+' ('+o[1]+')</option>'}).join('')+'</select></label>':'')+
         '<button class="btn" id="clr">Clear filters</button>'+
         '<span class="vcw"><button class="btn" id="vcb">Columns</button>'+(VCOPEN?'<div class="vcp">'+VCOLS.map(function(c){return '<label class="ck"><input type="checkbox" data-vc="'+c[0]+'"'+(vcSel().indexOf(c[0])>=0?' checked':'')+'> '+c[1]+'</label>'}).join('')+'<button class="btn" id="vcr">Reset columns</button></div>':'')+'</span>'+
-        '<span class="vadd"><a class="btn pri" href="#data">Add Vehicle</a> <a class="btn" href="#data/upload">Upload File</a></span>'+
+        '<a class="btn" href="#data/upload" data-tip="Add or update many vehicles at once from an Excel or CSV file">Upload File</a>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="feq"'+(showEq?' checked':'')+'> Fleet Equipment ('+EQN+')</label><label class="ck"><input type="checkbox" id="fnt"'+(showNT?' checked':'')+'> Non Targeted ('+NTN+')</label></div>'+
       '</div>'+
       '<div class="tablewrap">'+(filtered.length?
@@ -3230,6 +3230,7 @@
       if(fresh&&t.rows.length>1){for(j=0;j<ths.length;j++)cwFit(t,j,true)}
     }
   }
+  function cwFresh(){var sv=cwLoad(),k;for(k in CW.mem)if(!sv[k])delete CW.mem[k]}
   function cwReset(t){
     var key=t.getAttribute('data-rzk'),cg=t.querySelector('colgroup[data-cw]'),hs=t.querySelectorAll('.rzh'),i;
     delete CW.mem[key];if(cwLoad()[key]){delete CW.sv[key];cwSave()}
@@ -4089,11 +4090,11 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   fetch('vehicles.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     DATA=d;fillContacts(d);d.forEach(function(v){BY[v.asset]=v;if(isEq(v.asset)){if(isNT(v.asset)){v.category='Non Targeted';NTN++}else{v.category='Fleet Equipment';EQN++}}});
     VLOADED=true;VAPPL={};applyVeh();
-    fetch('manuals.json').then(function(r){return r.ok?r.json():{}}).then(function(d){if(d&&d.L){MAN=d;render()}}).catch(function(){});
-    fetch('nhtsa.json?v=2').then(function(r){return r.ok?r.json():{}}).then(function(d){NH=d||{};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});NHLOADED=true;applyFilters();render()}).catch(function(){});
+    fetch('manuals.json').then(function(r){return r.ok?r.json():{}}).then(function(d){if(d&&d.L){MAN=d;cwFresh();render()}}).catch(function(){});
+    fetch('nhtsa.json?v=2').then(function(r){return r.ok?r.json():{}}).then(function(d){NH=d||{};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});NHLOADED=true;applyFilters();cwFresh();render()}).catch(function(){});
     applyFilters();render();
     fetch('tagtpl.json').then(function(r){return r.ok?r.json():{}}).then(function(d){TAGTPL=d||{}}).catch(function(){});
-    fetch('tags.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(t){TAGBASE=t.list||[];SEED=t.assets||{};bindTags();rebuildTags();applyFilters();render();connectTagDb()}).catch(function(){});
+    fetch('tags.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(t){TAGBASE=t.list||[];SEED=t.assets||{};bindTags();rebuildTags();applyFilters();cwFresh();render();connectTagDb()}).catch(function(){});
   }).catch(function(err){
     app.innerHTML='<div class="empty">The vehicle data did not load ('+esc(err.message)+'). Try reloading the page.</div>';
   });
