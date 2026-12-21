@@ -96,3 +96,5 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - PINs (Dec 21). Anyone without a saved PIN signs in with `DEFPIN` (1111), so no first time setup. PINs people already chose still work. There is no change PIN screen yet.
 - WO tech view parts (Dec 21). The tech page shows the same part request cards as Parts Review (read only, `woCardsHTML`) above the inspection.
 - Installed (Dec 21). Techs mark parts Installed on #wo/N/tech (`techParts`, `instCell`, `pinst`). The box turns on once the part is Received or Picked up and needs a signed in tech (the sign in modal opens if nobody is). The WO view Installed column is read only and shows who and when. The WO view Overview now also carries the full Part Requests cards (same as Parts Review, read only) above the inspection.
+- Settings tag lists (Dec 21). `HEAVYT` and `NOTIRE` are edited as tag chips (item type `tl` in `setDefs`, `tpHTML`, `tpAdd`, `tpSet`). Type in the box to search the tag list (`TAGLIST`) and pick one to add, click the x on a chip to remove it, then Save settings.
+
