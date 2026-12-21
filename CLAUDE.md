@@ -104,3 +104,4 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Needs attention vehicle pills open the work order in a new tab (`wopen`, `openNew`). If the browser blocks the pop up, `openNew` falls back to opening it in the same tab.
 - The dashboard Vehicles by tag card was removed (over 50 bars). Tags are still filterable from the Vehicles list through Add a filter and the tag links.
 - Dashboard click throughs to the Vehicles list use `toList()`, which renders the list directly when the address has no hash (setting an empty hash to an empty hash fires no event, so the click used to do nothing and the dashboard stayed).
+- The top search box placeholder just says Search. The Vehicles list table wrap (`.vlist`) scrolls on its own both ways with the heading pinned inside it, so a table wider than the page no longer spills outside its white panel.

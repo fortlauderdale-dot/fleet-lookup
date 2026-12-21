@@ -248,7 +248,7 @@
   .prbr .btn,.prbr input{height:34px;box-sizing:border-box;padding:0 10px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.prbr input[type=date]{width:128px;padding:0 6px}.prbr .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
   .prsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 12px;align-items:start}.prsub>fieldset{min-width:0}
   .jobg{margin-bottom:10px}.jobh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;margin:0 0 8px;background:var(--field);border:1px solid var(--line);border-radius:8px}.jobh .sm{margin-right:auto}.jobn{padding:0 4px 4px}
-  .prgrid .mtab th,.prgrid .mtab td{padding:7px 6px}.prgrid .mtab td.tr{min-width:105px}.prgrid #prlist .tablewrap{overflow:auto;max-height:calc(100vh - 230px)}.prgrid #prlist th{top:0}.prgrid .mtab .tr,.prgrid .mtab td.tw{white-space:normal;max-width:none}
+  .prgrid .mtab th,.prgrid .mtab td{padding:7px 6px}.prgrid .mtab td.tr{min-width:105px}.prgrid #prlist .tablewrap{overflow:auto;max-height:calc(100vh - 230px)}.prgrid #prlist th{top:0}.tablewrap.vlist{overflow:auto;max-height:calc(100vh - 150px)}.vlist th{top:0}.prgrid .mtab .tr,.prgrid .mtab td.tw{white-space:normal;max-width:none}
   .prgrid .mtab td.jobs{white-space:normal;min-width:0;max-width:200px}.prgrid .mtab td.jobs .badge{white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin:1px 3px 1px 0}
   .bm{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:999px;border:2px solid var(--muted);font-size:11px;font-weight:700;line-height:1;box-sizing:border-box;vertical-align:middle;color:var(--muted)}
   .bm.on{background:var(--ok);border-color:var(--ok);color:#fff}.bm.nc{border-radius:5px;padding:0 4px;border-color:var(--info);color:var(--info)}
@@ -326,7 +326,7 @@
 <header class="top">
   <div class="brand" id="brand">Fleet Command<small>City of Fort Lauderdale</small></div>
   <div class="searchwrap">
-    <input id="q" type="search" autocomplete="off" placeholder="Search vehicles" title="Vehicle number, plate, VIN, make, model, contact, notes" aria-label="Search vehicles">
+    <input id="q" type="search" autocomplete="off" placeholder="Search" title="Vehicle number, plate, VIN, make, model, contact, notes" aria-label="Search vehicles">
   </div>
   <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navq">PM Schedules</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
 </header>
@@ -699,7 +699,7 @@
     document.getElementById('navg').className=m==='g'?'on':'';
     if(m!==curMode){var was=curMode;curMode=m;
       if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
-      q.placeholder=m==='w'?'Search work orders':'Search vehicles';q.title=m==='w'?'WO number, vehicle, repair, complaint, technician, shop':'Vehicle number, plate, VIN, make, model, contact, notes'}
+      q.placeholder='Search';q.title=m==='w'?'WO number, vehicle, repair, complaint, technician, shop':'Vehicle number, plate, VIN, make, model, contact, notes'}
   }
   function render(){
     ensureAuto();
@@ -1593,7 +1593,7 @@
         '<a class="btn" href="#data/upload" data-tip="Add or update many vehicles at once from an Excel or CSV file">Upload File</a>'+
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="feq"'+(showEq?' checked':'')+'> Fleet Equipment ('+EQN+')</label><label class="ck"><input type="checkbox" id="fnt"'+(showNT?' checked':'')+'> Non Targeted ('+NTN+')</label></div>'+
       '</div>'+
-      '<div class="tablewrap">'+(filtered.length?
+      '<div class="tablewrap vlist">'+(filtered.length?
         '<table><thead><tr>'+th('asset','Vehicle No.')+vcols.map(function(c){return th(c[0],c[1])}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'
         :'<div class="empty">No vehicles match.</div>')+'</div>'+
       '<div class="pager"><span>'+(filtered.length?('Showing '+(page*PAGE+1)+' to '+Math.min(filtered.length,page*PAGE+PAGE)+' of '+filtered.length.toLocaleString()):'')+'</span>'+
