@@ -601,7 +601,7 @@
         vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||'','',1),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Oil type',v.oilType),kv('Oil capacity',String(v.oilCap||'').replace(/(\d)\.0\b/g,'$1')),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
         vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
         vsafety(v)+
-        vg('Tires',vgrid([kv('Tire flag',tireFlagText(tireFlag(v.asset)),'',1),kv('Last tread depth',treadLast(v.asset),'',1),kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')]))+
+        vg('Tires',vgrid([kv('Tire flag',tireFlagText(tireFlag(v.asset)),'',1),kv('Last tread depth',treadLast(v.asset),'',1),kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')])+fuHTML(v.asset))+
       '</div><div class="vcol">'+
         vg('Department and contacts',vgrid([kv('Department',v.dept,'dept'),kv('Division',v.division,'division'),kv('GL code',v.glCode),kv('Fund',fundName(v.fund))],'two')+(people?'<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">'+people+'</div>':''))+
         contactHistBox(v)+
@@ -908,7 +908,6 @@
     var yr=nowD.getFullYear(),ages=[],AB=[['0 to 2',0,2],['3 to 5',3,5],['6 to 8',6,8],['9 to 11',9,11],['12 to 14',12,14],['15+',15,99]],ab=AB.map(function(){return 0}),asum=0,an=0;
     active.forEach(function(v){var y=parseInt(v.year,10);if(!y)return;var a=yr-y;asum+=a;an++;for(var i=0;i<AB.length;i++){if(a>=AB[i][1]&&a<=AB[i][2]){ab[i]++;break}}});
     var ageGo=AB.map(function(b){return goV('active vehicles aged '+b[0]+' years',function(v){var y=parseInt(v.year,10);if(!y||/^Retired/.test(v.status))return false;var a=yr-y;return a>=b[1]&&a<=b[2]})});
-    var tagItems=TAGLIST.map(function(t){var n=DV.filter(function(v){return (v.tags||[]).indexOf(t)>=0}).length;return {l:t,v:n,vt:cnt(n),go:goV('vehicles tagged '+t,function(v){return (v.tags||[]).indexOf(t)>=0})}});
     var dpc={};active.forEach(function(v){dpc[v.dept]=(dpc[v.dept]||0)+1});
     var dpItems=Object.keys(dpc).sort(function(a,b){return dpc[b]-dpc[a]}).map(function(k){return {l:k||'(none)',v:dpc[k],vt:cnt(dpc[k]),go:goV(k?'active vehicles in '+k:'active vehicles with no department',function(v){return !/^Retired/.test(v.status)&&v.dept===k})}});
 
@@ -968,8 +967,8 @@
     var gF=goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),gE=goWO('work orders with parts past their ETA',function(w){var f=flagOf(w);return !!f&&f.kind==='eta'},'Open');
     var tfa=tireFlags(),tfR=tfa.filter(function(f){return f.lvl==='replace'}),tfS=tfa.filter(function(f){return f.lvl==='soon'});
     function tfTable(arr){
-      var rows=arr.slice(0,LIM).map(function(f){return '<tr data-v="'+esc(f.a)+'"><td class="asset">'+esc(f.a)+'</td><td>'+esc(pmDesc(f.a))+'</td><td class="num">'+f.min+'/32</td><td>'+esc(f.pos)+'</td><td>'+fmtD(isoLocal(f.at))+'</td><td class="num">'+f.days+'</td><td>'+(f.pm?pmDate(f.pm):'No PM date')+'</td><td'+(f.late?' style="color:var(--bad);font-weight:600"':'')+'>'+esc(f.lvl==='replace'?(f.late?'PM overdue, replace now':'Replace now'):(f.late?'PM overdue, follow up':'Replace at next PM'))+'</td></tr>'}).join('');
-      return '<div class="tablewrap static"><table><thead>'+th2(['Vehicle','Description','Lowest','Tire','Gauged','Days Ago','Next PM Due','Action'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(arr.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(arr.length)+'.</div>':'');
+      var rows=arr.slice(0,LIM).map(function(f){return '<tr data-v="'+esc(f.a)+'"><td class="asset">'+esc(f.a)+'</td><td>'+esc(pmDesc(f.a))+'</td><td class="num">'+f.min+'/32</td><td>'+esc(f.pos)+'</td><td>'+fmtD(isoLocal(f.at))+'</td><td class="num">'+f.days+'</td><td>'+(f.pm?pmDate(f.pm):'No PM date')+'</td><td'+(f.late?' style="color:var(--bad);font-weight:600"':'')+'>'+esc(f.lvl==='replace'?(f.late?'PM overdue, replace now':'Replace now'):(f.late?'PM overdue, follow up':'Replace at next PM'))+'</td><td>'+esc(fuList(f.a).length?fuLine(fuList(f.a)[0]):'')+'</td></tr>'}).join('');
+      return '<div class="tablewrap static"><table><thead>'+th2(['Vehicle','Description','Lowest','Tire','Gauged','Days Ago','Next PM Due','Action','Last Follow Up'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(arr.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(arr.length)+'.</div>':'');
     }
     var att=
       ar('Tires to replace now','At or below the replace limit for the vehicle type',tfR.length,tfTable(tfR))+
@@ -984,30 +983,6 @@
       ar('Mileage is zero or blank','Active vehicles that track mileage',zeroMi.length,vTable(zeroMi,g4,'Meter type',function(v){return v.meterType||''}))+
       ar('Closed with $0 total cost','Closed work orders with no cost recorded',zeroCost.length,woTable(zeroCost,g5))+
       ar('Vehicle not in the asset list','Work orders on assets that are not in the current vehicle list',orphan.length,woTable(orphan,g6));
-
-    /* parts and status time */
-    var fromMs=from?Date.parse(from):0,PS={aw:[],ro:[],oa:[],ap:[],ra:[]},late=0;
-    reqList().forEach(function(r){
-      if(r.at>=fromMs){
-        if(r.approvedAt)PS.aw.push(r.approvedAt-r.at);
-        if(r.orderedAt)PS.ro.push(r.orderedAt-r.at);
-        if(r.orderedAt&&r.readyAt)PS.oa.push(r.readyAt-r.orderedAt);
-        if(r.readyAt&&r.pickedAt)PS.ap.push(r.pickedAt-r.readyAt);
-        if(r.readyAt)PS.ra.push(r.readyAt-r.at);
-      }
-      if(reqLate(r,today))late++;
-    });
-    function avgMs(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
-    var prGo=reg(function(){location.hash='parts'});
-    function ptile(label,a){return dtile(label,a.length?fmtSpan(avgMs(a)):'—',a.length?'Median '+fmtSpan(median(a))+' · '+cnt(a.length)+(a.length===1?' request':' requests'):'No requests yet',prGo)}
-    var pst=ptile('Approval wait',PS.aw)+ptile('Request to order',PS.ro)+ptile('Order to available',PS.oa)+ptile('Available to pickup',PS.ap)+ptile('Request to available',PS.ra)+dtile('Past ETA',cnt(late),'Ordered parts past their ETA',prGo,late?'alert':'');
-    var seg={},wl={};
-    for(var lk in KV.cache.wolog){var le=KV.cache.wolog[lk];if(le)(wl[le.wo]=wl[le.wo]||[]).push(le)}
-    Object.keys(wl).forEach(function(n){
-      var L=wl[n].sort(function(a,b){return a.at-b.at}),i;
-      for(i=0;i<L.length-1;i++){var st=L[i].to,ms=L[i+1].at-L[i].at;if(!st||st==='Closed'||st==='Completed'||L[i+1].at<fromMs||ms<0)continue;(seg[st]=seg[st]||[]).push(ms)}
-    });
-    var tsItems=Object.keys(seg).sort(function(a,b){return avgMs(seg[b])-avgMs(seg[a])}).map(function(k){var a=seg[k];return {l:k,v:avgMs(a)/864e5,vt:fmtSpan(avgMs(a))+' ('+cnt(a.length)+')',go:prGo}});
 
     var sel='<select id="dper">'+Object.keys(PERS).map(function(k){return '<option value="'+k+'"'+(k===dper?' selected':'')+'>'+PERS[k][0]+'</option>'}).join('')+'</select>';
     app.innerHTML=
@@ -1287,6 +1262,20 @@
     return {a:asset,lvl:st==='bad'?'replace':'soon',min:mn,pos:POSN[mp]||mp,wo:o.wo,at:o.at,days:Math.floor((Date.now()-o.at)/864e5),pm:pm,late:!!(pm&&pm<dayStr(new Date()))};
   }
   function tireFlags(){var seen={},out=[],k,x;for(k in KV.cache.woinsp){x=KV.cache.woinsp[k];if(x&&x.a&&!seen[x.a]){seen[x.a]=1;var f=tireFlag(x.a);if(f)out.push(f)}}return out.sort(function(a,b){return (b.late?1:0)-(a.late?1:0)||a.min-b.min||String(a.a).localeCompare(String(b.a),undefined,{numeric:true})})}
+  function fuList(asset){var out=[],k,x;for(k in KV.cache.tirefu){x=KV.cache.tirefu[k];if(x&&x.a===asset)out.push(x)}return out.sort(function(a,b){return b.at-a.at})}
+  function fuLine(x){return fmtDT(isoLocal(x.at))+', '+x.by+': '+x.t}
+  function fuHTML(asset){
+    var L=fuList(asset);if(!L.length&&!tireFlag(asset))return '';
+    if(!AUTH)ensureAuto();
+    return '<div id="fubox" style="margin-top:12px"><div class="sm">Tire follow up</div>'+L.map(function(x){return '<div style="padding:3px 0">'+esc(fuLine(x))+'</div>'}).join('')+
+      (curSigner()?'<div style="display:flex;gap:6px;margin-top:4px"><input class="tagin" id="fuin" style="flex:1;min-width:0" aria-label="Follow up note"><button class="btn" data-sh="fuadd:'+esc(asset)+'">Add</button></div>':'')+'</div>';
+  }
+  function fuAdd(asset){
+    var el=document.getElementById('fuin'),t=el?String(el.value).trim():'',by=curSigner(),now=Date.now();
+    if(!t||!by)return;
+    kvSet('tirefu',String(asset).replace(/[^A-Za-z0-9]/g,'_')+'~'+now,{a:asset,t:t,by:by,at:now});
+    var box=document.getElementById('fubox');if(box)box.outerHTML=fuHTML(asset);
+  }
   function tireFlagText(f){return f?(f.lvl==='replace'?'Replace now':'Replace at next PM')+(f.late?', PM overdue, follow up':'')+'. Lowest '+f.min+'/32 ('+f.pos+', WO '+f.wo+', '+fmtD(isoLocal(f.at))+')':''}
   function carriedItems(asset,wo){
     var out=[];if(!asset)return out;
@@ -1331,7 +1320,7 @@
     var find=fd.length?'<div class="ifind">'+fd.map(function(x){return '<span class="ichip '+x[1]+'">'+esc(x[0])+'</span>'}).join('')+'</div>':'';
     var lf=treadLim(v,'LF'),lr=treadLim(v,'LR'),tnote='Tread depth in 32nds. Green '+TREAD_GOOD+' or more. '+(lf===lr?'Yellow '+(lf+1)+' to '+(TREAD_GOOD-1)+', red '+lf+' or less.':'Front red '+lf+' or less, rear red '+lr+' or less, yellow up to '+(TREAD_GOOD-1)+'.');
     var tf=tireFlag(w.a),ban='';
-    if(tf)ban+='<div class="icarry bad"><b>Tires flagged</b>'+esc(tireFlagText(tf))+'</div>';
+    if(tf)ban+='<div class="icarry bad"><b>Tires flagged</b>'+esc(tireFlagText(tf))+(fuList(w.a).length?'<div>Follow up '+esc(fuLine(fuList(w.a)[0]))+'</div>':'')+'</div>';
     if(cr.length)ban+='<div class="icarry"><b>Check these. They were marked last time.</b>'+cr.map(function(c){return '<div>'+esc(c.name)+' ('+(c.s==='fix'?'Fix':'Watch')+', WO '+c.wo+', '+esc(fmtD(isoLocal(c.at)))+')'+(c.n?': '+esc(c.n):'')+'</div>'}).join('')+'</div>';
     return '<div class="insp" data-wo="'+wo+'" data-who="'+esc(actor||'')+'"><div class="ihead"><b>Inspection</b><span class="isum">'+sum+'</span></div>'+ban+find+
       '<div class="igrid">'+(nt?'':'<div><div class="sm" style="margin-bottom:4px">'+tnote+'</div>'+diag+tx+'</div>')+'<div class="ilist">'+list+(ed?'<div class="iact"><button class="btn" data-ipb="allgood">Mark the rest Good</button></div>':'')+'</div></div></div>';
@@ -1667,7 +1656,7 @@
     var tabs=TABS.map(function(t){return '<button class="tab'+(t===tab?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('');
     var body;
     if(TABFN[tab]){
-      body=TABFN[tab](v);
+      body=TABFN[tab](v);bindShop();
     } else {
       body='<div class="tabempty"><b>'+esc(tab)+'</b>'+esc(TABNOTE[tab]||'Nothing here yet. This fills in once the data is loaded.')+'</div>';
     }
@@ -1724,8 +1713,8 @@
   /* ---------------- Shop board ---------------- */
   var MTAB='All';
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1908,10 +1897,10 @@
   }
   function dots(){var s='';for(var i=0;i<4;i++)s+='<i class="'+(i<PINST.buf.length?'f':'')+'"></i>';return '<div class="pdots">'+s+'</div>'}
   function padPanel(){
-    var t=PINST.step==='enter'?'Enter your PIN':PINST.step==='new'?'Choose a 4 digit PIN':'Enter the PIN again';
+    var t=PINST.step==='enter'?(PINST.chg?'Enter your current PIN':'Enter your PIN'):PINST.step==='new'?'Choose a 4 digit PIN':'Enter the PIN again';
     var keys='';[1,2,3,4,5,6,7,8,9].forEach(function(k){keys+='<button class="pk" data-sh="key:'+k+'">'+k+'</button>'});
     return '<div class="shpanel"><div class="pt"><b>'+esc(PINST.name)+'</b><br>'+t+'</div>'+dots()+(SHMSG?'<div class="perr">'+esc(SHMSG)+'</div>':'')+
-      '<div class="pad">'+keys+'<button class="pk" data-sh="pincancel">Cancel</button><button class="pk" data-sh="key:0">0</button><button class="pk" data-sh="pinback">Back</button></div></div>';
+      '<div class="pad">'+keys+'<button class="pk" data-sh="pincancel">Cancel</button><button class="pk" data-sh="key:0">0</button><button class="pk" data-sh="pinback">Back</button></div>'+(PINST.step==='enter'&&!PINST.chg?'<div style="text-align:center;margin-top:8px"><button class="btn" data-sh="pinchg">Change PIN</button></div>':'')+'</div>';
   }
   function mgrPanel(){
     var el=document.getElementById('shsess');if(!el)return;
@@ -2094,7 +2083,7 @@
     if(P.buf.length<4){shopSess();return}
     var key=(P.role==='m'?'mgr-':P.role==='p'?'prt-':P.role==='d'?'dat-':'')+slug(P.name),rec=KV.cache.techs[key],fin=function(){if(P.role==='m')signInM(P.name);else if(P.role==='p')signInP(P.name);else if(P.role==='d')signInD(P.name);else signIn(P.name)};
     if(P.step==='enter'){
-      if((rec&&rec.pin&&rec.pin===pinHash(P.name,P.buf))||(!(rec&&rec.pin)&&P.buf===DEFPIN))fin();else{P.buf='';SHMSG='That PIN did not match';shopSess()}
+      if((rec&&rec.pin&&rec.pin===pinHash(P.name,P.buf))||(!(rec&&rec.pin)&&P.buf===DEFPIN)){if(P.chg){P.buf='';P.step='new';shopSess()}else fin()}else{P.buf='';SHMSG='That PIN did not match';shopSess()}
     }else if(P.step==='new'){P.first=P.buf;P.buf='';P.step='confirm';shopSess()}
     else{
       if(P.buf===P.first){var o=KV.cache.techs[key]||{};o.name=P.name;o.pin=pinHash(P.name,P.buf);kvSet('techs',key,o);fin()}
@@ -2121,6 +2110,7 @@
       var i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
       if(k==='tech'){SHMSG='';if(SESS&&SESS.name===v)return;PINST={name:v,buf:'',first:'',step:KV.cache.techs[slug(v)]&&KV.cache.techs[slug(v)].pin?'enter':'enter'};SESS=null;shopSess();shopBoard();autoPin()}
       else if(k==='key')pinKey(v);
+      else if(k==='pinchg'){if(PINST){PINST.chg=true;PINST.buf='';SHMSG='';if(curMode==='m')mgrPanel();else shopSess()}}
       else if(k==='pinback'){if(PINST){PINST.buf=PINST.buf.slice(0,-1);if(curMode==='m')mgrPanel();else shopSess()}}
       else if(k==='wsign'){WSIGN=true;SHMSG='';shopSess()}
       else if(k==='wclose'){WSIGN=false;PINST=null;SHMSG='';shopSess()}
@@ -2177,6 +2167,7 @@
       else if(k==='pmtsave'){pmTSave(v)}
       else if(k==='pmtall'){pmTAll(v)}
       else if(k==='pmsave'){pmSave(v)}
+      else if(k==='fuadd'){fuAdd(v)}
       else if(k==='pmset'){pmSet(v)}
       else if(k==='pmrem'){pmRemove(v)}
       else if(k==='pmadd'){var ne=document.getElementById('pmnew');if(pmAdd(v,ne?ne.value:'',true)){DV.err='';DV.msg='Added the PM service to '+esc(v)+'.';pmVehicle(v);dvMsg()}}
@@ -2438,7 +2429,7 @@
   function opFinish(name,wo,note){
     var w=WOIDX[wo];if(!w)return 'Work order not found';
     if(activeReqs(wo).length)return 'Parts are still open on this work order. Finish after they are picked up or denied.';
-    if(isPM(w)){var co=carriedOpen(w);if(co.length)return 'Check '+co.map(function(c){return c.name}).join(', ')+' in the inspection. '+(co.length>1?'They were':'It was')+' marked last time.'}
+    var co=carriedOpen(w);if(co.length)return 'Check '+co.map(function(c){return c.name}).join(', ')+' in the inspection. '+(co.length>1?'They were':'It was')+' marked last time.';
     var tr=tireReason(w);if(tr&&!inspTiresDone(wo))return 'Enter all four tire depths in the inspection before finishing ('+tr+').';
     var c=KV.cache.clocks[slug(name)];if(c&&String(c.wo)===String(wo))endClock(name);
     if(note)saveNote(name,wo,note);

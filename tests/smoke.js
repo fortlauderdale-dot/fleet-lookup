@@ -432,6 +432,14 @@ chk('work order next step offers text by preference',nextHTML(NW,'Drew Newstrom'
 kvDel('vcontact',any0+'~'+NW.n);
 kvDel('newwo',String(NW.n));applyOverlay();chk('removing an intake record removes it from the list',!WOIDX[NW.n]&&WO.every(function(w){return w.n!==NW.n}));
 KV.cache.assign={};KV.cache.notif={};KV.cache.wostatus={};KV.cache.woflow={};applyOverlay();
+var wi0=KV.cache.woinsp,wa0=WOIDX[WO[0].n],wx0=wa0.x;wa0.x='Brakes';var rq1=KV.cache.preq;KV.cache.preq={};
+KV.cache.woinsp={'1':{wo:1,a:wa0.a,at:1,tires:{},items:{}}};KV.cache.woinsp['1'].items[INSP_ITEMS[0][0]]={s:'fix'};
+chk('carried Fix item blocks Finished on a non PM work order',String(opFinish('Andre Young',wa0.n,'')).indexOf('marked last time')>=0);
+KV.cache.woinsp=wi0;KV.cache.preq=rq1;wa0.x=wx0;
+var fu0=KV.cache.tirefu;KV.cache.tirefu={a:{a:'V10060',t:'Called the department',by:'Drew Newstrom',at:Date.now()}};
+chk('tire follow up log shows its entries',fuHTML('V10060').indexOf('Called the department')>=0&&fuList('V1').length===0);KV.cache.tirefu=fu0;
+AUTH=true;PINST={name:'Andre Young',buf:'',first:'',step:'enter',chg:true};'1111'.split('').forEach(pinKey);
+chk('change PIN asks for the new PIN after the current one',!!PINST&&PINST.step==='new');PINST=null;AUTH=false;
 SESS=lsv[0];MSESS=lsv[1];PSESS=lsv[2];DSESS=lsv[3];
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
