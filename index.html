@@ -160,6 +160,17 @@
   .hr{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;padding:2px 4px;border-radius:6px}
 .ooscard{margin:12px 0}.ooswrap{display:flex;gap:12px;align-items:stretch}.ooswrap>.tablewrap{flex:1 1 0;min-width:0;margin:0;overflow-x:auto}.oosteams{display:flex;flex-direction:column;gap:6px;flex:0 0 230px}.oost{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:5px 12px;display:flex;flex-direction:column;justify-content:center}.oost h4{margin:0;font-size:13px}.oost p{margin:0;line-height:1.2}.oost b{font-size:24px;margin-right:6px}.oost span{color:var(--muted);font-size:13px}.oost div{color:var(--muted);font-size:12px}.oostab{min-width:640px;height:100%}.oostab th.num,.oostab td.num{text-align:right;padding-right:14px}@media (max-width:900px){.ooswrap{flex-direction:column}.oosteams{flex-direction:row;flex-wrap:wrap;flex:none}.oost{flex:1 1 160px}.ooswrap>.tablewrap{flex:none}}.oostab td{font-size:14px;padding:6px 8px}.oostab tr.clk{cursor:pointer}.oostab tr.clk:hover td{background:var(--accent-soft)}.oostab tr.clk td:first-child{color:var(--accent);text-decoration:underline}.oosbar{display:flex;align-items:center;gap:8px}.oosbar i{height:12px;border-radius:3px;background:var(--s1)}
 .hr.clk{border-radius:6px}
+  .rwbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.rwtabs{display:flex;gap:6px}.rwtb{font:inherit;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px}.rwtb.on{border-color:var(--s1);box-shadow:inset 0 0 0 1px var(--s1)}
+  .rwgrid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.rwlist{max-height:calc(100vh - 150px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .rwrow{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;padding:9px 12px}.rwrow.on{border-left-color:var(--s1);background:var(--bg)}.rwrow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rwrow .rw1{display:flex;justify-content:space-between}.rwrow em{font-style:normal;color:var(--muted);font-size:13px}.rwrow .rw2{color:var(--muted);font-size:12px}.rwrow .rw3{font-size:13px}
+  .rwhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rwhead h2{margin:0;font-size:19px}.rwhead h2 span{font-weight:400;font-size:15px}.rwgap{font-weight:700;margin-top:4px}.rwbtns{display:flex;gap:8px;align-items:center}
+  .rwbtn{font:inherit;font-weight:650;cursor:pointer;border-radius:8px;padding:9px 20px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.rwbtn.yes{border-color:var(--bad);color:var(--bad)}.rwbtn.yes.on{background:var(--bad);color:#fff}.rwbtn.no.on{background:var(--ink);color:var(--panel)}
+  .rwsides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.rwside,.rwother{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rwside h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;color:var(--muted)}.rwwork{font-size:17px;font-weight:650;margin-bottom:8px}.rwtxt{margin-bottom:6px}.rwtxt span{display:block;font-size:12px;color:var(--muted)}
+  .rwfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}.rwf span{display:block;font-size:12px;color:var(--muted)}.rwf b{font-weight:600;font-size:13px}
+  .rwparts h4,.rwother h4{margin:12px 0 6px;font-size:13px}.rwp{display:grid;grid-template-columns:minmax(0,1fr) 40px 80px;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}.rwp b{font-weight:400;text-align:right}
+  .rwother{margin-top:14px}.rwother h4{margin-top:0}.rwother a{display:grid;grid-template-columns:90px 80px minmax(0,1fr);gap:8px;font-size:13px;padding:4px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+  .rwdet mark{background:#ffe58a;color:#1b2733;border-radius:2px}
+  @media (max-width:1000px){.rwgrid,.rwsides{grid-template-columns:minmax(0,1fr)}.rwlist{max-height:260px}}
   .dcard.stcard h3 span{font-size:16px;font-weight:700;color:var(--ink)}.hr.clk:hover{background:var(--accent-soft)}.hr.clk .hl{color:var(--accent);text-decoration:underline}
   .hl{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ht{height:16px}.hf{height:16px;border-radius:0 4px 4px 0}
@@ -723,6 +734,7 @@
     if(id==='reports/parts'){location.hash='inventory';return}
     if(id==='reports/replacement'){renderRpPlan('veh');return}
     if(id==='reports/equipment'){renderRpEq();return}
+    if(id==='reports/rework'){renderRework();return}
     if(id==='reports/vector'){renderVector();return}
     if(id==='walk'){renderWalk();return}
     if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
@@ -827,17 +839,65 @@
     ms.forEach(function(m){vsRework(m).forEach(function(r){if(!(vsRec('rw-'+r.w.n)||{}).s){r.m=m;out.push(r)}})});
     return out.reverse();
   }
-  function rwTable(L){
-    if(!AUTH)ensureAuto();
-    function wc(w){return '<a href="#wo/'+w.n+'">'+w.n+'</a><div>'+esc(woText(w))+'</div>'}
-    var rows=L.map(function(r){return '<tr><td class="nw">'+esc(r.w.a)+'</td><td>'+wc(r.p)+'</td><td>'+wc(r.w)+'</td><td class="num">'+r.days+'</td><td>'+(DSESS?'<select data-dsr="'+r.w.n+'" data-m="'+r.m+'" aria-label="Decision, work order '+r.w.n+'"><option value=""></option><option value="yes">Rework</option><option value="no">Not rework</option></select>':'')+'</td></tr>'}).join('');
-    return '<div class="tablewrap static"><table class="ptab rwtab"><thead><tr><th style="width:13%">Vehicle</th><th style="width:28%">First WO</th><th style="width:28%">Repeat WO</th><th style="width:9%">Days</th><th style="width:22%">Decision</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  /* rework review page, #reports/rework */
+  var RWV={m:'',tab:'todo',shop:'',sel:0};
+  function rwMonths(){if(RWV.m)return [RWV.m];var e=vsDataEnd(),ms=[vsDefMonth()];if(e&&e.slice(0,7)!==ms[0])ms.push(e.slice(0,7));return ms}
+  function rwAll(){
+    var out=[];rwMonths().forEach(function(m){vsRework(m).forEach(function(r){r.m=m;r.mark=(vsRec('rw-'+r.w.n)||{}).s||'';out.push(r)})});
+    return out.reverse();
   }
-  function rwOpen(){var el=document.getElementById('dashrw');if(!el||!el.classList)return;if(!el.classList.contains('open')){el.classList.add('open');cwEnhance(app)}if(el.scrollIntoView)el.scrollIntoView({block:'start'})}
-  function rwMark(t){
-    if(!DSESS)return;var w=t.getAttribute('data-dsr');
-    kvSet('vscore','rw-'+w,{s:t.value,m:t.getAttribute('data-m'),by:DSESS.name,at:Date.now()});
-    var n=dashRework().length;['rwn','rwt'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=cnt(n)});
+  function rwInTab(r){return RWV.tab==='todo'?!r.mark:r.mark===RWV.tab}
+  function rwMonthName(m){return new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})}
+  function rwWords(text,hit){return esc(text).replace(/[A-Za-z]+/g,function(t){var k=t.toLowerCase().replace(/s$/,'');return hit[k]?'<mark>'+t+'</mark>':t})}
+  function rwSide(title,w,hit){
+    var lines=WOP&&WOP[w.n]||[],notes=noteList(w.n);
+    function f(l,v){return v?'<div class="rwf"><span>'+l+'</span><b>'+v+'</b></div>':''}
+    return '<section class="rwside"><h3>'+title+'<a href="#wo/'+w.n+'">WO '+w.n+'</a></h3>'+
+      '<div class="rwwork">'+rwWords(w.x||w.cx||'No description',hit)+'</div>'+
+      (w.cx&&w.cx!==w.x?'<div class="rwtxt"><span>Complaint</span>'+rwWords(w.cx,hit)+'</div>':'')+
+      (w.m?'<div class="rwtxt"><span>Comment</span>'+rwWords(w.m,hit)+'</div>':'')+
+      notes.map(function(n){return '<div class="rwtxt"><span>'+esc(n.name)+'</span>'+rwWords(n.text,hit)+'</div>'}).join('')+
+      '<div class="rwfacts">'+f('Opened',fmtD(w.d))+f('Closed',w.c?fmtD(w.c):'Still open')+f('Shop',esc(w.l||''))+f('Tech',esc(techList(w).join(', ')))+f('Meter',w.mi!=null?cnt(w.mi):'')+f('Total cost',w.k?money(w.k):'')+'</div>'+
+      '<div class="rwparts"><h4>Parts Used</h4>'+(!WOP?'<div class="sm">Loading...</div>':lines.length?lines.map(function(x){return '<div class="rwp"><span>'+esc(x[1])+'</span><b>'+esc(x[3])+'</b><b>'+money(x[4])+'</b></div>'}).join(''):'<div class="sm">None</div>')+'</div></section>';
+  }
+  function rwDetail(r){
+    if(!r)return '<div class="empty">Nothing here.</div>';
+    var w=r.w,p=r.p,v=BY[w.a],A=vsWords(p),B=vsWords(w),hit={},k;for(k in B)if(A[k])hit[k]=1;
+    var miles=w.mi!=null&&p.mi!=null&&w.mi>=p.mi?w.mi-p.mi:null;
+    function b(val,label){return '<button class="rwbtn '+val+(r.mark===val?' on':'')+'" data-rwd="'+val+'">'+label+'</button>'}
+    var others=(WOBY[w.a]||[]).filter(function(x){return x!==w&&x!==p&&!isWalk(x.n)}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,6);
+    return '<div class="rwhead"><div><h2><a href="#'+encodeURIComponent(w.a)+'">'+esc(w.a)+'</a> <span>'+esc(vdesc(w.a))+'</span></h2>'+
+        '<div class="sm">'+esc(v?[v.dept,v.division].filter(Boolean).join(', '):'')+'</div>'+
+        '<div class="rwgap">Came back '+(r.days===0?'the same day':r.days+(r.days===1?' day':' days')+' later')+(miles!==null?', '+cnt(miles)+' miles':'')+'</div></div>'+
+        (DSESS?'<div class="rwbtns">'+b('yes','Rework')+b('no','Not Rework')+(r.mark?'<button class="btn" data-rwd="">Undo</button>':'')+'</div>':'')+'</div>'+
+      '<div class="rwsides">'+rwSide('First Repair',p,hit)+rwSide('Came Back',w,hit)+'</div>'+
+      (others.length?'<div class="rwother"><h4>Other Work Orders on '+esc(w.a)+'</h4>'+others.map(function(x){return '<a href="#wo/'+x.n+'"><span>'+fmtD(x.d)+'</span><span>'+x.n+'</span><span>'+esc(x.x||x.cx||'')+'</span></a>'}).join('')+'</div>':'');
+  }
+  function renderRework(){
+    setMode('r');document.title='Rework Review | Fleet Command';
+    if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
+    if(!AUTH)ensureAuto();
+    if(!WOP&&!RWV.busy){RWV.busy=true;loadWOP(function(){RWV.busy=false;if(location.hash==='#reports/rework')renderRework()})}
+    var all=rwAll(),shops={};all.forEach(function(r){if(r.w.l)shops[r.w.l]=1});
+    if(RWV.shop)all=all.filter(function(r){return r.w.l===RWV.shop});
+    var list=all.filter(rwInTab),sel=list.filter(function(r){return r.w.n===RWV.sel})[0]||list[0];
+    RWV.sel=sel?sel.w.n:0;RWV.ids=list.map(function(r){return r.w.n});
+    function tab(k,label){var n=all.filter(function(r){return k==='todo'?!r.mark:r.mark===k}).length;return '<button class="rwtb'+(RWV.tab===k?' on':'')+'" data-rwt="'+k+'">'+label+' <b>'+cnt(n)+'</b></button>'}
+    function opt(v,l,cur){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>'}
+    var old=document.getElementById('rwlist'),top=old?old.scrollTop:0;
+    app.innerHTML='<div class="rwbar"><div class="rwtabs">'+tab('todo','To Review')+tab('yes','Rework')+tab('no','Not Rework')+'</div>'+
+        '<select id="rwm" aria-label="Month">'+opt('','Last month and this month',RWV.m)+vsMonths().map(function(m){return opt(m,rwMonthName(m),RWV.m)}).join('')+'</select>'+
+        '<select id="rws" aria-label="Shop">'+opt('','All shops',RWV.shop)+Object.keys(shops).sort().map(function(x){return opt(x,x,RWV.shop)}).join('')+'</select></div>'+
+      '<div class="rwgrid"><div class="rwlist" id="rwlist">'+(list.length?list.map(function(r){return '<button class="rwrow'+(r===sel?' on':'')+'" data-rwo="'+r.w.n+'"><span class="rw1"><b>'+esc(r.w.a)+'</b><em>'+(r.days===0?'Same day':r.days+(r.days===1?' day':' days'))+'</em></span><span class="rw2">'+esc(vdesc(r.w.a))+'</span><span class="rw3">'+esc(r.w.x||r.w.cx||'')+'</span></button>'}).join(''):'<div class="empty">Nothing here.</div>')+'</div>'+
+      '<div class="rwdet">'+rwDetail(sel)+'</div></div>';
+    var nl=document.getElementById('rwlist');if(nl)nl.scrollTop=top;
+  }
+  function rwDecide(s){
+    var r=rwAll().filter(function(x){return x.w.n===RWV.sel})[0];if(!r||!DSESS)return;
+    var ids=RWV.ids||[],i=ids.indexOf(RWV.sel);
+    kvSet('vscore','rw-'+r.w.n,{s:s,m:r.m,by:DSESS.name,at:Date.now()});
+    if(s!==(RWV.tab==='todo'?'':RWV.tab))RWV.sel=ids[i+1]||ids[i-1]||0;
+    renderRework();
   }
   function renderDash(){
     document.title='Dashboard | Fleet Command';
@@ -865,11 +925,11 @@
     var flagged=open.filter(function(w){return !!flagOf(w)}),lateEta=flagged.filter(function(w){return flagOf(w).kind==='eta'});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
     TECHGO=reg(function(){location.hash='mgr'});
-    var rwL=dashRework();
+    var rwL=dashRework(),goRework=function(){RWV.m='';RWV.tab='todo';RWV.shop='';location.hash='reports/rework'};
     var now=
       dtile('Out of Service vehicles',cnt(oos.length),oosNoWO.length+' with no open work order',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}),oos.length?'alert':'')+
       dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'')+
-      dtile('Reworks to review','<span id="rwn">'+cnt(rwL.length)+'</span>','',reg(rwOpen),rwL.length?'alert':'');
+      dtile('Reworks to review',cnt(rwL.length),'',reg(goRework),rwL.length?'alert':'');
 
     /* period tiles */
     var dd=closedPer.map(function(w){return w.days});
@@ -974,7 +1034,7 @@
     }
     var gF=goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),gE=goWO('work orders with parts past their ETA',function(w){var f=flagOf(w);return !!f&&f.kind==='eta'},'Open');
     var att=
-      '<div class="ar" data-tg="1" id="dashrw"><div><b>Likely rework to review</b></div><b id="rwt">'+cnt(rwL.length)+'</b></div><div class="apanel">'+rwTable(rwL)+'</div>'+
+      '<div class="ar" data-go="'+reg(goRework)+'" role="button"><div><b>Likely rework to review</b></div><b>'+cnt(rwL.length)+'</b></div>'+
       ar('Parts past their ETA','Ordered parts whose ETA has passed',lateEta.length,flagTable(lateEta,gE))+
       ar('Out of Service with no open work order','The vehicle is marked down but nothing is open on it',oosNoWO.length,vTable(oosNoWO,g1,'Status',function(v){return v.status}))+
       ar('Status does not match assignment','',limbo.length,woTable(limbo,g7));
@@ -4442,7 +4502,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       (D?'<div class="dsec">'+esc(D.t)+'</div>'+vsTable(D.h,D.r.slice(0,300).map(function(r){return '<tr>'+r.map(function(c,j){return '<td style="white-space:normal">'+(j===0&&D.h[0]==='WO #'?'<a href="#wo/'+c+'">'+c+'</a>':esc(String(c)))+'</td>'}).join('')+'</tr>'}).join('')):'')+
       '<div class="dsec vsh">PM Completed on Time'+(R.pmRec&&R.pmRec.est?', Estimate':'')+vsInfo('\u2022 Done in the month it is due counts, even if past the due date\n\u2022 Done early counts 1 of 1 in the month completed\n\u2022 Done in a later month does not count'+(R.pmRec&&R.pmRec.est?'\n\u2022 Estimate, may count late PMs as on time':''))+vsTot('vstpm',R.pm.pen,R.pm.inc)+'</div>'+vsTable(['On Time','Due','Percent','Minimum','Amount'],pm)+
       '<div class="dsec vsh">Staffing'+vsInfo('\u2022 Drag a name onto a position or use + Add\n\u2022 Each person counts once a month\n\u2022 Empty spots count as zero and are charged')+vsTot('vsts',vsAdd(R.staff,'pen'),0)+'</div>'+'<div class="vsw">'+vsTable(cols,st,true)+side+'</div>'+
-      '<div class="dsec">Rework, '+R.rwYes+' confirmed of '+R.closed+' closed ('+(vsPct(R.rwPct)||'0.0%')+', limit 2%), '+R.rw.filter(function(x){return !x.mark}).length+' to review</div>'+vsTable(['Vehicle','First WO','First Complaint','Repeat WO','Repeat Complaint','Days Between','Decision'],rw);
+      '<div class="dsec">Rework, '+R.rwYes+' confirmed of '+R.closed+' closed ('+(vsPct(R.rwPct)||'0.0%')+', limit 2%), '+R.rw.filter(function(x){return !x.mark}).length+' to review <a class="btn" href="#reports/rework" data-rwv="'+VSC.m+'">Review</a></div>'+vsTable(['Vehicle','First WO','First Complaint','Repeat WO','Repeat Complaint','Days Between','Decision'],rw);
     var stw=app.querySelector&&app.querySelector('.vsw table');if(stw&&typeof CW!=='undefined'){var sk=cwKey(stw.querySelectorAll('thead th'));if(!CW.mem[sk])CW.mem[sk]=cols.map(function(h){return VSCOLS[h]})}
   }
   function vsCSV(name,lines){
@@ -4725,7 +4785,15 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   app.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t){tip.textContent=t.getAttribute('data-tip');tip.style.display='block'}else{tip.style.display='none'}});
   app.addEventListener('mousemove',function(e){tip.style.left=Math.max(4,Math.min(e.clientX+14,window.innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(e.clientY+16)+'px'});
   app.addEventListener('mouseleave',function(){tip.style.display='none'});
-  app.addEventListener('change',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-dsr'))rwMark(e.target)});
+  app.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='rwm'){RWV.m=t.value;RWV.sel=0;renderRework()}else if(t.id==='rws'){RWV.shop=t.value;RWV.sel=0;renderRework()}});
+  app.addEventListener('click',function(e){
+    var v=e.target.closest&&e.target.closest('[data-rwv]');if(v){RWV.m=v.getAttribute('data-rwv');RWV.tab='todo';RWV.shop='';RWV.sel=0;return}
+    var t=e.target.closest&&e.target.closest('[data-rwo],[data-rwt],[data-rwd]');if(!t)return;
+    if(t.getAttribute('data-rwd')!==null){rwDecide(t.getAttribute('data-rwd'));return}
+    if(t.getAttribute('data-rwt')!==null){RWV.tab=t.getAttribute('data-rwt');RWV.sel=0;var l=document.getElementById('rwlist');if(l)l.scrollTop=0}
+    else RWV.sel=+t.getAttribute('data-rwo');
+    renderRework();
+  });
   app.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('[data-tg]');if(t){t.classList.toggle('open');cwEnhance(app);return}
     var rw=e.target.closest&&e.target.closest('.apanel tr[data-wo]');if(rw){openNew('wo/'+rw.getAttribute('data-wo'));return}
