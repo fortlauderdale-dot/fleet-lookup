@@ -159,7 +159,8 @@
   .hb{display:flex;flex-direction:column;gap:5px}
   .hr{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;padding:2px 4px;border-radius:6px}
 .ooscard{margin:12px 0}.ooswrap{display:flex;gap:12px;align-items:stretch}.ooswrap>.tablewrap{flex:1 1 0;min-width:0;margin:0;overflow-x:auto}.oosteams{display:flex;flex-direction:column;gap:6px;flex:0 0 230px}.oost{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:5px 12px;display:flex;flex-direction:column;justify-content:center}.oost h4{margin:0;font-size:13px}.oost p{margin:0;line-height:1.2}.oost b{font-size:24px;margin-right:6px}.oost span{color:var(--muted);font-size:13px}.oost div{color:var(--muted);font-size:12px}.oostab{min-width:640px;height:100%}.oostab th.num,.oostab td.num{text-align:right;padding-right:14px}@media (max-width:900px){.ooswrap{flex-direction:column}.oosteams{flex-direction:row;flex-wrap:wrap;flex:none}.oost{flex:1 1 160px}.ooswrap>.tablewrap{flex:none}}.oostab td{font-size:14px;padding:6px 8px}.oostab tr.clk{cursor:pointer}.oostab tr.clk:hover td{background:var(--accent-soft)}.oostab tr.clk td:first-child{color:var(--accent);text-decoration:underline}.oosbar{display:flex;align-items:center;gap:8px}.oosbar i{height:12px;border-radius:3px;background:var(--s1)}
-.hr.clk{border-radius:6px}.hr.clk:hover{background:var(--accent-soft)}.hr.clk .hl{color:var(--accent);text-decoration:underline}
+.hr.clk{border-radius:6px}
+  .dcard.stcard h3 span{font-size:16px;font-weight:700;color:var(--ink)}.hr.clk:hover{background:var(--accent-soft)}.hr.clk .hl{color:var(--accent);text-decoration:underline}
   .hl{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ht{height:16px}.hf{height:16px;border-radius:0 4px 4px 0}
   .hv{font-size:12px;color:var(--muted);min-width:70px;text-align:right;white-space:nowrap}
@@ -860,21 +861,13 @@
     /* right now */
     var oos=DV.filter(function(v){return v.status==='Out of Service'});
     var oosNoWO=oos.filter(function(v){return !openBy[v.asset]});
-    var waiting=open.filter(function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'});
-    var parts=open.filter(function(w){return w.s==='Parts Available'});
-    var old30=open.filter(function(w){return ageDays(w)>30});
     var gV=goWO('work orders at a vendor',function(w){return w.s==='Vendor'},'Open');
     var flagged=open.filter(function(w){return !!flagOf(w)}),lateEta=flagged.filter(function(w){return flagOf(w).kind==='eta'});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
-    var nVeh=Object.keys(openBy).length;
     TECHGO=reg(function(){location.hash='mgr'});
     var rwL=dashRework();
     var now=
-      dtile('Open work orders',cnt(open.length),cnt(nVeh)+' vehicles',goWO('open work orders',isOpenW,'Open'))+
       dtile('Out of Service vehicles',cnt(oos.length),oosNoWO.length+' with no open work order',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}),oos.length?'alert':'')+
-      dtile('Waiting on parts',cnt(waiting.length),'',goWO('work orders waiting on parts',function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'},'Open',{k:'s',dir:1}))+
-      dtile('Parts available',cnt(parts.length),'',goWO('work orders with parts available',function(w){return w.s==='Parts Available'},'Open'))+
-      dtile('Open over 30 days',cnt(old30.length),'',goWO('open work orders older than 30 days',function(w){return isOpenW(w)&&ageDays(w)>30},'Open'),old30.length?'alert':'')+
       dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'')+
       dtile('Reworks to review','<span id="rwn">'+cnt(rwL.length)+'</span>','',reg(rwOpen),rwL.length?'alert':'');
 
@@ -1000,7 +993,7 @@
       card('Out of Service scorecard',cnt(oosSc.n)+' vehicles with an open work order',oosScoreHTML(oosSc),'ooscard')+
       '<div class="dgrid dtwo"><div class="dstack">'+card('Needs attention','','<div class="att">'+att+'</div>')+card('Record cleanup','','<div class="att">'+clean+'</div>')+'</div>'+
       '<div class="dstack">'+
-        card('Open work orders by status','',hbars(stItems))+
+        card('Open work orders by status',cnt(open.length)+' total',hbars(stItems),'stcard')+
         card('How long open work orders have been open','',hbars(agItems))+
       '</div></div>'+
       '<div class="dsec">'+esc(tc(perName))+'</div><div class="dtiles">'+pt+'</div>'+

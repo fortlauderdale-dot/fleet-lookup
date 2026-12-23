@@ -28,7 +28,6 @@ dper='12m';renderDash();
 // run every drill-down and render its destination
 var okc=0;gos.slice().forEach(function(fn){if(!fn)return;location.hash='#dash';fn();var hh=location.hash;location.hash=hh.charAt(0)==='#'?hh:'#'+hh;render();okc++;if(htmlOut.indexOf('undefined')>=0||htmlOut.indexOf('NaN')>=0)throw new Error('bad dest '+htmlOut.slice(0,200))});
 chk('all '+okc+' drilldowns render',okc>40);
-renderDash();var mm=htmlOut.match(/data-go="(\\d+)" role="button"><div class="dn">[\\d,]+<\\/div><div class="dl">Waiting on parts/);gos[+mm[1]]();render();var order=wfiltered.map(function(w){return w.s});console.log('waiting sort',wsort.k,order.slice(0,3),order.slice(-3));chk('waiting sorted by status',order.every(function(x,i){return i===0||order[i-1]<=x}));
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,pre:null};vpre=null;
 location.hash='';openNew(encodeURIComponent(any0)+'~Maintenance');render();chk('new tab hash opens maintenance',htmlOut.indexOf('mbody')>0||htmlOut.indexOf('No work orders on file')>=0);openNew('wo/6101387');render();chk('new tab wo',htmlOut.indexOf('Work Order 6101387')>=0);tab='Overview';
 location.hash='#wo';render();chk('wo list open',htmlOut.indexOf('>Work Orders<')>=0&&htmlOut.indexOf('data-wo=')>0);
