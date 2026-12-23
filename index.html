@@ -4276,7 +4276,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       var add=ed&&s.names.length<s.req?'<select class="vsadd" data-vsa="'+i+'" aria-label="Add a name, '+esc(s.name)+'"><option value="">+ Add</option>'+pool.map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select>':'';
       var c={Position:'<td style="white-space:normal">'+esc(s.name)+'</td>',Required:'<td>'+s.req+'</td>',Filled:'<td>'+s.filled+'</td>','Penalty Each':'<td>'+money(s.rate)+'</td>',Amount:'<td>'+vsAmt(s)+'</td>',Names:'<td style="white-space:normal"><div class="vstags">'+tags+add+'</div></td>'};
       return '<tr data-vsd="'+i+'">'+cols.map(function(h){return c[h]}).join('')+'</tr>'}).join('');
-    var side=ed?'<div class="vsside" data-vsd="pool"><div class="vssh">Not Assigned ('+pool.length+')</div><div class="vstags">'+pool.map(function(n){return vsTag(n,'')}).join('')+'</div><input class="vsnew" id="vsnew" placeholder="Add a person" aria-label="Add a person"></div>':'';
+    var side=ed?'<div class="vsside" data-vsd="pool"><div class="vssh">Not Assigned ('+pool.length+')</div><div class="vstags">'+pool.map(function(n){return vsTag(n,'<b class="vsx" data-vs="off:'+esc(n)+'" title="Take off the list">&times;</b>')}).join('')+'</div><input class="vsnew" id="vsnew" placeholder="Add a person" aria-label="Add a person"></div>':'';
     var rw=R.rw.map(function(r){return '<tr><td class="nw">'+esc(r.w.a)+'</td><td class="nw"><a href="#wo/'+r.p.n+'">'+r.p.n+'</a></td><td style="white-space:normal">'+esc(woText(r.p))+'</td><td class="nw"><a href="#wo/'+r.w.n+'">'+r.w.n+'</a></td><td style="white-space:normal">'+esc(woText(r.w))+'</td><td>'+r.days+'</td><td class="nw">'+(ed?'<select data-vsr="'+r.w.n+'"><option value=""></option><option value="yes"'+(r.mark==='yes'?' selected':'')+'>Rework</option><option value="no"'+(r.mark==='no'?' selected':'')+'>Not rework</option></select>':esc(r.mark==='yes'?'Rework':r.mark==='no'?'Not rework':''))+'</td></tr>'}).join('');
     var av=[];R.rows.forEach(function(r){av.push(r.av,r.t24,r.t48)});
     var D=VSC.det?vsDetail(R,VSC.det[0],VSC.det[1]):null;
@@ -4319,6 +4319,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       var t=e.target&&e.target.closest&&e.target.closest('[data-vs]');if(!t)return;e.preventDefault();
       var p=t.getAttribute('data-vs').split(':');
       if(p[0]==='drop'){vsPut(t.getAttribute('data-vs').slice(5),null);return}
+      if(p[0]==='off'){vsPerson(t.getAttribute('data-vs').slice(4),false);return}
       if(p[0]==='det'){VSC.det=[p[1],+p[2]];renderVector()}
       else if(p[0]==='sum')vsCSV('Vector scorecard '+VSC.m+'.csv',vsSummary(vsCalc(VSC.m)));
       else vsCSV('Vector scorecard detail '+VSC.m+'.csv',vsFull(vsCalc(VSC.m)));
