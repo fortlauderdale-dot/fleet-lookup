@@ -31,6 +31,8 @@
   .searchwrap{position:relative;flex:0 1 260px;min-width:200px}
   .searchwrap input{width:100%;box-sizing:border-box;text-overflow:ellipsis;padding:10px 14px;border-radius:8px;border:1px solid var(--nav-line);font-size:15px;background:#fff;color:#1b2733}
   .searchwrap input:focus{outline:3px solid #7fb0ff}
+  .gs{position:absolute;top:100%;left:0;margin-top:6px;width:min(460px,92vw);max-height:calc(100vh - 90px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;z-index:50}.gs[hidden]{display:none}.gsh{font-size:12px;font-weight:600;color:var(--muted);padding:8px 8px 3px}.gs button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:14px;background:transparent;color:var(--ink);border:0;border-radius:6px;padding:5px 8px;cursor:pointer}.gs button:hover{background:var(--accent-soft)}.gs button b{flex:0 0 auto}.gs button span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs button.gsall{color:var(--accent);font-weight:600}
+  .prfil label.psearch,.filters label.psearch{color:var(--accent);font-weight:700;font-size:13px}.prfil label.psearch{display:flex;align-items:center;gap:8px}.prfil label.psearch input,.filters label.psearch input{width:280px;max-width:100%;border:2px solid var(--accent);border-radius:8px;min-height:38px;padding:4px 10px;font-size:14px;background:var(--panel);color:var(--ink)}
   .hint{font-size:12px;opacity:.7;white-space:nowrap}
   main{max-width:2200px;margin:0 auto;padding:20px 28px}
   .tiles.tight{display:flex;flex-wrap:wrap}.tiles.tight .tile{flex:0 0 auto;min-width:210px;display:flex;flex-direction:column-reverse}.tiles.tight .tile .n{text-align:right}.ivbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ivbar label{display:flex;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
@@ -47,7 +49,7 @@
   .tile .n{font-size:26px;font-weight:650;line-height:1.1}
   .tile .l{color:var(--muted);font-size:12px}
   .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
-  .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}.ivdd{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}.ivdd>button{font:inherit;font-size:14px;color:var(--ink,inherit);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:36px;min-width:190px;text-align:left;padding:4px 26px 4px 10px;cursor:pointer;position:relative}.ivdd>button:after{content:'\25BE';position:absolute;right:9px}.ivddl{position:fixed;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.22);min-width:200px}.ivddl[hidden]{display:none}.ivddl.two{column-count:2;min-width:400px}.ivddl button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;line-height:1.25;color:var(--ink,inherit);background:transparent;border:0;border-radius:6px;padding:3px 10px;cursor:pointer;white-space:nowrap;break-inside:avoid}.ivddl button:hover{background:var(--accent-soft)}.ivddl button.on{background:var(--accent-soft);font-weight:600}
+  .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}.ivtop{display:flex;gap:16px;align-items:flex-start;margin-bottom:10px}.ivtop>.filters{flex:1 1 0;min-width:0;margin:0}.ivtop>.filters input[type=text]{width:190px}.ivtop>.filters .psearch input{width:240px}.ivtop .tiles.tight{margin:0;gap:8px;flex:0 0 auto}.ivtop .tiles.tight .tile{min-width:0;padding:8px 12px;align-items:flex-start}.ivtop .tiles.tight .tile .n{text-align:left;font-size:21px}@media (max-width:1000px){.ivtop{flex-direction:column}.ivtop>.filters{flex:none;width:100%}}.ivdd{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}.ivdd>button{font:inherit;font-size:14px;color:var(--ink,inherit);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:36px;min-width:190px;text-align:left;padding:4px 26px 4px 10px;cursor:pointer;position:relative}.ivdd>button:after{content:'\25BE';position:absolute;right:9px}.ivddl{position:fixed;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.22);min-width:200px}.ivddl[hidden]{display:none}.ivddl.two{column-count:2;min-width:400px}.ivddl button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;line-height:1.25;color:var(--ink,inherit);background:transparent;border:0;border-radius:6px;padding:3px 10px;cursor:pointer;white-space:nowrap;break-inside:avoid}.ivddl button:hover{background:var(--accent-soft)}.ivddl button.on{background:var(--accent-soft);font-weight:600}
   select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-size:14px;min-width:170px}
   button{font:inherit;cursor:pointer}
   .btn{padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
@@ -156,6 +158,7 @@
   .dcard h3{margin:0 0 10px;font-size:14px;font-weight:650;display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.dcard h3 span{font-weight:400;font-size:12px;color:var(--muted)}
   .hb{display:flex;flex-direction:column;gap:5px}
   .hr{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;padding:2px 4px;border-radius:6px}
+.hr.clk{border-radius:6px}.hr.clk:hover{background:var(--accent-soft)}.hr.clk .hl{color:var(--accent);text-decoration:underline}
   .hl{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ht{height:16px}.hf{height:16px;border-radius:0 4px 4px 0}
   .hv{font-size:12px;color:var(--muted);min-width:70px;text-align:right;white-space:nowrap}
@@ -182,7 +185,7 @@
   .drl{cursor:pointer}.drl:hover{color:var(--accent);text-decoration:underline}.chip.drl:hover{text-decoration:none;filter:brightness(.93)}.tablewrap{overflow:visible}th{top:var(--tophh,58px);z-index:3}.apanel th,.shpanel th{top:0}.ivtab th[draggable]{cursor:grab}.ivtab th.dgl{box-shadow:inset 3px 0 0 var(--accent)}.ivtab th.dgr{box-shadow:inset -3px 0 0 var(--accent)}.drbar{flex-wrap:wrap}.drbar .chip{padding:4px 6px 4px 10px;font-size:13px}.drbar .chip .x{font-size:20px;line-height:1;margin-left:8px;padding:0 5px;opacity:.85;border-radius:50%}.drbar .chip .x:hover{background:rgba(0,0,0,.12);opacity:1}.drbar .btn{margin-left:auto}
   .prebar{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-bottom:12px}
   .att{display:flex;flex-direction:column}
-  .dgrid.dtwo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.dtwo>div>.card,.dstack>.card{margin:0}.dstack{display:grid;gap:12px}@media (max-width:1000px){.dgrid.dtwo{grid-template-columns:1fr}}.dgrid.dthree{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.dthree>.card,.dthree>.dcard{margin:0}.dthree>.dstack:has(.ar.open){grid-column:1/-1;order:-1}.apanel.vend{display:block;padding:0;max-height:430px}.apanel .vtab{width:100%;table-layout:fixed}.apanel .vtab td,.apanel .vtab th{padding:6px 5px;white-space:normal;overflow-wrap:break-word}.apanel .vtab tbody tr{cursor:pointer}@media (max-width:1000px){.dgrid.dthree{grid-template-columns:1fr}}.dgrid.attwrap{grid-template-columns:minmax(0,fit-content(620px))}.dgrid.attwrap:has(.ar.open){grid-template-columns:minmax(0,1fr)}
+  .dgrid.dtwo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.dtwo>div>.card,.dstack>.card{margin:0}.dstack{display:grid;gap:12px}@media (max-width:1000px){.dgrid.dtwo{grid-template-columns:1fr}}.dgrid.attwrap{grid-template-columns:minmax(0,fit-content(620px))}.dgrid.attwrap:has(.ar.open){grid-template-columns:minmax(0,1fr)}
   .ar{cursor:pointer;align-items:center}.ar:hover{background:var(--accent-soft)}.ar>div:first-child::before{content:'\25B8';display:inline-block;width:16px;color:var(--muted)}.ar.open>div:first-child::before{content:'\25BE'}
   .ar>div:first-child{display:block}
   .apanel{display:none;padding:4px 6px 12px 22px;max-height:380px;overflow:auto}.ar.open+.apanel{display:block}
@@ -326,7 +329,8 @@
 <header class="top">
   <div class="brand" id="brand">Fleet Command<small>City of Fort Lauderdale</small></div>
   <div class="searchwrap">
-    <input id="q" type="search" autocomplete="off" placeholder="Search" title="Vehicle number, plate, VIN, make, model, contact, notes" aria-label="Search vehicles">
+    <input id="q" type="search" autocomplete="off" placeholder="Search Everything" title="Vehicles, work orders and parts" aria-label="Search everything">
+    <div id="gs" class="gs" hidden></div>
   </div>
   <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navq">PM Schedules</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
 </header>
@@ -699,9 +703,7 @@
     document.getElementById('navi').className=m==='i'?'on':'';
     document.getElementById('navq').className=m==='q'?'on':'';
     document.getElementById('navg').className=m==='g'?'on':'';
-    if(m!==curMode){var was=curMode;curMode=m;
-      if((m==='w')!==(was==='w')){q.value=m==='w'?wq:query}
-      q.placeholder='Search';q.title=m==='w'?'WO number, vehicle, repair, complaint, technician, shop':'Vehicle number, plate, VIN, make, model, contact, notes'}
+    curMode=m;
   }
   function render(){
     ensureAuto();
@@ -754,6 +756,7 @@
   function cm(n){n=Number(n)||0;var a=Math.abs(n);return a>=1e6?'$'+(n/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?'$'+Math.round(n/1e3)+'K':'$'+Math.round(n)}
   function cnt(n){return Number(n).toLocaleString('en-US')}
   function reg(fn){gos.push(fn);return gos.length-1}
+  function goStatus(k){return reg(function(){wf={view:'Open',status:k,loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,eq:false,nt:false,pre:null};wq='';wpage=0;wsort={k:k==='Vendor'?'days':'d',dir:-1};location.hash='wo'})}
   function goWO(label,fn,view,srt){return reg(function(){wf={view:view||'All',status:'',loc:'',tech:'',from:'',to:'',road:false,eq:false,nt:false,pre:{label:label,fn:fn}};wq='';wpage=0;wsort=srt||{k:'d',dir:-1};location.hash='wo'})}
   function toList(){if(location.hash.length<2){setMode('v');render()}else location.hash=''}
   function goV(label,fn){return reg(function(){vpre={label:label,fn:fn};f=newF();query='';q.value='';page=0;applyFilters();toList()})}
@@ -859,7 +862,6 @@
     var waiting=open.filter(function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'});
     var parts=open.filter(function(w){return w.s==='Parts Available'});
     var old30=open.filter(function(w){return ageDays(w)>30});
-    var atV=open.filter(function(w){return w.s==='Vendor'}),atVveh={};atV.forEach(function(w){if(w.a)atVveh[w.a]=1});
     var gV=goWO('work orders at a vendor',function(w){return w.s==='Vendor'},'Open');
     var flagged=open.filter(function(w){return !!flagOf(w)}),lateEta=flagged.filter(function(w){return flagOf(w).kind==='eta'});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
@@ -889,7 +891,7 @@
 
     /* open by status and aging */
     var sc={};open.forEach(function(w){sc[w.s]=(sc[w.s]||0)+1});
-    var stItems=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]}).map(function(k){return {l:k,v:sc[k],vt:cnt(sc[k]),go:goWO('open work orders with status '+k,function(w){return w.s===k},'Open')}});
+    var stItems=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]}).map(function(k){return {l:k,v:sc[k],vt:cnt(sc[k]),go:goStatus(k)}});
     var AG=[['0 to 2 days',0,2,'var(--good)'],['3 to 7 days',2,7,'var(--good)'],['8 to 14 days',7,14,'var(--warn)'],['15 to 30 days',14,30,'var(--serious)'],['31 to 60 days',30,60,'var(--crit)'],['Over 60 days',60,1e9,'var(--crit)']];
     var agItems=AG.map(function(b){var lo=b[1],hi=b[2];var n=open.filter(function(w){return w.days>lo&&w.days<=hi||(lo===0&&w.days<=hi)}).length;return {l:b[0],v:n,vt:cnt(n),c:b[3],go:goWO('open work orders, '+b[0],function(w){return isOpenW(w)&&(lo===0?w.days<=hi:w.days>lo&&w.days<=hi)},'Open')}});
 
@@ -976,15 +978,6 @@
       var rows=m.slice(0,LIM).map(function(o){var w=o.w;return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+esc(w.a||'(none)')+'</td><td>'+shopPill(w.l)+'</td><td>'+badge(w.s)+'</td><td class="nw">'+esc(fmtSpan(o.f.days*864e5))+'</td><td>'+esc(o.f.why)+'</td></tr>'}).join('');
       return '<div class="tablewrap static"><table><thead>'+th2(['WO #','Vehicle','Shop','Status','In Status','Why'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(m.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(m.length)+'. <button class="btn" data-go="'+all+'">See all '+cnt(m.length)+' in the work order list</button></div>':'');
     }
-    var VENDORS=[[/arrigo\s+margate/i,'Arrigo Margate'],[/arrigo\s+sawgrass/i,'Arrigo Sawgrass'],[/sawgrass\s+ford/i,'Sawgrass Ford'],[/plantation\s+ford/i,'Plantation Ford'],[/ed\s+morse/i,'Ed Morse'],[/lorenzo\s+nissan/i,'Lorenzo Nissan'],[/hollywood\s+collision/i,'Hollywood Collision'],[/platinum\s+collision/i,'Platinum Collision'],[/hector\s+turf/i,'Hector Turf'],[/strobes?\s+r\s+us/i,'Strobe R Us'],[/freightliner/i,'Freightliner'],[/gary.?s\s+auto\s+body/i,"Gary's Auto Body"],[/hendrickson\s+toyota/i,'Hendrickson Toyota'],[/rechtien/i,'Rechtien'],[/auto\s*nation\s+dodge/i,'AutoNation Dodge'],[/bobcat\s+of\s+broward/i,'Bobcat of Broward'],[/everglades\s+farm/i,'Everglades Farm Equipment'],[/auto\s+gal?ss|auto\s+glass/i,'Auto Glass Specialist']];
-    function vendorOf(w){var t=woText(w),i;for(i=0;i<VENDORS.length;i++){if(VENDORS[i][0].test(t))return VENDORS[i][1]}return ''}
-    function vendSince(w){return (Date.now()-prSince(w).at)/864e5}
-    function vendDays(w){var sn=prSince(w),d=Math.max(0,(Date.now()-sn.at)/864e5);return sn.tracked?fdays(d):'<span style=\"color:var(--muted)\">'+fdays(d)+'</span>'}
-    function vendTable(arr){
-      arr=arr.slice().sort(function(x,y){return vendSince(y)-vendSince(x)});
-      var rows=arr.map(function(w){return '<tr data-wo="'+w.n+'" title="WO '+w.n+'"><td class="asset">'+esc(w.a||'(none)')+'</td><td>'+esc(vdesc(w.a))+'</td><td>'+esc(vendorOf(w))+'</td><td class="num">'+vendDays(w)+'</td></tr>'}).join('');
-      return '<div class="apanel vend"><div class="tablewrap static"><table class="ptab vtab"><thead><tr><th style="width:20%">Vehicle</th><th style="width:36%">Description</th><th style="width:29%">Vendor</th><th class="num" style="width:15%">Days</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
-    }
     var gF=goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),gE=goWO('work orders with parts past their ETA',function(w){var f=flagOf(w);return !!f&&f.kind==='eta'},'Open');
     var att=
       '<div class="ar" data-tg="1" id="dashrw"><div><b>Likely rework to review</b></div><b id="rwt">'+cnt(rwL.length)+'</b></div><div class="apanel">'+rwTable(rwL)+'</div>'+
@@ -1001,8 +994,7 @@
     app.innerHTML=
       '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
       '<div class="dsec">Right Now</div><div class="dtiles">'+now+'</div>'+
-      '<div class="dgrid dthree"><div class="dstack">'+card('Needs attention','','<div class="att">'+att+'</div>')+card('Record cleanup','','<div class="att">'+clean+'</div>')+'</div>'+
-        card('Vehicles at vendor',cnt(atV.length)+' work orders',vendTable(atV),'vcard')+
+      '<div class="dgrid dtwo"><div class="dstack">'+card('Needs attention','','<div class="att">'+att+'</div>')+card('Record cleanup','','<div class="att">'+clean+'</div>')+'</div>'+
       '<div class="dstack">'+
         card('Open work orders by status','',hbars(stItems))+
         card('How long open work orders have been open','',hbars(agItems))+
@@ -1099,7 +1091,10 @@
       var h=location.hash;if(curMode==='w'&&/^#wo\/?$/.test(h))renderWO();else if(/^(#?|#dash|#parts|#mgr|#shop)$/.test(h))render();
     },KV.mode==='local'?300:3500);
   }
+  var VENDORS=[[/arrigo\s+margate/i,'Arrigo Margate'],[/arrigo\s+sawgrass/i,'Arrigo Sawgrass'],[/sawgrass\s+ford/i,'Sawgrass Ford'],[/plantation\s+ford/i,'Plantation Ford'],[/ed\s+morse/i,'Ed Morse'],[/lorenzo\s+nissan/i,'Lorenzo Nissan'],[/hollywood\s+collision/i,'Hollywood Collision'],[/platinum\s+collision/i,'Platinum Collision'],[/hector\s+turf/i,'Hector Turf'],[/strobes?\s+r\s+us/i,'Strobe R Us'],[/freightliner/i,'Freightliner'],[/gary.?s\s+auto\s+body/i,"Gary's Auto Body"],[/hendrickson\s+toyota/i,'Hendrickson Toyota'],[/rechtien/i,'Rechtien'],[/auto\s*nation\s+dodge/i,'AutoNation Dodge'],[/bobcat\s+of\s+broward/i,'Bobcat of Broward'],[/everglades\s+farm/i,'Everglades Farm Equipment'],[/auto\s+gal?ss|auto\s+glass/i,'Auto Glass Specialist']];
+  function vendorOf(w){var t=woText(w),i;for(i=0;i<VENDORS.length;i++){if(VENDORS[i][0].test(t))return VENDORS[i][1]}return ''}
   function renderWO(){
+    var atVend=wf.status==='Vendor';
     document.title='Work Orders | Fleet Command';
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
     applyWO();maybeSeedWO();
@@ -1119,7 +1114,7 @@
     var rows=slice.map(function(w){
       var vcell=BY[w.a]?'<a class="vl" data-v="'+esc(w.a)+'" href="#'+esc(w.a)+'">'+esc(w.a)+'</a>':esc(w.a||'(none)');
       var vd=BY[w.a]?[BY[w.a].year,BY[w.a].make,BY[w.a].model].filter(Boolean).join(' '):(w.ad||'');
-      return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+(isWalk(w.n)?' <span class="badge b-info">Test</span>':'')+'</td><td>'+vcell+'</td><td class="clip" style="max-width:220px">'+esc(vd)+'</td><td>'+fmtD(w.d)+'</td>'+(wf.view==='Open'?'':'<td>'+fmtD(w.c)+'</td>')+'<td class="num">'+fdays(w.days)+'</td><td>'+badge(w.s)+'</td><td>'+shopPill(w.l)+'</td><td>'+esc(w.t)+'</td><td class="clip" title="'+esc(woText(w))+'">'+esc(woText(w))+'</td></tr>';
+      return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+(isWalk(w.n)?' <span class="badge b-info">Test</span>':'')+'</td><td>'+vcell+'</td><td class="clip" style="max-width:220px">'+esc(vd)+'</td><td>'+fmtD(w.d)+'</td>'+(wf.view==='Open'?'':'<td>'+fmtD(w.c)+'</td>')+'<td class="num">'+fdays(w.days)+'</td>'+(atVend?'<td>'+esc(vendorOf(w))+'</td>':'<td>'+badge(w.s)+'</td>')+'<td>'+shopPill(w.l)+'</td><td>'+esc(w.t)+'</td><td class="clip" title="'+esc(woText(w))+'">'+esc(woText(w))+'</td></tr>';
     }).join('');
     app.innerHTML=
       (wf.pre?'<div class="prebar">Showing <b>'+esc(wf.pre.label)+'</b><button class="btn" id="wpc">Remove this filter</button></div>':'')+
@@ -1133,6 +1128,7 @@
         wtile('Road Calls','Work orders marked as a road call, whatever shop did the repair',rc.toLocaleString(),0,0,['rc'])+
       '</div></div>'+
       '<div class="filters">'+
+        '<label class="psearch">Search Work Orders<input type="search" id="wls" value="'+esc(wq)+'" placeholder="WO number, vehicle, repair, technician" autocomplete="off"></label>'+
         '<div class="seg">'+['Open','Closed','All'].map(function(x){return '<button class="btn'+(wf.view===x?' on':'')+'" data-view="'+x+'">'+x+'</button>'}).join('')+'</div>'+
         '<label>Status<select id="ws">'+opts(uniq(base.map(function(w){return w.s})),wf.status,'All statuses')+'</select></label>'+
         '<label data-tip="Where the repair was done. Road Call means it was done in the field.">Shop<select id="wl">'+opts(uniq(WO.map(function(w){return w.l})),wf.loc,'All shops')+'</select></label>'+
@@ -1144,7 +1140,7 @@
         '<div class="eqbox"><label class="ck"><input type="checkbox" id="weq"'+(wf.eq?' checked':'')+'> Fleet Equipment</label><label class="ck"><input type="checkbox" id="wnt"'+(wf.nt?' checked':'')+'> Non Targeted</label></div>'+
       '</div>'+
       '<div class="tablewrap">'+(wfiltered.length?
-        '<table><thead><tr>'+th('n','WO #')+th('a','Vehicle')+'<th>Vehicle description</th>'+th('d','Opened')+(wf.view==='Open'?'':th('c','Closed'))+th('days','Days Down','num')+th('s','Status')+th('l','Shop')+th('t','Technician')+th('x','Description')+'</tr></thead><tbody>'+rows+'</tbody></table>'
+        '<table><thead><tr>'+th('n','WO #')+th('a','Vehicle')+'<th>Vehicle description</th>'+th('d','Opened')+(wf.view==='Open'?'':th('c','Closed'))+th('days','Days Down','num')+(atVend?'<th>Vendor</th>':th('s','Status'))+th('l','Shop')+th('t','Technician')+th('x','Description')+'</tr></thead><tbody>'+rows+'</tbody></table>'
         :'<div class="empty">No work orders match.</div>')+'</div>'+
       '<div class="pager"><span>'+(wfiltered.length?('Showing '+(wpage*PAGE+1)+' to '+Math.min(wfiltered.length,wpage*PAGE+PAGE)+' of '+wfiltered.length.toLocaleString()):'')+'</span>'+
         '<span><button class="btn" id="wpp"'+(wpage===0?' disabled':'')+'>Previous</button> <button class="btn" id="wpn"'+(wpage>=pages-1?' disabled':'')+'>Next</button></span></div>';
@@ -1584,6 +1580,7 @@
         wtile('Prep','Prep or awaiting pickup',oth.toLocaleString())+
       '</div></div>'+
       '<div class="filters">'+
+        '<label class="psearch">Search Vehicles<input type="search" id="vls" value="'+esc(query)+'" placeholder="Number, plate, VIN, make, model" autocomplete="off"></label>'+
         (f.dept?'<label>Department<select id="fd">'+opts(depts,f.dept,'All departments')+'</select></label>':'')+
         (f.division?'<label>Division<select id="fv">'+opts(divs,f.division,'All divisions')+'</select></label>':'')+
         (f.status?'<label>Status<select id="fs">'+opts(statuses,f.status,'All statuses')+'</select></label>':'')+
@@ -1695,28 +1692,72 @@
     window.scrollTo(0,0);
   }
 
-  q.addEventListener('input',function(){
-    if(curMode==='s'||curMode==='m'||curMode==='p'||curMode==='i'||curMode==='x'||curMode==='q'||curMode==='g')return;
-    if(curMode==='d'){query=q.value;page=0;applyFilters();toList();return}
-    if(curMode==='w'){
-      wq=q.value;wpage=0;
-      if(location.hash.length>3){location.hash='wo'}else{renderWO()}
-      return;
-    }
-    query=q.value;page=0;applyFilters();
-    if(location.hash.length>1){location.hash=''}else{renderList()}
+  /* the top box searches the whole system, each list page has its own search box */
+  var GSL={v:[],w:[],p:[]},GSWAIT=false;
+  function gsFind(text){
+    var toks=norm(text).split(/\s+/).filter(Boolean),out={v:[],w:[],p:[]};
+    if(!toks.length)return out;
+    function all(h){for(var i=0;i<toks.length;i++)if(h.indexOf(toks[i])<0)return false;return true}
+    var ex=normAsset(text);
+    out.v=DATA.filter(function(v){return all(norm([v.asset,v.year,v.make,v.model,v.dept,v.division,v.plate,v.vin,v.contact,(v.tags||[]).join(' ')].join(' ')))});
+    out.v.sort(function(a,b){return (b.asset===ex)-(a.asset===ex)||num(a.asset)-num(b.asset)});
+    out.w=(WOLOADED?WO.filter(function(w){return all(w._h||'')}):[]).sort(function(a,b){return (String(b.n)===toks[0])-(String(a.n)===toks[0])||String(b.d).localeCompare(String(a.d))});
+    out.p=(INV||[]).filter(function(x){return all(norm([x.n,x.pt,x.sp,x.mk||x.m,x.md,x.d].join(' ')))});
+    return out;
+  }
+  function gsClose(){var el=document.getElementById('gs');if(el){el.hidden=true;el.innerHTML=''}}
+  function gsDraw(){
+    var el=document.getElementById('gs');if(!el)return;
+    var t=q.value.trim();if(!t){gsClose();return}
+    if(INV===null&&!GSWAIT&&!IV.loading&&typeof fetch!=='undefined'){GSWAIT=true;IV.loading=true;loadInv()}
+    GSL=gsFind(t);
+    function row(k,id,main,sub){return '<button type="button" data-gs="'+k+':'+esc(id)+'"><b>'+esc(main)+'</b><span>'+esc(sub)+'</span></button>'}
+    function group(title,k,L,fn){return L.length?'<div class="gsh">'+title+'</div>'+L.slice(0,5).map(fn).join('')+(L.length>5?'<button type="button" class="gsall" data-gs="all:'+k+'">See all '+L.length.toLocaleString()+'</button>':''):''}
+    var h=group('Vehicles','v',GSL.v,function(v){return row('v',v.asset,v.asset,[v.year,v.make,v.model,v.plate].filter(Boolean).join(' '))})+
+      group('Work Orders','w',GSL.w,function(w){return row('w',w.n,String(w.n),[w.a,fmtD(w.d),w.s,w.x].filter(Boolean).join(' · '))})+
+      group('Parts','p',GSL.p,function(x){return row('p',x.n,x.n,[x.pt,x.sp,x.mk||x.m].filter(Boolean).join(' · '))});
+    el.innerHTML=h||'<div class="gsh">'+(INV===null?'Searching...':'No matches')+'</div>';
+    el.hidden=false;
+  }
+  function gsGo(key){
+    var i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1),t=q.value.trim();
+    q.value='';gsClose();if(q.blur)q.blur();
+    function parts(text){IV.q=text;IV.cat='';IV.pt='';IV.mk='';IV.show='all';IV.page=0;if(location.hash==='#inventory')renderInventory();else location.hash='inventory'}
+    if(k==='v')openAsset(id);
+    else if(k==='w')location.hash='wo/'+id;
+    else if(k==='p')parts(id);
+    else if(id==='v'){vpre=null;f=newF();query=t;page=0;applyFilters();toList()}
+    else if(id==='w'){wf={view:'All',status:'',loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,eq:false,nt:false,pre:null};wq=t;wpage=0;if(/^#wo\/?$/.test(location.hash))renderWO();else location.hash='wo'}
+    else parts(t);
+  }
+  /* page search boxes redraw their list, so put the cursor back where it was */
+  function keepSearch(el,draw){
+    var id=el.id,at=el.selectionStart;draw();
+    var n=document.getElementById(id);if(!n)return;
+    n.focus();if(n.setSelectionRange&&at!=null)try{n.setSelectionRange(at,at)}catch(x){}
+  }
+  app.addEventListener('input',function(e){
+    var t=e.target,id=t&&t.id;
+    if(id==='vls'){query=t.value;page=0;applyFilters();keepSearch(t,renderList)}
+    else if(id==='wls'){wq=t.value;wpage=0;keepSearch(t,renderWO)}
   });
+  app.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'||!e.target)return;
+    if(e.target.id==='vls'){var ex=normAsset(query);if(ex)openAsset(ex);else if(filtered.length===1)openAsset(filtered[0].asset)}
+    else if(e.target.id==='wls'){var t=String(wq).trim();if(WOIDX[t])location.hash='wo/'+t;else if(wfiltered.length===1)location.hash='wo/'+wfiltered[0].n}
+  });
+  q.addEventListener('input',gsDraw);
+  q.addEventListener('focus',gsDraw);
   q.addEventListener('keydown',function(e){
-    if(e.key!=='Enter')return;
-    if(curMode==='w'){
-      var t=q.value.trim();
-      if(WOIDX[t]){location.hash='wo/'+t;return}
-      if(WOLOADED&&wfiltered.length===1){location.hash='wo/'+wfiltered[0].n}
-      return;
-    }
-    var ex=normAsset(q.value);
-    if(ex){openAsset(ex);return}
-    if(filtered.length===1){openAsset(filtered[0].asset)}
+    if(e.key==='Escape'){gsClose();return}
+    if(e.key!=='Enter'||!q.value.trim())return;
+    var t=q.value.trim(),ex=normAsset(t),L=gsFind(t);
+    if(ex)gsGo('v:'+ex);else if(WOIDX[t])gsGo('w:'+t);else if(L.v.length)gsGo('v:'+L.v[0].asset);else if(L.w.length)gsGo('w:'+L.w[0].n);else if(L.p.length)gsGo('p:'+L.p[0].n);
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    var b=t.closest('[data-gs]');if(b){gsGo(b.getAttribute('data-gs'));return}
+    if(!t.closest('.searchwrap'))gsClose();
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='/'&&document.activeElement!==q&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus();q.select()}
@@ -3247,7 +3288,7 @@
     if(PM.tab==='exc'){pmChecks(el);return}
     var tpls=pmTplNames(),depts=uniq(DATA.map(function(v){return v.dept}));
     function o(list,sel,all){return '<option value="">'+all+'</option>'+list.map(function(x){return '<option'+(x===sel?' selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')}
-    el.innerHTML=(PM.mo?'<div class="prebar">Showing <b>'+MONTHN[+PM.mo.slice(5)-1]+' PMs, done or due</b><button class="btn" data-sh="wgo:pmclear">Remove this filter</button></div>':'')+'<div class="filters"><label>Search<input id="pmq" type="search" value="'+esc(PM.q)+'" placeholder="Vehicle, make, model, PM, work order"></label><label>PM service<select id="pmtplf">'+o(tpls,PM.tpl,'All PM services')+'</select></label><label>Department<select id="pmdeptf">'+o(depts,PM.dept,'All departments')+'</select></label><label>Status<select id="pmstf"><option value="">Overdue and due soon</option><option value="all"'+(PM.st==='all'?' selected':'')+'>Everything</option><option value="over"'+(PM.st==='over'?' selected':'')+'>Overdue</option><option value="soon"'+(PM.st==='soon'?' selected':'')+'>Due soon</option><option value="ok"'+(PM.st==='ok'?' selected':'')+'>Current</option><option value="none"'+(PM.st==='none'?' selected':'')+'>Not scheduled</option><option value="ph"'+(PM.st==='ph'?' selected':'')+'>Placeholders</option></select></label></div><div id="pmlist"></div>';
+    el.innerHTML=(PM.mo?'<div class="prebar">Showing <b>'+MONTHN[+PM.mo.slice(5)-1]+' PMs, done or due</b><button class="btn" data-sh="wgo:pmclear">Remove this filter</button></div>':'')+'<div class="filters"><label class="psearch">Search PM Schedules<input id="pmq" type="search" value="'+esc(PM.q)+'" placeholder="Vehicle, make, model, PM, work order"></label><label>PM service<select id="pmtplf">'+o(tpls,PM.tpl,'All PM services')+'</select></label><label>Department<select id="pmdeptf">'+o(depts,PM.dept,'All departments')+'</select></label><label>Status<select id="pmstf"><option value="">Overdue and due soon</option><option value="all"'+(PM.st==='all'?' selected':'')+'>Everything</option><option value="over"'+(PM.st==='over'?' selected':'')+'>Overdue</option><option value="soon"'+(PM.st==='soon'?' selected':'')+'>Due soon</option><option value="ok"'+(PM.st==='ok'?' selected':'')+'>Current</option><option value="none"'+(PM.st==='none'?' selected':'')+'>Not scheduled</option><option value="ph"'+(PM.st==='ph'?' selected':'')+'>Placeholders</option></select></label></div><div id="pmlist"></div>';
     pmList();
   }
   function pmRows(){
@@ -3670,7 +3711,7 @@
   var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',pt:'',mk:'',hid:null,show:'all',sort:{k:'uses',d:-1},page:0,pg:100,open:'',bound:false},IVL=[],IVSPAN='';
   function loadInv(){
     if(typeof fetch==='undefined')return;
-    fetch('inventory.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INV=d;ivBuild();if(curMode==='i')renderInventory()}).catch(function(){INV=[];INVERR='inventory.json could not be loaded.';if(curMode==='i')renderInventory()});
+    fetch('inventory.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INV=d;ivBuild();if(curMode==='i')renderInventory();if(GSWAIT){GSWAIT=false;if(q.value.trim())gsDraw()}}).catch(function(){INV=[];INVERR='inventory.json could not be loaded.';if(curMode==='i')renderInventory()});
     if(WOP===null)loadWOP(function(){ivBuild();if(curMode==='i')renderInventory()});
     loadCat(function(){ivMerge();if(curMode==='i'&&INV)renderInventory()});
   }
@@ -3828,8 +3869,7 @@
     if(!IVU)ivBuild();
     var cats=uniq(INV.map(function(x){return x.c||''}).filter(Boolean)),pts=uniq(INV.map(function(x){return x.pt||''}).filter(Boolean)),mks=uniq(INV.map(function(x){return x.mk||x.m||''}).filter(Boolean));
     function ivSel(id,label,all,list,cur){return '<label>'+label+'<select id="'+id+'"><option value="">'+all+'</option>'+list.map(function(c){return '<option'+(cur===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label>'}
-    app.innerHTML='<div class="tiles tight" id="ivtiles">'+ivTiles()+'</div>'+
-      '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Usage From<input type="date" id="ivf" value="'+esc(IV.from)+'"></label><label>To<input type="date" id="ivt" value="'+esc(IV.to)+'"></label><button type="button" class="btn'+(ivIsMonth()?' pri':'')+'" id="ivmon" data-ivmon="1" aria-pressed="'+(ivIsMonth()?'true':'false')+'">Current Month</button><div class="ivdd"><span>Category</span><button type="button" id="ivc" data-ivdd="1" aria-haspopup="listbox">'+esc(IV.cat||'All categories')+'</button><div class="ivddl" id="ivcl" role="listbox" hidden>'+[''].concat(cats).map(function(c){return '<button type="button" role="option" data-ivcat="'+esc(c)+'"'+(IV.cat===c?' class="on" aria-selected="true"':'')+'>'+esc(c||'All categories')+'</button>'}).join('')+'</div></div><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['wty','Has a warranty'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'+'<label>Part<input type="text" id="ivp" list="ivpl" value="'+esc(IV.pt)+'" placeholder="All parts" autocomplete="off"><datalist id="ivpl">'+pts.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label>'+ivSel('ivm','Make','All makes',mks,IV.mk)+'</div>'+
+    app.innerHTML='<div class="ivtop"><div class="filters"><label class="psearch">Search Inventory<input type="search" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Usage From<input type="date" id="ivf" value="'+esc(IV.from)+'"></label><label>To<input type="date" id="ivt" value="'+esc(IV.to)+'"></label><button type="button" class="btn'+(ivIsMonth()?' pri':'')+'" id="ivmon" data-ivmon="1" aria-pressed="'+(ivIsMonth()?'true':'false')+'">Current Month</button><div class="ivdd"><span>Category</span><button type="button" id="ivc" data-ivdd="1" aria-haspopup="listbox">'+esc(IV.cat||'All categories')+'</button><div class="ivddl" id="ivcl" role="listbox" hidden>'+[''].concat(cats).map(function(c){return '<button type="button" role="option" data-ivcat="'+esc(c)+'"'+(IV.cat===c?' class="on" aria-selected="true"':'')+'>'+esc(c||'All categories')+'</button>'}).join('')+'</div></div><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['wty','Has a warranty'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'+'<label>Part<input type="text" id="ivp" list="ivpl" value="'+esc(IV.pt)+'" placeholder="All parts" autocomplete="off"><datalist id="ivpl">'+pts.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label>'+ivSel('ivm','Make','All makes',mks,IV.mk)+'</div><div class="tiles tight" id="ivtiles">'+ivTiles()+'</div></div>'+
       '<div class="rpbar"><span class="sm" id="ivn"></span><label class="sm">Rows per page <select id="ivpg">'+[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><span style="flex:1"></span><span class="sm" id="ivmsg"></span><details class="rpcols"><summary class="btn">Columns</summary><div class="rppick" id="ivpick"></div></details><button class="btn" data-ivx="copy">Copy for Excel</button><button class="btn pri" data-ivx="dl">Download CSV</button></div>'+
       '<div id="ivtab"></div>';
     if(!IV.bound){IV.bound=true;
@@ -3918,13 +3958,14 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   function prEta(w){var e=woReqs(w.n).map(reqEta).filter(Boolean).sort();return e[0]||''}
   function etaFlag(w){var f=flagOf(w);return f&&f.kind==='eta'?f:null}
   function prQueue(noShop){
-    var q=PRV.q.toLowerCase();
+    var q=PRV.q.toLowerCase(),pn={};
+    if(q)reqList().forEach(function(r){pn[r.wo]=(pn[r.wo]||'')+' '+(r.items||[]).map(function(it){return (it.name||'')+' '+(it.pn||'')}).join(' ')});
     return WO.filter(function(w){
       if(!PRV.st[w.s])return false;
       if(PRV.tech&&effTech(w).indexOf(PRV.tech)<0)return false;
       if(PRV.flag&&!etaFlag(w))return false;
       if(!noShop&&PRV.shop&&w.l!==PRV.shop)return false;
-      if(q&&[w.n,w.a,vdesc(w.a),w.x,w.l,effTech(w).join(' ')].join(' ').toLowerCase().indexOf(q)<0)return false;
+      if(q&&[w.n,w.a,vdesc(w.a),w.x,w.l,effTech(w).join(' '),pn[w.n]||''].join(' ').toLowerCase().indexOf(q)<0)return false;
       return true;
     }).map(function(w){return {w:w,s:prSince(w),e:prEta(w),j:jobStats(w)}}).sort(function(a,b){
       var k=PRV.sort.k,d=PRV.sort.d,r=0,x=a.w,y=b.w;
@@ -4064,7 +4105,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var cbs=PRSTAT.map(function(s){return '<label><input type="checkbox" data-go="'+reg(function(){PRV.st[s]=PRV.st[s]?0:1;renderPartsReview()})+'"'+(PRV.st[s]?' checked':'')+'> '+esc(s)+'</label>'}).join('');
     cbs+='<label><input type="checkbox" data-go="'+reg(function(){PRV.flag=PRV.flag?0:1;renderPartsReview()})+'"'+(PRV.flag?' checked':'')+'> Past ETA only</label>';
     app.innerHTML='<div class="dhead"><h1>Parts</h1></div><div id="shsess"></div><div id="prappr"></div><div id="prtires"></div>'+
-      '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><input type="text" id="prq" placeholder="Search work orders" value="'+esc(PRV.q)+'"></div>'+
+      '<div class="prfil">'+cbs+'<select id="prt"><option value="">All technicians</option>'+techs.map(function(t){return '<option value="'+esc(t)+'"'+(PRV.tech===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><label class="psearch">Search Parts<input type="search" id="prq" placeholder="WO, vehicle, part, technician" value="'+esc(PRV.q)+'" autocomplete="off"></label></div>'+
       '<div class="prgrid"><div id="prlist"></div><div id="prdet" class="prdet"></div></div>';
     partsSess();prAppr();prList();prDet();prTires();
     if(!PMD&&!PMERR)loadPM(prTires);if(WOP===null)loadWOP(prTires);
