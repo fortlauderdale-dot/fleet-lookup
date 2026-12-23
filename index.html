@@ -719,6 +719,7 @@
     if(id==='reports/parts'){renderRpParts();return}
     if(id==='reports/replacement'){renderRpPlan('veh');return}
     if(id==='reports/equipment'){renderRpEq();return}
+    if(id==='reports/vector'){renderVector();return}
     if(id==='walk'){renderWalk();return}
     if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
     setMode(wm?'w':'v');
@@ -1713,8 +1714,8 @@
   /* ---------------- Shop board ---------------- */
   var MTAB='All';
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -1989,6 +1990,10 @@
     function unl(t){return String(t).split(',').map(function(x){return x.trim()}).filter(Boolean)}
     var st=[];Object.keys(STALL).forEach(function(k){st.push(n('stall:'+k,k,function(){return STALL[k]},function(v){STALL[k]=v},1,365))});
     SETG=[
+      {g:'Vector Scorecard',items:[
+        b('vsWknd','Leave weekends out of turnaround hours',function(){return VS_WKND},function(v){VS_WKND=v}),
+        n('vsMargin','Points above the minimum needed for an incentive',function(){return VS_MARGIN},function(v){VS_MARGIN=v},0,10),
+        sx('vsSkip','Work order words left out of availability and turnaround',function(){return VS_SKIP},function(v){VS_SKIP=v})]},
       {g:'Sign in',items:[
         b('AUTH','Require name and PIN sign in',function(){return AUTH},function(v){AUTH=v}),
         sx('AUTHUSER','Name recorded for manager, parts and admin actions while sign in is off',function(){return AUTHUSER},function(v){AUTHUSER=String(v||'').trim()||'Drew Newstrom'},1)]},
@@ -4140,6 +4145,152 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     function q(v){v=String(v==null?'':v);return tab?v.replace(/[\t\r\n]+/g,' '):(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}
     return [cols.map(function(c){return q(c[1])}).join(sep)].concat(rows.map(function(r){return cols.map(function(c){return q(c[0]==='cost'?(r.cost||0).toFixed(2):r[c[0]])}).join(sep)})).join('\r\n');
   }
+  /* ---------------- Vector monthly scorecard (Bid 12623-825, 3.21.18 and 3.22) ---------------- */
+  var VSC={m:'',det:null}, VS_WKND=false, VS_MARGIN=0, VS_SKIP='decomm, final inspection, billing only, shop supply, uec inspection';
+  var VSDEPT=[['EMS',93,200,84,89],['Fire Rescue',95,200,84,89],['Police',95,200,84,89],['Public Works',93,100,84,89],['Transportation & Mobility',93,100,84,89],['Information Technology Services',93,100,84,89],['Parks & Recreation',93,100,84,89],['Sustainable Development',93,100,84,89],['Street Sweeper / Vac-Jetter',95,200,84,89],['Overall Fleet',93,150,84,89]];
+  var VSINC=50, VSPM={min:94,pen:500,inc:200};
+  var VSSTAFF=[['General Manager',1,500],['Operations Manager',1,400],['Service Writer',2,200],['Service Writer / Foreman (second shift)',1,200],['Subcontractor Supervisor',1,200],['Office Manager',1,200],['Office Clerk',1,100],['Fuel Site Manager',1,100],['Shop Foreman',1,200],['Emergency Vehicle Technicians (EVT)',8,300],['Tire Technician',1,100],['Courier',2,100],['Heavy Duty Technicians / Fire Support',6,200],['Small Engine Technicians',2,100],['Body & Paint Technician',1,100],['Trainer',1,200],['Facility (Utility) Worker',1,100],['Light Duty Technician',12,100]];
+  function vsDate(s){return new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),+s.slice(11,13)||0,+s.slice(14,16)||0).getTime()}
+  function vsSkip(w){var x=String(w.x||'').toLowerCase();return VS_SKIP.split(',').some(function(t){t=t.trim().toLowerCase();return t&&x.indexOf(t)>=0})}
+  function vsGroups(v){
+    var o=[],d=v.dept||'',cat=String(v.category||''),i;
+    if(/Sweeping/i.test(cat)&&!/Wachs/i.test(v.type||''))o.push(8);
+    else if(d==='Fire'||d==='Fire Rescue'){i=(v.bodyType==='Ambulance'||/EMS|Rescue Admin/i.test(v.division||'')||/^Rescue$|AEV/i.test(v.type||''))?0:1;o.push(i)}
+    else if(d==='Police')o.push(2);else if(d==='Public Works'||d==='Utilities')o.push(3);else if(d==='TAM')o.push(4);else if(d==='ITS')o.push(5);else if(d==='Parks')o.push(6);else if(d==='DSD')o.push(7);
+    o.push(9);return o;
+  }
+  function vsFleet(end){return DATA.filter(function(v){if(!/^V\d/i.test(v.asset)||/^(Retired|New Vehicle)/.test(v.status||''))return false;var m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v.inServiceDate||'');return !m||new Date(+m[3],+m[1]-1,+m[2]).getTime()<end})}
+  function vsWOs(){return WO.filter(function(w){return w.d&&!isWalk(w.n)})}
+  function vsDataEnd(){var x='';vsWOs().forEach(function(w){if(!w.fc&&w.d>x)x=w.d});return x}
+  function vsDefMonth(){var e=vsDataEnd();if(!e)return todayISO().slice(0,7);var d=new Date(+e.slice(0,4),+e.slice(5,7)-2,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)}
+  function vsMonths(){var m={},k;vsWOs().forEach(function(w){if(w.d>='2026-01')m[w.d.slice(0,7)]=1});k=Object.keys(m).sort().reverse();return k}
+  function vsHours(a,b){
+    if(!VS_WKND)return (b-a)/36e5;
+    var t=a,h=0,d,n;while(t<b){d=new Date(t);n=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();if(d.getDay()!==0&&d.getDay()!==6)h+=(Math.min(n,b)-t)/36e5;t=n}return h;
+  }
+  var VSCOMMON=/^(replace|replaced|check|checked|repair|inop|issue|issues|need|needs|vehicle|truck|unit|with|that|from|wont|does|will|have|into|side|front|rear|left|right|driver|passenger|service|inspect|inspection|awaiting|shop|post|light|lights|broken|damaged|install|request|please|road|call)$/;
+  function vsWords(w){var o={};String(w.x||'').toLowerCase().replace(/[^a-z]+/g,' ').split(' ').forEach(function(t){t=t.replace(/s$/,'');if(t.length>3&&!VSCOMMON.test(t)&&!VSCOMMON.test(t+'s'))o[t]=1});return o}
+  function vsSame(a,b){var x=String(a.x||'').trim().toLowerCase(),y=String(b.x||'').trim().toLowerCase(),k;if(x&&x===y)return true;var A=vsWords(a),B=vsWords(b);for(k in A)if(B[k])return true;return false}
+  function vsRework(month){
+    var by={},out=[];vsWOs().forEach(function(w){if(!vsSkip(w)&&/^V\d/i.test(w.a)&&!/\bpm\b|post (vendor )?(repair )?inspection|parts? only|propane|risk|supplies/i.test(w.x||''))(by[w.a]=by[w.a]||[]).push(w)});
+    Object.keys(by).forEach(function(a){
+      var L=by[a].sort(function(x,y){return x.d<y.d?-1:1});
+      L.forEach(function(w,i){
+        if(w.d.slice(0,7)!==month)return;var j,p,big,days;
+        for(j=i-1;j>=0;j--){p=L[j];if(!p.c||!vsSame(p,w))continue;days=(vsDate(w.d)-vsDate(p.c))/864e5;big=/overhaul|(replace|rebuild)\w* (engine|trans)|(engine|transmission) (replace|rebuild)/i.test(p.x||'');
+          if(days<0||days>(big?365:90))continue;if(w.mi!=null&&p.mi!=null&&w.mi-p.mi>(big?12000:4500))continue;
+          out.push({w:w,p:p,days:Math.floor(days)});break}
+      });
+    });
+    return out.sort(function(x,y){return x.w.d<y.w.d?-1:1});
+  }
+  function vsRec(id){return KV.cache.vscore[id]||null}
+  function vsCalc(month){
+    var y=+month.slice(0,4),mo=+month.slice(5,7),start=new Date(y,mo-1,1).getTime(),end=new Date(y,mo,1).getTime(),de=vsDataEnd(),stop=Math.min(end,Date.now(),de?vsDate(de):end);
+    var fleet=vsFleet(end),G=VSDEPT.map(function(d){return {name:d[0],n:0,down:0,t:0,a24:0,a48:0}}),gof={},iv={},av=[],tat=[];
+    fleet.forEach(function(v){gof[v.asset]=vsGroups(v);gof[v.asset].forEach(function(i){G[i].n++})});
+    vsWOs().forEach(function(w){
+      var g=gof[w.a];if(!g||vsSkip(w))return;
+      var a=vsDate(w.d),c=w.c?vsDate(w.c):null,s=Math.max(a,start),e=Math.min(c===null?stop:c,stop);
+      if(e>s)(iv[w.a]=iv[w.a]||[]).push([s,e,w.n]);
+      if(w.d.slice(0,7)===month){
+        var h=vsHours(a,c===null?stop:c);if(c===null&&h<=48)return;
+        var m24=c!==null&&h<=24,m48=c!==null&&h<=48;
+        g.forEach(function(i){G[i].t++;if(m24)G[i].a24++;if(m48)G[i].a48++});
+        tat.push({w:w,g:g,h:h,m24:m24,m48:m48});
+      }
+    });
+    Object.keys(iv).forEach(function(a){
+      var L=iv[a].sort(function(x,z){return x[0]-z[0]}),tot=0,cs=L[0][0],ce=L[0][1],i;
+      for(i=1;i<L.length;i++){if(L[i][0]>ce){tot+=ce-cs;cs=L[i][0];ce=L[i][1]}else ce=Math.max(ce,L[i][1])}
+      tot+=ce-cs;gof[a].forEach(function(g){G[g].down+=tot});
+      av.push({a:a,g:gof[a],days:tot/864e5,wos:L.map(function(x){return x[2]})});
+    });
+    var span=stop-start,pen=0,inc=0;
+    function score(val,min,p,ic){
+      if(val===null)return {v:null,pen:0,inc:0};
+      var miss=val<min-1e-9,o={v:val,min:min,pen:miss?p:0,inc:(!miss&&val>=min+VS_MARGIN-1e-9)?ic:0};pen+=o.pen;inc+=o.inc;return o;
+    }
+    var rows=VSDEPT.map(function(d,i){var g=G[i];return {name:d[0],n:g.n,t:g.t,
+      av:score(g.n&&span>0?100*(1-g.down/(g.n*span)):null,d[1],d[2],VSINC),
+      t24:score(g.t?100*g.a24/g.t:null,d[3],d[2],VSINC),
+      t48:score(g.t?100*g.a48/g.t:null,d[4],d[2],VSINC)}});
+    var pr=vsRec('pm-'+month),pm=score(pr&&pr.due>0?100*pr.on/pr.due:null,VSPM.min,VSPM.pen,VSPM.inc);
+    var sr=vsRec('staff-'+month),staff=VSSTAFF.map(function(p,i){var f=sr&&sr.f&&sr.f[i]!=null?sr.f[i]:null,mis=f===null?0:Math.max(0,p[1]-f),x=mis*p[2];pen+=x;return {name:p[0],req:p[1],rate:p[2],filled:f,pen:x}});
+    var rw=vsRework(month).map(function(r){var m=vsRec('rw-'+r.w.n);r.mark=m?m.s:'';return r});
+    var closed=vsWOs().filter(function(w){return String(w.c||'').slice(0,7)===month&&!vsSkip(w)}).length,yes=rw.filter(function(r){return r.mark==='yes'}).length;
+    return {month:month,rows:rows,pm:pm,pmRec:pr,staff:staff,rw:rw,rwPct:closed?100*yes/closed:null,rwYes:yes,closed:closed,pen:pen,inc:inc,av:av,tat:tat,partial:stop<end?de.slice(0,10):''};
+  }
+  function vsPct(x){return x===null?'':(Math.floor(x*10+1e-6)/10).toFixed(1)+'%'}
+  function vsDetail(R,kind,i){
+    if(kind==='av')return {t:R.rows[i].name+', Days Down',h:['Vehicle','Description','Days Down','Work Orders'],r:R.av.filter(function(x){return x.g.indexOf(i)>=0}).sort(function(a,b){return b.days-a.days}).map(function(x){var v=BY[x.a]||{};return [x.a,[v.year,v.make,v.model].filter(Boolean).join(' '),x.days.toFixed(1),x.wos.join(' ')]})};
+    var lim=kind==='t24'?24:48;
+    return {t:R.rows[i].name+', Over '+lim+' Hours',h:['WO #','Vehicle','Description','Opened','Closed','Hours'],r:R.tat.filter(function(x){return x.g.indexOf(i)>=0&&!(kind==='t24'?x.m24:x.m48)}).sort(function(a,b){return b.h-a.h}).map(function(x){return [x.w.n,x.w.a,woText(x.w),fmtDT(x.w.d),x.w.c?fmtDT(x.w.c):'Open',x.h.toFixed(1)]})};
+  }
+  function vsTable(h,rows){return '<div class="tablewrap static"><table class="ptab"><thead><tr>'+h.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
+  function renderVector(){
+    setMode('r');document.title='Vector Scorecard | Fleet Command';bindShop();vsBind();ensureAuto();
+    if(!WOLOADED||!VLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading...')+'</div>';return}
+    if(!VSC.m)VSC.m=vsDefMonth();
+    var R=vsCalc(VSC.m),ed=!!DSESS;
+    function cell(s,i,k){return '<td'+(s.pen?' style="color:var(--bad);font-weight:600"':'')+'>'+(s.v===null?'':'<a href="#reports/vector" data-vs="det:'+k+':'+i+'">'+vsPct(s.v)+'</a>')+'</td><td>'+(s.pen?'-'+money(s.pen):s.inc?'+'+money(s.inc):'')+'</td>'}
+    var perf=R.rows.map(function(r,i){return '<tr><td class="nw">'+esc(r.name)+'</td><td>'+r.n+'</td>'+cell(r.av,i,'av')+'<td>'+r.t+'</td>'+cell(r.t24,i,'t24')+cell(r.t48,i,'t48')+'</tr>'}).join('');
+    function num(id,val){return ed?'<input class="tagin" type="number" min="0" style="width:80px" data-vsn="'+id+'" value="'+(val==null?'':val)+'">':esc(val==null?'':val)}
+    var pm='<tr><td>'+num('pmon',R.pmRec&&R.pmRec.on)+'</td><td>'+num('pmdue',R.pmRec&&R.pmRec.due)+'</td><td>'+vsPct(R.pm.v)+'</td><td>'+VSPM.min+'%</td><td>'+(R.pm.pen?'-'+money(R.pm.pen):R.pm.inc?'+'+money(R.pm.inc):'')+'</td></tr>';
+    var st=R.staff.map(function(s,i){return '<tr><td>'+esc(s.name)+'</td><td>'+s.req+'</td><td>'+num('s'+i,s.filled)+'</td><td>'+money(s.rate)+'</td><td>'+(s.pen?'-'+money(s.pen):'')+'</td></tr>'}).join('');
+    var rw=R.rw.map(function(r){return '<tr><td class="nw">'+esc(r.w.a)+'</td><td class="nw"><a href="#wo/'+r.p.n+'">'+r.p.n+'</a></td><td style="white-space:normal">'+esc(woText(r.p))+'</td><td class="nw"><a href="#wo/'+r.w.n+'">'+r.w.n+'</a></td><td style="white-space:normal">'+esc(woText(r.w))+'</td><td>'+r.days+'</td><td class="nw">'+(ed?'<select data-vsr="'+r.w.n+'"><option value=""></option><option value="yes"'+(r.mark==='yes'?' selected':'')+'>Rework</option><option value="no"'+(r.mark==='no'?' selected':'')+'>Not rework</option></select>':esc(r.mark==='yes'?'Rework':r.mark==='no'?'Not rework':''))+'</td></tr>'}).join('');
+    var D=VSC.det?vsDetail(R,VSC.det[0],VSC.det[1]):null;
+    app.innerHTML='<div class="rpbackw"><a href="#reports" class="btn pri rpback">&larr; Back to Reports</a></div><div class="dhead"><h1>Vector Scorecard</h1></div>'+
+      '<div class="rpbar"><select id="vsm" aria-label="Month">'+vsMonths().map(function(m){return '<option value="'+m+'"'+(m===VSC.m?' selected':'')+'>'+esc(new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</option>'}).join('')+'</select>'+
+      '<span>Penalties <b>'+money(R.pen)+'</b></span><span>Incentives <b>'+money(R.inc)+'</b></span><span>Net deduction <b>'+money(R.pen-R.inc)+'</b></span>'+(R.partial?'<span class="sm">Data through '+esc(fmtD(R.partial))+'</span>':'')+
+      '<button class="btn" data-vs="sum">Download summary</button><button class="btn" data-vs="all">Download detail</button></div>'+
+      '<div class="dsec">Availability and Turnaround</div>'+vsTable(['Department','Vehicles','Available','Amount','Work Orders','Within 24 Hrs','Amount','Within 48 Hrs','Amount'],perf)+
+      (D?'<div class="dsec">'+esc(D.t)+'</div>'+vsTable(D.h,D.r.slice(0,300).map(function(r){return '<tr>'+r.map(function(c,j){return '<td style="white-space:normal">'+(j===0&&D.h[0]==='WO #'?'<a href="#wo/'+c+'">'+c+'</a>':esc(String(c)))+'</td>'}).join('')+'</tr>'}).join('')):'')+
+      '<div class="dsec">PM Completed on Time</div>'+vsTable(['On Time','Due','Percent','Minimum','Amount'],pm)+
+      '<div class="dsec">Staffing</div>'+vsTable(['Position','Required','Filled','Penalty Each','Amount'],st)+
+      '<div class="dsec">Rework, '+R.rwYes+' confirmed of '+R.closed+' closed ('+(vsPct(R.rwPct)||'0.0%')+', limit 2%), '+R.rw.filter(function(x){return !x.mark}).length+' to review</div>'+vsTable(['Vehicle','First WO','First Complaint','Repeat WO','Repeat Complaint','Days Between','Decision'],rw);
+  }
+  function vsCSV(name,lines){
+    function q(c){c=String(c==null?'':c);if(/^[=+\-@]/.test(c)&&isNaN(c))c="'"+c;return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}
+    var txt='\ufeff'+lines.map(function(l){return l.map(q).join(',')}).join('\r\n')+'\r\n';
+    function plain(){try{var b=new Blob([txt],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}catch(e){}}
+    if(window.claude&&claude.use){claude.use('downloads').then(function(x){if(!x){plain();return}x.save({filename:name,data:txt}).then(function(){},function(){plain()})},function(){plain()})}else plain();
+  }
+  function vsSummary(R){
+    var L=[['Vector Scorecard',R.month],[],['Department','Measure','Result','Minimum','Penalty','Incentive']];
+    R.rows.forEach(function(r){[['Availability',r.av],['Within 24 hours',r.t24],['Within 48 hours',r.t48]].forEach(function(m){if(m[1].v!==null)L.push([r.name,m[0],vsPct(m[1].v),m[1].min+'%',m[1].pen,m[1].inc])})});
+    L.push(['Total Fleet','PM on time',R.pm.v===null?'Not entered':vsPct(R.pm.v),VSPM.min+'%',R.pm.pen,R.pm.inc]);
+    R.staff.forEach(function(s){L.push(['Staffing',s.name,s.filled===null?'Not entered':s.filled+' of '+s.req,s.req,s.pen,0])});
+    L.push(['Total Fleet','Rework (confirmed)',vsPct(R.rwPct),'2% or less','','']);
+    L.push([],['Total penalties',R.pen],['Total incentives',R.inc],['Net deduction',R.pen-R.inc]);return L;
+  }
+  function vsFull(R){
+    var L=vsSummary(R);
+    R.rows.forEach(function(r,i){['av','t24','t48'].forEach(function(k){var D=vsDetail(R,k,i);if(D.r.length)L=L.concat([[],[D.t],D.h],D.r)})});
+    L.push([],['Rework review'],['Vehicle','First WO','Repeat WO','Days Between','Decision']);
+    R.rw.forEach(function(r){L.push([r.w.a,r.p.n,r.w.n,r.days,r.mark==='yes'?'Rework':r.mark==='no'?'Not rework':'Not reviewed'])});
+    return L;
+  }
+  function vsSave(id,o){if(!DSESS)return;o.by=DSESS.name;o.at=Date.now();kvSet('vscore',id,o);renderVector()}
+  function vsBind(){
+    if(VSC.bound)return;VSC.bound=true;
+    app.addEventListener('click',function(e){
+      var t=e.target&&e.target.closest&&e.target.closest('[data-vs]');if(!t)return;e.preventDefault();
+      var p=t.getAttribute('data-vs').split(':');
+      if(p[0]==='det'){VSC.det=[p[1],+p[2]];renderVector()}
+      else if(p[0]==='sum')vsCSV('Vector scorecard '+VSC.m+'.csv',vsSummary(vsCalc(VSC.m)));
+      else vsCSV('Vector scorecard detail '+VSC.m+'.csv',vsFull(vsCalc(VSC.m)));
+    });
+    app.addEventListener('change',function(e){
+      var t=e.target;if(!t||!t.getAttribute)return;
+      if(t.id==='vsm'){VSC.m=t.value;VSC.det=null;renderVector();return}
+      var w=t.getAttribute('data-vsr');if(w){vsSave('rw-'+w,{s:t.value,m:VSC.m});return}
+      var k=t.getAttribute('data-vsn');if(!k)return;
+      var val=t.value===''?null:Math.max(0,Math.floor(+t.value));
+      if(k==='pmon'||k==='pmdue'){var r=vsRec('pm-'+VSC.m)||{},o={on:r.on,due:r.due};o[k==='pmon'?'on':'due']=val;if(o.on!=null&&o.due!=null&&o.on>o.due)o.on=o.due;vsSave('pm-'+VSC.m,o)}
+      else{var s=vsRec('staff-'+VSC.m),f={},x;if(s&&s.f)for(x in s.f)f[x]=s.f[x];f[k.slice(1)]=val;vsSave('staff-'+VSC.m,{f:f})}
+    });
+  }
   function renderReports(){
     setMode('r');document.title='Reports | Fleet Command';
     var soon=[['Parts Requests','Requests by tech, vehicle and status, with approval and wait times.'],['Downtime by Vehicle','Days down per vehicle using the corrected downtime calculation.']];
@@ -4147,7 +4298,8 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Build Your Own</div><div class="rplist"><a class="rpitem" href="#reports/custom"><span class="rpt1">Custom Report</span><span class="rpt2">Pick any data (vehicles, work orders, inventory, parts, PM schedules), choose the columns, filter, sort, group and download.</span><span class="rpgo">Open</span></a>'+sv.map(function(x){return '<a class="rpitem" href="#reports/custom/'+esc(x.k)+'"><span class="rpt1">'+esc(x.d.name)+'</span><span class="rpt2">Saved report on '+esc(RBS[x.d.src]||'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div><div class="dsec">Available Reports</div>'+
       '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpt2">Every part by type, size, variant, position and brand.</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpt2">Vehicles by fiscal year and department.</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpt2">Critical equipment by item, FY27 to FY36.</span><span class="rpgo">Open</span></a></div>'+
+      '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpt2">Critical equipment by item, FY27 to FY36.</span><span class="rpgo">Open</span></a>'+
+      '<a class="rpitem" href="#reports/vector"><span class="rpt1">Vector Scorecard</span><span class="rpt2">Monthly penalties and incentives.</span><span class="rpgo">Open</span></a></div>'+
       '<div class="dsec">Not Built Yet</div><div class="rplist">'+soon.map(function(r){return '<div class="rpitem off"><span class="rpt1">'+esc(r[0])+'</span><span class="rpt2">'+esc(r[1])+'</span></div>'}).join('')+'</div>';
     window.scrollTo(0,0);
   }

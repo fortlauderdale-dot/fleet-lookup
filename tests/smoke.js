@@ -440,6 +440,11 @@ var fu0=KV.cache.tirefu;KV.cache.tirefu={a:{a:'V10060',t:'Called the department'
 chk('tire follow up log shows its entries',fuHTML('V10060').indexOf('Called the department')>=0&&fuList('V1').length===0);KV.cache.tirefu=fu0;
 AUTH=true;PINST={name:'Andre Young',buf:'',first:'',step:'enter',chg:true};'1111'.split('').forEach(pinKey);
 chk('change PIN asks for the new PIN after the current one',!!PINST&&PINST.step==='new');PINST=null;AUTH=false;
+var vsR=vsCalc('2026-10');chk('vector scorecard computes ten departments',vsR.rows.length===10&&vsR.rows[9].n>1500&&vsR.rows[2].av.v>80&&vsR.rows[2].av.v<=100&&vsR.rows[9].t24.v<=vsR.rows[9].t48.v);
+var vsSum=0;vsR.rows.forEach(function(r){vsSum+=r.av.pen+r.t24.pen+r.t48.pen});chk('vector penalties add up with nothing entered',vsR.pen===vsSum&&vsR.pm.v===null);
+KV.cache.vscore={'pm-2026-10':{on:90,due:100},'staff-2026-10':{f:{9:6}}};var vsR2=vsCalc('2026-10');chk('vector PM and staffing penalties',vsR2.pm.pen===500&&vsR2.staff[9].pen===600&&vsR2.pen===vsR.pen+1100);KV.cache.vscore={};
+DSESS={name:'Drew Newstrom',last:Date.now()};VSC.m='2026-10';VSC.det=['t24',2];renderVector();chk('vector scorecard renders',htmlOut.indexOf('Vector Scorecard')>0&&htmlOut.indexOf('Police, Over 24 Hours')>0&&htmlOut.indexOf('NaN')<0);
+chk('vector detail download lists work orders',vsFull(vsR).length>100);VSC.det=null;
 SESS=lsv[0];MSESS=lsv[1];PSESS=lsv[2];DSESS=lsv[3];
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
 process.exit(0);
