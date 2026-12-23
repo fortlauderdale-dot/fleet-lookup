@@ -186,7 +186,7 @@
   .ar{cursor:pointer;align-items:center}.ar:hover{background:var(--accent-soft)}.ar>div:first-child::before{content:'\25B8';display:inline-block;width:16px;color:var(--muted)}.ar.open>div:first-child::before{content:'\25BE'}
   .ar>div:first-child{display:block}
   .apanel{display:none;padding:4px 6px 12px 22px;max-height:380px;overflow:auto}.ar.open+.apanel{display:block}
-  .apanel th[draggable]{cursor:grab}.apanel .tablewrap{max-height:none}.apanel td,.apanel th{padding:6px 10px;font-size:13px}.amore{padding:8px 2px;color:var(--muted);font-size:12px}
+  .apanel th[draggable]{cursor:grab}.apanel .tablewrap{max-height:none}.apanel td,.apanel th{padding:6px 10px;font-size:13px}.apanel table.rwtab{width:100%;table-layout:fixed}.apanel .rwtab td,.apanel .rwtab th{padding:6px;white-space:normal;overflow-wrap:break-word;vertical-align:top}.rwtab select{width:100%;min-width:0}.amore{padding:8px 2px;color:var(--muted);font-size:12px}
   .ar{display:flex;justify-content:space-between;gap:12px;padding:8px 6px;border-top:1px solid var(--line)}.ar:first-child{border-top:0}
   .ar b{font-weight:650}.ar span{color:var(--muted);font-size:12px;display:block}
   .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
@@ -816,6 +816,24 @@
     var n=Object.keys(wos).length;
     return dtile('Techs clocked in',cnt(list.length),list.length?'On '+cnt(n)+(n===1?' work order':' work orders')+(parts.length?' \u00b7 '+parts.join(', '):''):'No one is clocked in',go);
   }
+  /* likely reworks not yet reviewed, last full month and the month to date */
+  function dashRework(){
+    var e=vsDataEnd(),out=[],ms=[vsDefMonth()];if(e&&e.slice(0,7)!==ms[0])ms.push(e.slice(0,7));
+    ms.forEach(function(m){vsRework(m).forEach(function(r){if(!(vsRec('rw-'+r.w.n)||{}).s){r.m=m;out.push(r)}})});
+    return out.reverse();
+  }
+  function rwTable(L){
+    if(!AUTH)ensureAuto();
+    function wc(w){return '<a href="#wo/'+w.n+'">'+w.n+'</a><div>'+esc(woText(w))+'</div>'}
+    var rows=L.map(function(r){return '<tr><td class="nw">'+esc(r.w.a)+'</td><td>'+wc(r.p)+'</td><td>'+wc(r.w)+'</td><td class="num">'+r.days+'</td><td>'+(DSESS?'<select data-dsr="'+r.w.n+'" data-m="'+r.m+'" aria-label="Decision, work order '+r.w.n+'"><option value=""></option><option value="yes">Rework</option><option value="no">Not rework</option></select>':'')+'</td></tr>'}).join('');
+    return '<div class="tablewrap static"><table class="ptab rwtab"><thead><tr><th style="width:13%">Vehicle</th><th style="width:28%">First WO</th><th style="width:28%">Repeat WO</th><th style="width:9%">Days</th><th style="width:22%">Decision</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  function rwOpen(){var el=document.getElementById('dashrw');if(!el||!el.classList)return;if(!el.classList.contains('open')){el.classList.add('open');cwEnhance(app)}if(el.scrollIntoView)el.scrollIntoView({block:'start'})}
+  function rwMark(t){
+    if(!DSESS)return;var w=t.getAttribute('data-dsr');
+    kvSet('vscore','rw-'+w,{s:t.value,m:t.getAttribute('data-m'),by:DSESS.name,at:Date.now()});
+    var n=dashRework().length;['rwn','rwt'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=cnt(n)});
+  }
   function renderDash(){
     document.title='Dashboard | Fleet Command';
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}
@@ -847,13 +865,15 @@
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
     var nVeh=Object.keys(openBy).length;
     TECHGO=reg(function(){location.hash='mgr'});
+    var rwL=dashRework();
     var now=
       dtile('Open work orders',cnt(open.length),cnt(nVeh)+' vehicles',goWO('open work orders',isOpenW,'Open'))+
       dtile('Out of Service vehicles',cnt(oos.length),oosNoWO.length+' with no open work order',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}),oos.length?'alert':'')+
       dtile('Waiting on parts',cnt(waiting.length),'',goWO('work orders waiting on parts',function(w){return w.s==='Awaiting Parts'||w.s==='Parts On Order'},'Open',{k:'s',dir:1}))+
       dtile('Parts available',cnt(parts.length),'',goWO('work orders with parts available',function(w){return w.s==='Parts Available'},'Open'))+
       dtile('Open over 30 days',cnt(old30.length),'',goWO('open work orders older than 30 days',function(w){return isOpenW(w)&&ageDays(w)>30},'Open'),old30.length?'alert':'')+
-      dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'');
+      dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'')+
+      dtile('Reworks to review','<span id="rwn">'+cnt(rwL.length)+'</span>','',reg(rwOpen),rwL.length?'alert':'');
 
     /* period tiles */
     var dd=closedPer.map(function(w){return w.days});
@@ -972,6 +992,7 @@
       return '<div class="tablewrap static"><table><thead>'+th2(['Vehicle','Description','Lowest','Tire','Gauged','Days Ago','Next PM Due','Action','Last Follow Up'])+'</thead><tbody>'+rows+'</tbody></table></div>'+(arr.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(arr.length)+'.</div>':'');
     }
     var att=
+      '<div class="ar" data-tg="1" id="dashrw"><div><b>Likely rework to review</b></div><b id="rwt">'+cnt(rwL.length)+'</b></div><div class="apanel">'+rwTable(rwL)+'</div>'+
       ar('Tires to replace now','At or below the replace limit for the vehicle type',tfR.length,tfTable(tfR))+
       ar('Tires to replace at next PM','Under '+TREAD_GOOD+'/32 but above the replace limit. Follow up if the PM is overdue',tfS.length,tfTable(tfS))+
       ar('Stuck in a status','Past the limit for the status. Ordered parts with a future ETA are not flagged',flagged.length,flagTable(flagged,gF))+
@@ -4610,6 +4631,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   app.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t){tip.textContent=t.getAttribute('data-tip');tip.style.display='block'}else{tip.style.display='none'}});
   app.addEventListener('mousemove',function(e){tip.style.left=Math.max(4,Math.min(e.clientX+14,window.innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(e.clientY+16)+'px'});
   app.addEventListener('mouseleave',function(){tip.style.display='none'});
+  app.addEventListener('change',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-dsr'))rwMark(e.target)});
   app.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('[data-tg]');if(t){t.classList.toggle('open');cwEnhance(app);return}
     var rw=e.target.closest&&e.target.closest('.apanel tr[data-wo]');if(rw){openNew('wo/'+rw.getAttribute('data-wo'));return}
