@@ -10,8 +10,11 @@ def score(month, start, end):
     y, m = int(month[:4]), int(month[5:7])
     first = '%04d-%02d-01' % (y, m)
     after = '%04d-%02d-01' % (y + m // 12, m % 12 + 1)
-    if start['run'][:10] != first or end['run'][:10] != after:
-        raise SystemExit('Need reports run on %s and %s, got %s and %s' % (first, after, start['run'], end['run']))
+    def around(d):   # the 1st, or the day before once the shop has closed
+        d = datetime.date.fromisoformat(d)
+        return (d.isoformat(), (d - datetime.timedelta(days=1)).isoformat())
+    if start['run'][:10] not in around(first) or end['run'][:10] not in around(after):
+        raise SystemExit('Need reports run at the change of month, %s and %s, got %s and %s' % (first, after, start['run'], end['run']))
     live = lambda r: not r[15] and not r[18]   # skip placeholders and combined rows
     last = {}
     for r in end['items']:
