@@ -260,7 +260,7 @@
   .prdet .wdtbl td,.prdet .wdtbl th{white-space:normal;padding-left:5px;padding-right:5px}.prdet .wdtbl .num,.prdet .wdtbl .bc,.prdet .wdtbl .nc,.prdet .wdtbl .nw{white-space:nowrap}.prdet .wdpart td:first-child{padding-left:10px}.prdet .wdtot{flex-wrap:wrap;gap:4px 14px;font-size:14px}
   .flg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;font-weight:800;vertical-align:middle;margin-left:4px;cursor:default}
   .prgrid .mtab .tr1{overflow:hidden;text-overflow:ellipsis}
-  .prleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}.shl{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--ink);cursor:pointer}.shl i{width:10px;height:10px;border-radius:3px;display:inline-block}.shl:hover{border-color:var(--line)}.shl.on{border-color:var(--ink);font-weight:650}.prtot{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:12px;background:var(--panel)}
+  .prleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}.shl{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--ink);cursor:pointer}.shl i{width:10px;height:10px;border-radius:3px;display:inline-block}.shl:hover{border-color:var(--line)}.shl.on{border-color:var(--ink);font-weight:650}.vsn{font:inherit;width:100%;min-width:420px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:3px 8px;resize:none;overflow:hidden;display:block}.vstab th:last-child{padding-right:48px}.vsi{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1px solid var(--muted,#6b7685);border-radius:50%;font-size:10px;font-style:normal;margin-left:6px;cursor:help;vertical-align:middle}.prtot{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:12px;background:var(--panel)}
   .rz{table-layout:fixed}.rz th,.rz td{overflow:hidden;text-overflow:ellipsis}.rzh{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;touch-action:none;z-index:3;box-shadow:inset -1px 0 0 var(--line)}.rzh:hover,.rzh.on{background:rgba(127,127,127,.35)}
   th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover{color:var(--ink)}th.srt .arr{font-size:9px}
   .grid.fit{gap:8px 30px}.f.fit{width:auto!important}.grid.fit .f .box{border:0;background:transparent;padding:1px 0;min-height:0;font-weight:550}.grid.fit .f .box:empty:after{content:'\2014';color:var(--muted)}
@@ -4181,6 +4181,9 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     });
     return out.sort(function(x,y){return x.w.d<y.w.d?-1:1});
   }
+  function vsNames(t){var seen={};return String(t||'').split(/[,;\n]+/).map(function(x){return x.trim()}).filter(function(x){var k=x.toLowerCase();if(!x||seen[k]||/^(vacant|none|n\/a|0)$/.test(k))return false;seen[k]=1;return true})}
+  function vsGrow(el){if(!el||!el.style)return;el.style.height='auto';if(el.scrollHeight)el.style.height=(el.scrollHeight+2)+'px'}
+  function vsInfo(t){return ' <span class="vsi" data-tip="'+esc(t)+'">i</span>'}
   function vsRec(id){return KV.cache.vscore[id]||null}
   function vsCalc(month){
     var y=+month.slice(0,4),mo=+month.slice(5,7),start=new Date(y,mo-1,1).getTime(),end=new Date(y,mo,1).getTime(),de=vsDataEnd(),stop=Math.min(end,Date.now(),de?vsDate(de):end);
@@ -4213,7 +4216,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       t24:score(g.t?100*g.a24/g.t:null,d[3],d[2],VSINC),
       t48:score(g.t?100*g.a48/g.t:null,d[4],d[2],VSINC)}});
     var pr=(VSC.pm&&VSC.pm[month])||null,pm=score(pr&&pr.due>0?100*pr.on/pr.due:null,VSPM.min,VSPM.pen,VSPM.inc);
-    var sr=vsRec('staff-'+month),staff=VSSTAFF.map(function(p,i){var f=sr&&sr.f&&sr.f[i]!=null?sr.f[i]:null,mis=f===null?0:Math.max(0,p[1]-f),x=mis*p[2];pen+=x;return {name:p[0],req:p[1],rate:p[2],filled:f,pen:x}});
+    var sr=vsRec('staff-'+month),staff=VSSTAFF.map(function(p,i){var nm=(sr&&sr.n&&sr.n[i])||'',f=nm.trim()?vsNames(nm).length:null,mis=f===null?0:Math.max(0,p[1]-f),x=mis*p[2];pen+=x;return {name:p[0],req:p[1],rate:p[2],names:nm,filled:f,pen:x}});
     var rw=vsRework(month).map(function(r){var m=vsRec('rw-'+r.w.n);r.mark=m?m.s:'';return r});
     var closed=vsWOs().filter(function(w){return String(w.c||'').slice(0,7)===month&&!vsSkip(w)}).length,yes=rw.filter(function(r){return r.mark==='yes'}).length;
     return {month:month,rows:rows,pm:pm,pmRec:pr,staff:staff,rw:rw,rwPct:closed?100*yes/closed:null,rwYes:yes,closed:closed,pen:pen,inc:inc,av:av,tat:tat,partial:stop<end?de.slice(0,10):''};
@@ -4233,20 +4236,20 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var R=vsCalc(VSC.m),ed=!!DSESS;
     function cell(s,i,k){return '<td'+(s.pen?' style="color:var(--bad);font-weight:600"':'')+'>'+(s.v===null?'':'<a href="#reports/vector" data-vs="det:'+k+':'+i+'">'+vsPct(s.v)+'</a>')+'</td><td>'+(s.pen?'-'+money(s.pen):s.inc?'+'+money(s.inc):'')+'</td>'}
     var perf=R.rows.map(function(r,i){return '<tr><td class="nw">'+esc(r.name)+'</td><td>'+r.n+'</td>'+cell(r.av,i,'av')+'<td>'+r.t+'</td>'+cell(r.t24,i,'t24')+cell(r.t48,i,'t48')+'</tr>'}).join('');
-    function num(id,val){return ed?'<input class="tagin" type="number" min="0" style="width:80px" data-vsn="'+id+'" value="'+(val==null?'':val)+'">':esc(val==null?'':val)}
     var pm='<tr><td>'+(R.pmRec?R.pmRec.on:'')+'</td><td>'+(R.pmRec?R.pmRec.due:'')+'</td><td>'+vsPct(R.pm.v)+'</td><td>'+VSPM.min+'%</td><td>'+(R.pm.pen?'-'+money(R.pm.pen):R.pm.inc?'+'+money(R.pm.inc):'')+'</td></tr>';
-    var st=R.staff.map(function(s,i){return '<tr><td>'+esc(s.name)+'</td><td>'+s.req+'</td><td>'+num('s'+i,s.filled)+'</td><td>'+money(s.rate)+'</td><td>'+(s.pen?'-'+money(s.pen):'')+'</td></tr>'}).join('');
+    var st=R.staff.map(function(s,i){return '<tr><td>'+esc(s.name)+'</td><td>'+s.req+'</td><td>'+(ed?'<textarea class="vsn" rows="1" data-vsn="'+i+'" aria-label="Names, '+esc(s.name)+'">'+esc(s.names)+'</textarea>':'<span style="white-space:normal">'+esc(s.names)+'</span>')+'</td><td id="vsf'+i+'">'+(s.filled===null?'':s.filled)+'</td><td>'+money(s.rate)+'</td><td id="vsa'+i+'">'+(s.pen?'-'+money(s.pen):'')+'</td></tr>'}).join('');
     var rw=R.rw.map(function(r){return '<tr><td class="nw">'+esc(r.w.a)+'</td><td class="nw"><a href="#wo/'+r.p.n+'">'+r.p.n+'</a></td><td style="white-space:normal">'+esc(woText(r.p))+'</td><td class="nw"><a href="#wo/'+r.w.n+'">'+r.w.n+'</a></td><td style="white-space:normal">'+esc(woText(r.w))+'</td><td>'+r.days+'</td><td class="nw">'+(ed?'<select data-vsr="'+r.w.n+'"><option value=""></option><option value="yes"'+(r.mark==='yes'?' selected':'')+'>Rework</option><option value="no"'+(r.mark==='no'?' selected':'')+'>Not rework</option></select>':esc(r.mark==='yes'?'Rework':r.mark==='no'?'Not rework':''))+'</td></tr>'}).join('');
     var D=VSC.det?vsDetail(R,VSC.det[0],VSC.det[1]):null;
     app.innerHTML='<div class="rpbackw"><a href="#reports" class="btn pri rpback">&larr; Back to Reports</a></div><div class="dhead"><h1>Vector Scorecard</h1></div>'+
       '<div class="rpbar"><select id="vsm" aria-label="Month">'+vsMonths().map(function(m){return '<option value="'+m+'"'+(m===VSC.m?' selected':'')+'>'+esc(new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</option>'}).join('')+'</select>'+
-      '<span>Penalties <b>'+money(R.pen)+'</b></span><span>Incentives <b>'+money(R.inc)+'</b></span><span>Net deduction <b>'+money(R.pen-R.inc)+'</b></span>'+(R.partial?'<span class="sm">Data through '+esc(fmtD(R.partial))+'</span>':'')+
+      '<span>Penalties <b id="vstp">'+money(R.pen)+'</b></span><span>Incentives <b id="vsti">'+money(R.inc)+'</b></span><span>Net deduction <b id="vstn">'+money(R.pen-R.inc)+'</b></span>'+(R.partial?'<span class="sm">Data through '+esc(fmtD(R.partial))+'</span>':'')+
       '<button class="btn" data-vs="sum">Download summary</button><button class="btn" data-vs="all">Download detail</button></div>'+
       '<div class="dsec">Availability and Turnaround</div>'+vsTable(['Department','Vehicles','Available','Amount','Work Orders','Within 24 Hrs','Amount','Within 48 Hrs','Amount'],perf)+
       (D?'<div class="dsec">'+esc(D.t)+'</div>'+vsTable(D.h,D.r.slice(0,300).map(function(r){return '<tr>'+r.map(function(c,j){return '<td style="white-space:normal">'+(j===0&&D.h[0]==='WO #'?'<a href="#wo/'+c+'">'+c+'</a>':esc(String(c)))+'</td>'}).join('')+'</tr>'}).join('')):'')+
-      '<div class="dsec">PM Completed on Time</div>'+vsTable(['On Time','Due','Percent','Minimum','Amount'],pm)+
-      '<div class="dsec">Staffing</div>'+vsTable(['Position','Required','Filled','Penalty Each','Amount'],st)+
+      '<div class="dsec">PM Completed on Time'+(R.pmRec&&R.pmRec.est?', Estimate':'')+vsInfo('Due this month and done this month. Done early counts 1 of 1 in the month completed. Done late does not count.'+(R.pmRec&&R.pmRec.est?' This month is an estimate and may count late PMs as on time.':''))+'</div>'+vsTable(['On Time','Due','Percent','Minimum','Amount'],pm)+
+      '<div class="dsec">Staffing'+vsInfo('Separate names with commas. Type Vacant if nobody fills a position. A blank box is not charged.')+'</div>'+vsTable(['Position','Required','Names','Filled','Penalty Each','Amount'],st)+
       '<div class="dsec">Rework, '+R.rwYes+' confirmed of '+R.closed+' closed ('+(vsPct(R.rwPct)||'0.0%')+', limit 2%), '+R.rw.filter(function(x){return !x.mark}).length+' to review</div>'+vsTable(['Vehicle','First WO','First Complaint','Repeat WO','Repeat Complaint','Days Between','Decision'],rw);
+    setTimeout(function(){if(app.querySelectorAll)Array.prototype.forEach.call(app.querySelectorAll('textarea.vsn'),vsGrow)},0);
   }
   function vsCSV(name,lines){
     function q(c){c=String(c==null?'':c);if(/^[=+\-@]/.test(c)&&isNaN(c))c="'"+c;return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}
@@ -4255,10 +4258,10 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     if(window.claude&&claude.use){claude.use('downloads').then(function(x){if(!x){plain();return}x.save({filename:name,data:txt}).then(function(){},function(){plain()})},function(){plain()})}else plain();
   }
   function vsSummary(R){
-    var L=[['Vector Scorecard',R.month],[],['Department','Measure','Result','Minimum','Penalty','Incentive']];
+    var L=[['Vector Scorecard',R.month],[],['Department','Measure','Result','Minimum','Penalty','Incentive','Names']];
     R.rows.forEach(function(r){[['Availability',r.av],['Within 24 hours',r.t24],['Within 48 hours',r.t48]].forEach(function(m){if(m[1].v!==null)L.push([r.name,m[0],vsPct(m[1].v),m[1].min+'%',m[1].pen,m[1].inc])})});
-    L.push(['Total Fleet','PM on time',R.pm.v===null?'Not available':vsPct(R.pm.v),VSPM.min+'%',R.pm.pen,R.pm.inc]);
-    R.staff.forEach(function(s){L.push(['Staffing',s.name,s.filled===null?'Not entered':s.filled+' of '+s.req,s.req,s.pen,0])});
+    L.push(['Total Fleet',R.pmRec&&R.pmRec.est?'PM on time (estimate)':'PM on time',R.pm.v===null?'Not available':vsPct(R.pm.v),VSPM.min+'%',R.pm.pen,R.pm.inc]);
+    R.staff.forEach(function(s){L.push(['Staffing',s.name,s.filled===null?'Not entered':s.filled+' of '+s.req,s.req,s.pen,0,s.names])});
     L.push(['Total Fleet','Rework (confirmed)',vsPct(R.rwPct),'2% or less','','']);
     L.push([],['Total penalties',R.pen],['Total incentives',R.inc],['Net deduction',R.pen-R.inc]);return L;
   }
@@ -4270,6 +4273,13 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     return L;
   }
   function vsSave(id,o){if(!DSESS)return;o.by=DSESS.name;o.at=Date.now();kvSet('vscore',id,o);renderVector()}
+  function vsSetNames(i,val){
+    if(!DSESS)return;var id='staff-'+VSC.m,r=vsRec(id),n={},x;if(r&&r.n)for(x in r.n)n[x]=r.n[x];n[i]=val;
+    kvSet('vscore',id,{n:n,by:DSESS.name,at:Date.now()});
+    var R=vsCalc(VSC.m),set=function(k,v){var el=document.getElementById(k);if(el)el.textContent=v};
+    R.staff.forEach(function(s,j){set('vsf'+j,s.filled===null?'':s.filled);set('vsa'+j,s.pen?'-'+money(s.pen):'')});
+    set('vstp',money(R.pen));set('vsti',money(R.inc));set('vstn',money(R.pen-R.inc));
+  }
   function vsBind(){
     if(VSC.bound)return;VSC.bound=true;
     app.addEventListener('click',function(e){
@@ -4279,13 +4289,13 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       else if(p[0]==='sum')vsCSV('Vector scorecard '+VSC.m+'.csv',vsSummary(vsCalc(VSC.m)));
       else vsCSV('Vector scorecard detail '+VSC.m+'.csv',vsFull(vsCalc(VSC.m)));
     });
+    app.addEventListener('input',function(e){if(e.target&&e.target.className==='vsn')vsGrow(e.target)});
+    document.addEventListener('mouseup',function(){if(curMode==='r'&&app.querySelectorAll)Array.prototype.forEach.call(app.querySelectorAll('textarea.vsn'),vsGrow)});
     app.addEventListener('change',function(e){
       var t=e.target;if(!t||!t.getAttribute)return;
       if(t.id==='vsm'){VSC.m=t.value;VSC.det=null;renderVector();return}
       var w=t.getAttribute('data-vsr');if(w){vsSave('rw-'+w,{s:t.value,m:VSC.m});return}
-      var k=t.getAttribute('data-vsn');if(!k)return;
-      var val=t.value===''?null:Math.max(0,Math.floor(+t.value));
-      var s=vsRec('staff-'+VSC.m),f={},x;if(s&&s.f)for(x in s.f)f[x]=s.f[x];f[k.slice(1)]=val;vsSave('staff-'+VSC.m,{f:f})
+      var k=t.getAttribute('data-vsn');if(k!==null&&k!=='')vsSetNames(+k,t.value);
     });
   }
   function renderReports(){

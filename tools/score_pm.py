@@ -20,8 +20,16 @@ def score(month, start, end):
     for r in end['items']:
         if live(r):
             last[(r[0], r[1])] = max(last.get((r[0], r[1]), ''), r[13] or '')
-    due = [(r[0], r[1]) for r in start['items'] if live(r) and (r[9] or '')[:7] == month]
-    on = [k for k in due if last.get(k, '')[:7] == month]
+    due, on = [], []
+    for r in start['items']:
+        if not live(r):
+            continue
+        k, d = (r[0], r[1]), (r[9] or '')[:7]
+        done = last.get(k, '')[:7] == month
+        if d == month or (d > month and done):   # done early counts 1 of 1 in the month completed
+            due.append(k)
+            if done:
+                on.append(k)
     return {'on': len(on), 'due': len(due), 'missed': sorted('%s %s' % k for k in set(due) - set(on)),
             'locked': datetime.date.today().isoformat()}
 
