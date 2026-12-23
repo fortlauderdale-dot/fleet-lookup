@@ -248,7 +248,7 @@
   .prbr .btn,.prbr input{height:34px;box-sizing:border-box;padding:0 10px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.prbr input[type=date]{width:128px;padding:0 6px}.prbr .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
   .prsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 12px;align-items:start}.prsub>fieldset{min-width:0}
   .jobg{margin-bottom:10px}.jobh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;margin:0 0 8px;background:var(--field);border:1px solid var(--line);border-radius:8px}.jobh .sm{margin-right:auto}.jobn{padding:0 4px 4px}
-  .prgrid .mtab th,.prgrid .mtab td{padding:7px 6px}.prgrid .mtab td.tr{min-width:105px}.prgrid #prlist .tablewrap{overflow:auto;max-height:calc(100vh - 230px)}.prgrid #prlist th{top:0}.tablewrap.vlist{overflow:auto;max-height:calc(100vh - 150px)}.vlist th{top:0}.prgrid .mtab .tr,.prgrid .mtab td.tw{white-space:normal;max-width:none}
+  .prgrid .mtab th,.prgrid .mtab td{padding:7px 6px}.prgrid .mtab td.tr{min-width:105px}.prgrid #prlist .tablewrap{overflow:auto;max-height:calc(100vh - 230px)}.prgrid #prlist th{top:0}.tablewrap.vlist{overflow:auto;max-height:calc(100vh - 150px)}.vlist th{top:0}.rpbar .rpcols .rppick{right:0;left:auto}.prgrid .mtab .tr,.prgrid .mtab td.tw{white-space:normal;max-width:none}
   .prgrid .mtab td.jobs{white-space:normal;min-width:0;max-width:200px}.prgrid .mtab td.jobs .badge{white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin:1px 3px 1px 0}
   .bm{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:999px;border:2px solid var(--muted);font-size:11px;font-weight:700;line-height:1;box-sizing:border-box;vertical-align:middle;color:var(--muted)}
   .bm.on{background:var(--ok);border-color:var(--ok);color:#fff}.bm.nc{border-radius:5px;padding:0 4px;border-color:var(--info);color:var(--info)}
@@ -716,7 +716,7 @@
     if(/^pm(\/|$)/.test(id)){renderPM(id.slice(3).replace(/^\//,''));return}
     if(id==='reports'){renderReports();return}
     if(/^reports\/custom(\/|$)/.test(id)){renderRB(id.slice(14).replace(/^\//,''));return}
-    if(id==='reports/parts'){renderRpParts();return}
+    if(id==='reports/parts'){location.hash='inventory';return}
     if(id==='reports/replacement'){renderRpPlan('veh');return}
     if(id==='reports/equipment'){renderRpEq();return}
     if(id==='reports/vector'){renderVector();return}
@@ -3433,7 +3433,7 @@
     }else if(src==='wo'){
       f=[rbF('n','WO #','s'),rbF('a','Vehicle','s'),rbF('vd','Vehicle description','s',function(r){return BY[r.a]?[BY[r.a].year,BY[r.a].make,BY[r.a].model].filter(Boolean).join(' '):(r.ad||'')}),rbF('dept','Department','s',function(r){return BY[r.a]?BY[r.a].dept:''}),rbF('cat','Vehicle category','s',function(r){return BY[r.a]?BY[r.a].category:''}),rbF('d','Opened','d',function(r){return (r.d||'').slice(0,10)}),rbF('c','Closed','d',function(r){return (r.c||'').slice(0,10)}),rbF('days','Days open','n',function(r){return r.days==null?'':Math.round(r.days*10)/10}),rbF('s','Status','s'),rbF('ss','Sub status','s'),rbF('l','Shop','s'),rbF('t','Technician','s'),rbF('x','Work description','s'),rbF('k','Total cost','n'),rbF('h','Labor hours','n'),rbF('lr','Labor rate','n',function(r){return laborRate(r)}),rbF('lc','Labor cost','n',function(r){var c=laborCost(r);return c==null?'':c}),rbF('tt','Tech clock hours','n'),rbF('mi','Meter at open','n'),rbF('cb','Opened by','s'),rbF('qb','Quality check by','s'),rbF('rc','Road call','b',function(r){return r.rc?'Yes':'No'}),rbF('pe','Pickup email sent','b',function(r){return r.pe?'Yes':'No'})];
     }else if(src==='inv'){
-      f=[rbF('i','Item #'),rbF('pt','Part'),rbF('sp','Size or spec'),rbF('bg','Battery group'),rbF('cca','Cold cranking amps (CCA)','n'),rbF('ah','Amp hours (Ah)','n'),rbF('bu','Battery use'),rbF('tt','Tire type'),rbF('mk','Make','s',function(r){return r.mk||r.m||''}),rbF('md','Model or variant'),rbF('c','Category'),rbF('c0','Original category'),rbF('fu','Used on'),rbF('d','Original description'),rbF('q','On hand','n'),rbF('u','Unit'),rbF('wos',"WO's",'n',function(r){var u=ivUnit(r);return u?u.wos:0}),rbF('qty','Qty used','n',function(r){var u=ivUnit(r);return u?u.qty:0}),rbF('spent','Total spent','n',function(r){var u=ivUnit(r);return u?Math.round(u.cost*100)/100:0}),rbF('last','Last used','d',function(r){var u=ivUnit(r);return u?u.last:''}),rbF('price','Last price','n',function(r){var u=ivUnit(r);return u?u.price:''})];
+      f=[rbF('i','Item #'),rbF('pt','Part'),rbF('sp','Size or spec'),rbF('bg','Battery group'),rbF('cca','Cold cranking amps (CCA)','n'),rbF('ah','Amp hours (Ah)','n'),rbF('bu','Battery use'),rbF('tt','Tire type'),rbF('mk','Make','s',function(r){return r.mk||r.m||''}),rbF('md','Model or variant'),rbF('c','Category'),rbF('sub','Subcategory'),rbF('wty','Warranty'),rbF('c0','Original category'),rbF('fu','Used on'),rbF('d','Original description'),rbF('q','On hand','n'),rbF('u','Unit'),rbF('wos',"WO's",'n',function(r){var u=ivUnit(r);return u?u.wos:0}),rbF('qty','Qty used','n',function(r){var u=ivUnit(r);return u?u.qty:0}),rbF('spent','Total spent','n',function(r){var u=ivUnit(r);return u?Math.round(u.cost*100)/100:0}),rbF('last','Last used','d',function(r){var u=ivUnit(r);return u?u.last:''}),rbF('price','Last price','n',function(r){var u=ivUnit(r);return u?u.price:''})];
     }else if(src==='parts'){
       f=[rbF('pn','Part #'),rbF('d','Part'),rbF('t','Type'),rbF('sp','Size or spec'),rbF('br','Make'),rbF('v','Model or variant'),rbF('pos','Position'),rbF('cat','Category'),rbF('sub','Subcategory'),rbF('cost','Unit cost','n'),rbF('uses','Times used','n'),rbF('w','Warranty'),rbF('name','Original description')];
     }else if(src==='pm'){
@@ -3498,7 +3498,7 @@
     function so(list,sel,blank){return (blank!=null?'<option value="">'+blank+'</option>':'')+list.map(function(f){return '<option value="'+esc(f.k)+'"'+(f.k===sel?' selected':'')+'>'+esc(f.l)+'</option>'}).join('')}
     var saved=rbSaved();
     app.innerHTML='<div class="dhead"><h1>Custom Report</h1><a class="btn" href="#reports">All reports</a></div>'+
-      '<div class="dgrp2" style="margin-bottom:12px"><div class="dform" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><label>Report name<input type="text" id="rb_name" value="'+esc(d.name)+'" placeholder="Name it to save it"></label><label>Report on<select id="rb_src">'+Object.keys(RBS).map(function(k){return '<option value="'+k+'"'+(k===d.src?' selected':'')+'>'+RBS[k]+'</option>'}).join('')+'</select></label><label>Group by<select id="rb_group">'+so(fs,d.group,'No grouping (list every row)')+'</select></label>'+(d.group?'<label>Add up<select id="rb_agg">'+so(nums,d.agg.k,'Just count rows')+'</select></label><label>How<select id="rb_fn"><option value="sum"'+(d.agg.fn==='sum'?' selected':'')+'>Total</option><option value="avg"'+(d.agg.fn==='avg'?' selected':'')+'>Average</option></select></label>':'')+'<label>Sort by<select id="rb_sort">'+(d.group?'<option value="g"'+(d.sort.k!=='n'&&d.sort.k!=='a'?' selected':'')+'>Group</option><option value="n"'+(d.sort.k==='n'?' selected':'')+'>Count</option>'+(d.agg.k?'<option value="a"'+(d.sort.k==='a'?' selected':'')+'>Total or average</option>':''):so(fs,d.sort.k,'Not sorted'))+'</select></label><label>Order<select id="rb_dir"><option value="1"'+(d.sort.d>=0?' selected':'')+'>Low to high</option><option value="-1"'+(d.sort.d<0?' selected':'')+'>High to low</option></select></label></div></div>'+
+      '<div class="dgrp2" style="margin-bottom:12px"><div class="dform" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><label>Report name<input type="text" id="rb_name" value="'+esc(d.name)+'" placeholder="Name it to save it"></label><label>Report on<select id="rb_src">'+Object.keys(RBS).filter(function(k){return k!=='parts'||d.src==='parts'}).map(function(k){return '<option value="'+k+'"'+(k===d.src?' selected':'')+'>'+RBS[k]+'</option>'}).join('')+'</select></label><label>Group by<select id="rb_group">'+so(fs,d.group,'No grouping (list every row)')+'</select></label>'+(d.group?'<label>Add up<select id="rb_agg">'+so(nums,d.agg.k,'Just count rows')+'</select></label><label>How<select id="rb_fn"><option value="sum"'+(d.agg.fn==='sum'?' selected':'')+'>Total</option><option value="avg"'+(d.agg.fn==='avg'?' selected':'')+'>Average</option></select></label>':'')+'<label>Sort by<select id="rb_sort">'+(d.group?'<option value="g"'+(d.sort.k!=='n'&&d.sort.k!=='a'?' selected':'')+'>Group</option><option value="n"'+(d.sort.k==='n'?' selected':'')+'>Count</option>'+(d.agg.k?'<option value="a"'+(d.sort.k==='a'?' selected':'')+'>Total or average</option>':''):so(fs,d.sort.k,'Not sorted'))+'</select></label><label>Order<select id="rb_dir"><option value="1"'+(d.sort.d>=0?' selected':'')+'>Low to high</option><option value="-1"'+(d.sort.d<0?' selected':'')+'>High to low</option></select></label></div></div>'+
       (d.group?'':'<fieldset class="dgrp"><legend>Columns to show</legend><div class="dact" style="margin-bottom:6px"><button class="btn" data-rb="all">Select all</button><button class="btn" data-rb="none">Clear</button></div><div class="rbcols">'+fs.map(function(f){return '<label class="dck"><input type="checkbox" data-col="'+esc(f.k)+'"'+(d.cols.indexOf(f.k)>=0?' checked':'')+'> '+esc(f.l)+'</label>'}).join('')+'</div></fieldset>')+
       '<fieldset class="dgrp"><legend>Filters</legend>'+(d.filters.length?d.filters.map(function(q,i){var f=fs.filter(function(x){return x.k===q.k})[0]||fs[0];return '<div class="dact" style="margin-bottom:6px"><select data-fk="'+i+'">'+so(fs,q.k)+'</select><select data-fo="'+i+'">'+RBOP.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===q.op?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+(q.op==='bl'||q.op==='nb'?'':'<input type="'+(f.t==='d'&&(q.op==='gt'||q.op==='lt')?'date':'text')+'" data-fv="'+i+'" value="'+esc(q.v)+'" placeholder="value" style="font-size:14px;padding:6px 8px">')+'<button class="btn" data-rb="rmf:'+i+'">Remove</button></div>'}).join(''):'<div class="sm" style="margin-bottom:6px">No filters</div>')+'<button class="btn" data-rb="addf">Add a filter</button></fieldset>'+
       '<div class="dact" style="margin:10px 0"><button class="btn pri" data-rb="save">Save this report</button><button class="btn" data-rb="csv">Download CSV</button><button class="btn" data-rb="new">Start over</button>'+(RB.id?'<button class="btn" data-rb="del">'+(RB.confirm===RB.id?'Click again to delete':'Delete saved report')+'</button>':'')+'</div><div id="rbmsg">'+(RB.msg?'<div class="prebar">'+esc(RB.msg)+'</div>':'')+'</div><div id="rbout"></div>'+
@@ -3674,14 +3674,27 @@
   }
 
   /* ---------------- Inventory ---------------- */
-  var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',show:'all',sort:{k:'uses',d:-1},page:0,pg:100,open:'',bound:false},IVL=[],IVSPAN='';
+  var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',pt:'',mk:'',hid:null,show:'all',sort:{k:'uses',d:-1},page:0,pg:100,open:'',bound:false},IVL=[],IVSPAN='';
   function loadInv(){
     if(typeof fetch==='undefined')return;
     fetch('inventory.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INV=d;ivBuild();if(curMode==='i')renderInventory()}).catch(function(){INV=[];INVERR='inventory.json could not be loaded.';if(curMode==='i')renderInventory()});
     if(WOP===null)loadWOP(function(){ivBuild();if(curMode==='i')renderInventory()});
+    loadCat(function(){ivMerge();if(curMode==='i'&&INV)renderInventory()});
+  }
+  /* warranty, subcategory and fill-ins from the reviewed catalog (parts.json), matched on item number */
+  var IVM=null;
+  function ivMerge(){
+    if(!INV||!CAT||IVM===INV)return;IVM=INV;
+    var by={};CAT.forEach(function(c){if(c.pn)by[c.pn]=c});
+    INV.forEach(function(x){
+      var c=by[x.i];if(!c)return;
+      if(c.w)x.wty=c.w;if(c.sub&&c.sub!=='General')x.sub=c.sub;
+      if(!x.sp&&c.sp&&c.sp!==x.i)x.sp=c.sp;
+      if(!x.md&&c.v&&!ivIsBat(x)&&c.v!==x.mk&&String(x.pt||'').toLowerCase().indexOf(c.v.toLowerCase())<0)x.md=c.v;
+    });
   }
   function ivBuild(){
-    if(!INV||!WOP)return;
+    if(!INV||!WOP)return;ivMerge();
     IVU={};var mn='9',mx='0';
     if(!IV.to){var t0=new Date(),t1=new Date(t0.getFullYear()-1,t0.getMonth(),t0.getDate());var iso=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};IV.to=iso(t0);IV.from=iso(t1)}
     var lat='';Object.keys(WOP).forEach(function(wo){var w=WOIDX[wo],d=w?w.d.slice(0,10):'';if(d>lat)lat=d});
@@ -3702,17 +3715,18 @@
   function ivFiltered(){
     var q=IV.q.trim().toLowerCase(),toks=q?q.split(/\s+/):[];
     var L=INV.filter(function(x){
-      if(IV.cat&&x.c!==IV.cat)return false;
+      if(IV.cat&&x.c!==IV.cat)return false;if(IV.pt&&String(x.pt||'').toLowerCase().indexOf(IV.pt.toLowerCase())<0)return false;if(IV.mk&&(x.mk||x.m||'')!==IV.mk)return false;
+      if(IV.show==='wty'&&!x.wty)return false;
       var u=ivUnit(x);
       if(IV.show==='used'&&!u)return false;if(IV.show==='unused'&&u)return false;if(IV.show==='stock'&&!x.q)return false;
-      if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')+' '+(x.pt||'')+' '+(x.sp||'')+' '+(x.tt||'')+' '+(x.mk||'')+' '+(x.md||'')+' '+(x.c0||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
+      if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')+' '+(x.pt||'')+' '+(x.sp||'')+' '+(x.tt||'')+' '+(x.mk||'')+' '+(x.md||'')+' '+(x.c0||'')+' '+(x.sub||'')+' '+(x.wty||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
       return true;
     }),k=IV.sort.k,d=IV.sort.d;
-    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='tt'?(x.tt||''):k==='bg'?(x.bg||''):k==='cca'?(x.cca||0):k==='ah'?(x.ah||0):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='bu'?(x.bu||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
+    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='tt'?(x.tt||''):k==='bg'?(x.bg||''):k==='cca'?(x.cca||0):k==='ah'?(x.ah||0):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='bu'?(x.bu||''):k==='sub'?(x.sub||''):k==='wty'?(x.wty||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
     function nc(a,b){return String(a||'').localeCompare(String(b||''),undefined,{numeric:true})}
     return L.sort(function(a,b){var x=val(a),y=val(b),r=typeof x==='string'?nc(x,y):x-y;return r?r*d:(k==='sp'||k==='tt'?(nc(a.sp,b.sp)||nc(a.tt,b.tt)||nc(a.mk||a.m,b.mk||b.m)||nc(a.md,b.md)):0)||nc(a.i,b.i)});
   }
-  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['c','Category'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
+  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['c','Category'],['wty','Warranty'],['sub','Subcategory'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
   function ivOrd(cols){
     var ord=[];try{ord=JSON.parse(localStorage.getItem('fc_ivord')||'[]')}catch(e){}
     if(!ord.length)return cols;
@@ -3728,15 +3742,40 @@
     ivTable()}
   function ivIsBat(x){return x.pt==='Battery'||x.pt==='Battery Core'}
   function ivCols(bat){if(!bat)return IVCOLS;var o=[];IVCOLS.forEach(function(c){if(c[0]==='tt')return;if(c[0]==='md'){o.push(['md','Battery Type']);o.push(['bu','Use']);return}o.push(c);if(c[0]==='sp'){o.push(['bg','Group']);o.push(['cca','CCA']);o.push(['ah','Ah'])}});return o}
+  function ivHid(){var o={};try{o=JSON.parse(localStorage.getItem('fc_ivhide')||'{}')||{}}catch(e){}return IV.hid||(IV.hid=o)}
+  function ivShown(){var h=ivHid();return ivOrd(ivCols(IV.bat)).filter(function(c){return !h[c[0]]})}
+  function ivHide(k,off){var h=ivHid();if(off)h[k]=1;else delete h[k];try{localStorage.setItem('fc_ivhide',JSON.stringify(h))}catch(e){}ivTable()}
+  function ivText(x,k){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||ivType(x)):k==='mk'?(x.mk||x.m||''):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price?u.price.toFixed(2):''):(x[k]||'')}
+  function ivCSV(tab){
+    var cols=ivShown().concat([['d','Original Description']]),sep=tab?'\t':',';
+    function q(v){v=String(v==null?'':v);return tab?v.replace(/[\t\r\n]+/g,' '):(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}
+    return [cols.map(function(c){return q(c[1])}).join(sep)].concat(ivFiltered().map(function(x){return cols.map(function(c){return q(ivText(x,c[0]))}).join(sep)})).join('\r\n');
+  }
+  function ivMsg(t){var m=document.getElementById('ivmsg');if(m)m.textContent=t}
+  function ivDownload(){
+    var txt='\ufeff'+ivCSV(false),n=ivFiltered().length;
+    function plain(){try{var b=new Blob([txt],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='inventory.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);ivMsg('Downloaded '+n+' rows')}catch(e){ivMsg('Download is blocked here. Use Copy for Excel instead.')}}
+    if(window.claude&&claude.use){
+      claude.use('downloads').then(function(d){
+        if(!d){plain();return}
+        d.save({filename:'inventory.csv',data:txt}).then(function(){ivMsg('Saved '+n+' rows')},function(e){ivMsg(e&&e.code==='declined'?'Download cancelled':'Download is not available here. Use Copy for Excel instead.')});
+      },plain);
+    }else plain();
+  }
+  function ivCopy(){
+    var t=ivCSV(true),n=ivFiltered().length;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){ivMsg('Copied '+n+' rows')},function(){ivMsg('Copy is blocked here. Use Download CSV.')})}else throw 0}catch(e){ivMsg('Copy is blocked here. Use Download CSV.')}
+  }
   function ivTable(){
     var el=document.getElementById('ivtab');if(!el||!INV)return;
     var L=ivFiltered(),PG=IV.pg==='all'?Math.max(1,L.length):(+IV.pg||100),pages=Math.max(1,Math.ceil(L.length/PG));if(IV.page>=pages)IV.page=pages-1;
     var sl=L.slice(IV.page*PG,IV.page*PG+PG);
-    var bat=L.length>0&&L.every(ivIsBat),cols=ivOrd(ivCols(bat));IV.bat=bat;
+    var bat=L.length>0&&L.every(ivIsBat);IV.bat=bat;var cols=ivShown();
+    var pick=document.getElementById('ivpick');if(pick){var hid=ivHid();pick.innerHTML=ivOrd(ivCols(bat)).map(function(c){return '<label><input type="checkbox" data-ivc="'+c[0]+'"'+(hid[c[0]]?'':' checked')+'> '+esc(c[1])+'</label>'}).join('')}
     var th=cols.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price|cca|ah)$/.test(c[0])?' num':'')+'" draggable="true" data-ck="'+c[0]+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
     var rows=sl.map(function(x){
       var u=ivUnit(x),op=IV.open===x.i;
-      var cell={i:'<td class="asset nw">'+esc(x.i)+'</td>',pt:'<td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td>',sp:'<td class="nw">'+esc(x.sp||'')+'</td>',tt:'<td class="nw">'+esc(x.tt||'')+'</td>',bg:'<td class="nw">'+esc(x.bg||'')+'</td>',cca:'<td class="num">'+(x.cca||'')+'</td>',ah:'<td class="num">'+(x.ah||'')+'</td>',mk:'<td class="nw">'+esc(x.mk||x.m||'')+'</td>',md:'<td class="nw">'+esc(x.md||'')+'</td>',bu:'<td class="nw">'+esc(x.bu||'')+'</td>',c:'<td class="nw">'+esc(x.c||'')+'</td>',uses:'<td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td>',qty:'<td class="num">'+(u?rnd(u.qty):'')+'</td>',last:'<td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td>',price:'<td class="num">'+(u&&u.price?money2(u.price):'')+'</td>'};
+      var cell={i:'<td class="asset nw">'+esc(x.i)+'</td>',pt:'<td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td>',sp:'<td class="nw">'+esc(x.sp||'')+'</td>',tt:'<td class="nw">'+esc(x.tt||'')+'</td>',bg:'<td class="nw">'+esc(x.bg||'')+'</td>',cca:'<td class="num">'+(x.cca||'')+'</td>',ah:'<td class="num">'+(x.ah||'')+'</td>',mk:'<td class="nw">'+esc(x.mk||x.m||'')+'</td>',md:'<td class="nw">'+esc(x.md||'')+'</td>',bu:'<td class="nw">'+esc(x.bu||'')+'</td>',sub:'<td class="nw">'+esc(x.sub||'')+'</td>',wty:'<td style="white-space:normal">'+esc(x.wty||'')+'</td>',c:'<td class="nw">'+esc(x.c||'')+'</td>',uses:'<td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td>',qty:'<td class="num">'+(u?rnd(u.qty):'')+'</td>',last:'<td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td>',price:'<td class="num">'+(u&&u.price?money2(u.price):'')+'</td>'};
       var r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'">'+cols.map(function(c){return cell[c[0]]}).join('')+'</tr>';
       if(op&&u){
         var rr=u.rows.slice().sort(function(a,b){return a[1]<b[1]?1:a[1]>b[1]?-1:0}).slice(0,12);
@@ -3744,9 +3783,8 @@
       }else if(op)r+='<tr class="ivdet"><td></td><td colspan="'+cols.length+'"><div class="sm">Original description: '+esc(x.d||'')+'. Original category '+esc(x.c0||'')+'.'+' This item has not been used on a work order in the loaded part usage data.</div></td></tr>';
       return r;
     }).join('');
-    var pgs=[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
-    el.innerHTML='<div class="sm ivbar"><span>'+L.length.toLocaleString()+' items</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label></div>'+
-      (L.length?'<div class="tablewrap static"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
+    var nn=document.getElementById('ivn');if(nn)nn.textContent=L.length.toLocaleString()+' items';
+    el.innerHTML=(L.length?'<div class="tablewrap static vlist"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
   }
   function ivTiles(){
     var used=0,spend=0;
@@ -3758,17 +3796,21 @@
     if(INV===null){app.innerHTML='<div class="empty">Loading inventory...</div>';if(!IV.loading){IV.loading=true;loadInv()}return}
     if(INVERR){app.innerHTML='<div class="empty">'+esc(INVERR)+'</div>';return}
     if(!IVU)ivBuild();
-    var cats=uniq(INV.map(function(x){return x.c||''}).filter(Boolean));
+    var cats=uniq(INV.map(function(x){return x.c||''}).filter(Boolean)),pts=uniq(INV.map(function(x){return x.pt||''}).filter(Boolean)),mks=uniq(INV.map(function(x){return x.mk||x.m||''}).filter(Boolean));
+    function ivSel(id,label,all,list,cur){return '<label>'+label+'<select id="'+id+'"><option value="">'+all+'</option>'+list.map(function(c){return '<option'+(cur===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label>'}
     app.innerHTML='<div class="tiles tight" id="ivtiles">'+ivTiles()+'</div>'+
-      '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Usage From<input type="date" id="ivf" value="'+esc(IV.from)+'"></label><label>To<input type="date" id="ivt" value="'+esc(IV.to)+'"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label></div>'+
+      '<div class="filters"><label>Search<input type="text" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Usage From<input type="date" id="ivf" value="'+esc(IV.from)+'"></label><label>To<input type="date" id="ivt" value="'+esc(IV.to)+'"></label><label>Category<select id="ivc"><option value="">All categories</option>'+cats.map(function(c){return '<option'+(IV.cat===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['wty','Has a warranty'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'+'<label>Part<input type="text" id="ivp" list="ivpl" value="'+esc(IV.pt)+'" placeholder="All parts" autocomplete="off"><datalist id="ivpl">'+pts.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label>'+ivSel('ivm','Make','All makes',mks,IV.mk)+'</div>'+
+      '<div class="rpbar"><span class="sm" id="ivn"></span><label class="sm">Rows per page <select id="ivpg">'+[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><span style="flex:1"></span><span class="sm" id="ivmsg"></span><details class="rpcols"><summary class="btn">Columns</summary><div class="rppick" id="ivpick"></div></details><button class="btn" data-ivx="copy">Copy for Excel</button><button class="btn pri" data-ivx="dl">Download CSV</button></div>'+
       '<div id="ivtab"></div>';
     if(!IV.bound){IV.bound=true;
+      app.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ivx]');if(!b)return;if(b.getAttribute('data-ivx')==='dl')ivDownload();else ivCopy()});
+      app.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ivc');if(k)ivHide(k,!t.checked)});
       app.addEventListener('mousedown',function(e){IV.fromH=!!(e.target.closest&&e.target.closest('.rzh'))});
       app.addEventListener('dragstart',function(e){var th=e.target.closest&&e.target.closest('th[data-ck]');if(!th)return;if(IV.fromH){e.preventDefault();return}IV.drag=th.getAttribute('data-ck');try{e.dataTransfer.setData('text/plain',IV.drag);e.dataTransfer.effectAllowed='move'}catch(x){}});
       app.addEventListener('dragover',function(e){var th=e.target.closest&&e.target.closest('th[data-ck]');if(!th||!IV.drag)return;e.preventDefault();var r=th.getBoundingClientRect(),aft=e.clientX>r.left+r.width/2;Array.prototype.forEach.call(th.parentNode.children,function(t){t.classList.remove('dgl','dgr')});if(th.getAttribute('data-ck')!==IV.drag)th.classList.add(aft?'dgr':'dgl')});
       app.addEventListener('drop',function(e){var th=e.target.closest&&e.target.closest('th[data-ck]');if(!th||!IV.drag)return;e.preventDefault();var r=th.getBoundingClientRect(),f0=IV.drag;IV.drag=null;ivMove(f0,th.getAttribute('data-ck'),e.clientX>r.left+r.width/2)});
       app.addEventListener('dragend',function(){IV.drag=null;var q=app.querySelectorAll('.dgl,.dgr');Array.prototype.forEach.call(q,function(t){t.classList.remove('dgl','dgr')})});
-app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else if(id==='ivpg')IV.pg=t.value;else if(id==='ivf'||id==='ivt'){if(!t.value)return;if(id==='ivf')IV.from=t.value;else IV.to=t.value;if(IV.from>IV.to)return;ivBuild();var tl=document.getElementById('ivtiles');if(tl)tl.innerHTML=ivTiles()}else return;IV.page=0;ivTable()})}
+app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq')IV.q=t.value;else if(id==='ivc')IV.cat=t.value;else if(id==='ivs')IV.show=t.value;else if(id==='ivp')IV.pt=t.value;else if(id==='ivm')IV.mk=t.value;else if(id==='ivpg')IV.pg=t.value;else if(id==='ivf'||id==='ivt'){if(!t.value)return;if(id==='ivf')IV.from=t.value;else IV.to=t.value;if(IV.from>IV.to)return;ivBuild();var tl=document.getElementById('ivtiles');if(tl)tl.innerHTML=ivTiles()}else return;IV.page=0;ivTable()})}
     ivTable();
   }
 
@@ -4134,35 +4176,6 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   }
 
   /* ---------------- Reports ---------------- */
-  var RPCOLS=[['cat','Category'],['t','Type'],['sp','Size / Spec'],['v','Variant'],['pos','Position'],['br','Brand'],['w','Warranty'],['pn','Part #'],['sub','Subcategory'],['d','Display Name'],['cost','Unit Cost'],['uses','Times Used (Nov)']];
-  var RP={q:'',cat:'',t:'',br:'',sort:{k:'cat',dir:1},on:{cat:1,t:1,sp:1,v:1,pos:1,br:1,w:1,pn:1,sub:0,d:0,cost:1,uses:1}};
-  function rpRows(){
-    var toks=norm(RP.q).split(/\s+/).filter(Boolean);
-    var r=(CAT||[]).filter(function(c){
-      if(RP.cat&&c.cat!==RP.cat)return false;if(RP.t&&c.t!==RP.t)return false;if(RP.br&&c.br!==RP.br)return false;
-      return toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0||norm([c.t,c.sp,c.v,c.pos,c.br,c.w].join(' ')).indexOf(t)>=0});
-    });
-    var k=RP.sort.k,num=(k==='cost'||k==='uses');
-    r.sort(function(a,b){var x=a[k],y=b[k],o=num?(x||0)-(y||0):String(x||'').localeCompare(String(y||''),undefined,{numeric:true});if(o===0)o=String(a.d).localeCompare(String(b.d),undefined,{numeric:true});return o*RP.sort.dir});
-    return r;
-  }
-  function rpVis(){return RPCOLS.filter(function(c){return RP.on[c[0]]})}
-  function rpCell(c,k){return k==='cost'?money2(c.cost):k==='uses'?String(c.uses||0):esc(c[k]||'')}
-  function rpTable(){
-    var rows=rpRows(),cols=rpVis();
-    var h='<thead><tr>'+cols.map(function(c){var on=RP.sort.k===c[0];return '<th data-rps="'+c[0]+'"'+((c[0]==='cost'||c[0]==='uses')?' class="num"':'')+'>'+esc(c[1])+(on?(RP.sort.dir>0?' &#9650;':' &#9660;'):'')+'</th>'}).join('')+'</tr></thead>';
-    var b='<tbody>'+rows.map(function(c){return '<tr>'+cols.map(function(k){return '<td'+((k[0]==='cost'||k[0]==='uses')?' class="num"':'')+'>'+rpCell(c,k[0])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>';
-    return {n:rows.length,html:'<table>'+h+b+'</table>'};
-  }
-  function rpUpdate(){
-    var t=rpTable(),el=document.getElementById('rpt'),n=document.getElementById('rpn');
-    if(el)el.innerHTML=t.html;if(n)n.textContent=t.n+' of '+CAT.length+' parts';
-  }
-  function rpCSV(tab){
-    var cols=rpVis(),rows=rpRows(),sep=tab?'\t':',';
-    function q(v){v=String(v==null?'':v);return tab?v.replace(/[\t\r\n]+/g,' '):(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}
-    return [cols.map(function(c){return q(c[1])}).join(sep)].concat(rows.map(function(r){return cols.map(function(c){return q(c[0]==='cost'?(r.cost||0).toFixed(2):r[c[0]])}).join(sep)})).join('\r\n');
-  }
   /* ---------------- Vector monthly scorecard (Bid 12623-825, 3.21.18 and 3.22) ---------------- */
   var VSC={m:'',det:null,pm:null,busy:false}, VS_WKND=false, VS_MARGIN=0, VS_SKIP='decomm, final inspection, billing only, shop supply, uec inspection';
   var VSDEPT=[['EMS',93,200,84,89],['Fire Rescue',95,200,84,89],['Police',95,200,84,89],['Public Works',93,100,84,89],['Transportation & Mobility',93,100,84,89],['Information Technology Services',93,100,84,89],['Parks & Recreation',93,100,84,89],['Sustainable Development',93,100,84,89],['Street Sweeper / Vac-Jetter',95,200,84,89],['Overall Fleet',93,150,84,89]];
@@ -4368,50 +4381,11 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var soon=[['Parts Requests'],['Downtime by Vehicle']];
     var sv=rbSaved();
     app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Build Your Own</div><div class="rplist"><a class="rpitem" href="#reports/custom"><span class="rpt1">Custom Report</span><span class="rpgo">Open</span></a>'+sv.map(function(x){return '<a class="rpitem" href="#reports/custom/'+esc(x.k)+'"><span class="rpt1">'+esc(x.d.name)+'</span><span class="rpt2">Saved report on '+esc(RBS[x.d.src]||'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div><div class="dsec">Available Reports</div>'+
-      '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpgo">Open</span></a>'+
+      '<div class="rplist"><a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/vector"><span class="rpt1">Vector Scorecard</span><span class="rpgo">Open</span></a></div>'+
       '<div class="dsec">Not Built Yet</div><div class="rplist">'+soon.map(function(r){return '<div class="rpitem off"><span class="rpt1">'+esc(r[0])+'</span></div>'}).join('')+'</div>';
     window.scrollTo(0,0);
-  }
-  function renderRpParts(){
-    setMode('r');document.title='Parts Catalog | Fleet Command';
-    if(!CAT){app.innerHTML='<div class="empty">Loading parts list...</div>';loadCat(function(){if(curMode==='r')renderRpParts()});return}
-    function opts(key,cur,all){var m={};CAT.forEach(function(c){if(c[key])m[c[key]]=1});return '<option value="">'+all+'</option>'+Object.keys(m).sort().map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
-    var types={},brands={},cats={};CAT.forEach(function(c){if(c.t)types[c.t]=1;if(c.br)brands[c.br]=1;cats[c.cat]=1});
-    var tiles=[['Parts in the catalog',CAT.length],['Categories',Object.keys(cats).length],['Part types',Object.keys(types).length],['Brands identified',Object.keys(brands).length]];
-    app.innerHTML='<div class="rpbackw"><a href="#reports" class="btn pri rpback">&larr; Back to Reports</a></div><div class="dhead"><h1>Parts Catalog</h1></div>'+
-      '<div class="dtiles">'+tiles.map(function(t){return dtile(t[0],t[1])}).join('')+'</div>'+
-      '<div class="rpbar"><input id="rq" class="tagin" style="width:240px;border-radius:8px;padding:8px 10px" placeholder="Search the report" value="'+esc(RP.q)+'" autocomplete="off">'+
-      '<select id="rcat">'+opts('cat',RP.cat,'All categories')+'</select><select id="rtype">'+opts('t',RP.t,'All types')+'</select><select id="rbr">'+opts('br',RP.br,'All brands')+'</select>'+
-      '<details class="rpcols"><summary class="btn">Columns</summary><div class="rppick" id="rppick">'+RPCOLS.map(function(c){return '<label><input type="checkbox" data-rpc="'+c[0]+'"'+(RP.on[c[0]]?' checked':'')+'> '+esc(c[1])+'</label>'}).join('')+'</div></details>'+
-      '<button class="btn" id="rclr">Clear</button><span class="sm" id="rpn"></span><span style="flex:1"></span>'+
-      '<button class="btn" id="rcopy">Copy for Excel</button><button class="btn pri" id="rdl">Download CSV</button></div>'+
-      '<div id="rpmsg" class="sm"></div><div class="tablewrap static rpwrap" id="rpt"></div>';
-    document.getElementById('rq').oninput=function(){RP.q=this.value;rpUpdate()};
-    document.getElementById('rcat').onchange=function(){RP.cat=this.value;rpUpdate()};
-    document.getElementById('rtype').onchange=function(){RP.t=this.value;rpUpdate()};
-    document.getElementById('rbr').onchange=function(){RP.br=this.value;rpUpdate()};
-    document.getElementById('rclr').onclick=function(){RP.q='';RP.cat='';RP.t='';RP.br='';renderRpParts()};
-    document.getElementById('rppick').onchange=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rpc');if(k){RP.on[k]=t.checked?1:0;rpUpdate()}};
-    document.getElementById('rpt').onclick=function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-rps');if(k){RP.sort=RP.sort.k===k?{k:k,dir:-RP.sort.dir}:{k:k,dir:1};rpUpdate()}};
-    document.getElementById('rdl').onclick=function(){
-      var m=document.getElementById('rpmsg'),txt='\ufeff'+rpCSV(false),n=rpRows().length;
-      function plain(){try{var b=new Blob([txt],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='parts_catalog.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);m.textContent='Downloaded '+n+' rows'}catch(e){m.textContent='Download is blocked here. Use Copy for Excel instead.'}}
-      if(window.claude&&claude.use){
-        claude.use('downloads').then(function(d){
-          if(!d){plain();return}
-          d.save({filename:'parts_catalog.csv',data:txt}).then(function(){m.textContent='Saved '+n+' rows'},function(e){m.textContent=e&&e.code==='declined'?'Download cancelled':'Download is not available here. Use Copy for Excel instead.'});
-        },plain);
-      }else plain();
-    };
-    document.getElementById('rcopy').onclick=function(){
-      var m=document.getElementById('rpmsg'),t=rpCSV(true);
-      function ok(){m.textContent='Copied '+rpRows().length+' rows. Paste into Excel.'}
-      try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){m.textContent='Copy is blocked here. Use Download CSV.'})}else throw 0}catch(e){m.textContent='Copy is blocked here. Use Download CSV.'}
-    };
-    rpUpdate();window.scrollTo(0,0);
   }
   var PL=null, PLY=[], PLRUN='', PLCUR=0, PK='veh', PR={q:'',dp:'',fy:0,sort:{k:'a',dir:1}};
   var PLANS={veh:{file:'replacement_plan.json',name:'Replacement Plan',route:'reports/replacement',note:'Vehicles only.',PL:null,PLY:[],PLRUN:'',PR:{q:'',dp:'',fy:0,sort:{k:'a',dir:1}}}};

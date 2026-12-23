@@ -149,10 +149,7 @@ location.hash='#wo/'+wP.n;WOTAB='Overview';render();var ovH=htmlOut;WOTAB='Parts
 location.hash='#parts';render();chk('picked up work order leaves review queue',!prQueue().some(function(x){return x.n===wP.n}));
 chk('local persisted',!!store0['fleetkv:clocks']);
 
-location.hash='reports';render();var hub=app.innerHTML;chk('reports hub lists reports',hub.indexOf('Available Reports')>=0&&hub.indexOf('#reports/parts')>=0&&hub.indexOf('Download CSV')<0&&curMode==='r');location.hash='reports/parts';render();var rh1=app.innerHTML;chk('report column order',rh1.indexOf('data-rpc="t"')>0&&rh1.indexOf('data-rpc="t"')<rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('data-rpc="sp"')>0&&rh1.indexOf('data-rpc="v"')>0&&rh1.indexOf('data-rpc="sub"')>rh1.indexOf('data-rpc="pn"')&&rh1.indexOf('Back to Reports')>0);
-RP.t='Battery';RP.q='94r';var rr=rpRows();chk('report filters 94R batteries '+rr.length,rr.length>=4&&rr.every(function(x){return x.t==='Battery'}));
-var csv=rpCSV(false);chk('csv has header and rows',csv.split(String.fromCharCode(13,10)).length===rr.length+1&&csv.indexOf('Size / Spec')>=0&&csv.indexOf('Interstate')>=0);
-RP.t='';RP.q='';RP.sort={k:'cost',dir:-1};var rs=rpRows();chk('report sorts by cost',rs[0].cost>=rs[1].cost&&rs[0].cost>=rs[rs.length-1].cost);RP.on.sp=0;chk('column picker hides a column',rpVis().every(function(c){return c[0]!=='sp'})&&rpTable().html.indexOf('Size / Spec')<0);
+location.hash='reports';render();var hub=app.innerHTML;chk('reports hub lists reports',hub.indexOf('Available Reports')>=0&&hub.indexOf('#reports/parts')<0&&hub.indexOf('Download CSV')<0&&curMode==='r');location.hash='reports/parts';render();chk('old parts report link opens inventory',location.hash.indexOf('inventory')>=0);
 function ldPlan(k){var p=PLANS[k],J=JSON.parse(require('fs').readFileSync(path.join(ROOT,p.file),'utf8'));p.PLY=J.years;p.PLRUN=J.run;var cy=plCurFY();p.PL=J.rows.map(function(x){x.dp=x.dp||'Unassigned';var t=0;p.PLY.forEach(function(y,k){if(y>=cy)t+=x.c[k]||0});x.tot=t;x._h=norm([x.a,x.y,x.mk,x.md,x.dp,x.dv,x.cl].join(' '));return x})}
 ldPlan('veh');plUse('veh');
 chk('plan loaded '+PL.length,PL.length>1800&&PL.every(function(x){return /^V\\d+$/i.test(x.a)})&&PLY[0]===2026&&PLY[PLY.length-1]===2037);
@@ -293,6 +290,7 @@ INV=[{i:'A1',c:'Filter',t:'1: Oil',d:'Oil filter',u:'Each',m:'Baldwin'},{i:'B2',
 chk('inventory counts usage',IVU.A1.wos===1&&IVU.A1.qty===2&&ivFiltered()[0].i==='A1');
 IV.show='unused';chk('inventory never used filter',ivFiltered().length===1&&ivFiltered()[0].i==='B2');IV.show='stock';chk('inventory on hand filter',ivFiltered().length===1);IV.show='all';IV.q='baldwin';chk('inventory search',ivFiltered().length===1);IV.q='';
 els.ivtab={innerHTML:''};ivTable();chk('inventory table renders',els.ivtab.innerHTML.indexOf('Oil filter')>0);
+INV=JSON.parse(require('fs').readFileSync(path.join(ROOT,'inventory.json'),'utf8'));ivMerge();IV.q='';IV.cat='';IV.pt='';IV.mk='';IV.show='wty';var ivw=ivFiltered();chk('inventory carries warranty from the catalog '+ivw.length,ivw.length>150);var ivc=ivCSV(false);chk('inventory export has warranty and subcategory',ivc.indexOf('Warranty')>0&&ivc.indexOf('Subcategory')>0&&ivc.split(String.fromCharCode(13,10)).length===ivw.length+1);IV.show='all';
 
 // ---- data page tests
 var pr=parseDelim('Asset,Make,Notes\\r\\nV99010,Ford,"Has, a comma"\\r\\nV99011,"Chev ""X"" z",\\r\\n');chk('csv parser handles quotes and commas',pr.length===3&&pr[1][2]==='Has, a comma'&&pr[2][1]==='Chev "X" z'&&pr[2].length===3);
