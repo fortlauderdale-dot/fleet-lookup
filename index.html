@@ -260,7 +260,7 @@
   .prdet .wdtbl td,.prdet .wdtbl th{white-space:normal;padding-left:5px;padding-right:5px}.prdet .wdtbl .num,.prdet .wdtbl .bc,.prdet .wdtbl .nc,.prdet .wdtbl .nw{white-space:nowrap}.prdet .wdpart td:first-child{padding-left:10px}.prdet .wdtot{flex-wrap:wrap;gap:4px 14px;font-size:14px}
   .flg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:11px;font-weight:800;vertical-align:middle;margin-left:4px;cursor:default}
   .prgrid .mtab .tr1{overflow:hidden;text-overflow:ellipsis}
-  .prleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}.shl{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--ink);cursor:pointer}.shl i{width:10px;height:10px;border-radius:3px;display:inline-block}.shl:hover{border-color:var(--line)}.shl.on{border-color:var(--ink);font-weight:650}
+  .prleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}.shl{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--ink);cursor:pointer}.shl i{width:10px;height:10px;border-radius:3px;display:inline-block}.shl:hover{border-color:var(--line)}.shl.on{border-color:var(--ink);font-weight:650}.prtot{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:12px;background:var(--panel)}
   .rz{table-layout:fixed}.rz th,.rz td{overflow:hidden;text-overflow:ellipsis}.rzh{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;touch-action:none;z-index:3;box-shadow:inset -1px 0 0 var(--line)}.rzh:hover,.rzh.on{background:rgba(127,127,127,.35)}
   th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover{color:var(--ink)}th.srt .arr{font-size:9px}
   .grid.fit{gap:8px 30px}.f.fit{width:auto!important}.grid.fit .f .box{border:0;background:transparent;padding:1px 0;min-height:0;font-weight:550}.grid.fit .f .box:empty:after{content:'\2014';color:var(--muted)}
@@ -1207,8 +1207,6 @@
     });
     if(sig&&isMgr(sig)&&w.s!=='Closed'&&w.s!=='Vendor'&&w.s!=='Completed')acts+='<details class="wxv"><summary>Send to a vendor</summary><span class="wxg"><select id="wxs">'+SUBS_VENDOR.map(function(x){return '<option>'+esc(x)+'</option>'}).join('')+'</select><input id="wxvn" class="tagin" placeholder="Vendor"><button class="btn" data-sh="wfx:vend|'+w.n+'">Send to vendor</button></span></details>';
     if(n.link)acts+='<a class="btn" href="#'+n.link[0]+'">'+esc(n.link[1])+'</a>';
-    if(!sig)acts+='<span class="sm">Sign in to take the next step.</span>';
-    else if(!acts)acts='<span class="sm">'+(n.acts.length?'A manager takes the next step.':'This moves on its own when the next thing happens.')+'</span>';
     var fl=flagOf(w);
     return '<div class="wnext '+n.tone+'"><div class="wnt"><b>'+esc(n.title)+'</b><span>'+esc(n.text)+'</span>'+(fl?'<span class="wfl">'+esc(fl.why)+'</span>':'')+'</div><div class="wna">'+acts+'</div></div>';
   }
@@ -1319,12 +1317,12 @@
     var nt=noTires(v),fd=inspFind(o),gauged=inspTires(o),done=gauged>=4;
     var sum=(nt?'':done?'<span class="ok">All 4 tires gauged</span>':'<span class="bad">Tires gauged '+gauged+' of 4</span>')+(fd.length?' &middot; <span class="bad">'+fd.length+' to look at</span>':'')+(o.by?' &middot; '+esc(o.by)+', '+esc(fmtDT(isoLocal(o.at))):'');
     var find=fd.length?'<div class="ifind">'+fd.map(function(x){return '<span class="ichip '+x[1]+'">'+esc(x[0])+'</span>'}).join('')+'</div>':'';
-    var lf=treadLim(v,'LF'),lr=treadLim(v,'LR'),tnote='Tread depth in 32nds. Green '+TREAD_GOOD+' or more. '+(lf===lr?'Yellow '+(lf+1)+' to '+(TREAD_GOOD-1)+', red '+lf+' or less.':'Front red '+lf+' or less, rear red '+lr+' or less, yellow up to '+(TREAD_GOOD-1)+'.');
+    var lf=treadLim(v,'LF'),lr=treadLim(v,'LR');
     var tf=tireFlag(w.a),ban='';
     if(tf)ban+='<div class="icarry bad"><b>Tires flagged</b>'+esc(tireFlagText(tf))+(fuList(w.a).length?'<div>Follow up '+esc(fuLine(fuList(w.a)[0]))+'</div>':'')+'</div>';
-    if(cr.length)ban+='<div class="icarry"><b>Check these. They were marked last time.</b>'+cr.map(function(c){return '<div>'+esc(c.name)+' ('+(c.s==='fix'?'Fix':'Watch')+', WO '+c.wo+', '+esc(fmtD(isoLocal(c.at)))+')'+(c.n?': '+esc(c.n):'')+'</div>'}).join('')+'</div>';
+    if(cr.length)ban+='<div class="icarry"><b>Marked last time</b>'+cr.map(function(c){return '<div>'+esc(c.name)+' ('+(c.s==='fix'?'Fix':'Watch')+', WO '+c.wo+', '+esc(fmtD(isoLocal(c.at)))+')'+(c.n?': '+esc(c.n):'')+'</div>'}).join('')+'</div>';
     return '<div class="insp" data-wo="'+wo+'" data-who="'+esc(actor||'')+'"><div class="ihead"><b>Inspection</b><span class="isum">'+sum+'</span></div>'+ban+find+
-      '<div class="igrid">'+(nt?'':'<div><div class="sm" style="margin-bottom:4px">'+tnote+'</div>'+diag+tx+'</div>')+'<div class="ilist">'+list+(ed?'<div class="iact"><button class="btn" data-ipb="allgood">Mark the rest Good</button></div>':'')+'</div></div></div>';
+      '<div class="igrid">'+(nt?'':'<div>'+diag+tx+'</div>')+'<div class="ilist">'+list+(ed?'<div class="iact"><button class="btn" data-ipb="allgood">Mark the rest Good</button></div>':'')+'</div></div></div>';
   }
   function inspLive(c){
         var fresh=document.createElement('div');fresh.innerHTML=inspHTML(c.wo,c.who);var nb=fresh.firstChild;
@@ -1412,7 +1410,7 @@
       vg('Vehicle',kv('Vehicle',w.a+(vd?' '+vd:''))+kv('License plate',v.plate)+kv('Meter',usage(v))+kv('Status',w.s+(w.ss?' ('+w.ss+')':''))+kv('Open',fdays(w.days)+' days')+kv('Technician',t.join(', ')))+
       (reqs.length?'':vg('Parts',plist))+'</div></div>';
     var cw=carriedItems(w.a,w.n);
-    if(cw.length&&!ACKW[w.n])app.innerHTML+='<div class="wmodal"><div><h3>Check before you start</h3><div class="sm" style="margin-bottom:8px">'+(isPM(w)?'This is a PM. These were marked last time.':'These were marked last time.')+'</div>'+cw.map(function(c){return '<div style="padding:3px 0"><b>'+esc(c.name)+'</b> <span class="ichip '+c.s+'">'+(c.s==='fix'?'Fix':'Watch')+'</span>'+(c.n?'<div class="sm">'+esc(c.n)+'</div>':'')+'</div>'}).join('')+'<button class="btn pri" data-sh="ackw:'+w.n+'">Got it</button></div></div>';
+    if(cw.length&&!ACKW[w.n])app.innerHTML+='<div class="wmodal"><div><h3>Check before you start</h3><div class="sm" style="margin-bottom:8px">Marked last time</div>'+cw.map(function(c){return '<div style="padding:3px 0"><b>'+esc(c.name)+'</b> <span class="ichip '+c.s+'">'+(c.s==='fix'?'Fix':'Watch')+'</span>'+(c.n?'<div class="sm">'+esc(c.n)+'</div>':'')+'</div>'}).join('')+'<button class="btn pri" data-sh="ackw:'+w.n+'">Got it</button></div></div>';
     bindShop();inspBind();window.scrollTo(0,0);
   }
   function renderWODetail(id){
@@ -1446,7 +1444,7 @@
     var tabs=TABS_W.map(function(t){return '<button class="tab'+(t===WOTAB?' on':'')+'" data-wt="'+t+'">'+t+(t==='Parts'&&reqs.length?' ('+reqs.length+')':'')+'</button>'}).join('');
     var body;
     if(WOTAB==='Parts'){
-      body='<div class="vcol">'+(reqs.length?vg('Part requests','<div id="wocards">'+woCardsHTML(w)+'</div>'):'<div class="tabempty"><b>No parts requested</b>When a tech asks for parts they show up here and move the work order on their own.</div>')+'</div>';
+      body='<div class="vcol">'+(reqs.length?vg('Part requests','<div id="wocards">'+woCardsHTML(w)+'</div>'):'<div class="tabempty"><b>No parts requested</b></div>')+'</div>';
     }else if(WOTAB==='Activity'){
       body='<div class="vcol">'+vg('Activity','<div id="woact">'+woActHTML(w)+'</div>')+'</div>';
     }else{
@@ -1836,7 +1834,7 @@
   function renderShop(){
     setMode(SHMODE);
     if(!WOLOADED){app.innerHTML='<div class="empty">Loading work orders...</div>';return}
-    var warn=KV.mode==='local'?'<div class="prebar">No shared database is connected, so clock events save on this device only.</div>':'';
+    var warn='';
     app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
     bindShop();shopSess();shopBoard();
   }
@@ -1868,7 +1866,7 @@
     var rec=c7.slice(0,8).map(function(w){return '<tr data-sh="mwo:'+w.n+'"><td class="nw"><b>'+esc(w.a||'')+'</b> <span class="sm">WO '+w.n+'</span></td><td class="nw sm">'+fmtD(w.c)+'</td></tr>'}).join('');
     return '<div class="wtop"><div class="tiles sdt" style="margin-left:0">'+tiles+'</div></div>'+attnHTML()+
       '<div class="sdgrid"><div class="sdl"><div class="sdp"><h3>Techs ('+T.length+')</h3>'+(T.length?'<table class="ptab"><thead><tr><th>Tech</th><th>Now</th><th class="num">Open</th><th class="num">Closed 7d</th><th class="num">Today</th></tr></thead><tbody>'+tr+'</tbody></table>':'<div class="sm">No techs on this shift</div>')+'</div></div>'+
-      '<div class="sdm"><div class="sdp"><h3>Open work orders ('+L.length+')</h3>'+chips+(rows?'<table class="ptab"><thead><tr><th>WO</th><th>Vehicle</th><th>Work</th><th>Status</th><th class="num">Days</th><th>Tech</th><th class="num">Parts</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(L.length>LIM?'<div class="sm" style="padding-top:6px">+'+(L.length-LIM)+' more. Pick a status to narrow the list.</div>':''):'<div class="sm">Nothing open</div>')+'</div></div>'+
+      '<div class="sdm"><div class="sdp"><h3>Open work orders ('+L.length+')</h3>'+chips+(rows?'<table class="ptab"><thead><tr><th>WO</th><th>Vehicle</th><th>Work</th><th>Status</th><th class="num">Days</th><th>Tech</th><th class="num">Parts</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(L.length>LIM?'<div class="sm" style="padding-top:6px">+'+(L.length-LIM)+' more</div>':''):'<div class="sm">Nothing open</div>')+'</div></div>'+
       '<div class="sdr"><div class="sdp"><h3>By status</h3>'+(bars||'<div class="sm">Nothing open</div>')+'</div><div class="sdp"><h3>Oldest open</h3>'+(old?'<table class="ptab"><tbody>'+old+'</tbody></table>':'<div class="sm">Nothing open</div>')+'</div><div class="sdp"><h3>Closed last 7 days ('+c7.length+')</h3>'+(rec?'<table class="ptab"><tbody>'+rec+'</tbody></table>':'<div class="sm">None</div>')+'</div></div></div>';
   }
   function shopBoard(){
@@ -1996,7 +1994,7 @@
         sx('vsSkip','Work order words left out of availability and turnaround',function(){return VS_SKIP},function(v){VS_SKIP=v})]},
       {g:'Sign in',items:[
         b('AUTH','Require name and PIN sign in',function(){return AUTH},function(v){AUTH=v}),
-        sx('AUTHUSER','Name recorded for manager, parts and admin actions while sign in is off',function(){return AUTHUSER},function(v){AUTHUSER=String(v||'').trim()||'Drew Newstrom'},1)]},
+        sx('AUTHUSER','Name recorded while sign in is off',function(){return AUTHUSER},function(v){AUTHUSER=String(v||'').trim()||'Drew Newstrom'},1)]},
       {g:'Labor',items:[
         n('LABOR_RATE','Labor rate per hour',function(){return LABOR_RATE},function(v){LABOR_RATE=v},0,1000),
         n('LABOR_AFTER','After hours labor rate per hour',function(){return LABOR_AFTER},function(v){LABOR_AFTER=v},0,1000)]},
@@ -2253,13 +2251,13 @@
     var cats=catList(),cur=TREQ.cat||'';
     var chips='<div class="pcats">'+['All'].concat(cats).map(function(n,i){var on=(i===0&&!cur)||n===cur;return '<button class="btn'+(on?' pri':'')+'" data-sh="rqcat:'+(i-1)+'">'+esc(n)+'</button>'}).join('')+'</div>';
     var toks=norm(TREQ.q).split(/\s+/).filter(Boolean);
-    if(!toks.length&&!cur)return chips+'<div class="sm" style="margin-top:8px">Pick a category or type to search '+CAT.length+' parts</div>';
+    if(!toks.length&&!cur)return chips;
     var pool0=CAT.filter(function(c){return (!cur||c.cat===cur)&&toks.every(function(t){return (c._h||(c._h=norm(c.pn+' '+c.d+' '+c.name+' '+c.cat+' '+c.sub))).indexOf(t)>=0})}),fv=fluidVeh(),pool=fv?pool0.filter(function(c){return fluidOK(c,fv)}):pool0,fhid=pool0.length-pool.length,fnote=fhid?'<div class="sm" style="margin-top:8px">'+fhid+' fluid'+(fhid===1?'':'s')+' hidden. This unit takes '+esc(fv.txt)+'.</div>':'';
-    if(!pool.length)return chips+fnote+'<div class="sm" style="margin-top:8px">No match. Type the part in the box below.</div>';
+    if(!pool.length)return chips+fnote+'<div class="sm" style="margin-top:8px">No match</div>';
     var lim=8,browse=cur&&!toks.length,per=6,shown=browse?pool:pool.slice(0,lim),subs={},ord=[],more=0;
     shown.forEach(function(c){var k=(cur?'':c.cat+': ')+c.sub;if(!subs[k]){subs[k]=[];ord.push(k)}if(browse&&subs[k].length>=per){more++;return}subs[k].push(c)});
     ord.sort();
-    return chips+fnote+ord.map(function(k){var L=subs[k].sort(function(a,b){return String(a.d).localeCompare(String(b.d))});return '<div class="psec"><span>'+esc(k)+'</span><span class="pct">'+L.length+'</span></div><table class="ptab"><colgroup><col><col style="width:120px"><col style="width:76px"><col style="width:76px"></colgroup><thead><tr><th>What you need</th><th>Part #</th><th class="pp">Price</th><th></th></tr></thead><tbody>'+L.map(partRow).join('')+'</tbody></table>'}).join('')+(browse?(more?'<div class="sm" style="margin-top:6px">'+more+' more not shown. Type to narrow.</div>':''):(pool.length>lim?'<div class="sm" style="margin-top:6px">Showing '+lim+' of '+pool.length+'. Type to narrow.</div>':''));
+    return chips+fnote+ord.map(function(k){var L=subs[k].sort(function(a,b){return String(a.d).localeCompare(String(b.d))});return '<div class="psec"><span>'+esc(k)+'</span><span class="pct">'+L.length+'</span></div><table class="ptab"><colgroup><col><col style="width:120px"><col style="width:76px"><col style="width:76px"></colgroup><thead><tr><th>What you need</th><th>Part #</th><th class="pp">Price</th><th></th></tr></thead><tbody>'+L.map(partRow).join('')+'</tbody></table>'}).join('')+(browse?(more?'<div class="sm" style="margin-top:6px">'+more+' more not shown</div>':''):(pool.length>lim?'<div class="sm" style="margin-top:6px">Showing '+lim+' of '+pool.length+'</div>':''));
   }
   function reqPanel(){
     var T=TREQ,tot=0;T.lines.forEach(function(l){tot+=l.qty*(l.cost||0)});
@@ -2294,7 +2292,7 @@
     if(PINST&&PINST.role==='p'){el.innerHTML=padPanel();return}
     if(PPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+(onWOPage()?uniq(PSTAFF.concat(DSTAFF,MGRS)):PSTAFF).map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="pstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="pclose">Cancel</button></div>';return}
     if(onWOPage()){var sg=curSigner();el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+'<div class="sm" style="margin-bottom:8px">'+(sg?'Signed in as '+esc(sg)+(PSESS?' <button class="btn" data-sh="psignout">Sign out</button>':''):'<button class="btn pri" data-sh="ppick">Sign in</button>')+'</div>';return}
-    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(PSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(PSESS.name)+' <button class="btn" data-sh="psignout">Sign out</button></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="ppick">Sign in</button> <span class="sm">to update requests</span></div>');
+    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(PSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(PSESS.name)+' <button class="btn" data-sh="psignout">Sign out</button></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="ppick">Sign in</button></div>');
   }
   function readOrd(r){
     var v=document.getElementById('prven'+r.id),p=document.getElementById('prpo'+r.id);
@@ -2666,7 +2664,7 @@
     var done=WSTATE.step>=S.steps.length-1;
     app.innerHTML='<div class="dhead"><h1>Walkthrough</h1><span style="margin-left:auto"><button class="btn" data-sh="walk:reset|0">Clear walkthrough</button></span></div>'+
       '<div class="wktabs">'+tabs+'</div>'+
-      (WSTATE.step<0?'<div class="vbox wkintro">Pretend vehicles go through the real flow. Every step runs the same code the buttons run, so the statuses change on their own. The work orders it makes are numbered 9000000 and up and are removed with Clear walkthrough.</div>':'')+
+      
       cur+
       '<div class="wkbar"><button class="btn pri" data-sh="walk:next|0"'+(done?' disabled':'')+'>'+(WSTATE.step<0?'Start':'Run next step')+'</button> <button class="btn" data-sh="walk:all|0"'+(done?' disabled':'')+'>Run all steps</button> <button class="btn" data-sh="walk:restart|0">Start over</button></div>'+
       '<ol class="wksteps">'+rows+'</ol>';
@@ -2805,7 +2803,7 @@
     var el=document.getElementById('shsess');if(!el)return;
     if(PINST&&PINST.role==='d'){el.innerHTML=padPanel();return}
     if(DPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+DSTAFF.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="dstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="dclose">Cancel</button></div>';return}
-    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(DSESS.name)+' <button class="btn" data-sh="dsignout">Sign out</button> <span class="sm">Signs out after 20 minutes without use.</span></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button> <span class="sm">to make changes</span></div>');
+    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(DSESS.name)+' <button class="btn" data-sh="dsignout">Sign out</button></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button></div>');
   }
   function signInD(name){DSESS={name:name,last:Date.now()};PINST=null;SHMSG='';DPICK=false;if(curMode==='g')renderSettings();else dataSess()}
   function needSignIn(){if(DSESS)return false;DPICK=true;DV.err='Sign in first.';dataSess();dvMsg();return true}
@@ -2818,7 +2816,7 @@
     var cm=/^clone\/(.+)$/.exec(arg||'');
     if(cm){var ca=vAsset(decodeURIComponent(cm[1]));if(ca&&BY[ca]){DV.tab='add';DV.form={};dvClone(BY[ca]);DV.from=ca}}
     else if(arg){var a=vAsset(decodeURIComponent(arg));if(a&&BY[a]){DV.tab='add';DV.form={};dvFill(BY[a]);DV.load=a}}
-    var warn=KV.mode==='local'?'<div class="prebar">No shared database is connected, so changes save on this device only.</div>':'';
+    var warn='';
     app.innerHTML=warn+'<div id="shsess"></div>'+
       '<div class="tabs"><button class="tab'+(DV.tab==='add'?' on':'')+'" data-sh="dtab:add">Add or Edit a Vehicle</button><button class="tab'+(DV.tab==='up'?' on':'')+'" data-sh="dtab:up">Upload a File</button><button class="tab'+(DV.tab==='log'?' on':'')+'" data-sh="dtab:log">Recent Changes</button></div><div id="dvmsg"></div><div id="dtab"></div>';
     dataSess();dvMsg();
@@ -2849,9 +2847,9 @@
     if(!window.__dvtf){window.__dvtf=1;document.addEventListener('change',function(e){if(e.target&&e.target.id==='dvtags')dvTagFill();if(e.target&&e.target.id==='vf_asset'){var a0=String(e.target.value||'').trim(),t0=document.getElementById('dvtags');if(BY[a0]&&t0&&!t0.value&&DV.tagsFor!==a0){t0.value=(BY[a0].tags||[]).join(', ');DV.ctags=(BY[a0].tags||[]).slice();DV.tagsFor=a0}}})}
     var groups=[],gi={};VF.forEach(function(f){if(gi[f[3]]==null){gi[f[3]]=groups.length;groups.push([f[3],[]])}groups[gi[f[3]]][1].push(f)});
     groups.splice(1,0,['__tags',[]]);
-    var tagsHtml='<div class="dgt">Tags</div><fieldset class="dgrp"><div class="dform dvf"><label style="width:340px;max-width:100%">Tags, separated by commas<input type="text" id="dvtags" value="'+esc(DV.ctags.join(', '))+'" list="dl_dvtags" autocomplete="off"></label><div class="sm" style="align-self:flex-end;padding-bottom:6px;flex:1;min-width:220px">Tags like K9, Beach and Heavy Truck add their PM schedule when you save.<span id="dvtfn"></span></div></div><datalist id="dl_dvtags">'+TAGLIST.map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist></fieldset>';
+    var tagsHtml='<div class="dgt">Tags</div><fieldset class="dgrp"><div class="dform dvf"><label style="width:340px;max-width:100%">Tags, separated by commas<input type="text" id="dvtags" value="'+esc(DV.ctags.join(', '))+'" list="dl_dvtags" autocomplete="off"></label><div class="sm" style="align-self:flex-end;padding-bottom:6px;flex:1;min-width:220px"><span id="dvtfn"></span></div></div><datalist id="dl_dvtags">'+TAGLIST.map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist></fieldset>';
     var dl=VLISTS.map(function(k){return '<datalist id="dl_'+k+'">'+dvOptList(k).map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'}).join('');
-    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>. Year, make, model, codes, department, contact, supervisor and tags are filled in'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'. Enter the new Asset #, and add the VIN and plate. Nothing is saved until you click Add vehicle.</div>':'')+'<div class="sm dvnote" id="dvnote"></div>'+groups.map(function(g){
+    el.innerHTML=dl+(DV.from?'<div class="prebar">Cloning <b>'+esc(DV.from)+'</b>'+(DV.ctags.length?' (tags: '+esc(DV.ctags.join(', '))+')':'')+'</div>':'')+'<div class="sm dvnote" id="dvnote"></div>'+groups.map(function(g){
       if(g[0]==='__tags')return tagsHtml;
       return '<div class="dgt">'+esc(g[0])+'</div><fieldset class="dgrp"><div class="dform dvf">'+g[1].map(function(f){
         var k=f[0],val=DV.form[k]==null?'':DV.form[k],id='vf_'+k;
@@ -2860,7 +2858,7 @@
           '<input type="'+(f[2]==='n'?'number" step="any':'text')+'" id="'+id+'"'+(k==='asset'?' class="reqin"':'')+' value="'+esc(val)+'"'+(VLISTS.indexOf(k)>=0?' list="dl_'+k+'"':'')+' autocomplete="off"'+(k==='asset'?' maxlength="30"':'')+'>';
         return '<label'+(k==='comments'?' class="wide"':'')+vfw(k)+'><span>'+esc(f[1])+(k==='asset'?'<span class="req">*</span>':'')+'</span>'+inp+'</label>';
       }).join('')+'</div></fieldset>';
-    }).join('')+'<fieldset class="dgrp" id="dvprot" style="display:none"><legend>Protected fields</legend><div class="sm" style="margin-bottom:8px">This vehicle came from Collective Data. Year, make, model, VIN, category, type, class code, FEMA code, purchase and life cycle fields are locked so the original record stays as it was loaded. Everything else can be edited normally. To change a locked field, unlock it and give a reason. The change is logged and can be reverted.</div><div class="dact"><label class="dck"><input type="checkbox" id="vf__unlock"> Unlock protected fields</label><input type="text" id="vf__why" placeholder="Reason for the change" style="min-width:280px;font-size:14px;padding:6px 8px"></div></fieldset><div class="dact"><button class="btn pri" data-sh="dsave" id="dvsavebtn">Add vehicle</button> <button class="btn" data-sh="dload">Load existing values</button> <button class="btn" data-sh="dclear">Clear form</button></div>';
+    }).join('')+'<fieldset class="dgrp" id="dvprot" style="display:none"><legend>Protected fields</legend><div class="sm" style="margin-bottom:8px">From Collective Data</div><div class="dact"><label class="dck"><input type="checkbox" id="vf__unlock"> Unlock protected fields</label><input type="text" id="vf__why" placeholder="Reason for the change" style="min-width:280px;font-size:14px;padding:6px 8px"></div></fieldset><div class="dact"><button class="btn pri" data-sh="dsave" id="dvsavebtn">Add vehicle</button> <button class="btn" data-sh="dload">Load existing values</button> <button class="btn" data-sh="dclear">Clear form</button></div>';
     dvNote();
   }
   function dvRead(){
@@ -2935,8 +2933,8 @@
   function dvRecent(){
     var el=document.getElementById('dtab');if(!el)return;
     var L=Object.keys(KV.cache.newveh).map(function(k){var r=KV.cache.newveh[k];return r?{k:k,r:r}:null}).filter(Boolean).sort(function(a,b){return (b.r.at||0)-(a.r.at||0)});
-    if(!L.length){el.innerHTML='<div class="empty">Nothing added or changed yet. Changes made on this page show here.</div>';return}
-    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' vehicles added or changed in Fleet Command. A vehicle you added can be removed here. A vehicle that came from Collective Data can be reverted to its original values.</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Asset #</th><th>Vehicle</th><th>What</th><th>Last change</th><th>By</th><th>When</th><th></th></tr></thead><tbody>'+L.map(function(x){
+    if(!L.length){el.innerHTML='<div class="empty">Nothing added or changed yet</div>';return}
+    el.innerHTML='<div class="sm" style="margin-bottom:6px">'+L.length+' vehicles added or changed</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Asset #</th><th>Vehicle</th><th>What</th><th>Last change</th><th>By</th><th>When</th><th></th></tr></thead><tbody>'+L.map(function(x){
       var r=x.r,v=BY[r.asset]||{},h=(r.hist||[])[(r.hist||[]).length-1]||{},ks=h.ch?Object.keys(h.ch):[];
       var what=r.created?'Added':'Updated',det=h.add?'New vehicle':ks.slice(0,4).map(function(f){return esc((VFB[f]||[0,f])[1])+': '+esc(dstr(h.ch[f][0])||'blank')+' to '+esc(dstr(h.ch[f][1]))}).join('; ')+(ks.length>4?' and '+(ks.length-4)+' more':'');
       return '<tr><td class="asset nw"><a href="#'+encodeURIComponent(r.asset)+'">'+esc(r.asset)+'</a></td><td class="nw">'+esc([v.year,v.make,v.model].filter(Boolean).join(' '))+'</td><td class="nw">'+what+(h.src==='file'?' <span class="sm">from file</span>':'')+'</td><td class="wrapc">'+det+(h.why?'<div class="sm">Reason: '+esc(h.why)+'</div>':'')+'</td><td class="nw">'+esc(r.by||'')+'</td><td class="nw">'+(r.at?esc(new Date(r.at).toLocaleString()):'')+'</td><td class="nw">'+'<button class="btn" data-sh="ddel:'+esc(x.k)+'">'+(DV.confirm===x.k?'Click again to confirm':(r.created?'Remove':'Revert to original'))+'</button>'+'</td></tr>'}).join('')+'</tbody></table></div>';
@@ -3029,9 +3027,9 @@
     var el=document.getElementById('dtab');if(!el)return;
     var u=DV.up;
     if(!u){
-      el.innerHTML='<div class="dgrp2"><p>Choose an Excel (.xlsx) or CSV file, or paste rows copied from Excel. The first row must be the column names. You will see exactly what will change before anything is saved.</p>'+
+      el.innerHTML='<div class="dgrp2">'+
         '<div class="dact"><input type="file" id="dvfile" accept=".xlsx,.csv,.tsv,.txt"> <button class="btn" data-sh="dtemplate">Download a blank template</button></div>'+
-        '<div style="margin-top:14px"><label class="sm">Or paste rows here, including the header row<textarea id="dvpaste" rows="6" style="width:100%;max-width:900px;display:block" placeholder="Asset #\tYear\tMake\tModel"></textarea></label><button class="btn" id="dvpastego" style="margin-top:6px">Use pasted rows</button></div></div>';
+        '<div style="margin-top:14px"><label class="sm">Paste rows<textarea id="dvpaste" rows="6" style="width:100%;max-width:900px;display:block" placeholder="Asset #\tYear\tMake\tModel"></textarea></label><button class="btn" id="dvpastego" style="margin-top:6px">Use pasted rows</button></div></div>';
       document.getElementById('dvfile').onchange=function(){
         var f=this.files&&this.files[0];if(!f)return;
         var isX=/\.xlsx$/i.test(f.name),rd=new FileReader();
@@ -3046,7 +3044,7 @@
       return;
     }
     var opts=['<option value="">Do not import</option>'].concat(VF.map(function(f){return '<option value="'+f[0]+'">'+esc(f[1])+'</option>'}));
-    el.innerHTML='<div class="sm" style="margin-bottom:8px"><b>'+esc(u.name)+'</b>, '+u.rows.length+' rows. Check that each column goes to the right field. <button class="btn" data-sh="dreset">Choose another file</button></div>'+
+    el.innerHTML='<div class="sm" style="margin-bottom:8px"><b>'+esc(u.name)+'</b>, '+u.rows.length+' rows. <button class="btn" data-sh="dreset">Choose another file</button></div>'+
       '<div class="tablewrap static"><table class="mtab"><thead><tr><th>Column in your file</th><th>Example</th><th>Goes to</th></tr></thead><tbody>'+u.headers.map(function(h,i){
         var ex='';for(var r=0;r<u.rows.length&&!ex;r++)ex=dstr(u.rows[r][i]);
         return '<tr><td class="nw"><b>'+esc(h||'(no name)')+'</b></td><td class="wrapc">'+esc(ex.slice(0,60))+'</td><td><select id="dmap'+i+'">'+opts.join('').replace('value="'+(u.map[i]||'__')+'"','value="'+u.map[i]+'" selected')+'</select></td></tr>'}).join('')+'</tbody></table></div>'+
@@ -3088,7 +3086,7 @@
         var det=r.action==='add'?esc(Object.keys(r.fields).slice(0,6).map(function(k){return VFB[k][1]+': '+r.fields[k]}).join('; ')):r.action==='update'?esc(r.ch.slice(0,5).map(function(k){return VFB[k][1]+(PROT.indexOf(k)>=0?' (protected)':'')+': '+(dstr(r.ex[k])||'blank')+' to '+r.fields[k]}).join('; ')+(r.ch.length>5?' and '+(r.ch.length-5)+' more':'')):'';
         return '<tr><td class="num">'+r.line+'</td><td class="asset nw">'+esc(r.asset)+'</td><td class="nw">'+(r.action==='add'?'Add':r.action==='update'?'Update':'')+'</td><td class="wrapc">'+det+(r.warns.length?'<div class="sm" style="color:var(--warn,#a15c00)">'+esc(r.warns.join('. '))+'</div>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nothing to save with these settings.</div>')+
       ((c.skip)?'<div class="sm" style="margin-top:6px">Skipped rows: '+esc(p.rows.filter(function(r){return r.action==='skip'}).slice(0,5).map(function(r){return 'line '+r.line+' ('+(r.asset||'no asset')+'), '+r.why}).join('; '))+(c.skip>5?' and '+(c.skip-5)+' more':'')+'</div>':'')+
-      (c.prot?'<div class="sm" style="margin-top:6px;color:var(--warn,#a15c00)">'+c.prot+' protected value'+(c.prot===1?'':'s')+' on existing vehicles will be left as they are. Tick Allow changes to protected fields to include them.</div>':'')+
+      (c.prot?'<div class="sm" style="margin-top:6px;color:var(--warn,#a15c00)">'+c.prot+' protected value'+(c.prot===1?'':'s')+' on existing vehicles will not change</div>':'')+
       '<div class="dact" style="margin-top:12px"><button class="btn pri" data-sh="dgo"'+(c.add+c.update?'':' disabled')+'>Save '+(c.add+c.update)+' change'+(c.add+c.update===1?'':'s')+'</button></div>';
   }
   function dvImport(){
@@ -3202,7 +3200,7 @@
     PMEXC=out;return out;
   }
   var PMXT={interval:'Interval differs',category:'Differs from category',missing:'No PM schedule',tag:'Tag needs PM',meter:'Meter check',merged:'Combined rows',unknown:'Not in vehicle list'};
-  function pmAdminNote(){return DSESS?'':'<div class="sm" style="margin:6px 0">Changing PM schedules needs an admin sign in. <button class="btn" data-sh="dpick">Sign in</button></div>'}
+  function pmAdminNote(){return DSESS?'':'<div class="sm" style="margin:6px 0"><button class="btn" data-sh="dpick">Sign in</button></div>'}
   function pmBind(){
     if(PMBOUND)return;PMBOUND=true;
     app.addEventListener('input',function(e){
@@ -3281,14 +3279,14 @@
         var row='<tr><td class="nw"><b>'+esc(t)+'</b>'+(s.ed?' <span class="sm">edited</span>':'')+'</td><td class="num">'+(cnt[t]||0)+'</td><td class="nw">'+esc(s.std||'Placeholder')+'</td><td class="wrapc">'+(s.ok.length?esc(s.ok.join('; ')):'<span class="sm">None</span>')+'</td><td class="num">'+(exc[t]||'')+'</td><td class="wrapc">'+esc(top)+'</td><td class="wrapc">'+(fr?esc(fr):'<span class="sm">Nothing combined</span>')+'</td><td class="nw"><button class="btn" data-sh="pmtedit:'+esc(t)+'">'+(PM.tedit===t?'Close':'Edit')+'</button></td></tr>';
         if(PM.tedit===t){row+='<tr><td colspan="8" style="background:var(--panel)"><div class="dform" style="max-width:900px"><label>Standard interval<input type="text" id="pmts" value="'+esc(s.std)+'" placeholder="5000 mi, 6 Months"></label><label>Accepted variants, one per line<textarea id="pmto" rows="3">'+esc(s.ok.join('\n'))+'</textarea></label><label>Reason<input type="text" id="pmtw" placeholder="Why this changes"></label></div><div class="dact" style="margin-top:8px"><button class="btn pri" data-sh="pmtsave:'+esc(t)+'">Save template</button>'+((exc[t]||0)?' <button class="btn" data-sh="pmtall:'+esc(t)+'">'+(PM.confirm==='all:'+t?'Click again to confirm':'Set the '+exc[t]+' off standard vehicles to standard')+'</button>':'')+'</div></td></tr>'}
         return row}).join('')+'</tbody></table></div>'+
-      '<h3 style="margin:18px 0 6px">Category Defaults</h3><div class="sm" style="margin-bottom:6px">Worked out from what most vehicles in each category use. These drive the missing PM and category checks.</div><div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle category</th><th>Default PM service</th><th>Vehicles</th><th>Share</th></tr></thead><tbody>'+Object.keys(cd).sort().map(function(k){return '<tr><td class="nw">'+esc(k)+'</td><td class="nw">'+esc(cd[k].tpl)+'</td><td class="num">'+cd[k].n+'</td><td class="num">'+Math.round(cd[k].share*100)+'%</td></tr>'}).join('')+'</tbody></table></div>';
+      '<h3 style="margin:18px 0 6px">Category Defaults</h3><div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle category</th><th>Default PM service</th><th>Vehicles</th><th>Share</th></tr></thead><tbody>'+Object.keys(cd).sort().map(function(k){return '<tr><td class="nw">'+esc(k)+'</td><td class="nw">'+esc(cd[k].tpl)+'</td><td class="num">'+cd[k].n+'</td><td class="num">'+Math.round(cd[k].share*100)+'%</td></tr>'}).join('')+'</tbody></table></div>';
   }
   function pmChecks(el){
     var ex=pmExc(),cnt={};ex.forEach(function(x){cnt[x.t]=(cnt[x.t]||0)+1});
     var sel=PM.xt||'interval',rows=ex.filter(function(x){return x.t===sel}),tplOpts=pmTplNames();
     el.innerHTML=''+pmAdminNote()+
       '<div class="pcats">'+Object.keys(PMXT).map(function(k){return '<button class="btn'+(sel===k?' pri':'')+'" data-sh="pmx:'+k+'">'+PMXT[k]+' ('+(cnt[k]||0)+')</button>'}).join('')+'</div>'+
-      (sel==='tag'&&rows.length?'<div style="margin:8px 0"><button class="btn pri" data-sh="pmtagall:">Add the PM to all '+rows.length+'</button> <span class="sm">Tag rules, '+Object.keys((PMD&&PMD.tagrules)||{}).map(function(k){return k+' to '+PMD.tagrules[k]}).join(', ')+'. Adding one of those tags while signed in as an admin adds the PM automatically.</span></div>':'')+(rows.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle</th><th>Description</th><th>Category</th><th>Finding</th><th></th></tr></thead><tbody>'+rows.slice(0,200).map(function(x){
+      (sel==='tag'&&rows.length?'<div style="margin:8px 0"><button class="btn pri" data-sh="pmtagall:">Add the PM to all '+rows.length+'</button></div>':'')+(rows.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>Vehicle</th><th>Description</th><th>Category</th><th>Finding</th><th></th></tr></thead><tbody>'+rows.slice(0,200).map(function(x){
         var v=BY[x.a]||{},act='';
         if(x.t==='interval')act='<button class="btn" data-sh="pmset:'+(x.it.i>=0?x.it.i:x.it.k)+'">Set to standard</button>';
         else if(x.t==='missing'||x.t==='tag')act='<select id="pmadd_'+esc(x.a)+'"><option value="">PM service</option>'+tplOpts.map(function(t){return '<option'+(t===x.def?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')+'</select> <button class="btn" data-sh="pmaddq:'+esc(x.a)+'">Add</button>';
@@ -3300,12 +3298,12 @@
     var v=BY[a],its=PMBY[a]||[],tpls=pmTplNames();
     function opt(sel){return '<option value="">Choose</option>'+tpls.map(function(t){return '<option'+(t===sel?' selected':'')+' value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')}
     app.innerHTML='<div class="titlebar"><h1>'+esc(a)+'</h1><span class="sub">'+esc(pmDesc(a)||'Not in the vehicle list')+'</span>'+(v?'<a class="btn" href="#'+encodeURIComponent(a)+'~Maintenance">Vehicle page</a>':'')+'<a class="btn" href="#pm">All PM schedules</a></div><div id="shsess"></div><div id="dvmsg"></div>'+
-      '<div class="sm" style="margin:6px 0">Changing the interval or PM service here does not move the due date. Due dates and meters come from the import and from completed PM work orders.</div>'+pmAdminNote()+
+      ''+pmAdminNote()+
       '<div class="dact" style="margin-bottom:10px"><label class="sm">Reason for the change <input type="text" id="pmwhy" style="min-width:320px;font-size:14px;padding:6px 8px" placeholder="Needed to save, remove or add"></label></div>'+
       (its.length?'<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Interval</th><th>Last service</th><th>Last meter</th><th>Due meter</th><th>Due date</th><th>Days left</th><th>Meter left</th><th>Status</th><th></th></tr></thead><tbody>'+its.map(function(it){
         var c=pmCalc(it),id=it.i>=0?it.i:it.k,s=pmTplStd(it.tpl);
         return '<tr><td><select id="pmr_'+id+'_t">'+opt(it.tpl)+'</select></td><td><input type="text" id="pmr_'+id+'_o" value="'+esc(it.opts)+'" style="width:210px"></td><td class="nw">'+(it.wo?'<a href="#wo/'+esc(it.wo)+'">'+esc(pmDate(it.wod)||'WO '+it.wo)+'</a>':'')+'</td><td class="num">'+(it.lm==null?'':Math.round(it.lm).toLocaleString())+'</td><td class="num">'+(it.dm==null?'':Math.round(it.dm).toLocaleString())+'</td><td class="nw">'+esc(pmDate(it.dd))+'</td><td class="num">'+(c.days==null?'':c.days)+'</td><td class="num nw">'+esc(pmMeterLeft(it))+'</td><td>'+pmPill(c.k)+(it.ed?' <span class="sm">edited</span>':'')+'</td><td class="nw"><button class="btn pri" data-sh="pmsave:'+id+'">Save</button> '+(s.std&&it.opts!==s.std&&!it.ph?'<button class="btn" data-sh="pmset:'+id+'">Set to standard</button> ':'')+'<button class="btn" data-sh="pmrem:'+id+'">'+(PM.confirm==='rem:'+id?'Click again to remove':'Remove')+'</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No PM schedule on file for this vehicle.</div>')+
-      '<div class="dact" style="margin-top:12px"><select id="pmnew">'+opt('')+'</select> <button class="btn" data-sh="pmadd:'+esc(a)+'">Add PM service</button><span class="sm">The interval starts at the template standard.</span></div>';
+      '<div class="dact" style="margin-top:12px"><select id="pmnew">'+opt('')+'</select> <button class="btn" data-sh="pmadd:'+esc(a)+'">Add PM service</button></div>';
     dataSess();dvMsg();
   }
   /* ---- changes ---- */
@@ -3481,7 +3479,7 @@
     app.innerHTML='<div class="dhead"><h1>Custom Report</h1><a class="btn" href="#reports">All reports</a></div>'+
       '<div class="dgrp2" style="margin-bottom:12px"><div class="dform" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><label>Report name<input type="text" id="rb_name" value="'+esc(d.name)+'" placeholder="Name it to save it"></label><label>Report on<select id="rb_src">'+Object.keys(RBS).map(function(k){return '<option value="'+k+'"'+(k===d.src?' selected':'')+'>'+RBS[k]+'</option>'}).join('')+'</select></label><label>Group by<select id="rb_group">'+so(fs,d.group,'No grouping (list every row)')+'</select></label>'+(d.group?'<label>Add up<select id="rb_agg">'+so(nums,d.agg.k,'Just count rows')+'</select></label><label>How<select id="rb_fn"><option value="sum"'+(d.agg.fn==='sum'?' selected':'')+'>Total</option><option value="avg"'+(d.agg.fn==='avg'?' selected':'')+'>Average</option></select></label>':'')+'<label>Sort by<select id="rb_sort">'+(d.group?'<option value="g"'+(d.sort.k!=='n'&&d.sort.k!=='a'?' selected':'')+'>Group</option><option value="n"'+(d.sort.k==='n'?' selected':'')+'>Count</option>'+(d.agg.k?'<option value="a"'+(d.sort.k==='a'?' selected':'')+'>Total or average</option>':''):so(fs,d.sort.k,'Not sorted'))+'</select></label><label>Order<select id="rb_dir"><option value="1"'+(d.sort.d>=0?' selected':'')+'>Low to high</option><option value="-1"'+(d.sort.d<0?' selected':'')+'>High to low</option></select></label></div></div>'+
       (d.group?'':'<fieldset class="dgrp"><legend>Columns to show</legend><div class="dact" style="margin-bottom:6px"><button class="btn" data-rb="all">Select all</button><button class="btn" data-rb="none">Clear</button></div><div class="rbcols">'+fs.map(function(f){return '<label class="dck"><input type="checkbox" data-col="'+esc(f.k)+'"'+(d.cols.indexOf(f.k)>=0?' checked':'')+'> '+esc(f.l)+'</label>'}).join('')+'</div></fieldset>')+
-      '<fieldset class="dgrp"><legend>Filters</legend>'+(d.filters.length?d.filters.map(function(q,i){var f=fs.filter(function(x){return x.k===q.k})[0]||fs[0];return '<div class="dact" style="margin-bottom:6px"><select data-fk="'+i+'">'+so(fs,q.k)+'</select><select data-fo="'+i+'">'+RBOP.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===q.op?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+(q.op==='bl'||q.op==='nb'?'':'<input type="'+(f.t==='d'&&(q.op==='gt'||q.op==='lt')?'date':'text')+'" data-fv="'+i+'" value="'+esc(q.v)+'" placeholder="value" style="font-size:14px;padding:6px 8px">')+'<button class="btn" data-rb="rmf:'+i+'">Remove</button></div>'}).join(''):'<div class="sm" style="margin-bottom:6px">No filters. Every row is included.</div>')+'<button class="btn" data-rb="addf">Add a filter</button></fieldset>'+
+      '<fieldset class="dgrp"><legend>Filters</legend>'+(d.filters.length?d.filters.map(function(q,i){var f=fs.filter(function(x){return x.k===q.k})[0]||fs[0];return '<div class="dact" style="margin-bottom:6px"><select data-fk="'+i+'">'+so(fs,q.k)+'</select><select data-fo="'+i+'">'+RBOP.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===q.op?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+(q.op==='bl'||q.op==='nb'?'':'<input type="'+(f.t==='d'&&(q.op==='gt'||q.op==='lt')?'date':'text')+'" data-fv="'+i+'" value="'+esc(q.v)+'" placeholder="value" style="font-size:14px;padding:6px 8px">')+'<button class="btn" data-rb="rmf:'+i+'">Remove</button></div>'}).join(''):'<div class="sm" style="margin-bottom:6px">No filters</div>')+'<button class="btn" data-rb="addf">Add a filter</button></fieldset>'+
       '<div class="dact" style="margin:10px 0"><button class="btn pri" data-rb="save">Save this report</button><button class="btn" data-rb="csv">Download CSV</button><button class="btn" data-rb="new">Start over</button>'+(RB.id?'<button class="btn" data-rb="del">'+(RB.confirm===RB.id?'Click again to delete':'Delete saved report')+'</button>':'')+'</div><div id="rbmsg">'+(RB.msg?'<div class="prebar">'+esc(RB.msg)+'</div>':'')+'</div><div id="rbout"></div>'+
       (saved.length?'<h3 style="margin:18px 0 6px">Saved Reports</h3><div class="rplist">'+saved.map(function(s){return '<a class="rpitem" href="#reports/custom/'+esc(s.k)+'"><span class="rpt1">'+esc(s.d.name)+'</span><span class="rpt2">'+esc(RBS[s.d.src]||'')+(s.d.by?', saved by '+esc(s.d.by):'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div>':'');
     rbOut();
@@ -3726,7 +3724,7 @@
       return r;
     }).join('');
     var pgs=[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
-    el.innerHTML='<div class="sm ivbar"><span>'+L.length.toLocaleString()+' items</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label><span>Click a column to sort and a row to see its work orders. Drag the edge of a column heading to resize it, or drag a heading to move it.</span></div>'+
+    el.innerHTML='<div class="sm ivbar"><span>'+L.length.toLocaleString()+' items</span><label>Rows per page <select id="ivpg">'+pgs+'</select></label></div>'+
       (L.length?'<div class="tablewrap static"><table class="mtab ivtab"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div><div class="pager"><span></span><span><button class="btn" data-sh="ivpage:-1"'+(IV.page===0?' disabled':'')+'>Previous</button> <button class="btn" data-sh="ivpage:1"'+(IV.page>=pages-1?' disabled':'')+'>Next</button></span></div>':'<div class="empty">No items match</div>');
   }
   function ivTiles(){
@@ -3994,8 +3992,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var cnt={};prQueue(true).forEach(function(w){cnt[w.l]=(cnt[w.l]||0)+1});
     var leg=SHOPS.filter(function(n){return cnt[n]}).map(function(n){return '<button class="shl'+(PRV.shop===n?' on':'')+'" data-go="'+reg(function(){PRV.shop=PRV.shop===n?'':n;prList();prDet()})+'" data-tip="'+(PRV.shop===n?'Show all shops':'Show only '+esc(n))+'"><i style="background:'+SC[SHOPS.indexOf(n)]+'"></i>'+esc(n)+' <span class="sm">'+cnt[n]+'</span></button>'}).join('');
     var th=PRCOLS.map(function(c){var on=PRV.sort.k===c[0];return '<th class="srt" data-go="'+reg(function(){if(PRV.sort.k===c[0])PRV.sort.d=-PRV.sort.d;else{PRV.sort={k:c[0],d:1}};prList();prDet()})+'">'+c[1]+(on?' <span class="arr">'+(PRV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
-    var sl={wo:'work order number',veh:'vehicle',tech:'technician',stat:'status',since:'longest in status first',eta:'ETA',jobs:'number of parts'}[PRV.sort.k];
-    el.innerHTML='<div class="prleg">'+leg+'</div><div class="sm" style="margin-bottom:6px">'+L.length+' work orders, sorted by '+sl+(PRV.sort.k==='since'&&PRV.sort.d<0?' (newest first)':PRV.sort.d<0?' (reversed)':'')+'. Click a column to sort.</div>'+(L.length?'<div class="tablewrap static"><table class="mtab wfix"><thead><tr>'+th+'</tr></thead><tbody>'+L.map(function(w){
+    el.innerHTML='<div class="prleg">'+leg+'<span class="prtot"><b>'+L.length+'</b> Work Orders</span></div>'+(L.length?'<div class="tablewrap static"><table class="mtab wfix"><thead><tr>'+th+'</tr></thead><tbody>'+L.map(function(w){
       var sel=w.n,open=reg(function(){openNew('wo/'+w.n)}),sn=prSince(w),eta=prEta(w),fl=etaFlag(w);
       return '<tr class="prrow shstripe'+(w.n===PRV.sel?' sel':'')+'" style="--shc:'+shopVar(w.l)+'" data-tip="'+esc(w.l||'')+'" data-go="'+reg(function(){PRV.sel=sel;prList();prDet()})+'"><td class="asset nw"><span data-go="'+open+'" style="text-decoration:underline">'+w.n+'</span></td><td class="tr" title="'+esc(w.a+' '+vdesc(w.a))+'"><b>'+esc(w.a)+'</b> '+esc(vdesc(w.a))+'</td><td class="tw nw" title="'+esc(effTech(w).join(', '))+'">'+esc(effTech(w).join(', '))+'</td><td class="nw">'+badge(w.s)+'</td><td class="nw">'+(sn.tracked?'<b>'+fmtSpan(Date.now()-sn.at)+'</b>':'<span class="sm" data-tip="Status change time was not tracked. Counting from when the work order opened.">'+fmtSpan(Date.now()-sn.at)+'</span>')+'</td><td class="nw">'+(eta?esc(fmtD(eta))+(fl?' <span class="flg" data-tip="'+esc(fl.why)+'">!</span>':''):'')+'</td><td class="jobs">'+jobChips(jobStats(w))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No work orders match</div>');
   }
@@ -4146,7 +4143,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     return [cols.map(function(c){return q(c[1])}).join(sep)].concat(rows.map(function(r){return cols.map(function(c){return q(c[0]==='cost'?(r.cost||0).toFixed(2):r[c[0]])}).join(sep)})).join('\r\n');
   }
   /* ---------------- Vector monthly scorecard (Bid 12623-825, 3.21.18 and 3.22) ---------------- */
-  var VSC={m:'',det:null}, VS_WKND=false, VS_MARGIN=0, VS_SKIP='decomm, final inspection, billing only, shop supply, uec inspection';
+  var VSC={m:'',det:null,pm:null,busy:false}, VS_WKND=false, VS_MARGIN=0, VS_SKIP='decomm, final inspection, billing only, shop supply, uec inspection';
   var VSDEPT=[['EMS',93,200,84,89],['Fire Rescue',95,200,84,89],['Police',95,200,84,89],['Public Works',93,100,84,89],['Transportation & Mobility',93,100,84,89],['Information Technology Services',93,100,84,89],['Parks & Recreation',93,100,84,89],['Sustainable Development',93,100,84,89],['Street Sweeper / Vac-Jetter',95,200,84,89],['Overall Fleet',93,150,84,89]];
   var VSINC=50, VSPM={min:94,pen:500,inc:200};
   var VSSTAFF=[['General Manager',1,500],['Operations Manager',1,400],['Service Writer',2,200],['Service Writer / Foreman (second shift)',1,200],['Subcontractor Supervisor',1,200],['Office Manager',1,200],['Office Clerk',1,100],['Fuel Site Manager',1,100],['Shop Foreman',1,200],['Emergency Vehicle Technicians (EVT)',8,300],['Tire Technician',1,100],['Courier',2,100],['Heavy Duty Technicians / Fire Support',6,200],['Small Engine Technicians',2,100],['Body & Paint Technician',1,100],['Trainer',1,200],['Facility (Utility) Worker',1,100],['Light Duty Technician',12,100]];
@@ -4215,7 +4212,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       av:score(g.n&&span>0?100*(1-g.down/(g.n*span)):null,d[1],d[2],VSINC),
       t24:score(g.t?100*g.a24/g.t:null,d[3],d[2],VSINC),
       t48:score(g.t?100*g.a48/g.t:null,d[4],d[2],VSINC)}});
-    var pr=vsRec('pm-'+month),pm=score(pr&&pr.due>0?100*pr.on/pr.due:null,VSPM.min,VSPM.pen,VSPM.inc);
+    var pr=(VSC.pm&&VSC.pm[month])||null,pm=score(pr&&pr.due>0?100*pr.on/pr.due:null,VSPM.min,VSPM.pen,VSPM.inc);
     var sr=vsRec('staff-'+month),staff=VSSTAFF.map(function(p,i){var f=sr&&sr.f&&sr.f[i]!=null?sr.f[i]:null,mis=f===null?0:Math.max(0,p[1]-f),x=mis*p[2];pen+=x;return {name:p[0],req:p[1],rate:p[2],filled:f,pen:x}});
     var rw=vsRework(month).map(function(r){var m=vsRec('rw-'+r.w.n);r.mark=m?m.s:'';return r});
     var closed=vsWOs().filter(function(w){return String(w.c||'').slice(0,7)===month&&!vsSkip(w)}).length,yes=rw.filter(function(r){return r.mark==='yes'}).length;
@@ -4227,16 +4224,17 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var lim=kind==='t24'?24:48;
     return {t:R.rows[i].name+', Over '+lim+' Hours',h:['WO #','Vehicle','Description','Opened','Closed','Hours'],r:R.tat.filter(function(x){return x.g.indexOf(i)>=0&&!(kind==='t24'?x.m24:x.m48)}).sort(function(a,b){return b.h-a.h}).map(function(x){return [x.w.n,x.w.a,woText(x.w),fmtDT(x.w.d),x.w.c?fmtDT(x.w.c):'Open',x.h.toFixed(1)]})};
   }
-  function vsTable(h,rows){return '<div class="tablewrap static"><table class="ptab"><thead><tr>'+h.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
+  function vsTable(h,rows){return '<div class="tablewrap static"><table class="vstab"><thead><tr>'+h.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
   function renderVector(){
     setMode('r');document.title='Vector Scorecard | Fleet Command';bindShop();vsBind();ensureAuto();
     if(!WOLOADED||!VLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading...')+'</div>';return}
+    if(VSC.pm===null){app.innerHTML='<div class="empty">Loading...</div>';if(!VSC.busy){VSC.busy=true;var got=function(d){VSC.pm=d||{};VSC.busy=false;if(location.hash==='#reports/vector')renderVector()};fetch('vector_pm.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(got,function(){got({})})}return}
     if(!VSC.m)VSC.m=vsDefMonth();
     var R=vsCalc(VSC.m),ed=!!DSESS;
     function cell(s,i,k){return '<td'+(s.pen?' style="color:var(--bad);font-weight:600"':'')+'>'+(s.v===null?'':'<a href="#reports/vector" data-vs="det:'+k+':'+i+'">'+vsPct(s.v)+'</a>')+'</td><td>'+(s.pen?'-'+money(s.pen):s.inc?'+'+money(s.inc):'')+'</td>'}
     var perf=R.rows.map(function(r,i){return '<tr><td class="nw">'+esc(r.name)+'</td><td>'+r.n+'</td>'+cell(r.av,i,'av')+'<td>'+r.t+'</td>'+cell(r.t24,i,'t24')+cell(r.t48,i,'t48')+'</tr>'}).join('');
     function num(id,val){return ed?'<input class="tagin" type="number" min="0" style="width:80px" data-vsn="'+id+'" value="'+(val==null?'':val)+'">':esc(val==null?'':val)}
-    var pm='<tr><td>'+num('pmon',R.pmRec&&R.pmRec.on)+'</td><td>'+num('pmdue',R.pmRec&&R.pmRec.due)+'</td><td>'+vsPct(R.pm.v)+'</td><td>'+VSPM.min+'%</td><td>'+(R.pm.pen?'-'+money(R.pm.pen):R.pm.inc?'+'+money(R.pm.inc):'')+'</td></tr>';
+    var pm='<tr><td>'+(R.pmRec?R.pmRec.on:'')+'</td><td>'+(R.pmRec?R.pmRec.due:'')+'</td><td>'+vsPct(R.pm.v)+'</td><td>'+VSPM.min+'%</td><td>'+(R.pm.pen?'-'+money(R.pm.pen):R.pm.inc?'+'+money(R.pm.inc):'')+'</td></tr>';
     var st=R.staff.map(function(s,i){return '<tr><td>'+esc(s.name)+'</td><td>'+s.req+'</td><td>'+num('s'+i,s.filled)+'</td><td>'+money(s.rate)+'</td><td>'+(s.pen?'-'+money(s.pen):'')+'</td></tr>'}).join('');
     var rw=R.rw.map(function(r){return '<tr><td class="nw">'+esc(r.w.a)+'</td><td class="nw"><a href="#wo/'+r.p.n+'">'+r.p.n+'</a></td><td style="white-space:normal">'+esc(woText(r.p))+'</td><td class="nw"><a href="#wo/'+r.w.n+'">'+r.w.n+'</a></td><td style="white-space:normal">'+esc(woText(r.w))+'</td><td>'+r.days+'</td><td class="nw">'+(ed?'<select data-vsr="'+r.w.n+'"><option value=""></option><option value="yes"'+(r.mark==='yes'?' selected':'')+'>Rework</option><option value="no"'+(r.mark==='no'?' selected':'')+'>Not rework</option></select>':esc(r.mark==='yes'?'Rework':r.mark==='no'?'Not rework':''))+'</td></tr>'}).join('');
     var D=VSC.det?vsDetail(R,VSC.det[0],VSC.det[1]):null;
@@ -4259,7 +4257,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   function vsSummary(R){
     var L=[['Vector Scorecard',R.month],[],['Department','Measure','Result','Minimum','Penalty','Incentive']];
     R.rows.forEach(function(r){[['Availability',r.av],['Within 24 hours',r.t24],['Within 48 hours',r.t48]].forEach(function(m){if(m[1].v!==null)L.push([r.name,m[0],vsPct(m[1].v),m[1].min+'%',m[1].pen,m[1].inc])})});
-    L.push(['Total Fleet','PM on time',R.pm.v===null?'Not entered':vsPct(R.pm.v),VSPM.min+'%',R.pm.pen,R.pm.inc]);
+    L.push(['Total Fleet','PM on time',R.pm.v===null?'Not available':vsPct(R.pm.v),VSPM.min+'%',R.pm.pen,R.pm.inc]);
     R.staff.forEach(function(s){L.push(['Staffing',s.name,s.filled===null?'Not entered':s.filled+' of '+s.req,s.req,s.pen,0])});
     L.push(['Total Fleet','Rework (confirmed)',vsPct(R.rwPct),'2% or less','','']);
     L.push([],['Total penalties',R.pen],['Total incentives',R.inc],['Net deduction',R.pen-R.inc]);return L;
@@ -4287,20 +4285,19 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       var w=t.getAttribute('data-vsr');if(w){vsSave('rw-'+w,{s:t.value,m:VSC.m});return}
       var k=t.getAttribute('data-vsn');if(!k)return;
       var val=t.value===''?null:Math.max(0,Math.floor(+t.value));
-      if(k==='pmon'||k==='pmdue'){var r=vsRec('pm-'+VSC.m)||{},o={on:r.on,due:r.due};o[k==='pmon'?'on':'due']=val;if(o.on!=null&&o.due!=null&&o.on>o.due)o.on=o.due;vsSave('pm-'+VSC.m,o)}
-      else{var s=vsRec('staff-'+VSC.m),f={},x;if(s&&s.f)for(x in s.f)f[x]=s.f[x];f[k.slice(1)]=val;vsSave('staff-'+VSC.m,{f:f})}
+      var s=vsRec('staff-'+VSC.m),f={},x;if(s&&s.f)for(x in s.f)f[x]=s.f[x];f[k.slice(1)]=val;vsSave('staff-'+VSC.m,{f:f})
     });
   }
   function renderReports(){
     setMode('r');document.title='Reports | Fleet Command';
-    var soon=[['Parts Requests','Requests by tech, vehicle and status, with approval and wait times.'],['Downtime by Vehicle','Days down per vehicle using the corrected downtime calculation.']];
+    var soon=[['Parts Requests'],['Downtime by Vehicle']];
     var sv=rbSaved();
-    app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Build Your Own</div><div class="rplist"><a class="rpitem" href="#reports/custom"><span class="rpt1">Custom Report</span><span class="rpt2">Pick any data (vehicles, work orders, inventory, parts, PM schedules), choose the columns, filter, sort, group and download.</span><span class="rpgo">Open</span></a>'+sv.map(function(x){return '<a class="rpitem" href="#reports/custom/'+esc(x.k)+'"><span class="rpt1">'+esc(x.d.name)+'</span><span class="rpt2">Saved report on '+esc(RBS[x.d.src]||'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div><div class="dsec">Available Reports</div>'+
-      '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpt2">Every part by type, size, variant, position and brand.</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpt2">Vehicles by fiscal year and department.</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpt2">Critical equipment by item, FY27 to FY36.</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/vector"><span class="rpt1">Vector Scorecard</span><span class="rpt2">Monthly penalties and incentives.</span><span class="rpgo">Open</span></a></div>'+
-      '<div class="dsec">Not Built Yet</div><div class="rplist">'+soon.map(function(r){return '<div class="rpitem off"><span class="rpt1">'+esc(r[0])+'</span><span class="rpt2">'+esc(r[1])+'</span></div>'}).join('')+'</div>';
+    app.innerHTML='<div class="dhead"><h1>Reports</h1></div><div class="dsec">Build Your Own</div><div class="rplist"><a class="rpitem" href="#reports/custom"><span class="rpt1">Custom Report</span><span class="rpgo">Open</span></a>'+sv.map(function(x){return '<a class="rpitem" href="#reports/custom/'+esc(x.k)+'"><span class="rpt1">'+esc(x.d.name)+'</span><span class="rpt2">Saved report on '+esc(RBS[x.d.src]||'')+'</span><span class="rpgo">Open</span></a>'}).join('')+'</div><div class="dsec">Available Reports</div>'+
+      '<div class="rplist"><a class="rpitem" href="#reports/parts"><span class="rpt1">Parts Catalog</span><span class="rpgo">Open</span></a>'+
+      '<a class="rpitem" href="#reports/replacement"><span class="rpt1">Replacement Plan</span><span class="rpgo">Open</span></a>'+
+      '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpgo">Open</span></a>'+
+      '<a class="rpitem" href="#reports/vector"><span class="rpt1">Vector Scorecard</span><span class="rpgo">Open</span></a></div>'+
+      '<div class="dsec">Not Built Yet</div><div class="rplist">'+soon.map(function(r){return '<div class="rpitem off"><span class="rpt1">'+esc(r[0])+'</span></div>'}).join('')+'</div>';
     window.scrollTo(0,0);
   }
   function renderRpParts(){
@@ -4451,7 +4448,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var dopts='<option value="">All departments</option>'+Object.keys(deps).sort().map(function(d){return '<option'+(d===PR.dp?' selected':'')+'>'+esc(d)+'</option>'}).join('');
     var fopts='<option value="">All fiscal years</option>'+PLY.map(function(y){return '<option value="'+y+'"'+(y===PR.fy?' selected':'')+'>FY'+fy2(y)+'</option>'}).join('');
     app.innerHTML=back+'<div class="dhead"><h1>'+esc(P.name)+'</h1></div>'+
-      '<div class="rpnote">'+esc(P.note)+' Exported '+esc(PLRUN)+'. FY'+fy2(PLCUR)+' is the current year. Earlier years are closed and dimmed.</div>'+
+      '<div class="rpnote">Exported '+esc(PLRUN)+'</div>'+
       '<div class="dtiles" id="pltiles"></div>'+
       '<div class="barwrap" id="plbars"></div>'+
       '<div class="tablewrap static rpwrap" id="plmat"></div>'+
