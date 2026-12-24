@@ -19,7 +19,7 @@ var h=rows[hi],ix={};h.forEach(function(n,k){ix[n]=k});
 var y0=ix['2026'],years=[];h.forEach(function(n,k){if(/^\d{4}$/.test(n)&&k>=y0)years.push(+n)});
 function s(r,n){return String(r[ix[n]]==null?'':r[ix[n]]).trim()}
 function num(v){v=String(v||'').replace(/[$,\s]/g,'');return v===''||isNaN(+v)?0:+v}
-var sets={veh:{rows:[],tot:years.map(function(){return 0}),file:'replacement_plan.json'}},skipped=0;
+var sets={veh:{rows:[],tot:years.map(function(){return 0}),file:'data/replacement_plan.json'}},skipped=0;
 rows.slice(hi+1).forEach(function(r){
   if(!r[0]||!String(r[0]).trim())return;
   var asset=String(r[0]).trim(),set=/^V\d+$/i.test(asset)?sets.veh:null;

@@ -2,7 +2,7 @@
 # Rules are stored per asset in tools/nhtsa_cleanup.json. Safe to run again. Run after loading a fresh export and before tools/build_tags.py.
 import json
 C = json.load(open('tools/nhtsa_cleanup.json'))
-V = json.load(open('vehicles.json')); T = json.load(open('tags.json'))
+V = json.load(open('data/vehicles.json')); T = json.load(open('data/tags.json'))
 n = 0
 for x in V:
     c = C.get(x['asset'])
@@ -15,5 +15,5 @@ for x in V:
     for g in c['tag+']:
         if g not in t: t.append(g)
 print(n, 'fields changed on', len(C), 'units')
-json.dump(V, open('vehicles.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump(T, open('tags.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(V, open('data/vehicles.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(T, open('data/tags.json', 'w'), ensure_ascii=False, separators=(',', ':'))

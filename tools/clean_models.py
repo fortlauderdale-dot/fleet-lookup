@@ -2,7 +2,7 @@
 # Cab, drive, body and fuel words are removed because nhtsa.json or the Cab Type field already hold them. Cc, Rc and Ec set Cab Type (field cab).
 # Police units that NHTSA decodes as police but whose model lacks the package get the package name. Safe to run again. Run after apply_nhtsa_cleanup.py.
 import json, re, collections, sys
-V = json.load(open('vehicles.json')); N = json.load(open('nhtsa.json')); T = json.load(open('tags.json'))['assets']
+V = json.load(open('data/vehicles.json')); N = json.load(open('data/nhtsa.json')); T = json.load(open('data/tags.json'))['assets']
 DRV = {'4X2', '4X4', '2WD', '4WD', 'AWD', 'RWD', 'FWD'}
 CABT = {'CC': 'Crew', 'RC': 'Regular', 'EC': 'Extended'}
 NCAB = {'Crew/Super Crew/Crew Max': 'Crew', 'Extra/Super/Quad/Double/King/Extended': 'Extended', 'Regular': 'Regular'}
@@ -111,10 +111,10 @@ for v in V:
 print(len(log), 'units changed;', len(retag), 'body type tags to change')
 for r in retag: print('  tag', r)
 if '--dry' not in sys.argv:
-    json.dump(V, open('vehicles.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(V, open('data/vehicles.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     if retag:
-        TT = json.load(open('tags.json'))
+        TT = json.load(open('data/tags.json'))
         for a, cur, bt in retag:
             TT['assets'][a] = [t for t in TT['assets'].get(a, []) if t not in BTAGS] + [bt]
-        json.dump(TT, open('tags.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+        json.dump(TT, open('data/tags.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(log, open('/tmp/model_log.json', 'w'))

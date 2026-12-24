@@ -3,7 +3,7 @@ import json, re, collections, sys
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
-V = json.load(open('vehicles.json')); TG = json.load(open('tags.json'))['assets']
+V = json.load(open('data/vehicles.json')); TG = json.load(open('data/tags.json'))['assets']
 g = lambda x, k: str(x.get(k) or '')
 def base(cc): return re.sub(r'\s*\(Nrc\)', '', cc, flags=re.I).strip()
 def num(cc):

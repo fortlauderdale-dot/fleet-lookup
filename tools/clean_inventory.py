@@ -12,8 +12,8 @@ The old position field (ps) is gone, it lives in md now.
 Items in parts.json (the reviewed catalog) keep its reviewed make. Everything else is parsed from the description and item number."""
 import json, re, collections
 
-inv = json.load(open('inventory.json'))
-cat = {p['pn']: p for p in json.load(open('parts.json'))}
+inv = json.load(open('data/inventory.json'))
+cat = {p['pn']: p for p in json.load(open('data/parts.json'))}
 
 # ---------- words ----------
 ABBR = {'ASSY': 'ASSEMBLY', 'ASSEM': 'ASSEMBLY', 'HYD': 'HYDRAULIC', 'TRANS': 'TRANSMISSION', 'COND': 'CONDITIONER', 'SUSP': 'SUSPENSION', 'ELEC': 'ELECTRIC',
@@ -400,5 +400,5 @@ seen = {}
 for x in inv:
     if x.get('d') or x['i'] not in seen: seen.setdefault(x['i'], x)
 inv = [x for x in inv if x.get('d') or seen.get(x['i']) is x or not any(y is not x and y['i'] == x['i'] and y.get('d') for y in inv)]
-json.dump(inv, open('inventory.json', 'w'), separators=(',', ':'))
+json.dump(inv, open('data/inventory.json', 'w'), separators=(',', ':'))
 print(len(inv), 'items,', n_cat, 'in the reviewed catalog')

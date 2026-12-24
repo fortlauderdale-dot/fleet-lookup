@@ -47,6 +47,6 @@ for r in usage.itertuples(index=False):
         code, desc = '', part.strip()
     wo.setdefault(str(int(n)), []).append([code, desc, round(float(r[3] or 0), 2), int(r[4]) if r[4] == int(r[4]) else float(r[4]), round(float(r[5]), 2), cat_by_item.get(code, '')])
 
-json.dump(wo, open('wo_parts.json', 'w'), separators=(',', ':'))
-json.dump(inv_rows, open('inventory.json', 'w'), separators=(',', ':'))
+json.dump(wo, open('data/wo_parts.json', 'w'), separators=(',', ':'))
+json.dump(inv_rows, open('data/inventory.json', 'w'), separators=(',', ':'))
 print(len(wo), 'work orders,', sum(len(v) for v in wo.values()), 'part lines,', len(inv_rows), 'inventory items')

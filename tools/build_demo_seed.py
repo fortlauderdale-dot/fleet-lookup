@@ -9,8 +9,8 @@ NY = ZoneInfo('America/New_York')
 NOWMS = int(dt.datetime(2026, 12, 14, 10, 45, tzinfo=NY).timestamp() * 1000)
 HR = 3600 * 1000
 TECHS = ['Russell Hunt', 'Obrian Fleurinord', 'Dhanraj Rampersad', 'Trenon James', 'Anel Bien-Aime', 'Derrick Reid', 'Alex Mastrapa', 'David Orozco']
-WO = json.load(open('workorders.json'))
-CAT = json.load(open('parts.json'))
+WO = json.load(open('data/workorders.json'))
+CAT = json.load(open('data/parts.json'))
 SMALL = [c for c in CAT if 5 <= c['cost'] <= 900]
 BIG = [c for c in CAT if c['cost'] > 1000]
 
@@ -259,6 +259,6 @@ for k in ('u2', 'u3'):
 for k in ('u0', 'u1'):
     bill(6101277, k, '48240', days=5)
 
-json.dump(out, open('demo_seed.json', 'w'), separators=(',', ':'))
+json.dump(out, open('data/demo_seed.json', 'w'), separators=(',', ':'))
 print(len(out['wojobs']), 'multi job work orders,', len(out['pbill']), 'billing marks')
 print(len(out['preq']), 'requests,', len(out['wolog']), 'status changes,', len(out['wonotes']), 'notes')

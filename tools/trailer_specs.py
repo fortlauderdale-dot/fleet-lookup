@@ -1,7 +1,7 @@
 # Fills Type, Sub type and the size fields (gvwr, capacity, length, width, axles, hitch) on trailers.
 # Run: python3 tools/trailer_specs.py [review.xlsx]   (edits vehicles.json in place, rerunnable from a git checkout)
 import json, re, sys, collections
-V = json.load(open('vehicles.json')); T = json.load(open('tags.json'))['assets']
+V = json.load(open('data/vehicles.json')); T = json.load(open('data/tags.json'))['assets']
 g = lambda x, k: str(x.get(k) or '').strip()
 def num(s): return int(s.replace(',', ''))
 def spec(x):
@@ -136,7 +136,7 @@ for x in V:
     x['type'] = r['type']; x['subType'] = sub(r, old[1]); x['specSrc'] = r['conf']
     cnt[r['conf']] += 1
     rows.append([x['asset'], g(x, 'year'), g(x, 'make'), g(x, 'model'), old[0], old[1], x['type'], x['subType'], r.get('gvwr', ''), r.get('capacity', ''), r.get('length', ''), r.get('width', ''), r.get('axles', ''), r.get('hitch', ''), r['conf'], r['why']])
-json.dump(V, open('vehicles.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(V, open('data/vehicles.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(len(rows), dict(cnt))
 if len(sys.argv) > 1:
     from openpyxl import Workbook

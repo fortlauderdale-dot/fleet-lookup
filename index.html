@@ -2486,8 +2486,8 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   var CAT=null, TREQ=null, APPROVE_LIMIT=1000, APPROVERS=['Anthony Casale','Drew Newstrom'], PSTAFF=['Glen','Mancon Counter','Anthony Casale','Drew Newstrom','Chris Brazis'], PSESS=null, PPICK=false, PPEND=null;
   var ACTIVEQ={'Pending Approval':1,'Requested':1,'Ordered':1,'Ready':1};
   var WOP=null;
-  function loadWOP(cb){fetch('wo_parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){WOP=d;cb()}).catch(function(){WOP={};cb()})}
-  function loadCat(cb){if(CAT){if(cb)cb();return}fetch('parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CAT=d;if(cb)cb()}).catch(function(){CAT=[];if(cb)cb()})}
+  function loadWOP(cb){fetch('data/wo_parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){WOP=d;cb()}).catch(function(){WOP={};cb()})}
+  function loadCat(cb){if(CAT){if(cb)cb();return}fetch('data/parts.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CAT=d;if(cb)cb()}).catch(function(){CAT=[];if(cb)cb()})}
   function money2(n){return '$'+(Number(n)||0).toFixed(2)}
   function reqTotal(r){var t=0;(r.items||[]).forEach(function(i,ix){if(!ncOn(r.wo,'r'+r.id+'.'+ix))t+=(i.qty||0)*(i.cost||0)});return t}
   function reqList(){var o=[],p=KV.cache.preq;for(var k in p)if(p[k])o.push(p[k]);return o}
@@ -3684,7 +3684,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     if(PMD){if(cb)cb();return}
     if(cb)PMW.push(cb);
     if(PMLOADING||typeof fetch==='undefined')return;PMLOADING=true;
-    fetch('pm.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){PMD=d;PMX=null}).catch(function(){PMERR='pm.json could not be loaded.'}).then(function(){PMLOADING=false;var w=PMW;PMW=[];w.forEach(function(f){f()})});
+    fetch('data/pm.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){PMD=d;PMX=null}).catch(function(){PMERR='pm.json could not be loaded.'}).then(function(){PMLOADING=false;var w=PMW;PMW=[];w.forEach(function(f){f()})});
   }
   function pmReset(){PMX=null;PMCD=null;PMEXC=null}
   function pmTplStd(t){
@@ -4231,7 +4231,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   var INV=null,INVERR='',IVU=null,IV={q:'',cat:'',pt:'',mk:'',hid:null,show:'all',sort:{k:'uses',d:-1},page:0,pg:100,open:'',bound:false},IVL=[],IVSPAN='';
   function loadInv(){
     if(typeof fetch==='undefined')return;
-    fetch('inventory.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INV=d;ivBuild();if(curMode==='i')renderInventory();if(GSWAIT){GSWAIT=false;if(q.value.trim())gsDraw()}}).catch(function(){INV=[];INVERR='inventory.json could not be loaded.';if(curMode==='i')renderInventory()});
+    fetch('data/inventory.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INV=d;ivBuild();if(curMode==='i')renderInventory();if(GSWAIT){GSWAIT=false;if(q.value.trim())gsDraw()}}).catch(function(){INV=[];INVERR='inventory.json could not be loaded.';if(curMode==='i')renderInventory()});
     if(WOP===null)loadWOP(function(){ivBuild();if(curMode==='i')renderInventory()});
     loadCat(function(){ivMerge();if(curMode==='i'&&INV)renderInventory()});
   }
@@ -4601,7 +4601,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   var PRBUSY=false;
   function demoCount(){var n=0,p=KV.cache.preq;for(var k in p)if(p[k]&&p[k].demo)n++;return n}
   function applyDemo(d,reset){PRBUSY=true;if(reset){var ws={};for(var rk in d.preq)ws[d.preq[rk].wo]=1;DEMOC.forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});Object.keys(KV.cache.wostatus).forEach(function(k){var o=KV.cache.wostatus[k];if(o&&ws[o.wo])kvDel('wostatus',k)});Object.keys(KV.cache.wolog).forEach(function(k){var o=KV.cache.wolog[k];if(o&&ws[o.wo])kvDel('wolog',k)})}DEMOC.forEach(function(c){var o=d[c]||{};for(var k in o)kvSet(c,k,o[k])});PRBUSY=false;if(onPR())renderPartsReview()}
-  function loadDemo(reset){fetch('demo_seed.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){applyDemo(d,reset)}).catch(function(){SHMSG='Sample data file was not found';partsSess()})}
+  function loadDemo(reset){fetch('data/demo_seed.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){applyDemo(d,reset)}).catch(function(){SHMSG='Sample data file was not found';partsSess()})}
   function clearDemo(){PRBUSY=true;DEMOC.forEach(function(c){var o=KV.cache[c];Object.keys(o).forEach(function(k){if(o[k]&&o[k].demo)kvDel(c,k)})});PRBUSY=false;PRV.sel=null;if(onPR())renderPartsReview()}
   function prAppr(){
     var el=document.getElementById('prappr');if(!el)return;
@@ -5028,7 +5028,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   function renderVector(){
     setMode('r');document.title='Vector Scorecard | Fleet Command';bindShop();vsBind();ensureAuto();
     if(!WOLOADED||!VLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading...')+'</div>';return}
-    if(VSC.pm===null){app.innerHTML='<div class="empty">Loading...</div>';if(!VSC.busy){VSC.busy=true;var got=function(d){VSC.pm=d||{};VSC.busy=false;if(location.hash==='#reports/vector')renderVector()};fetch('vector_pm.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(got,function(){got({})})}return}
+    if(VSC.pm===null){app.innerHTML='<div class="empty">Loading...</div>';if(!VSC.busy){VSC.busy=true;var got=function(d){VSC.pm=d||{};VSC.busy=false;if(location.hash==='#reports/vector')renderVector()};fetch('data/vector_pm.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(got,function(){got({})})}return}
     if(!VSC.m)VSC.m=vsDefMonth();
     var R=vsCalc(VSC.m),ed=!!DSESS;
     function cell(s,i,k){return '<td'+(s.pen?' style="color:var(--bad);font-weight:600"':'')+'>'+(s.v===null?'':'<a href="#reports/vector" data-vs="det:'+k+':'+i+'">'+vsPct(s.v)+'</a>')+'</td><td>'+vsAmt(s)+'</td>'}
@@ -5118,7 +5118,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     window.scrollTo(0,0);
   }
   var PL=null, PLY=[], PLRUN='', PLCUR=0, PK='veh', PR={q:'',dp:'',fy:0,sort:{k:'a',dir:1}};
-  var PLANS={veh:{file:'replacement_plan.json',name:'Replacement Plan',route:'reports/replacement',note:'Vehicles only.',PL:null,PLY:[],PLRUN:'',PR:{q:'',dp:'',fy:0,sort:{k:'a',dir:1}}}};
+  var PLANS={veh:{file:'data/replacement_plan.json',name:'Replacement Plan',route:'reports/replacement',note:'Vehicles only.',PL:null,PLY:[],PLRUN:'',PR:{q:'',dp:'',fy:0,sort:{k:'a',dir:1}}}};
   function plUse(k){var p=PLANS[k];PK=k;PL=p.PL;PLY=p.PLY;PLRUN=p.PLRUN;PR=p.PR;PLCUR=plCurFY()}
   function plCurFY(){var d=new Date();return d.getMonth()>=9?d.getFullYear()+1:d.getFullYear()}
   function usd(n){return n?'$'+Math.round(n).toLocaleString('en-US'):''}
@@ -5253,7 +5253,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   var EQ=null, EQY=[], EQT=[], EQTITLE='', EQINF=3, EQR={q:'',fy:0,sort:{k:'ey',dir:1}};
   function loadEq(cb){
     if(EQ){if(cb)cb();return}
-    fetch('equipment_plan.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    fetch('data/equipment_plan.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
       EQY=d.years||[];EQT=d.tot||[];EQTITLE=d.title||'';EQINF=d.inflation||0;
       EQ=(d.rows||[]).map(function(x){var t=0;x.c.forEach(function(v){t+=v||0});x.tot=t;x.u=x.u||[];x._h=norm(x.n+' '+x.u.join(' '));return x});
       if(cb)cb();
@@ -5362,7 +5362,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   window.addEventListener('hashchange',tireClose);window.addEventListener('hashchange',render);
   try{cwBind()}catch(e){}
 
-  fetch('workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  fetch('data/workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     d.forEach(function(w){
       if(w.ss===w.s)w.ss='';
       var end=w.c?new Date(w.c).getTime():NOW;
@@ -5374,14 +5374,14 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     WO=d;WOLOADED=true;applyOverlay();
     if(DATA.length)render();
   }).catch(function(err){WOERR='The work order data did not load ('+err.message+'). Try reloading the page.';if(DATA.length)render()});
-  fetch('vehicles.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  fetch('data/vehicles.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     DATA=d;fillContacts(d);d.forEach(function(v){hoursInit(v);BY[v.asset]=v;if(isEq(v.asset)){if(isNT(v.asset)){v.category='Non Targeted';NTN++}else{v.category='Fleet Equipment';EQN++}}});
     VLOADED=true;VAPPL={};applyVeh();
-    fetch('manuals.json').then(function(r){return r.ok?r.json():{}}).then(function(d){if(d&&d.L){MAN=d;cwFresh();render()}}).catch(function(){});
-    fetch('nhtsa.json?v=2').then(function(r){return r.ok?r.json():{}}).then(function(d){NH=d||{};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});NHLOADED=true;applyFilters();cwFresh();render()}).catch(function(){});
+    fetch('data/manuals.json').then(function(r){return r.ok?r.json():{}}).then(function(d){if(d&&d.L){MAN=d;cwFresh();render()}}).catch(function(){});
+    fetch('data/nhtsa.json?v=2').then(function(r){return r.ok?r.json():{}}).then(function(d){NH=d||{};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});NHLOADED=true;applyFilters();cwFresh();render()}).catch(function(){});
     applyFilters();render();
-    fetch('tagtpl.json').then(function(r){return r.ok?r.json():{}}).then(function(d){TAGTPL=d||{}}).catch(function(){});
-    fetch('tags.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(t){TAGBASE=t.list||[];SEED=t.assets||{};bindTags();rebuildTags();applyFilters();cwFresh();render();connectTagDb()}).catch(function(){});
+    fetch('data/tagtpl.json').then(function(r){return r.ok?r.json():{}}).then(function(d){TAGTPL=d||{}}).catch(function(){});
+    fetch('data/tags.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(t){TAGBASE=t.list||[];SEED=t.assets||{};bindTags();rebuildTags();applyFilters();cwFresh();render();connectTagDb()}).catch(function(){});
   }).catch(function(err){
     app.innerHTML='<div class="empty">The vehicle data did not load ('+esc(err.message)+'). Try reloading the page.</div>';
   });

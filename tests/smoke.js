@@ -2,19 +2,19 @@ process.on('uncaughtException',function(e){console.log('EXC',e.message);process.
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.resolve(__dirname,'..');
 let src=(/<script>([\s\S]*)<\/script>/.exec(fs.readFileSync(path.join(ROOT,'index.html'),'utf8')))[1];
-const V=JSON.parse(fs.readFileSync(path.join(ROOT,'vehicles.json'),'utf8'));
-const W=JSON.parse(fs.readFileSync(path.join(ROOT,'workorders.json'),'utf8'));
+const V=JSON.parse(fs.readFileSync(path.join(ROOT,'data/vehicles.json'),'utf8'));
+const W=JSON.parse(fs.readFileSync(path.join(ROOT,'data/workorders.json'),'utf8'));
 const stub=`var els={};var mk=()=>({addEventListener(){},set onclick(x){},set onchange(x){},set oninput(x){},value:'',focus(){},select(){}});
 var document={getElementById:(i)=>els[i]||(els[i]=mk()),addEventListener(){},createElement:()=>({style:{}}),body:{appendChild(){}},title:''},window={addEventListener(){},scrollTo(){}},location={_h:'',get hash(){return this._h},set hash(v){this._h=v&&v.charAt(0)!=='#'?'#'+v:v}};
 var htmlOut='';`;
-let body=src.replace(/fetch\('workorders.json'\)[\s\S]*$/,'')
+let body=src.replace(/fetch\('data\/workorders.json'\)[\s\S]*$/,'')
  .replace("var app=document.getElementById('app')","var app={set innerHTML(x){htmlOut=x},get innerHTML(){return htmlOut},querySelectorAll(){return []},addEventListener(){}}");
 body+=`
 DATA=${JSON.stringify(V)};DATA.forEach(function(v){BY[v.asset]=v;if(isEq(v.asset)){if(isNT(v.asset)){v.category='Non Targeted';NTN++}else{v.category='Fleet Equipment';EQN++}}});applyFilters();console.log('EQN',EQN,'NTN',NTN,'visible',filtered.length);if(filtered.length!==DATA.length-EQN-NTN)throw new Error('eq hide');
 var d=${JSON.stringify(W)};
 d.forEach(function(w){var end=w.c?new Date(w.c).getTime():NOW;w.days=Math.max(0,(end-new Date(w.d).getTime())/864e5);w._h=norm([w.n,w.a,w.ad,w.x,w.cx,w.m,w.t,w.l,w.s,w.ss,w.cb,w.qb].join(' '));WOIDX[w.n]=w;if(w.a){(WOBY[w.a]=WOBY[w.a]||[]).push(w)}});
 WO=d;WOLOADED=true;
-NH=${JSON.stringify(require('../nhtsa.json'))};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});
+NH=${JSON.stringify(require('../data/nhtsa.json'))};DATA.forEach(function(v){NHF.forEach(function(x){v[x[0]]=x[2](v)})});
 var any0='V10060';function chk(label,cond){if(!cond)throw new Error('FAIL '+label);console.log('ok',label)}
 query='0110';applyFilters();chk('search finds equipment',filtered.some(function(v){return v.asset==='0110'}));query='z';applyFilters();console.log('z search',filtered.length);query='';showEq=true;applyFilters();chk('show fe only',filtered.length===DATA.length-NTN);showNT=true;applyFilters();chk('show both',filtered.length===DATA.length);showEq=false;applyFilters();chk('nt only',filtered.length===DATA.length-EQN);showNT=false;applyFilters();
 wf.view='All';applyWO();var nEq=WO.filter(function(w){return isEq(w.a)}).length;chk('wo hidden '+nEq,wfiltered.length===WO.length-nEq);wf.eq=true;wf.nt=true;applyWO();chk('wo eq shown',wfiltered.length===WO.length);wf.eq=false;wf.nt=false;wf.view='Open';
@@ -51,8 +51,8 @@ f=newF();f.x.safety=['Crash Imminent Braking'];applyFilters();var cibN=filtered.
 tab='Maintenance';location.hash='#'+any;render();chk('maint has pm and wo',htmlOut.indexOf('PM Schedule')>0&&htmlOut.indexOf('Work Orders')>0);
 VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa columns',htmlOut.indexOf('Engine (NHTSA)')>0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('6.8L V8')>0);VCSEL=null;
 var rbd=rbNew();rbd.cols=['asset','nhEngine','sf0','nhSafeN'];rbd.filters=[{k:'sf0',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
-MAN=${JSON.stringify(require('../manuals.json'))};var ma=Object.keys(MAN.A)[0];tab='Overview';location.hash='#'+ma;render();chk('manual link '+ma,htmlOut.indexOf('class="btn vman"')>0&&htmlOut.indexOf('href="https://')>0);
-var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
+MAN=${JSON.stringify(require('../data/manuals.json'))};var ma=Object.keys(MAN.A)[0];tab='Overview';location.hash='#'+ma;render();chk('manual link '+ma,htmlOut.indexOf('class="btn vman"')>0&&htmlOut.indexOf('href="https://')>0);
+var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../data/tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
 chk('model cleaned',bv&&bv.model==='F250'&&bv.cab==='Crew');
 var dov=DATA.filter(function(v){return (v.tags||[]).indexOf('Department Owned')>=0})[0];location.hash='#'+dov.asset;tab='Overview';render();chk('dept owned badge',htmlOut.indexOf('b-own')>0&&htmlOut.indexOf('Miles equivalent')>0);
 var b2=DATA.filter(function(v){return v.asset==='V12185'})[0],r4=DATA.filter(function(v){return v.asset==='V10839'})[0],hy=DATA.filter(function(v){return v.asset==='V11645'})[0];chk('body and wheels',b2.model==='F550'&&b2.body==='Enclosed Utility Body'&&b2.wheelConfig==='Dual Rear Wheel'&&b2.bodyType==='Utility Truck');chk('rav4 awd, hybrid fuel',nhDriveOf(nh(r4),r4)==='AWD'&&r4.model==='RAV4'&&fuelOf(nh(hy),hy)==='Gasoline / Electric'&&hy.model==='Escape');
@@ -122,7 +122,7 @@ location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf
 tab='Comments/Notes';location.hash='#'+wN.a;render();chk('stream shows tech note',htmlOut.indexOf('Tech note')>=0||htmlOut.indexOf('Replaced front pads')>=0);
 
 // ---- parts flow
-CAT=JSON.parse(require('fs').readFileSync(path.join(ROOT,'parts.json'),'utf8'));chk('catalog loaded '+CAT.length,CAT.length>400);
+CAT=JSON.parse(require('fs').readFileSync(path.join(ROOT,'data/parts.json'),'utf8'));chk('catalog loaded '+CAT.length,CAT.length>400);
 var wP=WO.filter(function(w){return w.s==='Awaiting Shop'&&!isEq(w.a)&&BY[w.a]})[0];
 SESS={name:'Andre Young',last:Date.now()};KV.cache.clocks={};KV.cache.wostatus={};KV.cache.assign={};KV.cache.preq={};
 clockIn('Andre Young',wP.n);chk('andre on ticket, in shop',WOIDX[wP.n].s==='In Shop'&&WOIDX[wP.n].t==='Andre Young');
@@ -168,7 +168,7 @@ PR.sort={k:'tot',dir:-1};var st=plRows(false);chk('sorts by total',st[0].tot>=st
 PR.dp='Fire';PR.sort={k:'a',dir:1};var cv=plCSV(false).split(String.fromCharCode(13,10));chk('plan csv rows',cv.length===plRows(false).length+1&&cv[0].indexOf('FY27')>0&&cv[0].indexOf('Total FY'+fy2(PLCUR)+' On')>0);
 PR.dp='';
 PR.fy=0;PR.q='';
-var EJ=JSON.parse(require('fs').readFileSync(path.join(ROOT,'equipment_plan.json'),'utf8'));EQY=EJ.years;EQT=EJ.tot;EQTITLE=EJ.title;EQINF=EJ.inflation;EQ=EJ.rows.map(function(x){var t=0;x.c.forEach(function(v){t+=v});x.tot=t;x.u=x.u||[];x._h=norm(x.n+' '+x.u.join(' '));return x});
+var EJ=JSON.parse(require('fs').readFileSync(path.join(ROOT,'data/equipment_plan.json'),'utf8'));EQY=EJ.years;EQT=EJ.tot;EQTITLE=EJ.title;EQINF=EJ.inflation;EQ=EJ.rows.map(function(x){var t=0;x.c.forEach(function(v){t+=v});x.tot=t;x.u=x.u||[];x._h=norm(x.n+' '+x.u.join(' '));return x});
 chk('equipment plan loaded '+EQ.length,EQ.length===29&&EQY[0]===2027&&EQY[EQY.length-1]===2036&&EQ.every(function(x){return !x.a&&x.c.length===10}));
 var eu=[];EQ.forEach(function(x){(x.u||[]).forEach(function(u){eu.push(u)});if(x.u&&x.u.length&&x.u.length!==x.inv)throw new Error('FAIL unit count '+x.n)});chk('equipment units assigned '+eu.length,eu.length===28&&eu.every(function(u,i){return eu.indexOf(u)===i&&BY[u]&&isEq(u)&&!isNT(u)})&&EQ.filter(function(x){return x.n==='Vehicle Lift'}).every(function(x){return x.u&&x.u.length===2}));
 chk('equipment totals match published',eqSums(EQ).join()==='97410,72368,132751,97318,185300,176314,233151,89327,153355,148161');
@@ -222,7 +222,7 @@ KV.cache.wolog={};pw.s='Parts On Order';var sn=prSince(pw);chk('since uses reque
 KV.cache.preq={};var sn2=prSince(pw);chk('since falls back to opened',!sn2.tracked&&sn2.at===Date.parse(pw.d));
 chk('span format',fmtSpan(30*6e4)==='30 min'&&fmtSpan(5*36e5)==='5.0 hrs'&&fmtSpan(72*36e5)==='3.0 days');
 PSESS=null;KV.cache.preq=pq1;KV.cache.wolog=wl1;
-var SEED=JSON.parse(require('fs').readFileSync(require('path').join(ROOT,'demo_seed.json'),'utf8'));var pq2=KV.cache.preq,wl2=KV.cache.wolog,wn2=KV.cache.wonotes;KV.cache.preq={};KV.cache.wolog={};KV.cache.wonotes={};
+var SEED=JSON.parse(require('fs').readFileSync(require('path').join(ROOT,'data/demo_seed.json'),'utf8'));var pq2=KV.cache.preq,wl2=KV.cache.wolog,wn2=KV.cache.wonotes;KV.cache.preq={};KV.cache.wolog={};KV.cache.wonotes={};
 els.prappr={innerHTML:''};els.prlist={innerHTML:''};els.prdet={innerHTML:''};PRV.sel=null;PRV.q='';PRV.tech='';PRV.st={'Awaiting Parts':1,'Parts On Order':1,'Parts Available':1};
 applyDemo(SEED);chk('demo seed loads '+Object.keys(KV.cache.preq).length,Object.keys(KV.cache.preq).length===Object.keys(SEED.preq).length&&demoCount()===Object.keys(SEED.preq).length&&Object.keys(KV.cache.wolog).length===Object.keys(SEED.wolog).length);
 location.hash='#parts';render();var dq=prQueue();chk('demo queue shows every parts work order '+dq.length,dq.length===WO.filter(function(x){return PRSTAT.indexOf(x.s)>=0}).length&&dq.every(function(x){return prSince(x).tracked}));
@@ -289,7 +289,7 @@ INV=[{i:'A1',c:'Filter',t:'1: Oil',d:'Oil filter',u:'Each',m:'Baldwin'},{i:'B2',
 chk('inventory counts usage',IVU.A1.wos===1&&IVU.A1.qty===2&&ivFiltered()[0].i==='A1');
 IV.show='unused';chk('inventory never used filter',ivFiltered().length===1&&ivFiltered()[0].i==='B2');IV.show='stock';chk('inventory on hand filter',ivFiltered().length===1);IV.show='all';IV.q='baldwin';chk('inventory search',ivFiltered().length===1);IV.q='';
 els.ivtab={innerHTML:''};ivTable();chk('inventory table renders',els.ivtab.innerHTML.indexOf('Oil filter')>0);
-INV=JSON.parse(require('fs').readFileSync(path.join(ROOT,'inventory.json'),'utf8'));ivMerge();IV.q='';IV.cat='';IV.pt='';IV.mk='';IV.show='wty';var ivw=ivFiltered();chk('inventory carries warranty from the catalog '+ivw.length,ivw.length>150);var ivc=ivCSV(false);chk('inventory export has warranty and subcategory',ivc.indexOf('Warranty')>0&&ivc.indexOf('Subcategory')>0&&ivc.split(String.fromCharCode(13,10)).length===ivw.length+1);IV.show='all';
+INV=JSON.parse(require('fs').readFileSync(path.join(ROOT,'data/inventory.json'),'utf8'));ivMerge();IV.q='';IV.cat='';IV.pt='';IV.mk='';IV.show='wty';var ivw=ivFiltered();chk('inventory carries warranty from the catalog '+ivw.length,ivw.length>150);var ivc=ivCSV(false);chk('inventory export has warranty and subcategory',ivc.indexOf('Warranty')>0&&ivc.indexOf('Subcategory')>0&&ivc.split(String.fromCharCode(13,10)).length===ivw.length+1);IV.show='all';
 
 // ---- data page tests
 var pr=parseDelim('Asset,Make,Notes\\r\\nV99010,Ford,"Has, a comma"\\r\\nV99011,"Chev ""X"" z",\\r\\n');chk('csv parser handles quotes and commas',pr.length===3&&pr[1][2]==='Has, a comma'&&pr[2][1]==='Chev "X" z'&&pr[2].length===3);
@@ -327,7 +327,7 @@ var rb=DATA.filter(function(v){return !v._u&&v.make})[0],om=rb.make,oc=rb.contac
 dvRemove(vKey(rb.asset));chk('revert restores the original values',BY[rb.asset].make===om&&BY[rb.asset].contact===oc&&!KV.cache.newveh[vKey(rb.asset)]);DSESS=null;
 
 // ---- PM and report builder tests
-PMD=JSON.parse(require('fs').readFileSync(path.join(ROOT,'pm.json'),'utf8'));pmReset();
+PMD=JSON.parse(require('fs').readFileSync(path.join(ROOT,'data/pm.json'),'utf8'));pmReset();
 chk('pm schedules load',PMD.items.length>1800&&Object.keys(PMD.tpls).length>10);
 chk('interval text parses',pmParse('5000 mi, 500 hr, 6 Months').mi===5000&&pmParse('5000 mi, 500 hr, 6 Months').hr===500&&pmParse('1 Years').mo===12&&!pmParse('whenever').ok);
 var pl0=pmBuild();chk('every item lands on a vehicle id',pl0.length===PMD.items.filter(function(r){return !r[18]}).length&&pl0.every(function(x){return x.a}));

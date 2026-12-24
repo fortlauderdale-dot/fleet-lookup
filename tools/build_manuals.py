@@ -100,8 +100,8 @@ def links(v):
 
 def main():
     dry = '--dry' in sys.argv
-    V = json.load(open(os.path.join(ROOT, 'vehicles.json')))
-    M = json.load(open(os.path.join(ROOT, 'manuals.json')))
+    V = json.load(open(os.path.join(ROOT, 'data/vehicles.json')))
+    M = json.load(open(os.path.join(ROOT, 'data/manuals.json')))
     L, A = M['L'], M['A']
     idx = {tuple(x): i for i, x in enumerate(L)}
     added = 0; units = 0
@@ -119,5 +119,5 @@ def main():
         A[a] = ix; units += 1
     print('units added', units, 'total with manual', len(A), 'links', len(L))
     if not dry:
-        json.dump(M, open(os.path.join(ROOT, 'manuals.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        json.dump(M, open(os.path.join(ROOT, 'data/manuals.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 main()

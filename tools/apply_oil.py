@@ -4,8 +4,8 @@ Engine size comes from nhtsa.json (dc). Never overwrites an oil type that is alr
 Each rule names where the value came from. Add rules only from a manual, an official capacity chart or a parts lookup."""
 import json, sys, os, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = json.load(open(os.path.join(ROOT, 'vehicles.json')))
-N = json.load(open(os.path.join(ROOT, 'nhtsa.json')))
+V = json.load(open(os.path.join(ROOT, 'data/vehicles.json')))
+N = json.load(open(os.path.join(ROOT, 'data/nhtsa.json')))
 GMT = 'GM TechLink Engine Oil Capacities 2026'
 FORD = 'Ford Super Duty and F-150 owner manuals'
 MOP = 'Mopar owner handbook'
@@ -70,5 +70,5 @@ def main():
     for i, n in sorted(hit.items()): print(n, RULES[i][0], RULES[i][2], RULES[i][3], RULES[i][5], RULES[i][6])
     print('units updated', touched)
     if not dry:
-        json.dump(V, open(os.path.join(ROOT, 'vehicles.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        json.dump(V, open(os.path.join(ROOT, 'data/vehicles.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 main()

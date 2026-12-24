@@ -94,5 +94,5 @@ for t, o in list(G.get('set', {}).items()) + list(G.get('empty', {}).items()):
 for t in tpls:
     if frm.get(t): tpls[t]['from'] = dict(frm[t])
 out = {'tagrules': G.get('tagRules', {}), 'run': run.strftime('%Y-%m-%d'), 'source': src.split('/')[-1], 'tpls': tpls, 'items': items}
-json.dump(out, open('pm.json', 'w'), separators=(',', ':'))
+json.dump(out, open('data/pm.json', 'w'), separators=(',', ':'))
 print(len(items), 'items', len(tpls), 'templates, run', out['run'])

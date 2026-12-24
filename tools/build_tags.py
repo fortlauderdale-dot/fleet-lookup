@@ -1,7 +1,7 @@
 # Assigns kind and attribute tags to every vehicle from its class code, category and type, and builds tagtpl.json
 # (the autofill template for each tag). Existing tags in tags.json are kept. FEMA codes are never used as tags.
 import json, re, collections
-V = json.load(open('vehicles.json')); T = json.load(open('tags.json'))
+V = json.load(open('data/vehicles.json')); T = json.load(open('data/tags.json'))
 g = lambda x, k: str(x.get(k) or '')
 def parts(cc):
     cc = re.sub(r'\s*\(nrc\)|\s*\(rrc\)', '', cc, flags=re.I).strip()
@@ -91,7 +91,7 @@ for x in V:
     for t in have: cnt[t] += 1
 base = ['Marked', 'Unmarked', 'K9', 'Vac Truck', 'High Water Response', 'Beach']
 lst = base + sorted(t for t in cnt if t not in base)
-json.dump({'list': lst, 'assets': new}, open('tags.json', 'w'), separators=(',', ':'))
+json.dump({'list': lst, 'assets': new}, open('data/tags.json', 'w'), separators=(',', ':'))
 print(len(new), 'vehicles tagged,', len(lst), 'tags'); print(cnt.most_common())
 print('untagged', [x['asset'] for x in V if x['asset'] not in new][:20])
 # templates
@@ -110,5 +110,5 @@ for t, vs in byTag.items():
         val, n = c.most_common(1)[0]
         if n / len(vs) >= 0.6 and n >= 3: f[k] = val
     tpl[t] = {'n': len(vs), 'f': f}
-json.dump(tpl, open('tagtpl.json', 'w'), separators=(',', ':'))
+json.dump(tpl, open('data/tagtpl.json', 'w'), separators=(',', ':'))
 

@@ -37,7 +37,7 @@ if __name__ == '__main__':
     if len(sys.argv) < 4:
         raise SystemExit(__doc__)
     month, a, b = sys.argv[1:4]
-    out = sys.argv[4] if len(sys.argv) > 4 else 'vector_pm.json'
+    out = sys.argv[4] if len(sys.argv) > 4 else 'data/vector_pm.json'
     data = json.load(open(out))
     if month in data:
         raise SystemExit(month + ' is already locked')

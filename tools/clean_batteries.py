@@ -3,7 +3,7 @@
 # Part is Battery or Battery Core. Spec holds the cell or size code (CR2032, ETX14, 6 V, Ah, pack). Model or Variant holds ONE Battery Type
 # (Standard, Heavy Duty, AGM, Deep Cycle, Gel, Sealed Lead Acid, Lithium, Alkaline). Use (bu) is one of Marine, Lawn & Garden, Trailer, Lift, Auxiliary, Powersport, Hybrid / EV, Coin Cell. Non battery items that were filed under Batteries move to Electrical.
 import json, re, sys
-I = json.load(open('inventory.json'))
+I = json.load(open('data/inventory.json'))
 NOT = r'CABLE|CHARGER|WASHER|SWITCH|BOLT|STRAP|\bBOX\b|\bLUG\b|CLEANER|PROTECT|CONNECTOR|TERMINAL|HOLD DOWN|HOLDDOWN|DOWN HOLD|TRAY|LIGHT|MAINT|JUMP|CLAMP|DISCONN|SENSOR|CONTACTOR|RELAY|COVER|\bNUT\b|\bROD\b|FUSE|BLOCK|REGULATOR|SOLENOID|BLOWER|LATCH|SEALER|ELEC BATTERY|HOLD DOWN'
 def title(s): return ' '.join(w if re.search(r'\d', w) or w in ('HD', 'AGM', 'EV', 'AA', 'AAA') else w.capitalize() for w in s.split())
 # Interstate item prefixes (series meaning from Interstate's catalog; HD and AGM7 codes read from the item number)
@@ -169,7 +169,7 @@ for x in I:
             if b.get(k) and not x.get(k): x[k] = b[k]
         for r in rows:
             if r[0] == x['i']: r[6] = x['sp']; r[7] = x['md']; r[9:12] = [x.get('bg', ''), x.get('cca', ''), x.get('bu', '')]; r[8] = 'From matching battery' if (x['sp'] or x['md'] or x.get('bg')) else r[8]
-json.dump(I, open('inventory.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(I, open('data/inventory.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(n)
 if len(sys.argv) > 1:
     from openpyxl import Workbook
