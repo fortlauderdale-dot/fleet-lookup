@@ -89,6 +89,14 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 24, 2026. Manager View was rebuilt (it replaces the older Manager View tabs, shopDash and Needs attention box described above). A row of count tiles picks the queue (`MQS`, `mgrSets`, `MQ`, `mgrBoard`) and a Techs table sits on the right. Actions are on the rows (assign from a list, pass quality check, contact notified, approve or deny parts, `mgrAct`). Units described as At <vendor> are not offered for assignment (`atVendor`, `needsTech`). Tech View cards are one line with small chips.
 - Added Dec 24, 2026. Supervisor View (#sup, `renderSup`) is read only for City departments, filtered by department, division and supervisor, with plain status wording (`supStatus`). Reports gained Downtime (#reports/downtime, overlapping work orders count once, `dtUnion`) and Part Requests (#reports/requests).
 - Added Dec 24, 2026. Techs can take the parts that are in while the rest are on order (`it.pu`, `takeParts`). A part needs a price before it can be ordered, so the approval limit cannot be skipped. The writer of a note can edit it and the old wording is kept (`n.hist`).
+- Added Dec 24, 2026. Notes. Only Drew edits a note (`OWNER`). While `AUTH` is false an auto session is recorded as Drew, so this only holds once PIN sign in is on.
+- Added Dec 24, 2026. Unpriced parts can be ordered (this replaces the price-before-order rule). If the price then takes an ordered request over `APPROVE_LIMIT`, `apprDue` flags it for Anthony without changing status or stopping work. Parts has Needs Approval and Needs a Price boxes.
+- Added Dec 24, 2026. Supervisors see status only (#sup). They never request service (Drew), since the shop needs the vehicle to work on it. Imported work order costs stay as exported.
+- Added Dec 24, 2026. Morning Summary (#morning, button on Manager View). PM scheduling (#pm/sched). Booking a date writes `pmsched` only, and Check In opens the work order, so days down start when the vehicle is here. Closing it moves the next PM due.
+- Added Dec 24, 2026. Inventory has Stock and Reorder tabs (`stock` collection). Items used on `STOCK_WOS` or more work orders are stocked, min is 2 weeks of use and max 6 weeks until edited. On hand is Not Counted until entered.
+- Added Dec 24, 2026. Phone and tablet layout is very important to Drew. Check 390, 820 and 1180 wide after any screen change. No page may scroll sideways.
+- Added Dec 24, 2026. Printing uses .25in margins, black on white, as few pages as possible (Drew). Work orders and vehicle history print from #printarea. Reports print landscape.
+- Go live checklist is for later (Drew will focus on it in a few weeks).
 - Drew said on Dec 24, 2026 not to ask him for data for 3 weeks (until Jan 14, 2027).
 
 ## Routes

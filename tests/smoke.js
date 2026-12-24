@@ -138,7 +138,7 @@ location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.ind
 doPQ('ord',R1.id);chk('no session no change',KV.cache.preq[R1.id].status==='Requested');
 PSESS={name:'Glen',last:Date.now()};doPQ('apr',R2.id);chk('glen cannot approve',KV.cache.preq[R2.id].status==='Pending Approval'&&SHMSG.indexOf('Only')>=0);
 PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',R2.id);chk('anthony approves',KV.cache.preq[R2.id].status==='Requested'&&KV.cache.preq[R2.id].approvedBy==='Anthony Casale');
-PSESS={name:'Glen',last:Date.now()};doPQ('ord',R1.id);chk('no order until every part has a price',KV.cache.preq[R1.id].status==='Requested');KV.cache.preq[R1.id].items[1].cost=5;doPQ('ord',R1.id);doPQ('ord',R2.id);chk('ordered -> parts on order',KV.cache.preq[R1.id].status==='Ordered'&&WOIDX[wP.n].s==='Parts On Order');
+PSESS={name:'Glen',last:Date.now()};doPQ('ord',R1.id);chk('unpriced parts can be ordered',KV.cache.preq[R1.id].status==='Ordered');KV.cache.preq[R1.id].items[1].cost=5;doPQ('ord',R2.id);chk('ordered -> parts on order',KV.cache.preq[R1.id].status==='Ordered'&&WOIDX[wP.n].s==='Parts On Order');
 doPQ('rdy',R1.id);chk('one ready, other still on order keeps parts on order',WOIDX[wP.n].s==='Parts On Order');
 doPQ('rdy',R2.id);chk('all ready -> parts available',WOIDX[wP.n].s==='Parts Available'&&readyFor('Andre Young').length===2);
 location.hash='#shop';render();chk('tech card shows parts in',document.getElementById('shboard').innerHTML.indexOf('>Parts in ')>=0);
@@ -512,7 +512,29 @@ chk('downtime counts overlapping days once',Math.abs(dtUnion([[0,864e5],[0,1728e
 var dt0=dtCalc();chk('downtime availability in range',dt0.rows.length>0&&dt0.tot.av>0&&dt0.tot.av<=100);
 chk('part requests report',rqCalc().rows.every(function(r){return rqLine(r).length===RQH.length}));
 var tk={id:'tk1',wo:wP.n,asset:wP.a,num:999,at:Date.now(),status:'Ordered',orderedAt:Date.now(),items:[{name:'x',qty:5,cost:1,rlog:[{q:4,by:'p',at:1}]}]};KV.cache.preq.tk1=tk;takeParts('tk1',0,'Andre Young');takeParts('tk1',0,'Andre Young');chk('take what is in once',tk.items[0].pu===4&&tk.status==='Ordered');delete KV.cache.preq.tk1;
-saveNote('Andre Young',wP.n,'first wording');var nk=noteKey(noteList(wP.n)[0]);chk('only the writer edits a note',!editNote(nk,'Glen','x')&&editNote(nk,'Andre Young','better wording')&&KV.cache.wonotes[nk].hist[0].t==='first wording');
+saveNote('Andre Young',wP.n,'first wording');var nk=noteKey(noteList(wP.n)[0]);chk('only Drew edits a note',!editNote(nk,'Glen','x')&&!editNote(nk,'Andre Young','x')&&editNote(nk,'Drew Newstrom','better wording')&&KV.cache.wonotes[nk].hist[0].t==='first wording');
+var pfl=opRequest('Andre Young',wP.n,[{name:'Alternator',qty:1,cost:0}],'');chk('unpriced request needs no approval to order',pfl.status==='Requested');PSESS={name:'Glen',last:Date.now()};doPQ('ord',pfl.id);
+opLineSave(pfl.id,0,{name:'Alternator',pn:'',qty:1,cost:2400},'Glen');var pr=KV.cache.preq[pfl.id];chk('late price flags approval and keeps the order',pr.status==='Ordered'&&pr.apprDue===1&&noPrice(pr).length===0);
+PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',pfl.id);pr=KV.cache.preq[pfl.id];chk('approval clears the flag',pr.status==='Ordered'&&!pr.apprDue&&pr.approvedBy==='Anthony Casale');
+var pk=opRequest('Andre Young',wP.n,[{name:'Turbo',qty:1,cost:1800}],'');chk('known price over limit still waits',pk.status==='Pending Approval');
+// ---- PM scheduling, roll forward, morning summary, printing
+PMD=JSON.parse(require('fs').readFileSync('data/pm.json','utf8'));PMX=null;pmReset();
+var du=pmDue('30').filter(function(u){return !openPM(u.a)});chk('units due for PM '+du.length,du.length>0);
+var u0=du[0],before=Object.keys(KV.cache.newwo).length;chk('booking a date opens no work order',pmSchedule([u0],'2026-12-28','Drew Newstrom')===''&&sched(u0.a)&&Object.keys(KV.cache.newwo).length===before);
+var pn=pmCheckIn(u0,'Drew Newstrom'),pw=WOIDX[pn];chk('check in opens the PM work order',pw&&pw.pmk.length===u0.L.length&&!sched(u0.a)&&openPM(u0.a)===pw);
+pw.s='Completed';pw.ss='Ready for Pickup';pw.mi=50000;var k0=pw.pmk[0],dd0=u0.L[0].dd;chk('closing a PM work order',opClose(pn,'Drew Newstrom','Sam')==='');var after=pmBuild().filter(function(x){return x.k===k0})[0];chk('next PM moves forward',String(after.wo)===String(pn)&&(after.dd!==dd0||after.ml!==u0.L[0].ml));
+chk('morning summary',msData().length===3&&msBody(false).indexOf('undefined')<0&&msBody(false).indexOf('NaN')<0&&msText().indexOf('Light Duty')>0);
+var ph=printWOHTML(pw);chk('printed work order',ph.indexOf('WO '+pn)>=0&&ph.indexOf('undefined')<0&&ph.indexOf('NaN')<0);
+var hv=Object.keys(WOBY).filter(function(a){return BY[a]&&WOBY[a].length>3})[0],vh=printVehHTML(hv);chk('printed history',vh.indexOf('service history')>0&&vh.indexOf('undefined')<0&&vh.indexOf('NaN')<0);
+// ---- stock
+INV=JSON.parse(require('fs').readFileSync('data/inventory.json','utf8'));WOP=JSON.parse(require('fs').readFileSync('data/wo_parts.json','utf8'));STU=null;
+var SL=stList();chk('stocked items with a min and max '+SL.length,SL.length>50&&SL.every(function(x){return x.max>=x.min&&x.min>=1&&x.st==='count'}));
+var s0=SL[0].i;stSet(s0,'min',5,'Glen');stSet(s0,'max',20,'Glen');stSet(s0,'q',3,'Glen');chk('low stock asks for a reorder',stItem(s0).st==='low'&&stItem(s0).order===17);
+stOrder([[s0,17]],'PO1','Glen');chk('ordered stock is on the way',stItem(s0).st==='ord'&&stItem(s0).on===17&&stItem(s0).order===0);
+stReceive(s0,17,'Glen');chk('received stock goes on the shelf',stItem(s0).q===20&&stItem(s0).on===0&&stItem(s0).st==='ok');
+var sr=opRequest('Andre Young',wP.n,[{pn:s0,name:'Shelf part',qty:2,cost:4}],'');chk('part on the shelf can be filled',canFill(sr,sr.items[0])===20);
+chk('filling from stock makes it ready',stockFill(sr.id,0,'Glen')===''&&KV.cache.preq[sr.id].status==='Ready'&&stItem(s0).q===18);
+IV.tab='stock';stView();chk('stock page renders',htmlOut.indexOf('ivtabs')>0);
 process.exit(0);
 })();
 `;
