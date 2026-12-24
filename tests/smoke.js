@@ -138,7 +138,7 @@ location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.ind
 doPQ('ord',R1.id);chk('no session no change',KV.cache.preq[R1.id].status==='Requested');
 PSESS={name:'Glen',last:Date.now()};doPQ('apr',R2.id);chk('glen cannot approve',KV.cache.preq[R2.id].status==='Pending Approval'&&SHMSG.indexOf('Only')>=0);
 PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',R2.id);chk('anthony approves',KV.cache.preq[R2.id].status==='Requested'&&KV.cache.preq[R2.id].approvedBy==='Anthony Casale');
-PSESS={name:'Glen',last:Date.now()};doPQ('ord',R1.id);doPQ('ord',R2.id);chk('ordered -> parts on order',KV.cache.preq[R1.id].status==='Ordered'&&WOIDX[wP.n].s==='Parts On Order');
+PSESS={name:'Glen',last:Date.now()};doPQ('ord',R1.id);chk('no order until every part has a price',KV.cache.preq[R1.id].status==='Requested');KV.cache.preq[R1.id].items[1].cost=5;doPQ('ord',R1.id);doPQ('ord',R2.id);chk('ordered -> parts on order',KV.cache.preq[R1.id].status==='Ordered'&&WOIDX[wP.n].s==='Parts On Order');
 doPQ('rdy',R1.id);chk('one ready, other still on order keeps parts on order',WOIDX[wP.n].s==='Parts On Order');
 doPQ('rdy',R2.id);chk('all ready -> parts available',WOIDX[wP.n].s==='Parts Available'&&readyFor('Andre Young').length===2);
 location.hash='#shop';render();chk('tech card shows parts in',document.getElementById('shboard').innerHTML.indexOf('>Parts in ')>=0);
@@ -505,6 +505,14 @@ delete KV.cache.woinsp['6101383'];
 chk('quality check lists missing tires too',qcMissing(qw).length===2);
 qw.s=qs;qw.ss=qss;
 KV.cache.woinsp=keep;
+// ---- supervisor view, downtime, requests report, early pickup, note edits
+location.hash='#sup';render();chk('supervisor view renders',curMode==='u'&&supData().all.length>0);
+chk('supervisor department filter',(SUP.dept='Parks',supData().all.every(function(o){return o.v.dept==='Parks'})));SUP.dept='';
+chk('downtime counts overlapping days once',Math.abs(dtUnion([[0,864e5],[0,1728e5],[2592e5,3456e5]])-3)<1e-9);
+var dt0=dtCalc();chk('downtime availability in range',dt0.rows.length>0&&dt0.tot.av>0&&dt0.tot.av<=100);
+chk('part requests report',rqCalc().rows.every(function(r){return rqLine(r).length===RQH.length}));
+var tk={id:'tk1',wo:wP.n,asset:wP.a,num:999,at:Date.now(),status:'Ordered',orderedAt:Date.now(),items:[{name:'x',qty:5,cost:1,rlog:[{q:4,by:'p',at:1}]}]};KV.cache.preq.tk1=tk;takeParts('tk1',0,'Andre Young');takeParts('tk1',0,'Andre Young');chk('take what is in once',tk.items[0].pu===4&&tk.status==='Ordered');delete KV.cache.preq.tk1;
+saveNote('Andre Young',wP.n,'first wording');var nk=noteKey(noteList(wP.n)[0]);chk('only the writer edits a note',!editNote(nk,'Glen','x')&&editNote(nk,'Andre Young','better wording')&&KV.cache.wonotes[nk].hist[0].t==='first wording');
 process.exit(0);
 })();
 `;
