@@ -126,3 +126,10 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - The top search box placeholder just says Search. The Vehicles list table wrap (`.vlist`) scrolls on its own both ways with the heading pinned inside it, so a table wider than the page no longer spills outside its white panel.
 - New tab links (Dec 21). `openNew` opens the same tab when the app runs inside the artifact viewer (a frame), because the viewer blocks new tabs (claude.ai refused to connect). On the GitHub Pages site it still opens a new tab.
 - Small gray labels (Dec 24). Drew sees a flat line along the bottom of small gray text and picked a fix from a comparison. The rule near the end of the CSS that applies `translateZ(0) scale(1.001)` smooths labels, headings and notes. Add new small gray label classes to that list. Main text stays normal and the two text colors stay. No text is clipped and one font is used everywhere.
+
+## Next up (noted Dec 24, 2026)
+
+- Export the PM Service Report on Dec 31 or Jan 1, and again on Jan 31 or Feb 1, to lock January 2027 on the Vector Scorecard.
+- Move to a City server with real sign in and shared data (needed before go live and before the Sept 30, 2027 date).
+- Kelroy's ideas, not approved to build yet. Add, edit, delete and flag part request lines with a history of who changed what. Business Central POs filling ETAs through an API once on a server.
+- Confirm the Vector Scorecard assumptions with Drew before the numbers are used.
