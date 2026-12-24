@@ -118,7 +118,7 @@ MPANEL={tech:'Alex Mastrapa'};MSESS={name:'Drew Newstrom',last:Date.now()};mgrPa
 SESS={name:'Andre Young',last:Date.now()};var wN=WO.filter(function(w){return w.s!=='Closed'&&!isEq(w.a)&&BY[w.a]})[0];clockIn('Andre Young',wN.n);SESS={name:'Andre Young',last:Date.now()};curMode='s';shopSess();var sp=document.getElementById('shsess').innerHTML;
 chk('session has note box and close',sp.indexOf('id="shnote"')>=0&&sp.indexOf('✕ Close')>=0);
 chk('empty note rejected',saveNote('Andre Young',wN.n,'   ')===false);chk('note saved',saveNote('Andre Young',wN.n,'Replaced front pads and rotors')===true&&noteList(wN.n).length===1);
-location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('Work and notes')>=0&&htmlOut.indexOf('Replaced front pads')>=0&&(htmlOut.match(/Work and notes/g)||[]).length===1&&htmlOut.indexOf('Tech Notes')<0);
+location.hash='#wo/'+wN.n;render();chk('detail shows tech notes',htmlOut.indexOf('>Notes</h3>')>=0&&htmlOut.indexOf('Replaced front pads')>=0&&htmlOut.indexOf('>Notes</h3>')<htmlOut.indexOf('>Inspection<')&&htmlOut.indexOf('Tech Notes')<0);
 tab='Comments/Notes';location.hash='#'+wN.a;render();chk('stream shows tech note',htmlOut.indexOf('Tech note')>=0||htmlOut.indexOf('Replaced front pads')>=0);
 
 // ---- parts flow
@@ -188,7 +188,7 @@ location.hash="#dash";render();chk("dash has no techs tile",htmlOut.indexOf("Tec
 KV.cache.clocks=clk0;
 var sv1=SESS,sv2=MSESS,sv3=PSESS,sv4=DSESS;AUTH=true;SESS=null;MSESS=null;PSESS=null;DSESS=null;location.hash='#wo/'+wN.n;render();chk('no add note when signed out',htmlOut.indexOf('id="wna"')<0);AUTH=false;SESS=sv1;MSESS=sv2;PSESS=sv3;DSESS=sv4;
 SESS={name:'Andre Young',last:Date.now()};location.hash='#wo/'+wN.n;render();chk('add note shows when signed in',htmlOut.indexOf('id="wna"')>=0&&htmlOut.indexOf('Add note as Andre Young')>=0);
-var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&(htmlOut.match(/Work and notes/g)||[]).length===1);SESS=null;
+var nb=noteList(wN.n).length;saveNote('Andre Young',wN.n,'Second note');chk('second note listed once',noteList(wN.n).length===nb+1);render();chk('notes in one box',(htmlOut.match(/class="wnote"/g)||[]).length>=2&&htmlOut.split('>Notes</h3>').length===2);SESS=null;
 var wj=WO[0],wjOld=wj.j;wj.j=[{x:'Engine',s:'In Shop',k:100},{x:'PM - Bucket Truck',s:'Awaiting Shop',k:20}];
 var rq0=KV.cache.preq;KV.cache.preq={z:{num:9001,wo:wj.n,job:'PM - Bucket Truck',status:'Ordered',at:Date.now(),by:'Andre Young',items:[{qty:2,pn:'AF123',name:'Air filter',cost:10}]},y:{num:9002,wo:wj.n,status:'Requested',at:Date.now(),by:'Andre Young',items:[{qty:1,pn:'OIL5',name:'Oil 5W30',cost:30}]}};
 location.hash='#wo/'+wj.n;render();var wdh=htmlOut,pe=wdh.indexOf('Engine'),pm=wdh.indexOf('PM - Bucket Truck'),af=wdh.indexOf('Air filter'),ol=wdh.indexOf('Oil 5W30');
@@ -483,6 +483,16 @@ wv.meter=100001;chk('warranty ends on miles and oil switches',!warrantyOf(wv)&&/
 wv.meter=70000;wv.model='Escape';chk('car limit is 60k',!warrantyOf(wv));
 wv.meter=10;wv.inServiceDate='1/1/2015';chk('warranty ends on years',!warrantyOf(wv));
 var pw={s:'Parts Available',n:1,t:'Isaac Andre',a:'V1'};var ns=nextStep(pw);chk('parts waiting offers reassign and tech view',ns.acts[0][0]==='asg'&&ns.link[0]==='wo/1/tech'&&ns.text.indexOf('not clocked in')>0);
+// ---- full checklist before Finished
+var ck=WO.filter(function(w){return w.s!=='Closed'&&w.s!=='Completed'&&BY[w.a]&&!isWalk(w.n)&&!w.rc&&!activeReqs(w.n).length&&!carriedOpen(w).length&&!noTires(BY[w.a])})[0];
+inspSet(ck.n,function(o){['LF','RF','LR','RR'].forEach(function(p){o.tires[p]={d:9}})},'Andre Young');
+chk('finish needs the checklist',/checklist/.test(opFinish('Andre Young',ck.n)||''));
+inspSet(ck.n,function(o){INSP_ITEMS.forEach(function(it){o.items[it[0]]={s:'ok'}})},'Andre Young');
+chk('finish works with the checklist done',!/checklist|tread/.test(opFinish('Andre Young',ck.n)||''));
+// ---- work order search covers the vehicle
+var sw=WO.filter(function(w){return w.s==='Closed'&&BY[w.a]&&BY[w.a].year&&BY[w.a].make})[0],sv=BY[sw.a];
+wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,pre:null,eq:false,nt:false};wq=sv.year+' '+sv.make+' '+sw.n;applyWO();
+chk('work order search finds by year and make',wfiltered.indexOf(sw)>=0);wq='';applyWO();chk('open view hides closed again',wfiltered.indexOf(sw)<0);
 process.exit(0);
 })();
 `;
