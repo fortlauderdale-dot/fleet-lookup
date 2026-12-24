@@ -306,7 +306,10 @@
   .vf i{font-style:normal;font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
   .vact{margin-left:auto;display:flex;gap:10px;align-items:center;padding:6px 28px}
   .tabs.vtabs{margin:0 -28px 12px;padding:0 20px;background:var(--panel)}.vtabs .tab.on{color:var(--ink);border-bottom-color:var(--band,#244a6e)}
-  .vinb1{min-height:28px;padding:2px 10px;font-size:13px}.vband .vinb1{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}.vf .vfb{min-height:28px;padding:2px 10px;font-size:13px;margin-left:8px}.woc{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.woband h1{font-size:24px}.vband.woband{padding-top:7px;padding-bottom:7px}.woband .vnav{margin-left:auto}.wotags .badge,.wotags .shp{line-height:18px;padding-top:0;padding-bottom:0}.wotags{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:3px 6px;justify-items:start;align-content:center}.wofacts .vf{padding:8px 20px}@media (max-width:920px){.wofacts .vf{padding:5px 11px}}.wofacts .vf b{font-size:17px}.wofacts .vf .vfb{min-height:22px;height:22px;padding:0 8px;font-size:12px;vertical-align:1px}.wofacts select{max-width:170px;min-height:24px;height:24px;padding:0 4px}.wofacts .wxg .btn{min-height:24px;height:24px;padding:0 10px;font-size:12px}
+  .vinb1{min-height:28px;padding:2px 10px;font-size:13px}.vband .vinb1{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}.vf .vfb{min-height:28px;padding:2px 10px;font-size:13px;margin-left:8px}.woc{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.woband h1{font-size:24px;width:154px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}.vband.woband{padding-top:7px;padding-bottom:7px}.woband .vnav{margin-left:auto;flex:none}@media(min-width:900px){.woband .vtop{flex-wrap:nowrap}.woband .vname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.woband .vinb1,.woband .wotags{flex:none}}.wotags{display:grid;grid-template-columns:88px 88px;grid-auto-columns:88px;grid-template-rows:18px 18px;gap:3px 6px;align-content:center}
+.wotags>span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:88px;height:18px;padding:0 4px;line-height:1;white-space:nowrap}
+.wotags>span>i{font-style:normal;display:block;text-box:trim-both cap alphabetic}
+.wotags .tg-shop{grid-area:1/1}.wotags .tg-warr{grid-area:2/1}.wotags .tg-flag{grid-area:1/2}.wotags .tg-road{grid-area:2/2}.wotags .tg-test{grid-area:1/3}
   .vlay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px 24px;align-items:start}
   .vcol{display:flex;flex-direction:column;gap:14px;min-width:0}
   @media (max-width:920px){.vlay{grid-template-columns:minmax(0,1fr)}.vf{padding:8px 16px}.vband,.vtabs{padding-left:16px;padding-right:16px}}
@@ -1334,7 +1337,9 @@
   var INSP_ITEMS=[['lights','Lights and signals'],['wipers','Wipers and washer'],['horn','Horn'],['fluids','Fluid levels'],['belts','Belts and hoses'],['batt','Battery and terminals'],['brakes','Brakes'],['steer','Steering and suspension'],['leaks','Leaks'],['body','Body, glass and mirrors']];
   var INSP_POS=[['LF','Left front'],['RF','Right front'],['LR','Left rear'],['RR','Right rear']];
   function inspGet(wo){return KV.cache.woinsp&&KV.cache.woinsp[String(wo)]||null}
-  function inspSet(wo,mut,who){var o=inspGet(wo)||{wo:+wo,a:(WOIDX[wo]||{}).a||'',tires:{},items:{}};if(!o.tires)o.tires={};if(!o.items)o.items={};mut(o);o.by=who;o.at=Date.now();KV.cache.woinsp[String(wo)]=o;kvPush('set','woinsp',String(wo),o);return o}
+  function inspSet(wo,mut,who){var o=inspGet(wo)||{wo:+wo,a:(WOIDX[wo]||{}).a||'',tires:{},items:{}};if(!o.tires)o.tires={};if(!o.items)o.items={};mut(o);o.by=who;o.at=Date.now();KV.cache.woinsp[String(wo)]=o;kvPush('set','woinsp',String(wo),o);
+    var el=document.getElementById('wochk');if(el&&el.getAttribute&&el.getAttribute('data-wo')===String(wo)&&WOIDX[wo])el.innerHTML=closeRows(WOIDX[wo],curSigner());
+    return o}
   function treadState(d,lim){if(d===''||d==null||isNaN(d))return '';d=+d;return d>=TREAD_GOOD?'ok':d>(lim==null?TREAD_ADMIN:lim)?'watch':'bad'}
   function inspPrev(asset,wo){var best=null,k,o;for(k in KV.cache.woinsp){o=KV.cache.woinsp[k];if(!o||o.a!==asset||String(o.wo)===String(wo)||!o.tires)continue;var has=false,p;for(p in o.tires)if(o.tires[p]&&o.tires[p].d!=null)has=true;if(has&&(!best||o.at>best.at))best=o}return best}
   function inspTires(o){var n=0,i;if(!o||!o.tires)return 0;for(i=0;i<INSP_POS.length;i++){var t=o.tires[INSP_POS[i][0]];if(t&&t.d!=null&&t.d!=='')n++}return n}
@@ -1492,18 +1497,25 @@
     if(isE(c.name)&&isE(c.phone)&&isE(c.email))return '';
     return vg(w.fc?'Dropped off by':'Contact','<div class="woc"><b>'+esc(c.name||'')+'</b>'+(tel?'<a class="vl" href="tel:'+esc(tel)+'">'+esc(c.phone)+'</a>':'')+(c.email?'<a class="vl" href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+(c.pref?'<span class="sm">Prefers '+esc(c.pref.toLowerCase())+'</span>':'')+'</div>');
   }
-  function woSideHTML(w,v,lead,sn,fl,sig){
+  /* what the supervisor needs before closing, in order */
+  function closeRows(w,sig){
     function ck(label,on){return '<label class="wck"><input type="checkbox" disabled'+(on?' checked':'')+'> '+esc(label)+'</label>'}
-    function ckA(label,on,op,can,tip){return '<label class="wck"'+(tip&&!on&&!can?' title="'+esc(tip)+'"':'')+'><input type="checkbox" data-sh="wck:'+op+'|'+w.n+'"'+(on?' checked disabled':(can?'':' disabled'))+'> '+esc(label)+'</label>'}
-    var fw=woFlow(w.n),qcT=(fw.qcAt||w.qc)?'Quality check'+((fw.qcBy||w.qb)?' by '+(fw.qcBy||w.qb):'')+(fw.qcAt?', '+fmtDT(isoLocal(fw.qcAt)):''):'Quality check',
-        ntT=(fw.noticeAt||w.pe)?'Contact notified'+(fw.noticeBy?' by '+fw.noticeBy:'')+(fw.noticeAt?', '+fmtDT(isoLocal(fw.noticeAt)):''):'Contact notified';
-    var chk='<div class="wchecks">'+ck('Tire depths entered',inspTiresDone(w.n))+ckA(qcT,!!(fw.qcAt||w.qc),'qc',w.s==='Completed'&&w.ss==='Admin Review','Available after the tech finishes')+ckA(ntT,!!(fw.noticeAt||w.pe),'notice',w.s==='Completed'&&w.ss==='Ready for Pickup','Available after the quality check')+ck('Road call',w.rc)+(w.rc?'<label class="wck"><input type="checkbox" data-sh="wafter:'+w.n+'|'+(afterOn(w)?0:1)+'"'+(afterOn(w)?' checked':'')+'> After hours</label>':'')+'</div>';
+    function ckA(label,on,op,can){return '<label class="wck"><input type="checkbox" data-sh="wck:'+op+'|'+w.n+'"'+(on?' checked disabled':(can?'':' disabled'))+'> '+esc(label)+'</label>'}
+    var fw=woFlow(w.n),qc=!!(fw.qcAt||w.qc),nt=!!(fw.noticeAt||w.pe);
+    function by(who,at){return (who?' by '+who:'')+(at?', '+fmtDT(isoLocal(at)):'')}
+    return (w.rc?'':ck('Inspection complete',!inspOpen(w.n)))+(noTires(BY[w.a])?'':ck('Tire depths entered',inspTiresDone(w.n)))+
+      ckA('Quality check'+(qc?by(fw.qcBy||w.qb,fw.qcAt):''),qc,'qc',w.s==='Completed'&&w.ss==='Admin Review')+
+      ckA('Contact notified'+(nt?by(fw.noticeBy,fw.noticeAt):''),nt,'notice',w.s==='Completed'&&w.ss==='Ready for Pickup')+
+      (w.rc?'<label class="wck"><input type="checkbox" data-sh="wafter:'+w.n+'|'+(afterOn(w)?0:1)+'"'+(afterOn(w)?' checked':'')+'> After hours</label>':'');
+  }
+  function woSideHTML(w,v,lead,sn,fl,sig){
+    var chk='<div class="wchecks" id="wochk" data-wo="'+w.n+'">'+closeRows(w,sig)+'</div>';
     var sg=woSegSum(w),segs='';
     if(sg.length)segs='<div class="vper">'+sg.map(function(x){return '<div class="wseg"><span>'+esc(x[0])+'</span><b>'+esc(fmtSpan(x[1]))+'</b></div>'}).join('')+'</div>';
     var more=[kv('Turn time (as reported)',w.tt!=null?String(w.tt):''),kv('Turn time (in shop)',(function(){var o=KV.cache.wostatus[String(w.n)];return o&&o.shopAt?dur((o.doneAt||Date.now())-o.shopAt)+(o.doneAt?'':' and counting'):''})())].join('');
     var ov='';
     if(sig&&DSTAFF.indexOf(sig)>=0)ov='<details class="wxv"><summary>Override the status</summary><span class="wxg"><select id="wost">'+STATS.map(function(x,i){return '<option value="'+i+'"'+(x[0]===w.s&&(x[1]||'')===(w.ss||'')?' selected':'')+'>'+esc(x[0]+(x[1]?' ('+x[1]+')':''))+'</option>'}).join('')+'</select><input id="wxo" class="tagin" placeholder="Reason"><button class="btn" data-sh="wostat:'+w.n+'">Override</button></span></details>';
-    return vg('Checks',chk)+(segs||more?vg('Time in each status',segs+(more?'<div class="vper"><div class="kvg">'+more+'</div></div>':'')):'')+(ov?'<section>'+ov+'</section>':'');
+    return vg('Close Out',chk)+(segs||more?vg('Time in each status',segs+(more?'<div class="vper"><div class="kvg">'+more+'</div></div>':'')):'')+(ov?'<section>'+ov+'</section>':'');
   }
   function woSwitch(w,cur){return '<span class="vseg"><a href="#wo/'+w.n+'"'+(cur==='wo'?' class="on"':'')+'>WO view</a><a href="#wo/'+w.n+'/tech"'+(cur==='tech'?' class="on"':'')+'>Tech view</a></span>'}
   function onTechWO(){return curMode==='w'&&/^#wo\/\d+\/tech$/.test(location.hash)}
@@ -1535,7 +1547,7 @@
     var plist=reqs.length?reqs.map(function(r){return '<div class="tpart"><div class="sm"><b>'+esc(plabelR(r))+'</b></div>'+(r.items||[]).map(function(i){return '<div>'+esc(i.qty)+' x '+esc((i.pn?i.pn+' ':'')+i.name)+'</div>'}).join('')+'</div>'}).join(''):'<div class="sm">No parts requested</div>';
     var nl=notes.length?notes.map(function(n){return '<div class="wnote"><div class="sm"><b>'+esc(n.name)+'</b> '+esc(fmtDT(isoLocal(n.at)))+'</div><div class="blk">'+esc(n.text)+'</div></div>'}).join(''):'<div class="sm">No notes yet</div>';
     var nbox=onThis?'<textarea id="shnote" class="shnote" rows="3" placeholder="What did you do on this vehicle?"></textarea><div style="margin-top:6px"><button class="btn pri" data-sh="note">Save note</button></div>':'';
-    app.innerHTML='<div class="vband woband"><div class="vtop"><h1>WO '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a><span class="wotags">'+shopPill(w.l)+warrTag(v)+'</span><span class="vnav"><a class="btn" href="#shop">Back to Tech View</a>'+woSwitch(w,'tech')+'</span></div></div>'+
+    app.innerHTML='<div class="vband woband"><div class="vtop"><h1>WO '+w.n+'</h1>'+woTags(shopPill(w.l),warrTag(v))+'<a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a><span class="vnav"><a class="btn" href="#shop">Back to Tech View</a>'+woSwitch(w,'tech')+'</span></div></div>'+
       bar+msg+
       '<div class="vlay"><div class="vcol">'+vg('What needs to get done',what)+vg('Notes',nl+nbox)+(reqs.length?vg('Parts',techParts(w,reqs)):'')+inspHTML(w.n,onThis?SESS.name:null)+'</div><div class="vcol">'+
       vg('Vehicle',kv('Vehicle',w.a+(vd?' '+vd:''))+vinRow(v)+kv('License plate',v.plate)+kv('Meter',usage(v))+kv('Status',w.s+(w.ss?' ('+w.ss+')':''))+kv('Open',fdays(w.days)+' days')+kv('Technician',t.join(', ')))+
@@ -1587,7 +1599,7 @@
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
     }
     app.innerHTML=
-      '<div class="vband woband"><div class="vtop"><h1>WO '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+(v&&v.vin?'<button type="button" class="btn vinb1" data-vin="'+esc(v.vin)+'" title="'+esc(v.vin)+'">VIN</button>':'')+'<span class="wotags">'+shopPill(w.l)+warrTag(v)+(fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+(isWalk(w.n)?'<span class="badge b-info">Test</span>':'')+'</span>'+
+      '<div class="vband woband"><div class="vtop"><h1>WO '+w.n+'</h1>'+woTags(shopPill(w.l),warrTag(v),fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'',w.rc&&w.l!=='Road Call'?'<span class="badge b-bad">Road call</span>':'',isWalk(w.n)?'<span class="badge b-info">Test</span>':'')+'<a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+(v&&v.vin?'<button type="button" class="btn vinb1" data-vin="'+esc(v.vin)+'" title="'+esc(v.vin)+'">VIN</button>':'')+
       '<span class="vnav">'+(w.s!=='Closed'&&w.s!=='Completed'&&w.s!=='Vendor'&&!openVisit(w.n)&&sig&&isMgr(sig)?'<button class="btn" data-sh="vf:open|'+w.n+'">Go to Vendor</button>':'')+woSwitch(w,'wo')+'</span></div></div>'+
       '<div class="vfacts wofacts">'+vfact('Status',w.s+(w.ss?' ('+w.ss+')':''),fmtSpan(Date.now()-sn.at))+techFact(w,as,sig)+vfact('Opened',fmtD(w.d),w.cb?'by '+w.cb:'')+vfact('Days down',fdays(w.days))+
       (w.mi!=null?vfact(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in',String(rnd(w.mi))):'')+'</div>'+
@@ -1891,10 +1903,31 @@
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
     try{
-      if(KV.mode==='db'){var d=KV.db.doc(c+'/'+id),p=op==='set'?d.set(o):d.delete();if(p&&p.catch)p.catch(function(){})}
+      if(KV.mode==='db')dbWrite(op,c,id,o);
       else if(KV.mode==='api'){fetch('api/kv/'+c+'/'+encodeURIComponent(id),{method:op==='set'?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:op==='set'?JSON.stringify(o):undefined}).catch(function(){})}
       else if(KV.mode==='local'){localStorage.setItem('fleetkv:'+c,JSON.stringify(KV.cache[c]))}
     }catch(e){}
+  }
+  /* one write at a time for each record, and the newest value wins */
+  var PEND={};
+  function dbWrite(op,c,id,o){
+    var k=c+'/'+id,q=PEND[k]||(PEND[k]={tries:0});
+    q.op=op;q.val=op==='set'?JSON.parse(JSON.stringify(o)):null;q.dirty=true;
+    if(!q.busy)dbFlush(k);
+  }
+  function dbFlush(k){
+    var q=PEND[k];if(!q)return;q.busy=true;q.dirty=false;
+    var d=KV.db.doc(k),p=q.op==='set'?d.set(q.val):d.delete();
+    function done(){q.busy=false;q.tries=0;if(q.dirty)dbFlush(k);else delete PEND[k]}
+    function fail(){q.busy=false;if(q.dirty||++q.tries<5)setTimeout(function(){if(PEND[k]===q&&!q.busy)dbFlush(k)},1000*(q.tries+1));else delete PEND[k]}
+    if(p&&p.then)p.then(done,fail);else done();
+  }
+  /* database records arrive frozen, so keep a copy that can be edited, and keep anything still being saved */
+  function dbSnap(c,docs){
+    var o={},k,id;
+    docs.forEach(function(d){o[d.id]=JSON.parse(JSON.stringify(d.data?d.data():d))});
+    for(k in PEND)if(k.indexOf(c+'/')===0){id=k.slice(c.length+1);if(PEND[k].op==='set')o[id]=KV.cache[c][id];else delete o[id]}
+    KV.cache[c]=o;
   }
   function kvSet(c,id,o){KV.cache[c][id]=o;kvPush('set',c,id,o);shopRefresh()}
   function kvDel(c,id){delete KV.cache[c][id];kvPush('del',c,id);shopRefresh()}
@@ -1910,7 +1943,7 @@
         KV.db=db;KV.mode='db';
         KVC.forEach(function(c){db.collection(c).onSnapshot(function(snap){
           var docs=snap.docs?snap.docs.slice():[];if(!docs.length&&snap.forEach)snap.forEach(function(d){docs.push(d)});
-          var o={};docs.forEach(function(d){o[d.id]=d.data?d.data():d});KV.cache[c]=o;shopRefresh()},function(){})});
+          dbSnap(c,docs);shopRefresh()},function(){})});
         shopRefresh();
       }).catch(viaApi);
     }else viaApi();
@@ -4406,6 +4439,11 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   function prDays(w){return Math.max(0,(Date.now()-Date.parse(w.d))/864e5)}
   /* ---------------- Shops, jobs, stall flags, billing, field widths ---------------- */
   function shopPill(l){if(!l)return '';var i=SHOPS.indexOf(l),p=i<0?['#ececec','#555']:SPILL[i];return '<span class="shp" style="background:'+p[0]+';color:'+p[1]+'">'+esc(l)+'</span>'}
+  /* tags in the blue bar each have their own spot, shop on top, warranty under it, flagged beside it */
+  function woTags(shop,warr,flag,road,test){
+    function spot(h,c){if(!h)return '';return h.replace('class="','class="'+c+' ').replace(/>([^<]*)<\/span>$/,'><i>$1</i></span>')}
+    return '<span class="wotags">'+spot(shop,'tg-shop')+spot(warr,'tg-warr')+spot(flag,'tg-flag')+spot(road,'tg-road')+spot(test,'tg-test')+'</span>';
+  }
   function shopVar(l){var i=SHOPS.indexOf(l);return i<0?'var(--line)':SC[i]}
   function subBadge(ss){return ss?'<span class="badge sub" data-tip="Sub status">'+esc(ss)+'</span>':''}
   /* Days a work order may sit in a status before it is flagged. Vendor and closed statuses are never flagged.

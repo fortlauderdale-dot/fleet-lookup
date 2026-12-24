@@ -493,6 +493,15 @@ chk('finish works with the checklist done',!/checklist|tread/.test(opFinish('And
 var sw=WO.filter(function(w){return w.s==='Closed'&&BY[w.a]&&BY[w.a].year&&BY[w.a].make})[0],sv=BY[sw.a];
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,pre:null,eq:false,nt:false};wq=sv.year+' '+sv.make+' '+sw.n;applyWO();
 chk('open view search leaves closed out',wfiltered.indexOf(sw)<0);wf.view='Closed';applyWO();chk('work order search finds by year and make',wfiltered.indexOf(sw)>=0);wf.view='Open';wq='';applyWO();
+// ---- database records arrive frozen and must stay editable
+var keep=KV.cache.woinsp;
+function fz(o){Object.keys(o).forEach(function(k){if(o[k]&&typeof o[k]==='object')fz(o[k])});return Object.freeze(o)}
+dbSnap('woinsp',[{id:'6101383',data:function(){return fz({wo:6101383,a:'V11954',tires:{LF:{d:8}},items:{}})}}]);
+['RF','LR','RR'].forEach(function(p){inspSet('6101383',function(o){o.tires[p]={d:7}},'Andre Young')});
+inspSet('6101383',function(o){o.pok=1},'Andre Young');
+chk('all four tire depths stay after saving',inspTires(inspGet('6101383'))===4&&inspTiresDone('6101383'));
+chk('close out list checks the tire depths',/checked> Tire depths entered/.test(closeRows(WOIDX['6101383'],'Drew Newstrom')));
+KV.cache.woinsp=keep;
 process.exit(0);
 })();
 `;
