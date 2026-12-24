@@ -492,7 +492,7 @@ chk('finish works with the checklist done',!/checklist|tread/.test(opFinish('And
 // ---- work order search covers the vehicle
 var sw=WO.filter(function(w){return w.s==='Closed'&&BY[w.a]&&BY[w.a].year&&BY[w.a].make})[0],sv=BY[sw.a];
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',cfrom:'',cto:'',road:false,pre:null,eq:false,nt:false};wq=sv.year+' '+sv.make+' '+sw.n;applyWO();
-chk('work order search finds by year and make',wfiltered.indexOf(sw)>=0);wq='';applyWO();chk('open view hides closed again',wfiltered.indexOf(sw)<0);
+chk('open view search leaves closed out',wfiltered.indexOf(sw)<0);wf.view='Closed';applyWO();chk('work order search finds by year and make',wfiltered.indexOf(sw)>=0);wf.view='Open';wq='';applyWO();
 process.exit(0);
 })();
 `;
