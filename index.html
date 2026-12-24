@@ -160,6 +160,7 @@
   .hr{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;padding:2px 4px;border-radius:6px}
 .ooscard{margin:12px 0}.ooswrap{display:flex;gap:12px;align-items:stretch}.ooswrap>.tablewrap{flex:1 1 0;min-width:0;margin:0;overflow-x:auto}.oosteams{display:flex;flex-direction:column;gap:6px;flex:0 0 230px}.oost{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:5px 12px;display:flex;flex-direction:column;justify-content:center}.oost h4{margin:0;font-size:13px}.oost p{margin:0;line-height:1.2}.oost b{font-size:24px;margin-right:6px}.oost span{color:var(--muted);font-size:13px}.oost div{color:var(--muted);font-size:12px}.oostab{min-width:640px;height:100%}.oostab th.num,.oostab td.num{text-align:right;padding-right:14px}@media (max-width:900px){.ooswrap{flex-direction:column}.oosteams{flex-direction:row;flex-wrap:wrap;flex:none}.oost{flex:1 1 160px}.ooswrap>.tablewrap{flex:none}}.oostab td{font-size:14px;padding:6px 8px}.oostab tr.clk{cursor:pointer}.oostab tr.clk:hover td{background:var(--accent-soft)}.oostab tr.clk td:first-child{color:var(--accent);text-decoration:underline}.oosbar{display:flex;align-items:center;gap:8px}.oosbar i{height:12px;border-radius:3px;background:var(--s1)}
 .hr.clk{border-radius:6px}
+  .vinb .vinc{padding:2px 10px;margin:0 0 0 10px;font-size:12px;vertical-align:middle}
   .rwbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.rwtabs{display:flex;gap:6px}.rwtb{font:inherit;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px}.rwtb.on{border-color:var(--s1);box-shadow:inset 0 0 0 1px var(--s1)}
   .rwgrid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.rwlist{max-height:calc(100vh - 150px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
   .rwrow{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;padding:9px 12px}.rwrow.on{border-left-color:var(--s1);background:var(--bg)}.rwrow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rwrow .rw1{display:flex;justify-content:space-between}.rwrow em{font-style:normal;color:var(--muted);font-size:13px}.rwrow .rw2{color:var(--muted);font-size:12px}.rwrow .rw3{font-size:13px}
@@ -1420,10 +1421,19 @@
       c.b.outerHTML=inspHTML(c.wo,c.who);
     });
   }
+  function vinRow(v){return v&&v.vin?'<div class="kv w"><span>VIN</span><b class="vinb">'+esc(v.vin)+'<button type="button" class="btn vinc" data-vin="'+esc(v.vin)+'">Copy</button></b></div>':''}
+  app.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-vin]');if(!b)return;
+    var t=b.getAttribute('data-vin');
+    function done(ok){b.textContent=ok?'Copied':'Copy blocked';setTimeout(function(){b.textContent='Copy'},1500)}
+    function old(){var a=document.createElement('textarea'),ok=false;a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(x){}document.body.removeChild(a);done(ok)}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true)},old);else old();
+  });
   function woSideHTML(w,v,lead,sn,fl,sig){
     var c=contactLine(w),hrs=w.h!=null?String(w.h):'';
     var det=vgrid([
       kv('Vehicle',w.a+(vdesc(w.a)?' '+vdesc(w.a):''),'',1),
+      vinRow(v),
       kv(w.fc?'Dropped off by':'Contact',c.name),kv('Contact phone',c.phone),kv('Contact email',c.email,'',1),kv('Preferred contact',c.pref),
       kv(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in',w.mi!=null?rnd(w.mi):''),
       kv('Repair location',w.l),kv('Lead technician',lead,'',1),
@@ -1474,7 +1484,7 @@
     app.innerHTML='<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+'<span class="vnav">'+woSwitch(w,'tech')+'<a class="btn" href="#shop">Back to Tech View</a></span></div></div>'+
       bar+msg+
       '<div class="vlay"><div class="vcol">'+vg('What needs to get done',what)+(reqs.length?vg('Parts',techParts(w,reqs)):'')+inspHTML(w.n,onThis?SESS.name:null)+vg('Notes',nl+nbox)+'</div><div class="vcol">'+
-      vg('Vehicle',kv('Vehicle',w.a+(vd?' '+vd:''))+kv('License plate',v.plate)+kv('Meter',usage(v))+kv('Status',w.s+(w.ss?' ('+w.ss+')':''))+kv('Open',fdays(w.days)+' days')+kv('Technician',t.join(', ')))+
+      vg('Vehicle',kv('Vehicle',w.a+(vd?' '+vd:''))+vinRow(v)+kv('License plate',v.plate)+kv('Meter',usage(v))+kv('Status',w.s+(w.ss?' ('+w.ss+')':''))+kv('Open',fdays(w.days)+' days')+kv('Technician',t.join(', ')))+
       (reqs.length?'':vg('Parts',plist))+'</div></div>';
     var cw=carriedItems(w.a,w.n);
     if(cw.length&&!ACKW[w.n])app.innerHTML+='<div class="wmodal"><div><h3>Check before you start</h3><div class="sm" style="margin-bottom:8px">Marked last time</div>'+cw.map(function(c){return '<div style="padding:3px 0"><b>'+esc(c.name)+'</b> <span class="ichip '+c.s+'">'+(c.s==='fix'?'Fix':'Watch')+'</span>'+(c.n?'<div class="sm">'+esc(c.n)+'</div>':'')+'</div>'}).join('')+'<button class="btn pri" data-sh="ackw:'+w.n+'">Got it</button></div></div>';
@@ -4814,6 +4824,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
 
   fetch('workorders.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
     d.forEach(function(w){
+      if(w.ss===w.s)w.ss='';
       var end=w.c?new Date(w.c).getTime():NOW;
       w.days=Math.max(0,(end-new Date(w.d).getTime())/864e5);
       w._h=norm([w.n,w.a,w.ad,w.x,w.cx,w.m,w.t,w.l,w.s,w.ss,w.cb,w.qb].join(' '));
