@@ -145,7 +145,7 @@ location.hash='#shop';render();chk('tech card shows parts in',document.getElemen
 SESS={name:'Andre Young',last:Date.now()};shopSess();chk('session lists my parts',document.getElementById('shsess').innerHTML.indexOf('My parts are in')>=0&&document.getElementById('shsess').innerHTML.indexOf('pick:')>=0);var sh2=document.getElementById('shsess').innerHTML;chk('my work orders box shows parts status',sh2.indexOf('class="mine"')>=0&&sh2.indexOf('Parts available</div>')>=0&&/open [0-9.]+ days/.test(sh2));
 pickUp(R1.id,'Andre Young');chk('first pickup recorded, tech working',KV.cache.preq[R1.id].status==='Picked Up'&&WOIDX[wP.n].s==='In Shop'&&readyFor('Andre Young').length===1);
 pickUp(R2.id,'Andre Young');chk('last pickup -> in shop and clocked in',WOIDX[wP.n].s==='In Shop'&&KV.cache.clocks[slug('Andre Young')]&&KV.cache.clocks[slug('Andre Young')].wo===wP.n);
-location.hash='#wo/'+wP.n;WOTAB='Overview';render();var ovH=htmlOut;WOTAB='Parts';render();chk('wo detail shows parts requests',ovH.indexOf('Work details')>=0&&ovH.indexOf('wdpart')>=0&&htmlOut.indexOf('id="wocards"')>=0&&htmlOut.indexOf('Andre Young')>0);WOTAB='Activity';render();chk('wo activity tab lists the pickup',htmlOut.indexOf('PR 1 Picked Up')>=0);WOTAB='Overview';
+if(WOP===null)WOP={};WOP[String(wP.n)]=[['X1','Test part',1,1,1,'']];location.hash='#wo/'+wP.n;WOTAB='Overview';render();var ovH=htmlOut;WOTAB='Parts History';render();chk('wo detail shows parts on the main page and history',ovH.indexOf('Work details')>=0&&ovH.indexOf('wdpart')>=0&&htmlOut.indexOf('Parts used on')>=0&&ovH.indexOf('Close Out')<0&&ovH.indexOf('Contact notified')>0);WOTAB='Activity';render();chk('wo activity tab lists the pickup',htmlOut.indexOf('PR 1 Picked Up')>=0);WOTAB='Overview';
 location.hash='#parts';render();chk('picked up work order leaves review queue',!prQueue().some(function(x){return x.n===wP.n}));
 chk('local persisted',!!store0['fleetkv:clocks']);
 
@@ -238,10 +238,9 @@ chk('eta and action share one row, eta first',pd.indexOf('class="prbar"')>0&&pd.
 chk('drill-in closed by default',pd.indexOf('class="prid"')<0&&pd.indexOf('prtog:it:'+pr5.id+':0')>0);
 PRV.open['it:'+pr5.id+':0']=true;prDet();pd=els.prdet.innerHTML;
 chk('part drill-in shows receipts, remaining and receive control',pd.indexOf('class="prid"')>0&&pd.indexOf('Still waiting on <b>1</b>')>0&&pd.indexOf('Received 4')>0&&pd.indexOf('pq:rcv|'+pr5.id+'|0')>0&&pd.indexOf('id="prrc'+pr5.id+'_0"')>0);
-location.hash='#wo/'+pr5.wo;render();WOTAB='Parts';render();var wh=htmlOut;WOTAB='Activity';render();wh+=htmlOut;WOTAB='Overview';
-chk('wo page shows request cards and activity',wh.indexOf('id="wocards"')>0&&wh.indexOf('id="woact"')>0&&wh.indexOf('Part requests')>0&&wh.indexOf('What Happened')>0&&wh.indexOf('PR '+pr5.num+' Received')>0&&wh.indexOf('PR '+pr5.num+' Ordered')>0&&wh.indexOf('>Status<')>0&&wh.indexOf('Opened')>0);
+if(WOP===null)WOP={};location.hash='#wo/'+pr5.wo;render();WOTAB='Parts History';render();var wh=htmlOut;WOTAB='Activity';render();wh+=htmlOut;WOTAB='Overview';
+chk('wo page shows parts history and activity',wh.indexOf('id="woact"')>0&&wh.indexOf('Parts used on')>0&&wh.indexOf('What Happened')>0&&wh.indexOf('PR '+pr5.num+' Received')>0&&wh.indexOf('PR '+pr5.num+' Ordered')>0&&wh.indexOf('>Status<')>0&&wh.indexOf('Opened')>0);
 chk('wo page cards are read only',wh.indexOf('pq:rdy')<0&&wh.indexOf('pq:rcv')<0&&wh.indexOf('peta:')<0&&wh.indexOf('class="preta"')<0&&wh.indexOf('Show more info')<0);
-els.wocards={innerHTML:''};els.woact={innerHTML:''};PRV.open['it:'+pr5.id+':0']=true;woPartsRefresh();chk('wo page part drill-in opens in place',els.wocards.innerHTML.indexOf('Still waiting on <b>1</b>')>0&&els.wocards.innerHTML.indexOf('prrc')<0&&els.woact.innerHTML.indexOf('What Happened')>0);
 location.hash='#parts';render();PRV.sel=pr5.wo;
 els['prrc'+pr5.id+'_0']={value:'3'};doPQ('rcv',pr5.id+'|0');chk('cannot receive more than is left',itGot(pr5,pr5.items[0])===4&&SHMSG.indexOf('Only 1 left')>=0);
 els['prrc'+pr5.id+'_0']={value:'0'};doPQ('rcv',pr5.id+'|0');chk('zero quantity rejected',itGot(pr5,pr5.items[0])===4&&SHMSG.indexOf('Enter how many')>=0);
@@ -356,7 +355,7 @@ var lsv=[SESS,MSESS,PSESS,DSESS];SESS=null;MSESS=null;PSESS=null;DSESS=null;
 WALKS.forEach(function(S,si){
   walkReset();WSTATE.sc=si;WSTATE.step=-1;WSTATE.res=[];WSTATE.ctx={};
   var n=0,bad='';
-  while(walkRun()){n++;location.hash='#wo/'+WSTATE.ctx.wo;['Overview','Parts','Activity'].forEach(function(t){WOTAB=t;WOTABID=String(WSTATE.ctx.wo);render();if(htmlOut.indexOf('undefined')>=0||htmlOut.indexOf('NaN')>=0)bad=S.k+' step '+n+' '+t});WOTAB='Overview'}
+  while(walkRun()){n++;location.hash='#wo/'+WSTATE.ctx.wo;['Overview','Parts History','Activity'].forEach(function(t){WOTAB=t;WOTABID=String(WSTATE.ctx.wo);render();if(htmlOut.indexOf('undefined')>=0||htmlOut.indexOf('NaN')>=0)bad=S.k+' step '+n+' '+t});WOTAB='Overview'}
   chk('walk '+S.k+': every step ran',n===S.steps.length);
   chk('walk '+S.k+': status after every step is the expected one',WSTATE.res.every(function(r){return r.ok}));
   chk('walk '+S.k+': pages render clean at every step '+bad,bad==='');
@@ -500,7 +499,11 @@ dbSnap('woinsp',[{id:'6101383',data:function(){return fz({wo:6101383,a:'V11954',
 ['RF','LR','RR'].forEach(function(p){inspSet('6101383',function(o){o.tires[p]={d:7}},'Andre Young')});
 inspSet('6101383',function(o){o.pok=1},'Andre Young');
 chk('all four tire depths stay after saving',inspTires(inspGet('6101383'))===4&&inspTiresDone('6101383'));
-chk('close out list checks the tire depths',/checked> Tire depths entered/.test(closeRows(WOIDX['6101383'],'Drew Newstrom')));
+var qw=WOIDX['6101383'],qs=qw.s,qss=qw.ss;qw.s='Completed';qw.ss='Admin Review';
+chk('quality check waits for the inspection',/Inspection, 10 items/.test(opQC('6101383','Drew Newstrom',true,''))&&qw.ss==='Admin Review');
+delete KV.cache.woinsp['6101383'];
+chk('quality check lists missing tires too',qcMissing(qw).length===2);
+qw.s=qs;qw.ss=qss;
 KV.cache.woinsp=keep;
 process.exit(0);
 })();
