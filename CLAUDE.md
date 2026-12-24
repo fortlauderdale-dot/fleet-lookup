@@ -65,6 +65,7 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 24, 2026. The work order Details box and the tech view Vehicle box show the VIN with a Copy button (`vinRow`). An imported sub status that repeats the status is dropped at load.
 - Added Dec 23, 2026. Screens carry no instruction or how-to notes. Drew does not want them on any page, the app should be intuitive. Show data, labels, errors and short empty states only. Parts shows a work order total box beside the shop filters.
 - Added Dec 23, 2026. Vector Scorecard shows Penalties, Incentives and Net in one line at the top and on each section with money (`vsTot`). Penalties are red (`vsr`) and incentives green (`vsg`).
+- Added Dec 24, 2026. Fleet oil standard. Drew approved 5W-30 on 5W-20 units that are over 5 years in service or at 60,000 miles (long idling). `oilUse(v)` shows `5W-30 (factory 5W-20)` on the vehicle page and in tech view fluid requests. vehicles.json keeps the factory grade, and lists and reports still show it.
 
 ## Routes
 
