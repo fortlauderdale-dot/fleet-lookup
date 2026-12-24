@@ -141,7 +141,7 @@ PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',R2.id);chk('anthony app
 PSESS={name:'Glen',last:Date.now()};doPQ('ord',R1.id);doPQ('ord',R2.id);chk('ordered -> parts on order',KV.cache.preq[R1.id].status==='Ordered'&&WOIDX[wP.n].s==='Parts On Order');
 doPQ('rdy',R1.id);chk('one ready, other still on order keeps parts on order',WOIDX[wP.n].s==='Parts On Order');
 doPQ('rdy',R2.id);chk('all ready -> parts available',WOIDX[wP.n].s==='Parts Available'&&readyFor('Andre Young').length===2);
-location.hash='#shop';render();chk('tech card shows parts in',document.getElementById('shboard').innerHTML.indexOf('Parts are in for')>=0);
+location.hash='#shop';render();chk('tech card shows parts in',document.getElementById('shboard').innerHTML.indexOf('>Parts in ')>=0);
 SESS={name:'Andre Young',last:Date.now()};shopSess();chk('session lists my parts',document.getElementById('shsess').innerHTML.indexOf('My parts are in')>=0&&document.getElementById('shsess').innerHTML.indexOf('pick:')>=0);var sh2=document.getElementById('shsess').innerHTML;chk('my work orders box shows parts status',sh2.indexOf('class="mine"')>=0&&sh2.indexOf('Parts available</div>')>=0&&/open [0-9.]+ days/.test(sh2));
 pickUp(R1.id,'Andre Young');chk('first pickup recorded, tech working',KV.cache.preq[R1.id].status==='Picked Up'&&WOIDX[wP.n].s==='In Shop'&&readyFor('Andre Young').length===1);
 pickUp(R2.id,'Andre Young');chk('last pickup -> in shop and clocked in',WOIDX[wP.n].s==='In Shop'&&KV.cache.clocks[slug('Andre Young')]&&KV.cache.clocks[slug('Andre Young')].wo===wP.n);
