@@ -4654,8 +4654,10 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     return best;
   }
   function lastTire(a){var l=lastTireLine(a);return l?String(l[1]).replace(/^TIRE\s*;\s*/i,'')+(l[0]?' ('+l[0]+')':''):''}
+  /* review tires stay off the list, only replace-now or this depth and under get staged */
+  var TREAD_STAGE=5;
   function tireReady(){
-    return tireFlags().map(function(f){f.here=(WOBY[f.a]||[]).filter(function(w){return w.s!=='Closed'&&w.s!=='Completed'&&/\bpm\b/i.test(w.x||'')})[0]||null;return f})
+    return tireFlags().filter(function(f){return f.lvl==='replace'||f.min<=TREAD_STAGE}).map(function(f){f.here=(WOBY[f.a]||[]).filter(function(w){return w.s!=='Closed'&&w.s!=='Completed'&&/\bpm\b/i.test(w.x||'')})[0]||null;return f})
       .sort(function(a,b){return (b.here?1:0)-(a.here?1:0)||String(a.pm||'9999').localeCompare(String(b.pm||'9999'))});
   }
   /* the open parts request for tires on a vehicle, if there is one */
@@ -4681,7 +4683,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var f=tireFlag(a);if(!f)return;
     var x=KV.cache.woinsp[String(f.wo)]||{},r=tireReq(a),line=lastTireLine(a),v=BY[a];
     var deps=['LF','RF','LR','RR','LRI','RRI'].filter(function(p){return x.tires&&x.tires[p]&&x.tires[p].d!=null&&x.tires[p].d!==''}).map(function(p){return p+' '+x.tires[p].d});
-    var low=['LF','RF','LR','RR','LRI','RRI'].filter(function(p){var t=x.tires&&x.tires[p];return t&&t.d!=null&&t.d!==''&&treadState(t.d,treadLim(v,p))!=='ok'}).length||1;
+    var low=['LF','RF','LR','RR','LRI','RRI'].filter(function(p){var t=x.tires&&x.tires[p];return t&&t.d!=null&&t.d!==''&&(treadState(t.d,treadLim(v,p))==='bad'||+t.d<=TREAD_STAGE)}).length||1;
     var h='<div class="tpop"><h3>'+esc(a)+' Tires</h3><div class="sm">'+esc(pmDesc(a))+'</div>'+
       '<div style="padding:8px 0">'+esc(deps.join(', '))+' <span class="sm">32nds, '+esc(fmtDT(isoLocal(f.at)))+', '+esc(x.by||'')+', <a href="#wo/'+f.wo+'">WO '+f.wo+'</a></span></div>';
     if(r){
