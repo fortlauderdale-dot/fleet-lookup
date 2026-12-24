@@ -450,6 +450,31 @@ chk('vector detail download lists work orders',vsFull(vsR).length>100);VSC.det=n
 KV.cache.vscore={};var rwA=dashRework();location.hash='#dash';renderDash();chk('dashboard links to rework review',rwA.length>0&&htmlOut.indexOf('Likely rework to review')>=0&&htmlOut.indexOf('data-dsr')<0);RWV.m='';RWV.tab='todo';RWV.shop='';RWV.sel=0;renderRework();chk('rework review page shows both work orders',htmlOut.indexOf('First Repair')>=0&&htmlOut.indexOf('Came Back')>=0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('NaN')<0&&RWV.ids.length===rwA.length);var rw1=RWV.sel,rw2=RWV.ids[1];rwDecide('no');chk('marked rework leaves the list and moves to the next',dashRework().length===rwA.length-1&&RWV.ids.indexOf(rw1)<0&&RWV.sel===rw2);RWV.tab='no';renderRework();chk('decided rework can be found again',RWV.sel===rw1);rwDecide('');chk('rework decision can be undone',dashRework().length===rwA.length);RWV.tab='todo';KV.cache.vscore={};
 SESS=lsv[0];MSESS=lsv[1];PSESS=lsv[2];DSESS=lsv[3];
 PSESS=null;KV.cache.preq=pq2;KV.cache.wolog=wl2;KV.cache.wonotes=wn2;
+// part request editing
+KV.cache.preq={};KV.cache.pbill={};KV.cache.pinst={};PSESS={name:'Drew Newstrom',last:Date.now()};
+var peW=WO.filter(function(w){return w.s==='In Shop'&&!isWalk(w.n)}),peA=peW[0].n,peB=peW[1].n;
+var pr=opRequest('Alex Mastrapa',peA,[{name:'Pad set',pn:'P1',qty:2,cost:50},{name:'Rotor',pn:'R1',qty:2,cost:80}]);
+kvSet('pbill',peA+'~r'+pr.id+'.1',{wo:peA,k:'r'+pr.id+'.1',sip:'S9'});
+chk('change quantity with history',opLineSave(pr.id,0,{name:'Pad set',pn:'P1',qty:'1',cost:'50'},'Glen')===''&&pr.items[0].qty===1&&/qty 2 to 1/.test(pr.hist[0].t)&&pr.hist[0].by==='Glen');
+opLineRemove(pr.id,0,'Entered twice','Glen');chk('removed line is kept and billing follows the other line',pr.items.length===1&&pr.removed.length===1&&KV.cache.pbill[peA+'~r'+pr.id+'.0'].sip==='S9'&&!KV.cache.pbill[peA+'~r'+pr.id+'.1']);
+opLineAdd(pr.id,{name:'Big part',qty:'1',cost:'2000'},'Glen');chk('adding past the limit asks for approval',pr.status==='Pending Approval');
+opLineRemove(pr.id,1,'','Glen');chk('removing it clears the approval',pr.status==='Requested');
+opLineAdd(pr.id,{name:'Clip',qty:'4',cost:'1'},'Glen');opLineFlag(pr.id,0,'Wrong side','Glen');chk('flag a line',pr.items[0].flag.why==='Wrong side');
+chk('move one line to another work order',opMove(pr.id,1,String(peB),'Glen')===''&&pr.items.length===1&&woReqs(peB).some(function(r){return r.items[0].name==='Clip'}));
+chk('move the whole request',opMove(pr.id,-1,String(peB),'Glen')===''&&pr.wo===peB&&woReqs(peA).length===0&&WOIDX[peA].s==='In Shop'&&WOIDX[peB].s==='Awaiting Parts');
+PRV.sel=peB;var peH=prReqBlock(pr,false);chk('edit controls render',peH.indexOf('Add part')>0&&peH.indexOf('Changes (')>0&&peH.indexOf('undefined')<0);
+opLineRemove(pr.id,0,'','Glen');chk('a request with no lines is removed',pr.status==='Removed'&&prReqBlock(pr,false).indexOf('undefined')<0);
+// vendor visits
+KV.cache.vvisit={};KV.cache.vendors={};
+var vw=WO.filter(function(w){return w.s==='Awaiting Shop'&&!isWalk(w.n)}),v1=vw[0],v2n=vw.filter(function(w){return w.a!==v1.a})[0];
+chk('a vendor trip needs a reason',opVendor(v1.n,'Drew Newstrom','','Sawgrass Ford','',{vendor:'Sawgrass Ford',reason:''})!==''&&v1.s==='Awaiting Shop'&&!openVisit(v1.n));
+chk('go to vendor records the visit',opVendor(v1.n,'Drew Newstrom','','Sawgrass Ford','',{vendor:'Sawgrass Ford',reason:'Accident Repair',work:'Body and Paint',est:'1,000'})===''&&v1.s==='Vendor'&&v1.ss==='Accident'&&openVisit(v1.n).est===1000&&vendorOf(v1)==='Sawgrass Ford');
+var vid=openVisit(v1.n).id;visitSet(vid,{cost:'$1,100',inv:'A7'});opVendorBack(v1.n,'Drew Newstrom',true);chk('back from vendor closes the visit',!openVisit(v1.n)&&KV.cache.vvisit[vid].back&&v1.s==='Completed');
+var vd=vsData(),vr=vd.rows.filter(function(r){return r.name==='Sawgrass Ford'})[0];chk('vendor scorecard totals',vr.n===1&&vr.cost===1100&&vd.price.length===1&&vd.reasons[2].n===1);
+chk('comeback within 90 days',comebacks([{id:'1',a:'V1',work:'Brakes',back:'2026-01-10',out:'2026-01-01'},{id:'2',a:'V1',work:'Brakes',back:'',out:'2026-02-01'}])['1']===1);
+renderVendors();chk('vendor scorecard renders',htmlOut.indexOf('Price Comparison')>0&&htmlOut.indexOf('NaN')<0&&htmlOut.indexOf('undefined')<0);
+location.hash='#wo/'+v1.n;render();chk('work order shows the vendor box',htmlOut.indexOf('Vendor Visit')>0&&htmlOut.indexOf('A7')>0);
+MSESS={name:'Drew Newstrom',last:Date.now()};VFORM=v2n.n;WOTABID=String(v2n.n);location.hash='#wo/'+v2n.n;render();chk('go to vendor form lists vendors by type',htmlOut.indexOf('<optgroup label="Body Shop">')>0&&htmlOut.indexOf('Accident Repair')>0);VFORM=0;
 process.exit(0);
 })();
 `;
