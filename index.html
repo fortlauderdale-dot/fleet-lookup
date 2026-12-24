@@ -1583,7 +1583,6 @@
         nextHTML(w,sig)+
         vg('Notes','<div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div>'+(sig?'<div class="nadd"><textarea id="wnn" class="shnote" rows="1" placeholder="Add a note"></textarea><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':''))+
         vg('Work details','<div class="tablewrap static"><table class="wdtbl wfix"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th><th class="bc">Installed</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+tot)+
-        (reqs.length?vg('Part requests','<div id="wocards">'+woCardsHTML(w)+'</div>'):'')+
         inspHTML(w.n,sig)+contactFact(w)+
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
     }
