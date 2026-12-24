@@ -475,6 +475,14 @@ chk('comeback within 90 days',comebacks([{id:'1',a:'V1',work:'Brakes',back:'2026
 renderVendors();chk('vendor scorecard renders',htmlOut.indexOf('Price Comparison')>0&&htmlOut.indexOf('NaN')<0&&htmlOut.indexOf('undefined')<0);
 location.hash='#wo/'+v1.n;render();chk('work order shows the vendor box',htmlOut.indexOf('Vendor Visit')>0&&htmlOut.indexOf('A7')>0);
 MSESS={name:'Drew Newstrom',last:Date.now()};VFORM=v2n.n;WOTABID=String(v2n.n);location.hash='#wo/'+v2n.n;render();chk('go to vendor form lists vendors by type',htmlOut.indexOf('<optgroup label="Body Shop">')>0&&htmlOut.indexOf('Accident Repair')>0);VFORM=0;
+/* warranty and parts pickup */
+var iso=function(d){return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()},nw=new Date();nw.setFullYear(nw.getFullYear()-2);
+var wv={make:'Ford',model:'F150',inServiceDate:iso(nw),status:'In Service',meterType:'Miles',meter:70000,oilType:'5W-20',year:String(nw.getFullYear())};
+chk('fleet truck covered at 70k keeps factory oil',!!warrantyOf(wv)&&oilUse(wv)==='5W-20');
+wv.meter=100001;chk('warranty ends on miles and oil switches',!warrantyOf(wv)&&/^5W-30/.test(oilUse(wv)));
+wv.meter=70000;wv.model='Escape';chk('car limit is 60k',!warrantyOf(wv));
+wv.meter=10;wv.inServiceDate='1/1/2015';chk('warranty ends on years',!warrantyOf(wv));
+var pw={s:'Parts Available',n:1,t:'Isaac Andre',a:'V1'};var ns=nextStep(pw);chk('parts waiting offers reassign and tech view',ns.acts[0][0]==='asg'&&ns.link[0]==='wo/1/tech'&&ns.text.indexOf('not clocked in')>0);
 process.exit(0);
 })();
 `;

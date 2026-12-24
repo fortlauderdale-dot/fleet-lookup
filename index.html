@@ -138,7 +138,7 @@
   td.clip{max-width:380px;overflow:hidden;text-overflow:ellipsis}
   td.num,th.num{text-align:right}
   a.vl{color:var(--accent);font-weight:600;text-decoration:none}a.vl:hover{text-decoration:underline}
-  .blk{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.wdjob td{background:var(--field);font-weight:650}.wdpart td:first-child{padding-left:26px}.wdlife td{font-size:12px;color:var(--muted);padding-top:2px;padding-bottom:6px;border-top:0}.wdtot{display:flex;gap:18px;align-items:baseline;justify-content:flex-end;padding:8px 4px 0;font-size:16px}.wnote{padding:8px 0;border-top:1px solid var(--line)}.wnote:first-child{border-top:0;padding-top:0}.wnotes{max-height:360px;overflow:auto}details.grp summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}details.grp .kvg{margin-top:8px}
+  .blk{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.wdjob td{background:var(--field);font-weight:650}.wdpart td:first-child{padding-left:26px}.wdlife td{font-size:12px;color:var(--muted);padding-top:2px;padding-bottom:6px;border-top:0}.wdtot{display:flex;gap:18px;align-items:baseline;justify-content:flex-end;padding:8px 4px 0;font-size:16px}.wnote{padding:8px 0;border-top:1px solid var(--line)}.wnote:first-child{border-top:0;padding-top:0}.wnotes{max-height:360px;overflow-x:hidden;overflow-y:auto}details.grp summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}details.grp .kvg{margin-top:8px}
   .cmt+.cmt{border-top:1px solid var(--line)}
   .ck2{display:inline-block;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-right:6px}
   :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--track:#eef1f4}
@@ -251,7 +251,7 @@
   .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.pri[disabled]{opacity:.4}
   .ped{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:8px}.ped label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}.ped label.grow{flex:1 1 150px}.ped label.nar input{width:68px}.ped label.pnum input{width:118px}.ped label.grow input{min-width:0}.ped input,.ped select,.ped .btn{height:32px;box-sizing:border-box;padding:0 8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);width:100%}.ped .btn{width:auto;padding:0 12px}.ped .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
   .vbox{border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:10px;background:var(--panel);padding:10px 14px;margin:0 0 10px}.vbox.out{border-left-color:#e37400}.vbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vbn{font-size:18px;font-weight:700}.vbf{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:4px}.vbf span{display:flex;gap:6px;align-items:baseline;font-size:14px}.vbf em{font-style:normal;font-size:12px;color:var(--muted)}
-  .vbk{display:flex;gap:6px}.vband .badge.sub{color:#fff;border-color:rgba(255,255,255,.7)}
+  .vbk{display:flex;gap:6px}.vband .badge.sub{color:#fff;border-color:rgba(255,255,255,.7)}.badge.b-warr{background:#e3f3e8;color:#1c6b39}
   .ptools{display:flex;gap:14px;margin-top:6px;font-size:13px}.pflag{color:var(--bad);font-weight:600;margin-top:4px}
   /* shop colors, sub status, flags, billing, parts review layout */
   .shp{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.55;vertical-align:middle}
@@ -368,7 +368,21 @@
   function bodyOf(tags){tags=tags||[];for(var i=0;i<BODYT.length;i++)if(tags.indexOf(BODYT[i])>=0)return BODYT[i];return ''}
   function hideTag(t){if(BODYT.indexOf(t)>=0)return true;if(!DEPTSET){DEPTSET={};DATA.forEach(function(v){if(v.dept)DEPTSET[v.dept]=1})}return !!DEPTSET[t]}
   function shownTags(v){return (v.tags||[]).filter(function(t){return !hideTag(t)})}
-  function oilUse(v){var o=v.oilType||'';if(!/^5W-20/i.test(o))return o;var d=Date.parse(v.inServiceDate||''),c=new Date();c.setFullYear(c.getFullYear()-5);
+  /* Factory powertrain warranty. Every City purchase is a fleet sale, so the fleet terms apply. Makes not listed get no tag. */
+  var WARR_YRS=5,WARR_HI=100000,WARR_LO=60000;
+  function warrantyOf(v){
+    var mk=String(v.make||'').toLowerCase(),lim=0;
+    if(/^(chevrolet|gmc|dodge|ram|jeep|chrysler)$/.test(mk))lim=WARR_HI;
+    else if(mk==='ford')lim=/\bF[- ]?\d{3}|transit|tranisit|\bT\d{3}|\bE[- ]?\d{3}|interceptor|responder|explorer ppv/i.test(v.model||'')?WARR_HI:WARR_LO;
+    else if(mk==='toyota'||mk==='nissan')lim=WARR_LO;
+    var d=Date.parse(v.inServiceDate||'');
+    if(!lim||isNaN(d)||/^retired/i.test(v.status||''))return null;
+    var e=new Date(d);e.setFullYear(e.getFullYear()+WARR_YRS);
+    if(e.getTime()<Date.now()||(v.meterType==='Miles'&&+v.meter>=lim))return null;
+    return {miles:lim,text:'Powertrain to '+fmtD(isoLocal(e.getTime()).slice(0,10))+' or '+lim.toLocaleString('en-US')+' miles'};
+  }
+  function warrTag(v){var w=v&&v.asset?warrantyOf(v):null;return w?'<span class="badge b-warr" data-tip="'+esc(w.text)+'">Warranty</span>':''}
+  function oilUse(v){var o=v.oilType||'';if(!/^5W-20/i.test(o)||warrantyOf(v))return o;var d=Date.parse(v.inServiceDate||''),c=new Date();c.setFullYear(c.getFullYear()-5);
     var old=isNaN(d)?(+v.year>0&&+v.year<c.getFullYear()):d<=c.getTime();
     return old||(v.meterType==='Miles'&&+v.meter>=60000)?'5W-30 (factory 5W-20)':o}
   var HRMI=33;
@@ -635,7 +649,7 @@
       var repBy=isE(v.replacedBy)?'':'<div class="kv"><span>Replaced by</span><b>'+(BY[v.replacedBy]?'<a class="vl" href="#'+esc(v.replacedBy)+'" target="_blank" rel="noopener">'+esc(v.replacedBy)+'</a>':esc(v.replacedBy))+'</b></div>';
       return '<div class="vlay"><div class="vcol">'+
         vg('Vehicle',vgrid([kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),bodyRow(v),kv('Body detail',v.body,'body'),kv('Cab type',nhCabOf(n,v)),kv('Fuel type',fuelOf(n,v)),kv('Electrification',nhElecOf(n)),kv('Category',v.category),kv('Type',v.type),kv('Sub type',v.subType),kv('Service class',v.serviceClass),kv('VIN / serial',v.vin,'',1)])+vmanualBtns(v))+
-        vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||'','',1),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Oil type',oilUse(v)),kv('Oil capacity',String(v.oilCap||'').replace(/(\d)\.0\b/g,'$1')),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
+        vg('Specifications',vgrid([kv('Engine',nhEng(n)),kv('Horsepower',n&&n.hp||''),kv('Transmission',n&&n.tr||''),kv('Drive type',nhDriveOf(n,v)),kv('Brakes',n&&n.br||''),kv('Wheel configuration',v.wheelConfig),kv('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':'')),kv('Trim',n&&n.t||''),kv('Seats',n&&n.se||''),kv('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):''),kv('GVWR class',n&&n.gc||'','',1),kv('Trailer hitch type',n&&n.tt||''),kv('Trailer body',n&&n.tbd||''),kv('Trailer length',n&&n.tl?n.tl+' ft':''),kv('Fuel tank size',v.fuelTank),kv('Warranty',(warrantyOf(v)||{}).text||''),kv('Oil type',oilUse(v)),kv('Oil capacity',String(v.oilCap||'').replace(/(\d)\.0\b/g,'$1')),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
         vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
         vsafety(v)+
         vg('Tires',vgrid([kv('Tire flag',tireFlagText(tireFlag(v.asset)),'',1),kv('Last tread depth',treadLast(v.asset),'',1),kv('Front size',''),kv('Back size',''),kv('Front PSI',''),kv('Back PSI',''),kv('No. rear tires',''),kv('Rear end cap',''),kv('Tons',''),kv('Wheel size','')])+fuHTML(v.asset))+
@@ -1497,12 +1511,14 @@
     if(onThis)bar='<div class="tbar"><div><b>'+esc(SESS.name)+'</b> <span class="shon">on this work order for '+dur(now-mc.since)+'</span></div><span style="flex:1"></span><button class="btn pri" data-sh="out">Clock out</button><button class="btn" data-sh="parts">Need parts</button><button class="btn" data-sh="finish">Finished</button><button class="btn" data-sh="signout">Sign out</button></div>';
     else if(SESS)bar='<div class="tbar"><div><b>'+esc(SESS.name)+'</b> '+(mc?'<span class="sm">is clocked in on '+esc(mc.asset)+' (WO '+esc(mc.wo)+')</span>':'<span class="sm">is not clocked in</span>')+'</div><span style="flex:1"></span><button class="btn pri" data-sh="in:'+w.n+'">Clock in to this work order</button><a class="btn" href="#shop">Tech View</a><button class="btn" data-sh="signout">Sign out</button></div>';
     else bar='<div class="tbar"><div>'+(here.length?'<b>'+here.map(function(c){return esc(c.name)}).join(', ')+'</b> <span class="shon">clocked in</span>':'<span class="sm">'+(t.length?'Assigned to '+esc(t.join(', ')):'No tech assigned')+'</span>')+'</div><span style="flex:1"></span><button class="btn pri" data-sh="wsign">Sign in</button></div>';
+    if(SESS){var mine=readyFor(SESS.name).filter(function(r){return String(r.wo)===String(w.n)});
+      if(mine.length)bar+='<div class="tbar">'+mine.map(function(r){return '<div class="shrow" style="flex:1 1 100%;border:0;padding:0;margin:0"><div><b>Parts are in</b> <span class="sm">PR '+esc(r.num)+' '+esc(itemsText(r))+'</span></div><button class="btn pri" data-sh="pick:'+r.id+'">Picked up</button></div>'}).join('')+'</div>'}
     var msg=SHMSG?'<div class="perr" style="margin-bottom:8px">'+esc(SHMSG)+'</div>':'';
     var what='<div class="twhat">'+esc(w.x||w.cx||'No description')+'</div>'+(w.cx&&w.cx!==w.x?'<div class="blk">Complaint: '+esc(w.cx)+'</div>':'')+(w.m?'<div class="blk">'+esc(w.m)+'</div>':'')+(w.rc?'<div class="sm" style="margin-top:4px">Road call</div>':'');
     var plist=reqs.length?reqs.map(function(r){return '<div class="tpart"><div class="sm"><b>'+esc(plabelR(r))+'</b></div>'+(r.items||[]).map(function(i){return '<div>'+esc(i.qty)+' x '+esc((i.pn?i.pn+' ':'')+i.name)+'</div>'}).join('')+'</div>'}).join(''):'<div class="sm">No parts requested</div>';
     var nl=notes.length?notes.map(function(n){return '<div class="wnote"><div class="sm"><b>'+esc(n.name)+'</b> '+esc(fmtDT(isoLocal(n.at)))+'</div><div class="blk">'+esc(n.text)+'</div></div>'}).join(''):'<div class="sm">No notes yet</div>';
     var nbox=onThis?'<textarea id="shnote" class="shnote" rows="3" placeholder="What did you do on this vehicle?"></textarea><div style="margin-top:6px"><button class="btn pri" data-sh="note">Save note</button></div>':'';
-    app.innerHTML='<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+'<span class="vnav">'+woSwitch(w,'tech')+'<a class="btn" href="#shop">Back to Tech View</a></span></div></div>'+
+    app.innerHTML='<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+warrTag(v)+'<span class="vnav">'+woSwitch(w,'tech')+'<a class="btn" href="#shop">Back to Tech View</a></span></div></div>'+
       bar+msg+
       '<div class="vlay"><div class="vcol">'+vg('What needs to get done',what)+(reqs.length?vg('Parts',techParts(w,reqs)):'')+inspHTML(w.n,onThis?SESS.name:null)+vg('Notes',nl+nbox)+'</div><div class="vcol">'+
       vg('Vehicle',kv('Vehicle',w.a+(vd?' '+vd:''))+vinRow(v)+kv('License plate',v.plate)+kv('Meter',usage(v))+kv('Status',w.s+(w.ss?' ('+w.ss+')':''))+kv('Open',fdays(w.days)+' days')+kv('Technician',t.join(', ')))+
@@ -1555,9 +1571,9 @@
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
     }
     app.innerHTML=
-      '<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+(fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+(isWalk(w.n)?'<span class="badge b-info">Test work order</span>':'')+
+      '<div class="vband"><div class="vtop"><h1>Work Order '+w.n+'</h1><a class="vname" href="#'+esc(w.a)+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a>'+badge(w.s)+subBadge(w.ss)+shopPill(w.l)+warrTag(v)+(fl?'<span class="badge b-bad" data-tip="'+esc(fl.why)+'">Flagged</span>':'')+(w.rc?'<span class="badge b-bad">Road call</span>':'')+(isWalk(w.n)?'<span class="badge b-info">Test work order</span>':'')+
       '<span class="vnav">'+woSwitch(w,'wo')+(w.s!=='Closed'&&w.s!=='Completed'&&w.s!=='Vendor'&&!openVisit(w.n)&&sig&&isMgr(sig)?'<button class="btn" data-sh="vf:open|'+w.n+'">Go to Vendor</button>':'')+'<button class="btn" id="wb">All work orders</button>'+(v?'<button class="btn" id="wv">Vehicle '+esc(w.a)+' &rsaquo;</button>':'')+'</span></div></div>'+
-      '<div class="vfacts">'+vfact('Status',w.s+(w.ss?' ('+w.ss+')':''),fmtSpan(Date.now()-sn.at))+vfact('Technician',as&&as.tech?as.tech:(w.t||''))+vfact('Opened',fmtD(w.d),w.cb?'by '+w.cb:'')+vfact('Days down',fdays(w.days))+
+      '<div class="vfacts">'+vfact('Status',w.s+(w.ss?' ('+w.ss+')':''),fmtSpan(Date.now()-sn.at))+vfact('Technician',as&&as.tech?as.tech:(w.t||''),(as&&as.tech||w.t)&&!clockedOn(w).length&&!/^(Closed|Completed|Vendor)$/.test(w.s)?'not clocked in':'')+vfact('Opened',fmtD(w.d),w.cb?'by '+w.cb:'')+vfact('Days down',fdays(w.days))+
       '<span class="vact">'+toggle()+'</span></div>'+
       '<div id="shsess" class="wosess"></div>'+
       stepsHTML(w)+vendorBoxHTML(w)+
@@ -1759,7 +1775,7 @@
     }
     var pm=nextPmFact(v),owo=openWoFact(v);
     app.innerHTML=
-      '<div class="vband"><div class="vtop"><h1>'+esc(v.asset)+'</h1><span class="vname">'+esc(desc)+'</span>'+badge(v.status)+((v.tags||[]).indexOf('Department Owned')>=0?'<span class="badge b-own">Department owned</span>':'')+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+
+      '<div class="vband"><div class="vtop"><h1>'+esc(v.asset)+'</h1><span class="vname">'+esc(desc)+'</span>'+badge(v.status)+warrTag(v)+((v.tags||[]).indexOf('Department Owned')>=0?'<span class="badge b-own">Department owned</span>':'')+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+
       '<span class="vtags">'+tagEdit(v)+tagAdd()+'</span>'+
       '<span class="vnav"><button class="btn" id="back">All vehicles</button><button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button><span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span><button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></span></div></div>'+
       '<div class="vfacts">'+vfact('Department',v.dept,'',v.dept?drl('dept',v.dept):'')+eqFact(v)+vfact('Next PM due',pm[0],pm[1])+owo+
@@ -2130,6 +2146,10 @@
     function unl(t){return String(t).split(',').map(function(x){return x.trim()}).filter(Boolean)}
     var st=[];Object.keys(STALL).forEach(function(k){st.push(n('stall:'+k,k,function(){return STALL[k]},function(v){STALL[k]=v},1,365))});
     SETG=[
+      {g:'Warranty',items:[
+        n('warrYrs','Powertrain warranty years',function(){return WARR_YRS},function(v){WARR_YRS=v},1,10),
+        n('warrHi','Miles for GM, Stellantis and Ford trucks, vans and police units',function(){return WARR_HI},function(v){WARR_HI=v},1000,300000),
+        n('warrLo','Miles for Toyota, Nissan and other Ford units',function(){return WARR_LO},function(v){WARR_LO=v},1000,300000)]},
       {g:'Vector Scorecard',items:[
         b('vsWknd','Leave weekends out of turnaround hours',function(){return VS_WKND},function(v){VS_WKND=v}),
         n('vsMargin','Points above the minimum needed for an incentive',function(){return VS_MARGIN},function(v){VS_MARGIN=v},0,10),
@@ -2923,13 +2943,15 @@
       var pend=act.filter(function(r){return r.status==='Pending Approval'});
       if(pend.length){o.tone='warn';o.title='Waiting for approval';o.text='Parts request '+pend[0].num+' is '+money2(pend[0].total)+'. '+APPROVERS.join(' or ')+' approves anything over '+money2(APPROVE_LIMIT).replace('.00','')+'.';o.link=['parts','Open Parts']}
       else{o.title='Parts requested';o.text='Waiting for the parts counter to order'+(act[0]?' request '+act[0].num:'')+'.';o.link=['parts','Open Parts']}
-      return o}
+      o.acts=[['asg',t.length?'Reassign':'Assign']];return o}
     if(w.s==='Parts On Order'){
       var eta=act.map(reqEta).filter(Boolean).sort()[0];
-      o.title='Parts on order';o.text=eta?'Expected '+fmtD(eta)+'.':'No ETA has been set yet.';o.link=['parts','Open Parts'];return o}
+      o.title='Parts on order';o.text=eta?'Expected '+fmtD(eta)+'.':'No ETA has been set yet.';o.link=['parts','Open Parts'];o.acts=[['asg',t.length?'Reassign':'Assign']];return o}
     if(w.s==='Parts Available'){
       var rd=act.filter(function(r){return r.status==='Ready'}),since=rd.length&&rd[0].readyAt;
-      o.tone='warn';o.title='Parts are in';o.text=(who||'The tech')+' was notified'+(since?' '+age(since)+' ago':'')+' and picks them up at the parts counter. Picking up puts the tech back on the work order.';return o}
+      o.tone='warn';o.title='Parts are waiting to be picked up';
+      o.text=(who?who+(on.length?'':' is not clocked in on this work order'):'No technician is assigned')+(since?'. Parts have been in for '+age(since):'')+'. The Picked up button in Tech view clocks the tech in.';
+      o.acts=[['asg',t.length?'Reassign':'Assign']];o.link=['wo/'+w.n+'/tech','Open Tech view'];return o}
     if(w.s==='In Shop'){
       o.title='In the shop';o.text=on.length?on.join(' and ')+' on the clock'+(function(){var c=KV.cache.clocks[slug(on[0])];return c?' for '+dur(Date.now()-c.since):''})()+'.':(who?who+' is assigned and is not on the clock right now.':'No technician is assigned.');
       if(!t.length)o.acts=[['asg','Assign']];return o}
