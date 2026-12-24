@@ -29,7 +29,7 @@ dper='12m';renderDash();
 var okc=0;gos.slice().forEach(function(fn){if(!fn)return;location.hash='#dash';fn();var hh=location.hash;location.hash=hh.charAt(0)==='#'?hh:'#'+hh;render();okc++;if(htmlOut.indexOf('undefined')>=0||htmlOut.indexOf('NaN')>=0)throw new Error('bad dest '+htmlOut.slice(0,200))});
 chk('all '+okc+' drilldowns render',okc>40);
 wf={view:'Open',status:'',loc:'',tech:'',from:'',to:'',road:false,pre:null};vpre=null;
-location.hash='';openNew(encodeURIComponent(any0)+'~Maintenance');render();chk('new tab hash opens maintenance',htmlOut.indexOf('mbody')>0||htmlOut.indexOf('No work orders on file')>=0);openNew('wo/6101387');render();chk('new tab wo',htmlOut.indexOf('Work Order 6101387')>=0);tab='Overview';
+location.hash='';openNew(encodeURIComponent(any0)+'~Maintenance');render();chk('new tab hash opens maintenance',htmlOut.indexOf('mbody')>0||htmlOut.indexOf('No work orders on file')>=0);openNew('wo/6101387');render();chk('new tab wo',htmlOut.indexOf('WO 6101387')>=0);tab='Overview';
 location.hash='#wo';render();chk('wo list open',htmlOut.indexOf('>Work Orders<')>=0&&htmlOut.indexOf('data-wo=')>0);
 var openN=(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1];console.log('open shown',openN);
 wf.view='All';renderWO();console.log('all shown',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);
@@ -37,7 +37,7 @@ wq='brake';renderWO();console.log('brake',(htmlOut.match(/<div class="n">([\\d,]
 wq='';wf.road=true;renderWO();console.log('road',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);wf.road=false;
 wf.from='2026-11-01';wf.to='2026-11-10';renderWO();console.log('nov1-10',(htmlOut.match(/<div class="n">([\\d,]+)<\\/div><div class="l">Work orders shown/)||[])[1]);wf.from='';wf.to='';
 ['n','a','d','c','days','s','l','t','x','k'].forEach(function(k){wsort={k:k,dir:1};renderWO()});chk('sorts',true);
-location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('Work Order 6101387')>=0&&htmlOut.indexOf('Work details')>=0&&htmlOut.indexOf('class="wdjob"')>=0&&htmlOut.indexOf('No parts requested')>=0);
+location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('WO 6101387')>=0&&htmlOut.indexOf('Work details')>=0&&htmlOut.indexOf('class="wdjob"')>=0&&htmlOut.indexOf('No parts requested')>=0);
 location.hash='#wo/999';render();chk('wo missing',htmlOut.indexOf('not found')>=0);
 var any=Object.keys(WOBY).filter(function(a){return BY[a]}).sort()[0];
 tab='Maintenance';location.hash='#'+any;render();chk('maint tab '+any,htmlOut.indexOf('mbody')>0&&htmlOut.indexOf('Work orders')>0);
