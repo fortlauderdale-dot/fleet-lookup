@@ -534,7 +534,16 @@ chk('new work order vehicle lookup',nwFind('10060')[0].asset==='V10060'&&nwFind(
 KV.cache.vdmg={};NEWWO={a:'V10060',x:'PM',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:'',dm:[]};dmAdd('V10060','new',{x:20,y:20,t:'Dent'},'Drew Newstrom');
 renderWONew();chk('new work order shows the vehicle and the drawing',htmlOut.indexOf('nwveh')>0&&htmlOut.indexOf('dmsvg')>0&&htmlOut.indexOf('Front left')>0&&htmlOut.indexOf('undefined')<0&&dmList('V10060').length===0);
 dmAdd('V10060',6099236,{x:50,y:90,t:'Scratch',n:'bumper'},'Drew Newstrom');var dm=dmList('V10060');chk('damage mark is kept with the vehicle',dm.length===1&&dmWhere(dm[0])==='Rear center'&&dmBox('V10060','',null).indexOf('bumper')>0);
+chk('damage carries to the next work order and only Fleet staff can clear it',(function(){var n=createWO({walk:1,a:'V10060',x:'PM',l:'Light Shop'},'Drew Newstrom'),h=dmBox('V10060',n,'Andre Young'),ok=h.indexOf('bumper')>0&&h.indexOf('WO 6099236')>0&&h.indexOf('No longer there')<0&&dmBox('V10060',n,'Drew Newstrom').indexOf('No longer there')>0;delete KV.cache.newwo[String(n)];OVL='';applyOverlay();return ok})());
 dmFix(dm[0].k,6099236,'Drew Newstrom');chk('fixed damage drops off',dmList('V10060').length===0&&dmBox('V10060','',null)==='');KV.cache.vdmg={};
+// ---- PM on a new work order
+var pv=Object.keys(PMBY).filter(function(a){return BY[a]&&!openPM(a)&&BY[a].meterType!=='Engine Hours'&&PMBY[a].some(function(x){return !x.ph&&x.dm>1000&&x.mt!=='eng hr'})})[0],pit=PMBY[pv].filter(function(x){return !x.ph&&x.dm>1000&&x.mt!=='eng hr'})[0];
+chk('PM within 500 miles is flagged from the miles typed in',nwPM(BY[pv],pit.dm-400).due.some(function(d){return d.k===pit.k&&d.ml===400}));
+NEWWO={a:pv,x:'',cx:'',l:'',mi:String(pit.dm-100),rc:false,ct:'',cp:'',ce:'',cm:'',dm:[],pm:0};
+chk('vehicle box offers Add PM',nwVehBox(BY[pv]).indexOf('Add PM to WO')>0);
+NEWWO.pm=1;SHMSG='';window.__nwgrab=null;var ks=Object.keys(KV.cache.newwo);woNewGo();var nk2=Object.keys(KV.cache.newwo).filter(function(k){return ks.indexOf(k)<0})[0],nr=KV.cache.newwo[nk2];
+chk('adding the PM puts it on the work order with a blank drop off name',!!nr&&isPM(nr)&&nr.pmk.indexOf(pit.k)>=0&&!nr.ct);
+delete KV.cache.newwo[nk2];OVL='';applyOverlay();
 // ---- stock
 INV=JSON.parse(require('fs').readFileSync('data/inventory.json','utf8'));WOP=JSON.parse(require('fs').readFileSync('data/wo_parts.json','utf8'));STU=null;
 var SL=stList();chk('stocked items with a min and max '+SL.length,SL.length>50&&SL.every(function(x){return x.max>=x.min&&x.min>=1&&x.st==='count'}));
