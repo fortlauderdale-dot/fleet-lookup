@@ -87,7 +87,7 @@ var closedW=WO.filter(function(w){return w.s==='Closed'})[0];clockIn(nm,closedW.
 var nowT=Date.now(),W0=open1[2].n;KV.cache.timelog['t1']={name:'Carl Beckford',wo:W0,asset:'x',start:nowT-2*36e5,end:nowT-36e5};
 KV.cache.clocks[slug('Carl Beckford')]={name:'Carl Beckford',wo:W0,asset:open1[2].a,since:nowT-18e5};
 var ts=tstats('Carl Beckford',W0,nowT);chk('ticket total 1.5h',Math.abs(ts.tickTotal-54e5)<2000);chk('day total >= ticket today',ts.dayTotal>=ts.tickToday);
-shopBoard();var bh=document.getElementById('shboard').innerHTML;chk('green card',bh.indexOf('shcard g')>=0);chk('yellow or red card',bh.indexOf('shcard y')>=0||bh.indexOf('shcard r')>=0);chk('hours text',bh.indexOf('shtm')>=0&&bh.indexOf('job</span>')>=0&&bh.indexOf('today</span>')>=0);
+shopBoard();var bh=document.getElementById('shboard').innerHTML;chk('green card',bh.indexOf('shcard g')>=0);chk('yellow or red card',bh.indexOf('shcard y')>=0||bh.indexOf('shcard r')>=0);chk('hours text',bh.indexOf('shtm')>=0&&bh.indexOf('job</span>')>=0);
 var yr=(bh.match(/shcard (y|r)/g)||[]).length;console.log('colored non-active',yr,'shift now',curShift());
 
 SESS=null;PINST=null;location.hash='#mgr';render();chk('manager mode',curMode==='m');var mb=document.getElementById('shboard').innerHTML;chk('manager board uses mtech',mb.indexOf('data-sh="mtech:')>=0&&mb.indexOf('data-sh="tech:')<0);
@@ -523,7 +523,7 @@ var du=pmDue('30').filter(function(u){return !openPM(u.a)});chk('units due for P
 var u0=du[0],before=Object.keys(KV.cache.newwo).length;chk('booking a date opens no work order',pmSchedule([u0],'2026-12-28','Drew Newstrom')===''&&sched(u0.a)&&Object.keys(KV.cache.newwo).length===before);
 var pn=pmCheckIn(u0,'Drew Newstrom'),pw=WOIDX[pn];chk('check in opens the PM work order',pw&&pw.pmk.length===u0.L.length&&!sched(u0.a)&&openPM(u0.a)===pw);
 pw.s='Completed';pw.ss='Ready for Pickup';pw.mi=50000;var k0=pw.pmk[0],dd0=u0.L[0].dd;chk('closing a PM work order',opClose(pn,'Drew Newstrom','Sam')==='');var after=pmBuild().filter(function(x){return x.k===k0})[0];chk('next PM moves forward',String(after.wo)===String(pn)&&(after.dd!==dd0||after.ml!==u0.L[0].ml));
-chk('morning summary',msData().length===4&&msBody().indexOf('undefined')<0&&msBody().indexOf('NaN')<0&&msText().indexOf('Light Duty')>0);
+chk('morning summary',msData().length===4&&msBody().indexOf('undefined')<0&&msBody().indexOf('NaN')<0&&msBody().indexOf('Compared With the Same Time Last Week')>0);
 chk('yesterday skips weekends and holidays',dayStr(lastShopDay(new Date(2026,11,28)))===dayStr(new Date(2026,11,24))&&dayStr(lastShopDay(new Date(2026,11,30)))===dayStr(new Date(2026,11,29)));
 (function(){var D=msDates(),L=msData()[1],before=L.day[1].y,n;n=createWO({walk:1,a:'V10060',x:'PM',l:'Light Shop'},'Drew Newstrom');OVL='';applyOverlay();KV.cache.wostatus[String(n)]={s:'Closed',ss:'',doneAt:new Date(D.y.getFullYear(),D.y.getMonth(),D.y.getDate(),12).getTime()};OVL='';applyOverlay();var A=msData()[1];
 chk('a PM closed last shop day is counted',A.day[1].y===before+1&&A.day[3].y>=1&&A.test===true);delete KV.cache.wostatus[String(n)];delete KV.cache.newwo[String(n)];OVL='';applyOverlay()})();
