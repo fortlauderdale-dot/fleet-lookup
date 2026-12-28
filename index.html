@@ -28,7 +28,7 @@
   body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
   header.top{background:var(--nav);color:var(--nav-ink);border-bottom:1px solid var(--nav-line);display:flex;align-items:center;gap:20px;padding:10px 20px;position:sticky;top:0;z-index:10}
   .brand{font-weight:650;font-size:16px;white-space:nowrap;cursor:pointer}
-.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}.who .wn small{display:block;font-size:10px;opacity:.7;line-height:1.2}.who .wn b{display:block;font-size:12px;white-space:nowrap;line-height:1.2}.who .wn i{display:none;font-style:normal;font-weight:700;font-size:12px;border:1px solid var(--nav-line);border-radius:999px;padding:5px 7px}.who .btn{padding:4px 8px;font-size:12px}#topprint:not([style*=none])+.who{margin-left:0}@media(max-width:1600px){.who .wn small,.who .wn b{display:none}.who .wn i{display:inline-block}.who .btn{display:none}}@media print{.who{display:none!important}}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}.who .wn small{display:block;font-size:10px;opacity:.7;line-height:1.2}.who .wn b{display:block;font-size:12px;white-space:nowrap;line-height:1.2}.who .wn i{display:none;font-style:normal;font-weight:700;font-size:12px;border:1px solid var(--nav-line);border-radius:999px;padding:5px 7px}.who .btn{padding:4px 8px;font-size:12px}@media(max-width:1600px){.who .wn small,.who .wn b{display:none}.who .wn i{display:inline-block}.who .btn{display:none}}@media print{.who{display:none!important}}
   #goback{flex:none;white-space:nowrap}@media(max-width:1520px){#goback{padding-left:10px;padding-right:10px}#goback span{display:none}}@media screen and (max-width:1000px){header.top .searchwrap{flex:1 1 90px}}@media screen and (min-width:1001px) and (max-width:1100px){header.top .searchwrap{min-width:60px}.brand small{display:none}.nav button{padding-left:3px;padding-right:3px}#goback{padding-left:8px;padding-right:8px}}@media print{#goback{display:none!important}}@media screen and (min-width:1181px) and (max-width:1420px){header.top{gap:12px;padding-left:12px;padding-right:12px}header.top .nav{min-width:0}header.top .nav button{padding-left:6px;padding-right:6px}}@media screen and (min-width:1001px) and (max-width:1040px){header.top{gap:4px}#brand{font-size:13px}header.top .nav button{font-size:12px;padding-left:2px;padding-right:2px}}
   .brand small{display:block;font-weight:400;font-size:11px;opacity:.7}
   .searchwrap{position:relative;flex:0 1 260px;min-width:200px}
@@ -167,12 +167,14 @@
   .rwbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.rwtabs{display:flex;gap:6px}.rwtb{font:inherit;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px}.rwtb.on{border-color:var(--s1);box-shadow:inset 0 0 0 1px var(--s1)}
   .rwgrid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.rwlist{max-height:calc(100vh - 150px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
   .rwrow{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;padding:9px 12px}.rwrow.on{border-left-color:var(--s1);background:var(--bg)}.rwrow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rwrow .rw1{display:flex;justify-content:space-between}.rwrow em{font-style:normal;color:var(--muted);font-size:13px}.rwrow .rw2{color:var(--muted);font-size:12px}.rwrow .rw3{font-size:13px}
-  .rwhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rwhead h2{margin:0;font-size:19px}.rwhead h2 span{font-weight:400;font-size:15px}.rwgap{font-weight:700;margin-top:4px}.rwbtns{display:flex;gap:8px;align-items:center}
+  .rwhead{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;justify-content:flex-start;gap:12px 36px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rwhead h2{margin:0;font-size:19px}.rwhead h2 span{font-weight:400;font-size:15px}.rwgap{font-weight:700;margin-top:4px}.rwbtns{display:flex;gap:8px;align-items:center}
   .rwbtn{font:inherit;font-weight:650;cursor:pointer;border-radius:8px;padding:9px 20px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.rwbtn.yes{border-color:var(--bad);color:var(--bad)}.rwbtn.yes.on{background:var(--bad);color:#fff}.rwbtn.no.on{background:var(--ink);color:var(--panel)}
-  .rwsides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.rwside,.rwother{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rwside h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;color:var(--muted)}.rwwork{font-size:17px;font-weight:650;margin-bottom:8px}.rwtxt{margin-bottom:6px}.rwtxt span{display:block;font-size:12px;color:var(--muted)}
-  .rwfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}.rwf span{display:block;font-size:12px;color:var(--muted)}.rwf b{font-weight:600;font-size:13px}
+  .rwsides{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px;align-items:start;max-width:1900px}.rwside,.rwother{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rwside{min-width:0;overflow-wrap:anywhere}.rwside.cur{border-color:var(--s1)}.rwside h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:10px;color:var(--muted)}.rwwork{font-size:17px;font-weight:650;margin-bottom:8px}.rwtxt{margin-top:8px}.rwtxt span{display:block;font-size:12px;color:var(--muted)}
+  .rwfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px}.rwf span{display:block;font-size:12px;color:var(--muted)}.rwf b{font-weight:600;font-size:13px}
   .rwparts h4,.rwother h4{margin:12px 0 6px;font-size:13px}.rwp{display:grid;grid-template-columns:minmax(0,1fr) 40px 80px;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}.rwp b{font-weight:400;text-align:right}
-  .rwother{margin-top:14px}.rwother h4{margin-top:0}.rwother a{display:grid;grid-template-columns:90px 80px minmax(0,1fr);gap:8px;font-size:13px;padding:4px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+  .rwa{display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px;font-size:12px;padding:3px 0;border-bottom:1px solid var(--line)}.rwa span{color:var(--muted)}.rwa b{font-weight:500}.rwa em{font-style:normal;color:var(--muted)}
+  .rwmany{font-size:14px;color:var(--bad)}.rwn{font-style:normal;font-weight:700;color:var(--bad)}
+  .rwother{margin-top:14px;width:fit-content;max-width:100%;box-sizing:border-box;overflow-x:auto}.rwother h4{margin-top:0}.rwot{border-collapse:collapse;font-size:13px}.rwot th{position:static;text-align:left;font-size:12px;color:var(--muted);padding:4px 16px 4px 0;background:none}.rwot td{padding:4px 16px 4px 0;border-top:1px solid var(--line);vertical-align:top}.rwot td:first-child a{font-weight:700}
   .rwdet mark{background:#ffe58a;color:#1b2733;border-radius:2px}
   @media (max-width:1000px){.rwgrid,.rwsides{grid-template-columns:minmax(0,1fr)}.rwlist{max-height:260px}}
   .dcard.stcard h3 span{font-size:16px;font-weight:700;color:var(--ink)}.hr.clk:hover{background:var(--accent-soft)}.hr.clk .hl{color:var(--accent);text-decoration:underline}
@@ -295,7 +297,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
 .mqt{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .mq{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
 .mq b{font-size:24px;line-height:1.1;font-weight:750}.mq span{font-size:12px;line-height:1.2;color:var(--muted)}
-.mq.hot b{color:var(--crit)}.mq.zero b{color:var(--muted)}.mq.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.mq.hot b{color:var(--crit)}.vrs{display:inline-flex;flex-direction:column;min-width:200px;margin:0 0 8px}.vrs button{display:flex;justify-content:space-between;gap:24px;font:inherit;font-size:13px;color:var(--ink);background:none;border:0;border-radius:6px;padding:3px 8px;cursor:pointer}.vrs button.on{background:var(--accent-soft)}.vrs button:disabled{color:var(--muted);cursor:default}.vrs .tot{border-top:1px solid var(--line);border-radius:0;font-weight:750}.mq.zero b{color:var(--muted)}.mq.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
 .mqp,.mtp{margin:0;min-width:0}.mqtb{width:100%;border-collapse:collapse}.mqtb td,.mqtb td .sm{white-space:normal}.mqtb td.nw,.mqtb td.ma{white-space:nowrap}.mqtb td{vertical-align:middle;padding:7px 8px;border-top:1px solid var(--line);font-size:13px}.mqtb th{padding:4px 8px;text-align:left}.mqtb th.num,.mqtb td.num{text-align:right}
 .mqtb .mv{width:180px}.mqtb .mw{width:auto}.clip2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mqtb .mt{width:110px}.mqtb .mm{max-width:200px}.mqtb .ma{white-space:nowrap;text-align:right}.mqtb .ma .btn{padding:4px 12px;margin:0}
@@ -438,7 +440,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
 @media (max-width:700px){.msc{width:100%}.msc.mswide{width:100%}}
 @media (max-width:700px){#topprint{display:none!important}.shtb th:first-child span{display:block;margin:0}}
 @media (max-width:1150px){.msc.mswide{display:block;width:auto;max-width:100%;overflow-x:auto}}
-#topprint{margin-left:auto;flex:none}
+.prslot{position:relative;height:0;z-index:6}#topprint{position:absolute;right:16px;top:12px}@media screen and (min-width:760px){.prslot.on~* .woband{padding-right:100px}}
 .msh{margin:0;font-size:18px}.msg{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;scroll-margin-top:90px}#set-goals{scroll-margin-top:90px}
   .msc{flex:0 0 auto;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.msc h3{margin:0;background:var(--sh);color:#fff;padding:7px 12px;font-size:16px}.mstest{font-size:11px;font-weight:600;background:#fff;color:#27598f;border-radius:9px;padding:1px 8px;vertical-align:middle;margin-left:6px}
   .mst{width:100%;border-collapse:collapse;table-layout:auto!important}.mst th{font-size:12px;text-align:left;padding:4px 8px}.mst td{white-space:nowrap;font-size:13px;padding:4px 8px;border-top:1px solid var(--line);vertical-align:middle}.mst .num{text-align:right}.mst .msbig{font-size:20px;font-weight:750}
@@ -619,7 +621,7 @@ main{padding-top:12px}
   .tiles.flat .tile .n,.dtiles .n,.mqt>.mq b,.wtop .tile .n,.wtop.wotop .tile .n,.ivtop .tiles.tight .tile .n{font-size:22px;font-weight:750;line-height:1.1;text-align:left;padding:0}
   .tiles.flat .tile .l,.mqt>.mq span,.wtop .tl,.ivtop .tiles.tight .tile .l{font-size:12px;color:var(--muted)}
   .wtop .tile,.wtop.wotop .tile{justify-content:flex-start;height:auto}
-  .mqt>.mq{cursor:pointer}.mqt>.mq.on{background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
+  .mqt>.mq{cursor:pointer}.mqt>.mq{align-items:center;text-align:center}.mqt>.mq.on{background:var(--accent-soft);box-shadow:none}
   .dtiles{margin-bottom:10px}#ivtiles{margin:0 0 8px}#ivtiles.flat .tile:first-child{border-left:0;padding-left:0}
   .dtiles>.dt{display:flex;flex-direction:column}.dtiles .dl{order:1;font-size:12px;color:var(--muted);margin:0}.dtiles .dn{order:2;font-size:22px;font-weight:750;line-height:1.1;margin:3px 0 0}.dtiles .ds{order:3;margin:2px 0 0}
   @media screen and (max-width:700px){#ivtiles .tile.tile{border:0;padding:0 4px}.wtop>a.btn.btn{align-self:flex-start}.wtop .tiles,.wtop .mqt{margin:0}.wtop .mqt,.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wtop .tw,.tiles.flat .tile,.dtiles>*,.mqt>.mq{border:0;padding:0 1px;align-items:center;text-align:center}.tiles.flat .tile .n,.dtiles .n,.mqt>.mq b,.wtop .tile .n,.wtop.wotop .tile .n{font-size:15px;text-align:center}.tiles.flat .tile .l,.mqt>.mq span,.wtop .tl{font-size:10px;white-space:normal;line-height:11px}}
@@ -644,9 +646,9 @@ main{padding-top:12px}
     <div id="gs" class="gs" hidden></div>
   </div>
   <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navu" style="display:none">Supervisor View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navq">PM Schedules</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
-  <button class="btn" id="topprint" type="button" style="display:none">Print</button>
   <div id="who" class="who"></div>
 </header>
+<div class="prslot"><button class="btn" id="topprint" type="button" style="display:none">Print</button></div>
 <main id="app"><div class="empty">Loading vehicles...</div></main>
 <div id="printarea"></div>
 
@@ -1189,29 +1191,51 @@ main{padding-top:12px}
   function rwInTab(r){return RWV.tab==='todo'?!r.mark:r.mark===RWV.tab}
   function rwMonthName(m){return new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})}
   function rwWords(text,hit){return esc(text).replace(/[A-Za-z]+/g,function(t){var k=t.toLowerCase().replace(/s$/,'');return hit[k]?'<mark>'+t+'</mark>':t})}
-  function rwSide(title,w,hit){
-    var lines=WOP&&WOP[w.n]||[],notes=noteList(w.n);
+  /* every work order on the unit for the same problem, not just the two being judged */
+  function rwChain(r){
+    var all=(WOBY[r.w.a]||[]).filter(function(x){return x===r.w||x===r.p||(!isWalk(x.n)&&!/^\s*pm\b/i.test(x.x||''))}),C=[r.p,r.w],more=true;
+    while(more){more=false;all.forEach(function(x){
+      if(C.indexOf(x)<0&&C.some(function(m){return Math.abs(vsDate(x.d)-vsDate(m.d))<=90*864e5&&vsSame(x,m)})){C.push(x);more=true}})}
+    return C.sort(function(a,b){return a.d<b.d?-1:1});
+  }
+  function rwRepeats(month){var o={};vsRework(month).forEach(function(x){o[x.w.n]=x});return o}
+  function rwSide(title,w,hit,cls){
+    var lines=WOP&&WOP[w.n]||[],notes=noteList(w.n),reqs=woReqs(w.n);
     function f(l,v){return v?'<div class="rwf"><span>'+l+'</span><b>'+v+'</b></div>':''}
-    return '<section class="rwside"><h3>'+title+'<a href="#wo/'+w.n+'">WO '+w.n+'</a></h3>'+
+    function txt(l,t){return '<div class="rwtxt"><span>'+esc(l)+'</span>'+rwWords(t,hit)+'</div>'}
+    var parts=lines.map(function(x){return [pnm(x[0],x[1]),x[3],money(x[4])]});
+    reqs.forEach(function(q){(q.items||[]).forEach(function(i){parts.push([pnm(i.pn,i.name),i.qty,q.status])})});
+    var act=woActivity(w).filter(function(e){return e.k!=='nt'&&e.k!=='wo'}).sort(function(a,b){return a.at-b.at});
+    return '<section class="rwside'+(cls||'')+'"><h3><span>'+title+'</span><a href="#wo/'+w.n+'">WO '+w.n+'</a></h3>'+
       '<div class="rwwork">'+rwWords(w.x||w.cx||'No description',hit)+'</div>'+
-      (w.cx&&w.cx!==w.x?'<div class="rwtxt"><span>Complaint</span>'+rwWords(w.cx,hit)+'</div>':'')+
-      (w.m?'<div class="rwtxt"><span>Comment</span>'+rwWords(w.m,hit)+'</div>':'')+
-      notes.map(function(n){return '<div class="rwtxt"><span>'+esc(n.name)+'</span>'+rwWords(n.text,hit)+'</div>'}).join('')+
-      '<div class="rwfacts">'+f('Opened',fmtD(w.d))+f('Closed',w.c?fmtD(w.c):'Still open')+f('Shop',esc(w.l||''))+f('Tech',esc(techList(w).join(', ')))+f('Meter',w.mi!=null?cnt(w.mi):'')+f('Total cost',w.k?money(w.k):'')+'</div>'+
-      '<div class="rwparts"><h4>Parts Used</h4>'+(!WOP?'<div class="sm">Loading...</div>':lines.length?lines.map(function(x){return '<div class="rwp"><span>'+esc(x[1])+'</span><b>'+esc(x[3])+'</b><b>'+money(x[4])+'</b></div>'}).join(''):'<div class="sm">None</div>')+'</div></section>';
+      '<div class="rwfacts">'+f('Status',esc(w.s))+f('Opened',fmtDT(w.d))+f('Closed',w.c?fmtDT(w.c):'Still open')+f('Shop',esc(w.l||''))+f('Tech',esc(techList(w).join(', ')))+f('Meter',w.mi!=null?cnt(w.mi):'')+f('Labor hours',w.h?String(w.h):'')+f('Total cost',w.k?money(w.k):'')+f('Opened by',esc(w.cb||''))+f('Quality check',esc(w.qb||''))+'</div>'+
+      (w.cx&&w.cx!==w.x?txt('Complaint',w.cx):'')+(w.m?txt('Comment',w.m):'')+
+      notes.map(function(n){return txt(n.name,n.text)}).join('')+
+      '<div class="rwparts"><h4>Parts</h4>'+(!WOP?'<div class="sm">Loading...</div>':parts.length?parts.map(function(x){return '<div class="rwp"><span>'+esc(x[0])+'</span><b>'+esc(String(x[1]))+'</b><b>'+esc(String(x[2]))+'</b></div>'}).join(''):'<div class="sm">None</div>')+'</div>'+
+      (act.length?'<div class="rwparts"><h4>Activity</h4>'+act.map(function(e){return '<div class="rwa"><span>'+esc(fmtDT(isoLocal(e.at)))+'</span><b>'+esc(e.l)+(e.who?' <em>'+esc(e.who)+'</em>':'')+'</b></div>'}).join('')+'</div>':'')+'</section>';
   }
   function rwDetail(r){
     if(!r)return '<div class="empty">Nothing here.</div>';
-    var w=r.w,p=r.p,v=BY[w.a],A=vsWords(p),B=vsWords(w),hit={},k;for(k in B)if(A[k])hit[k]=1;
-    var miles=w.mi!=null&&p.mi!=null&&w.mi>=p.mi?w.mi-p.mi:null;
+    var w=r.w,p=r.p,v=BY[w.a],C=rwChain(r),hit={},k,i,A,B;
+    for(i=1;i<C.length;i++){B=vsWords(C[i]);C.slice(0,i).forEach(function(x){A=vsWords(x);for(k in B)if(A[k])hit[k]=1})}
+    var miles=w.mi!=null&&p.mi!=null&&w.mi>=p.mi?w.mi-p.mi:null,R={},months={};
+    C.forEach(function(x){months[x.d.slice(0,7)]=1});for(k in months){var o=rwRepeats(k);for(i in o)R[i]=o[i]}
+    var reps=C.filter(function(x){return R[x.n]}).length;
     function b(val,label){return '<button class="rwbtn '+val+(r.mark===val?' on':'')+'" data-rwd="'+val+'">'+label+'</button>'}
-    var others=(WOBY[w.a]||[]).filter(function(x){return x!==w&&x!==p&&!isWalk(x.n)}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,6);
+    function span(a,z){var n=Math.floor((vsDate(z)-vsDate(a))/864e5);return n<=0?'the same day':n+(n===1?' day':' days')}
+    var cards=C.map(function(x,i){
+      var rr=R[x.n],mark=(vsRec('rw-'+x.n)||{}).s,t;
+      if(x===w||rr)t='Came Back';else if(x===p||C.some(function(y){return R[y.n]&&R[y.n].p===x}))t='First Repair';else t=i<C.indexOf(p)?'Earlier':'Related';
+      if(rr&&mark)t+=' \u00b7 '+(mark==='yes'?'Rework':'Not Rework');
+      return rwSide(t,x,hit,x===w||x===p?' cur':'')}).join('');
+    var others=(WOBY[w.a]||[]).filter(function(x){return C.indexOf(x)<0&&!isWalk(x.n)}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,8);
     return '<div class="rwhead"><div><h2><a href="#'+encodeURIComponent(w.a)+'">'+esc(w.a)+'</a> <span>'+esc(vdesc(w.a))+'</span></h2>'+
         '<div class="sm">'+esc(v?[v.dept,v.division].filter(Boolean).join(', '):'')+'</div>'+
         '<div class="rwgap">Came back '+(r.days===0?'the same day':r.days+(r.days===1?' day':' days')+' later')+(miles!==null?', '+cnt(miles)+' miles':'')+'</div></div>'+
-        (DSESS?'<div class="rwbtns">'+b('yes','Rework')+b('no','Not Rework')+(r.mark?'<button class="btn" data-rwd="">Undo</button>':'')+'</div>':'')+'</div>'+
-      '<div class="rwsides">'+rwSide('First Repair',p,hit)+rwSide('Came Back',w,hit)+'</div>'+
-      (others.length?'<div class="rwother"><h4>Other Work Orders on '+esc(w.a)+'</h4>'+others.map(function(x){return '<a href="#wo/'+x.n+'"><span>'+fmtD(x.d)+'</span><span>'+x.n+'</span><span>'+esc(x.x||x.cx||'')+'</span></a>'}).join('')+'</div>':'');
+        (DSESS?'<div class="rwbtns">'+b('yes','Rework')+b('no','Not Rework')+(r.mark?'<button class="btn" data-rwd="">Undo</button>':'')+'</div>':'')+
+        (C.length>2?'<div class="rwmany"><b>'+C.length+' work orders</b> for this in '+span(C[0].d,C[C.length-1].d)+(reps>1?', '+reps+' came back':'')+'</div>':'')+'</div>'+
+      '<div class="rwsides">'+cards+'</div>'+
+      (others.length?'<div class="rwother"><h4>Other Work Orders on '+esc(w.a)+'</h4><table class="ptab rwot"><thead><tr><th>WO</th><th>Opened</th><th>Closed</th><th>Work</th></tr></thead><tbody>'+others.map(function(x){return '<tr><td><a href="#wo/'+x.n+'">'+x.n+'</a></td><td>'+fmtD(x.d)+'</td><td>'+(x.c?fmtD(x.c):'Still open')+'</td><td>'+esc(x.x||x.cx||'')+'</td></tr>'}).join('')+'</tbody></table></div>':'');
   }
   function renderRework(){
     setMode('r');document.title='Rework Review | Fleet Command';
@@ -1228,7 +1252,7 @@ main{padding-top:12px}
     app.innerHTML='<div class="rwbar"><div class="rwtabs">'+tab('todo','To Review')+tab('yes','Rework')+tab('no','Not Rework')+'</div>'+
         '<select id="rwm" aria-label="Month">'+opt('','Last month and this month',RWV.m)+vsMonths().map(function(m){return opt(m,rwMonthName(m),RWV.m)}).join('')+'</select>'+
         '<select id="rws" aria-label="Shop">'+opt('','All shops',RWV.shop)+Object.keys(shops).sort().map(function(x){return opt(x,x,RWV.shop)}).join('')+'</select></div>'+
-      '<div class="rwgrid"><div class="rwlist" id="rwlist">'+(list.length?list.map(function(r){return '<button class="rwrow'+(r===sel?' on':'')+'" data-rwo="'+r.w.n+'"><span class="rw1"><b>'+esc(r.w.a)+'</b><em>'+(r.days===0?'Same day':r.days+(r.days===1?' day':' days'))+'</em></span><span class="rw2">'+esc(vdesc(r.w.a))+'</span><span class="rw3">'+esc(r.w.x||r.w.cx||'')+'</span></button>'}).join(''):'<div class="empty">Nothing here.</div>')+'</div>'+
+      '<div class="rwgrid"><div class="rwlist" id="rwlist">'+(list.length?list.map(function(r){return '<button class="rwrow'+(r===sel?' on':'')+'" data-rwo="'+r.w.n+'"><span class="rw1"><b>'+esc(r.w.a)+'</b><em>'+(rwChain(r).length>2?'<i class="rwn">'+rwChain(r).length+' WOs</i> ':'')+(r.days===0?'Same day':r.days+(r.days===1?' day':' days'))+'</em></span><span class="rw2">'+esc(vdesc(r.w.a))+'</span><span class="rw3">'+esc(r.w.x||r.w.cx||'')+'</span></button>'}).join(''):'<div class="empty">Nothing here.</div>')+'</div>'+
       '<div class="rwdet">'+rwDetail(sel)+'</div></div>';
     var nl=document.getElementById('rwlist');if(nl)nl.scrollTop=top;
   }
@@ -1267,9 +1291,9 @@ main{padding-top:12px}
     TECHGO=reg(function(){location.hash='mgr'});
     var rwL=dashRework(),goRework=function(){RWV.m='';RWV.tab='todo';RWV.shop='';location.hash='reports/rework'};
     var now=
-      dtile('Out of Service vehicles',cnt(oos.length),oosNoWO.length+' with no open work order',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}),oos.length?'alert':'')+
-      dtile('Flagged work orders',cnt(flagged.length),'Sitting in a status past its limit',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'),flagged.length?'alert':'')+
-      dtile('Reworks to review',cnt(rwL.length),'',reg(goRework),rwL.length?'alert':'');
+      dtile('Out of Service Vehicles',cnt(oos.length),'',goV('vehicles marked Out of Service',function(v){return v.status==='Out of Service'}))+
+      dtile('Flagged WO\'s',cnt(flagged.length),'',goWO('flagged work orders',function(w){return !!flagOf(w)},'Open'))+
+      dtile('Reworks to Review',cnt(rwL.length),'',reg(goRework));
 
     /* period tiles */
     var dd=closedPer.map(function(w){return w.days});
@@ -2531,7 +2555,7 @@ main{padding-top:12px}
   function shopRefresh(){try{applySettings();ensureAuto()}catch(e){}pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
     if(curMode==='p'&&document.getElementById('prlist')){prRefresh();return}
     if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote'),ae=document.activeElement;if(!(nt0&&nt0.value)&&!TREQ&&!(ae&&ae.closest&&ae.closest('.insp')))shopSess()}}}
-  var SDST='', MQ='';
+  var SDST='', MQ='', VRS='';
   function shopWOs(g){return WO.filter(function(w){return w.l===g.shop||(w.fc&&g.k==='Light Duty'&&!GROUPS.some(function(x){return x.shop===w.l}))})}
   /* work that a tech can be put on now */
   function atVendor(w){return /^at\s/i.test(w.x||w.cx||'')&&!!vendorOf(w)}
@@ -2593,6 +2617,13 @@ main{padding-top:12px}
     if(cur==='open'){L.forEach(function(w){if(!by[w.s])sts.push(w.s);by[w.s]=(by[w.s]||0)+1});if(SDST&&!by[SDST])SDST='';
       sts='<div class="sdf"><button class="'+(SDST?'':'on')+'" data-sh="sdst:">All ('+L.length+')</button>'+sts.sort().map(function(k){return '<button class="'+(SDST===k?'on':'')+'" data-sh="sdst:'+esc(k)+'">'+esc(k)+' ('+by[k]+')</button>'}).join('')+'</div>';
       if(SDST)L=L.filter(function(w){return w.s===SDST})}else sts='';
+    var total=L.length;
+    if(cur==='vendor'){
+      var why=function(w){var x=openVisit(w.n);return (x&&x.reason)||(w.ss==='Accident'?'Accident Repair':'Not Logged')},rc={};
+      L.forEach(function(w){var k=why(w);rc[k]=(rc[k]||0)+1});if(VRS&&!rc[VRS])VRS='';
+      sts='<div class="vrs">'+['Warranty','Service','Accident Repair','Not Logged'].map(function(k){return '<button type="button" class="'+(VRS===k?'on':'')+'" data-sh="vrs:'+k+'"'+(rc[k]?'':' disabled')+'><span>'+k+'</span><b>'+(rc[k]||0)+'</b></button>'}).join('')+'<button type="button" class="tot" data-sh="vrs:"><span>Total</span><b>'+total+'</b></button></div>';
+      if(VRS)L=L.filter(function(w){return why(w)===VRS});
+    }
     var LIM=50,all=!!ATTX['mq'],sh=all?L:L.slice(0,LIM);
     var last={qc:'',ready:'',appr:'Request',parts:'ETA',vendor:'Vendor',flag:'Why',closed:'Closed'}[cur];
     if(last===undefined)last='';
@@ -2610,7 +2641,7 @@ main{padding-top:12px}
       return '<tr><td class="mv"><button type="button" class="lnk" data-sh="mwo:'+w.n+'"><b>'+esc(w.a||'')+'</b></button> <a class="sm" data-sh="wo:'+w.n+'">WO '+w.n+'</a><div class="sm">'+esc(vdesc(w.a)||w.ad||'')+'</div></td><td class="mw"><div class="clip2">'+esc(w.x||w.cx||'')+'</div></td><td class="nw">'+badge(w.s)+(f&&cur!=='flag'&&cur!=='tech'?' <span class="flg" title="'+esc(f.why)+'">!</span>':'')+'</td><td class="num">'+fdays(w.days)+'</td>'+XC.map(function(c){return '<td class="nw">'+esc(c[2](w,BY[w.a]||{}))+'</td>'}).join('')+(noT?'':'<td class="mt">'+(t.length?esc(t.join(', ')):'<span class="sm">Unassigned</span>')+'</td>')+(last?'<td class="mm">'+mid+'</td>':'')+'<td class="ma">'+act+'</td></tr>'}).join('');
     var name=MQS.filter(function(q){return q[0]===cur})[0][1];
     var pick='<span class="vcw"><button class="btn" data-sh="mqcm:">Columns</button>'+(MQCM?'<div class="vcp">'+MQX.map(function(c){return '<label class="ck"><input type="checkbox" data-sh="mqcol:'+c[0]+'"'+(mqSel().indexOf(c[0])>=0?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div>':'')+'</span>';
-    var queue='<div class="sdp mqp"><div class="mqhead"><h3>'+name+' ('+L.length+')</h3>'+pick+'</div>'+sts+(rows?'<table class="ptab mqtb"><thead><tr><th>Vehicle</th><th>Work</th><th>Status</th><th class="num">Days</th>'+XC.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+(noT?'':'<th>Tech</th>')+(last?'<th>'+last+'</th>':'')+'<th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(L.length>LIM?'<button class="agm" data-sh="attx:mq">'+(all?'Show less':'Show all '+L.length)+'</button>':''):'<div class="sm">Nothing here</div>')+'</div>';
+    var queue='<div class="sdp mqp"><div class="mqhead"><h3>'+name+(cur==='vendor'?'':' ('+L.length+')')+'</h3>'+pick+'</div>'+sts+(rows?'<table class="ptab mqtb"><thead><tr><th>Vehicle</th><th>Work</th><th>Status</th><th class="num">Days</th>'+XC.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+(noT?'':'<th>Tech</th>')+(last?'<th>'+last+'</th>':'')+'<th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(L.length>LIM?'<button class="agm" data-sh="attx:mq">'+(all?'Show less':'Show all '+L.length)+'</button>':''):'<div class="sm">Nothing here</div>')+'</div>';
     var tn=0,on=0,tg=GROUPS.map(function(gr,gi){
       if(g&&gr.k!==g.k)return '';
       var gin=0,T=groupTechs(gi).filter(function(r){return shVis(r,cs,!!cl[slug(r.n)])}).sort(function(a,b){return (cl[slug(a.n)]?0:1)-(cl[slug(b.n)]?0:1)||a.n.localeCompare(b.n)});
@@ -2929,8 +2960,9 @@ main{padding-top:12px}
       else if(k==='mtab'){MTAB=v||'All';SDST='';MQ='';delete ATTX.mq;shopBoard()}
       else if(k==='mqcm'){MQCM=!MQCM;shopBoard()}
       else if(k==='mqcol'){mqToggle(v);shopBoard()}
-      else if(k==='mq'){MQ=v;SDST='';SHMSG='';delete ATTX.mq;shopBoard()}
+      else if(k==='mq'){MQ=v;SDST='';VRS='';SHMSG='';delete ATTX.mq;shopBoard()}
       else if(k==='mqc'||k==='mnote'||k==='mapr'||k==='mden'){mgrAct(k,v)}
+      else if(k==='vrs'){VRS=(VRS===v)?'':(v||'');delete ATTX.mq;shopBoard()}
       else if(k==='sdst'){SDST=(SDST===v)?'':(v||'');shopBoard()}
       else if(k==='shall'){SHALL=!SHALL;shopBoard();if(curMode==='m')mgrPanel();else if(curMode==='s')shopSess()}
       else if(k==='inst'){var ib=v.split('|');if(doInst(ib[0],ib[1],ib[2]==='1')){if(onTechWO())renderWOTech(ib[0]);else if(onWOPage())renderWODetail(ib[0])}else if(e.target&&e.target.type==='checkbox')e.target.checked=!(ib[2]==='1')}
@@ -4150,16 +4182,16 @@ main{padding-top:12px}
     while(t&&t!==app){if(t.getAttribute&&(a=t.getAttribute('data-print'))!==null){doPrint(a);return}t=t.parentNode}
   });
   if(window.addEventListener){window.addEventListener('afterprint',printOff);window.addEventListener('hashchange',printOff)}
-  /* the Print button sits in the top right of every page that can print */
+  /* Print sits at the right, under the signed in name, only on pages worth printing */
   function printKind(){
     var h=(location.hash||'').replace(/^#/,''),m;
     if((m=h.match(/^wo\/(\d+)/)))return 'wo:'+m[1];
     if(h==='summary'||h==='morning')return 'morning';
-    if(/^reports\/./.test(h)&&h!=='reports/parts')return 'page';
+    if(/^reports\/./.test(h)&&!/^reports\/(parts|rework)/.test(h))return 'page';
     if(/^[A-Z]\d/.test(h))return 'veh:'+decodeURIComponent(h.split('~')[0]);
     return '';
   }
-  function printBtn(){var b=document.getElementById('topprint');if(b&&b.style)b.style.display=printKind()?'':'none'}
+  function printBtn(){var b=document.getElementById('topprint');if(b&&b.style){b.style.display=printKind()?'':'none';if(b.parentNode&&b.parentNode.classList)b.parentNode.classList.toggle('on',!!printKind())}}
   (function(){var b=document.getElementById('topprint');if(b&&b.addEventListener)b.addEventListener('click',function(){var k=printKind();if(k==='page'){if(window.print)window.print()}else if(k)doPrint(k)})})();
   if(window.addEventListener)window.addEventListener('hashchange',printBtn);printBtn();
 
@@ -6186,7 +6218,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     function a(x){return x.veh?(x.days/x.veh).toFixed(1):'0'}
     var max=sc.rows[0].days||1;
     return '<div class="ooswrap"><div class="oosteams">'+sc.teams.map(function(t){return '<div class="oost" data-team="'+esc(t.k)+'"><h4>'+esc(t.k)+'</h4><p><b>'+a(t)+'</b><span>average days</span></p><div>'+d(t.days)+' total days · '+t.veh+' vehicle'+(t.veh===1?'':'s')+'</div></div>'}).join('')+'</div>'+
-      '<div class="tablewrap static"><table class="ptab oostab"><thead><tr><th style="width:122px">Status</th><th style="width:92px">Team</th><th>Total Days</th><th class="num" style="width:112px">Vehicles Now</th><th class="num" style="width:112px">Average Days</th><th class="num" style="width:112px">Longest Now</th></tr></thead><tbody>'+sc.rows.map(function(r){
+      '<div class="tablewrap static"><table class="ptab oostab"><thead><tr><th style="width:122px">Status</th><th style="width:92px">Team</th><th>Total Days</th><th class="num" style="width:92px">Vehicles</th><th class="num" style="width:92px">Avg Days</th><th class="num" style="width:92px">Longest</th></tr></thead><tbody>'+sc.rows.map(function(r){
         var set={};r.now.forEach(function(x){set[x]=1});
         var go=r.now.length?goWO('Out of Service vehicles in '+r.s,function(w){return !!set[w.n]},'Open',{k:'days',dir:-1}):null;
         return '<tr'+(go!=null?' class="clk" data-go="'+go+'"':'')+'><td>'+esc(r.s)+'</td><td>'+esc(r.team)+'</td><td><div class="oosbar"><i style="width:calc((100% - 56px) * '+(r.days/max).toFixed(3)+')"></i><b>'+d(r.days)+'</b></div></td><td class="num">'+r.now.length+'</td><td class="num">'+a(r)+'</td><td class="num">'+(r.now.length?d(r.max):'')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
