@@ -194,3 +194,4 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Dec 28, 2026. New work order: Dropped off by, Phone and Email start blank (whoever drops it off). Supervisor and contact show in the vehicle box only. Repair location sits beside the Vehicle field (Drew).
 - Dec 28, 2026. New work order: once a vehicle is picked the search box is hidden and a small Reset button in the vehicle box brings it back (Drew).
 - Dec 28, 2026. New work order asks vehicle then miles or hours first. Miles in sits beside the vehicle and takes focus after a pick. Repair location moved down the form (Drew).
+- Dec 28, 2026. New work order layout: vehicle box with Miles in over Repair location to its right, then Dropped off by, Phone, Email, a narrow Preferred contact and Road call on one row (Drew).
