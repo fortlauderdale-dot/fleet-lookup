@@ -192,3 +192,4 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Added Dec 28, 2026. Overhead damage drawing (`dmHTML`, collection `vdmg`, key `<asset>~<time>`). Click the drawing, pick a type, add a note. Marks belong to the vehicle and stay on later work orders until marked Fixed. Shown on New Work Order, the work order page, the tech view, the vehicle Overview (only when there are marks) and the printed work order. Outlines are car, pickup, van, truck, trailer and other from Body Type.
 - Added Dec 28, 2026. The Summary button on Manager View is blue (Drew).
 - Dec 28, 2026. New work order: Dropped off by, Phone and Email start blank (whoever drops it off). Supervisor and contact show in the vehicle box only. Repair location sits beside the Vehicle field (Drew).
+- Dec 28, 2026. New work order: once a vehicle is picked the search box is hidden and a small Reset button in the vehicle box brings it back (Drew).
