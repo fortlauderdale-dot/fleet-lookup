@@ -28,6 +28,7 @@
   body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
   header.top{background:var(--nav);color:var(--nav-ink);border-bottom:1px solid var(--nav-line);display:flex;align-items:center;gap:20px;padding:10px 20px;position:sticky;top:0;z-index:10}
   .brand{font-weight:650;font-size:16px;white-space:nowrap;cursor:pointer}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}.who .wn small{display:block;font-size:10px;opacity:.7;line-height:1.2}.who .wn b{display:block;font-size:12px;white-space:nowrap;line-height:1.2}.who .wn i{display:none;font-style:normal;font-weight:700;font-size:12px;border:1px solid var(--nav-line);border-radius:999px;padding:5px 7px}.who .btn{padding:4px 8px;font-size:12px}#topprint:not([style*=none])+.who{margin-left:0}@media(max-width:1600px){.who .wn small,.who .wn b{display:none}.who .wn i{display:inline-block}.who .btn{display:none}}@media print{.who{display:none!important}}
   #goback{flex:none;white-space:nowrap}@media(max-width:1520px){#goback{padding-left:10px;padding-right:10px}#goback span{display:none}}@media screen and (max-width:1000px){header.top .searchwrap{flex:1 1 90px}}@media screen and (min-width:1001px) and (max-width:1100px){header.top .searchwrap{min-width:60px}.brand small{display:none}.nav button{padding-left:3px;padding-right:3px}#goback{padding-left:8px;padding-right:8px}}@media print{#goback{display:none!important}}@media screen and (min-width:1181px) and (max-width:1420px){header.top{gap:12px;padding-left:12px;padding-right:12px}header.top .nav{min-width:0}header.top .nav button{padding-left:6px;padding-right:6px}}@media screen and (min-width:1001px) and (max-width:1040px){header.top{gap:4px}#brand{font-size:13px}header.top .nav button{font-size:12px;padding-left:2px;padding-right:2px}}
   .brand small{display:block;font-weight:400;font-size:11px;opacity:.7}
   .searchwrap{position:relative;flex:0 1 260px;min-width:200px}
@@ -457,7 +458,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   #app .vlay{grid-template-columns:minmax(0,940px) minmax(0,320px);justify-content:start}
   #app .shgrid{grid-template-columns:repeat(3,minmax(0,380px))}
   #app .rplist{max-width:560px}
-  #app .mgrid{grid-template-columns:minmax(0,var(--mql,900px)) 10px minmax(0,var(--mqr,300px)) 10px;column-gap:4px;justify-content:start}
+  #app .mgrid{grid-template-columns:minmax(0,var(--mql,900px)) 10px minmax(0,var(--mqr,max-content)) 10px;column-gap:4px;justify-content:start}
   #app .mgrid .mgh{display:block}
   #app .mgrid .mqp{overflow-x:auto}
   #app .wsteps li{flex:0 0 auto;min-width:150px}
@@ -608,6 +609,25 @@ main{padding-top:12px}
   #printarea .ptot{display:flex;justify-content:flex-end;gap:18px;margin-top:3px}
   #printarea .msg{display:flex;gap:8px}#printarea .msc{break-inside:avoid;border-radius:0}#printarea .mst{font-size:11px}
 }
+  /* numbers at the top of a page look the same everywhere: label over value, divided by a line */
+  .wtop .tiles,.tiles.flat,.dtiles,.mqt,.wtop .mqt{gap:0;row-gap:8px}
+  .wtop .tiles{margin:0 0 0 24px}
+  .wtop .mqt{margin:0 0 0 16px;flex:1 1 auto;min-width:0}
+  .wtop .tw,.tiles.flat .tile,.dtiles>*,.mqt>.mq,.ivtop .tiles.tight .tile,.tiles.flat#ivtiles .tile{background:none;border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none;padding:0 18px;min-width:0;text-align:left;align-items:flex-start}
+  .wtop .tw:first-child,.tiles.flat .tile:first-child,.dtiles>*:first-child,.mqt>.mq:first-child,.ivtop .tiles.tight .tile:first-child{border-left:0;padding-left:0}
+  .tiles.flat .tile,.mqt>.mq,.ivtop .tiles.tight .tile{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px}
+  .tiles.flat .tile .n,.dtiles .n,.mqt>.mq b,.wtop .tile .n,.wtop.wotop .tile .n,.ivtop .tiles.tight .tile .n{font-size:22px;font-weight:750;line-height:1.1;text-align:left;padding:0}
+  .tiles.flat .tile .l,.mqt>.mq span,.wtop .tl,.ivtop .tiles.tight .tile .l{font-size:12px;color:var(--muted)}
+  .wtop .tile,.wtop.wotop .tile{justify-content:flex-start;height:auto}
+  .mqt>.mq{cursor:pointer}.mqt>.mq.on{background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
+  .dtiles{margin-bottom:10px}#ivtiles{margin:0 0 8px}#ivtiles.flat .tile:first-child{border-left:0;padding-left:0}
+  .dtiles>.dt{display:flex;flex-direction:column}.dtiles .dl{order:1;font-size:12px;color:var(--muted);margin:0}.dtiles .dn{order:2;font-size:22px;font-weight:750;line-height:1.1;margin:3px 0 0}.dtiles .ds{order:3;margin:2px 0 0}
+  @media screen and (max-width:700px){#ivtiles .tile.tile{border:0;padding:0 4px}.wtop>a.btn.btn{align-self:flex-start}.wtop .tiles,.wtop .mqt{margin:0}.wtop .mqt,.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wtop .tw,.tiles.flat .tile,.dtiles>*,.mqt>.mq{border:0;padding:0 1px;align-items:center;text-align:center}.tiles.flat .tile .n,.dtiles .n,.mqt>.mq b,.wtop .tile .n,.wtop.wotop .tile .n{font-size:15px;text-align:center}.tiles.flat .tile .l,.mqt>.mq span,.wtop .tl{font-size:10px;white-space:normal;line-height:11px}}
+  /* Manager View tech list: only as wide as it needs, green while on a ticket */
+  .mtp{width:max-content;max-width:100%}.mshop{width:auto;overflow:hidden}.mshop .mtt{width:100%!important;min-width:0!important}.mshop .mtt th:first-child{width:auto!important}.mshop .mtt th.num{width:auto!important;white-space:nowrap}.mshop .mtt th.num,.mshop .mtt td.num{width:1%!important;padding-left:8px;padding-right:8px;white-space:nowrap}
+  .mshop .mtt .mtr.on td{background:rgba(34,160,90,.18)}.mshop .mtt .mtr.on td:first-child{box-shadow:inset 5px 0 0 #1f9d55}.mshop .mtt .mtr.on .shon{font-weight:700}
+  .trow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.trow .tb .btn{padding:5px 10px}
+  @media screen and (max-width:700px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .tv{grid-column:1;grid-row:1}.trow .tb{grid-column:2;grid-row:1}.trow .tx,.trow .ts{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -620,6 +640,7 @@ main{padding-top:12px}
   </div>
   <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navu" style="display:none">Supervisor View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navq">PM Schedules</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
   <button class="btn" id="topprint" type="button" style="display:none">Print</button>
+  <div id="who" class="who"></div>
 </header>
 <main id="app"><div class="empty">Loading vehicles...</div></main>
 <div id="printarea"></div>
@@ -1027,6 +1048,7 @@ main{padding-top:12px}
   }
   function render(){
     ensureAuto();
+    if(typeof setTimeout!=='undefined')setTimeout(whoDraw,0);
     try{maybeSeedWO();maybeSeed()}catch(e){}
     var id=decodeURIComponent(location.hash.slice(1));
     var wm=/^wo(\/|$)/.test(id);
@@ -1361,8 +1383,8 @@ main{padding-top:12px}
 
     var sel='<select id="dper">'+Object.keys(PERS).map(function(k){return '<option value="'+k+'"'+(k===dper?' selected':'')+'>'+PERS[k][0]+'</option>'}).join('')+'</select>';
     app.innerHTML=
+      '<div class="dtiles">'+now+'</div>'+
       '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
-      '<div class="dsec">Right Now</div><div class="dtiles">'+now+'</div>'+
       card('Out of Service scorecard',cnt(oosSc.n)+' vehicles with an open work order',oosScoreHTML(oosSc),'ooscard')+
       '<div class="dgrid dtwo"><div class="dstack">'+card('Needs attention','','<div class="att">'+att+'</div>')+card('Record cleanup','','<div class="att">'+clean+'</div>')+'</div>'+
       '<div class="dstack">'+
@@ -2590,7 +2612,7 @@ main{padding-top:12px}
         var c=cl[slug(r.n)],n=(mine[r.n]||[]).length,ts=tstats(r.n,c?c.wo:0,now),sh=shiftOf(r);tn++;if(c){on++;gin++}
         return '<tr class="mtr'+(c?' on':'')+'" data-sh="mtech:'+esc(r.n)+'"><td><b>'+esc(r.n)+'</b>'+(SHALL&&sh?' <span class="shift">'+sh+'</span>':'')+(c||readyFor(r.n).length?'<div class="shon">'+(c?esc(c.asset)+' for '+dur(now-c.since):'')+(readyFor(r.n).length?' <span class="shpi">Parts in</span>':'')+'</div>':'')+'</td><td class="num">'+(n||'')+'</td><td class="num">'+(ts.dayTotal?hm(ts.dayTotal):'')+'</td></tr>'}).join('');
       var col=SC[SHOPS.indexOf(gr.shop)]||SC[5];
-      return '<div class="mshop" style="--sh:'+col+'"><table class="ptab mtt"><thead><tr><th data-k="Tech">'+esc(gr.k)+' <span>'+gin+' of '+T.length+' in</span></th><th class="num">Open</th><th class="num">Today</th></tr></thead><tbody>'+trs+'</tbody></table></div>'}).join('');
+      return '<div class="mshop" style="--sh:'+col+'"><table class="ptab mtt"><thead><tr><th data-k="Tech">'+esc(gr.k)+' <span>'+gin+' of '+T.length+' in</span></th><th class="num">Open WOs</th><th class="num">Today</th></tr></thead><tbody>'+trs+'</tbody></table></div>'}).join('');
     var techs='<div class="mtp"><div class="mthead"><h3>Techs <span class="sm">'+on+' of '+tn+' clocked in</span></h3><button class="btn" data-sh="shall:">'+(SHALL?'Show '+cs+' shift only':'Show all shifts')+'</button></div>'+tg+'</div>';
     return tiles+(SHMSG&&!PINST?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+'<div class="mgrid" style="'+mgVars()+'">'+queue+'<div class="mgh" data-mgh="l" title="Drag to resize"></div>'+techs+'<div class="mgh" data-mgh="r" title="Drag to resize"></div></div>';
   }
@@ -2613,7 +2635,7 @@ main{padding-top:12px}
         (nm?'<span class="shc warn">'+nm+' message'+(nm>1?'s':'')+'</span>':'');
       return '<tr class="shcard '+cls+(SESS&&SESS.name===r.n?' me':'')+'" data-sh="tech:'+esc(r.n)+'"><td class="shn">'+esc(r.n)+(SHALL&&sh?' <span class="shift">'+sh+'</span>':'')+'</td><td class="shw">'+doing+'</td><td class="num">'+(ts.dayTotal?hm(ts.dayTotal):'')+'</td><td class="num">'+(my.length||'')+'</td></tr>';
     }
-    if(curMode==='m'){el.innerHTML='<div class="mbar"><div class="tabs mtabs"><button class="tab'+(MTAB==='All'?' on':'')+'" data-sh="mtab:All">All</button>'+GROUPS.map(function(g){return '<button class="tab'+(MTAB===g.k?' on':'')+'" data-sh="mtab:'+esc(g.k)+'">'+esc(g.k)+'</button>'}).join('')+'</div><a class="btn pri" href="#summary">Summary</a></div>'+mgrBoard(cs);return}
+    if(curMode==='m'){var mh=mgrBoard(cs),mb='<div class="mbar"><div class="tabs mtabs"><button class="tab'+(MTAB==='All'?' on':'')+'" data-sh="mtab:All">All</button>'+GROUPS.map(function(g){return '<button class="tab'+(MTAB===g.k?' on':'')+'" data-sh="mtab:'+esc(g.k)+'">'+esc(g.k)+'</button>'}).join('')+'</div></div>';el.innerHTML='<div class="wtop"><a class="btn pri" href="#summary">Summary</a>'+mh.replace('</div>','</div></div>'+mb);return}
     el.innerHTML='<div style="margin-bottom:10px"><button class="btn" data-sh="shall:">'+(SHALL?'Show '+cs+' shift only':'Show all shifts')+'</button></div><div class="shgrid">'+GROUPS.map(function(g,gi){
       var T=groupTechs(gi).filter(function(r){return shVis(r,cs,!!cl[slug(r.n)])}).sort(function(a,b){return a.n.localeCompare(b.n)}),q=queueFor(g.k).filter(needsTech),open=!!ATTX['shq'+gi],lim=25;
       var on=T.filter(function(r){return cl[slug(r.n)]}).length;
@@ -2630,16 +2652,16 @@ main{padding-top:12px}
       '<div class="pad">'+keys+'<button class="pk" data-sh="pincancel">Cancel</button><button class="pk" data-sh="key:0">0</button><button class="pk" data-sh="pinback">Back</button></div>'+(PINST.step==='enter'&&!PINST.chg?'<div style="text-align:center;margin-top:8px"><button class="btn" data-sh="pinchg">Change PIN</button></div>':'')+'</div>';
   }
   function mgrPanel(){
+    whoDraw();
     var el=document.getElementById('shsess');if(!el)return;
     if(PINST){el.innerHTML=padPanel();return}
     if(PICK){el.innerHTML='<div class="shpanel"><div class="pt">Who is assigning?</div>'+MGRS.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="mgr:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="mclose">Cancel</button></div>';return}
-    var who=MSESS&&!MSESS.auto?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(MSESS.name)+' <button class="btn" data-sh="msignout">Sign out</button></div>':'';
+    var who='';
     if(!MPANEL){el.innerHTML=who;return}
     function wtab(arr,btn){
       if(!arr.length)return '';
-      return '<div class="tablewrap static"><table class="mtab"><thead><tr><th>WO</th><th>Vehicle</th><th>Status</th><th class="num">Days</th><th>Opened</th><th>Description</th><th></th></tr></thead><tbody>'+arr.map(function(w){
-        var vd=vdesc(w.a)||w.ad||'';
-        return '<tr><td class="asset">'+w.n+'</td><td class="nw"><b>'+esc(w.a||'')+'</b> '+esc(vd)+'</td><td class="nw">'+badge(w.s)+'</td><td class="num">'+fdays(w.days)+'</td><td class="nw">'+fmtD(w.d)+'</td><td class="wrapc">'+esc(w.x||w.cx||'')+'</td><td class="nw">'+btn(w)+'</td></tr>'}).join('')+'</tbody></table></div>';
+      return '<div class="tlist">'+arr.map(function(w){
+        return '<div class="trow"><div class="tv"><b>'+esc(w.a||'')+'</b> <a class="sm" data-sh="wo:'+w.n+'">WO '+w.n+'</a><div class="sm">'+esc(vdesc(w.a)||w.ad||'')+'</div></div><div class="tx">'+esc(w.x||w.cx||'')+'</div><div class="ts">'+badge(w.s)+'<div class="sm">'+fdays(w.days)+' days, opened '+fmtD(w.d)+'</div></div><div class="tb">'+btn(w)+'</div></div>'}).join('')+'</div>';
     }
     function wrow(w,btn){return '<div class="shrow"><div>'+woLine(w)+' <span class="sm">WO '+w.n+(w.ss?' - '+esc(w.ss):'')+', open '+Math.round(w.days)+' days</span></div>'+btn+'</div>'}
     if(MPANEL.tech){
@@ -2674,6 +2696,7 @@ main{padding-top:12px}
     m.innerHTML='<div>'+h+'</div>';app.appendChild(m);
   }
   function shopSess(){
+    whoDraw();
     if(onTechWO()){techWOSign();return}
     var el=document.getElementById('shsess');if(!el)return;
     if(curMode==='p'||onWOPage()){partsSess();return}
@@ -2816,6 +2839,14 @@ main{padding-top:12px}
   var DEFPIN='1111',AUTH=false,AUTHUSER='Drew Newstrom';
   function finSign(P){if(P.role==='m')signInM(P.name);else if(P.role==='p')signInP(P.name);else if(P.role==='d')signInD(P.name);else signIn(P.name)}
   function autoPin(){if(AUTH||!PINST)return;var P=PINST;PINST=null;finSign(P)}
+  /* who is signed in sits at the far right of the top bar on every page */
+  function whoDraw(){
+    var el=document.getElementById('who');if(!el)return;
+    var s=curMode==='p'?PSESS:curMode==='m'?MSESS:(curMode==='x'||curMode==='q'||curMode==='g')?DSESS:(SESS||null),nm=s?s.name:curSigner()||(AUTH?'':AUTHUSER);
+    if(!nm){el.innerHTML='';return}
+    el.innerHTML='<span class="wn" title="Signed in as '+esc(nm)+'"><small>Signed in as</small><b>'+esc(nm)+'</b><i>'+esc(nm.split(/\s+/).map(function(x){return x.charAt(0)}).join('').slice(0,3))+'</i></span>'+(s&&!s.auto?'<button type="button" class="btn" data-out="1">Sign out</button>':'');
+  }
+  (function(){var el=document.getElementById('who');if(el)el.onclick=function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute('data-out')){SESS=null;DSESS=null;MSESS=null;PSESS=null;ensureAuto();render()}}})();
   function ensureAuto(){
     var now=Date.now();
     if(AUTH){if(DSESS&&DSESS.auto)DSESS=null;if(MSESS&&MSESS.auto)MSESS=null;if(PSESS&&PSESS.auto)PSESS=null;return}
@@ -3182,11 +3213,12 @@ main{padding-top:12px}
 
   /* parts view */
   function partsSess(){
+    whoDraw();
     var el=document.getElementById('shsess');if(!el)return;
     if(PINST&&PINST.role==='p'){el.innerHTML=padPanel();return}
     if(PPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+(onWOPage()?uniq(PSTAFF.concat(DSTAFF,MGRS)):PSTAFF).map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="pstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="pclose">Cancel</button></div>';return}
-    if(onWOPage()){var sg=curSigner();el.innerHTML=PSESS&&PSESS.auto&&!SHMSG?'':(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+'<div class="sm" style="margin-bottom:8px">'+(sg?'Signed in as '+esc(sg)+(PSESS?' <button class="btn" data-sh="psignout">Sign out</button>':''):'<button class="btn pri" data-sh="ppick">Sign in</button>')+'</div>';return}
-    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(PSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(PSESS.name)+' <button class="btn" data-sh="psignout">Sign out</button></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="ppick">Sign in</button></div>');
+    if(onWOPage()){var sg=curSigner();el.innerHTML=PSESS&&PSESS.auto&&!SHMSG?'':(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+'<div class="sm" style="margin-bottom:8px">'+(sg?'':'<button class="btn pri" data-sh="ppick">Sign in</button>')+'</div>';return}
+    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(PSESS?'':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="ppick">Sign in</button></div>');
   }
   function readOrd(r){
     var v=document.getElementById('prven'+r.id),p=document.getElementById('prpo'+r.id);
@@ -4513,10 +4545,11 @@ main{padding-top:12px}
     return ch;
   }
   function dataSess(){
+    whoDraw();
     var el=document.getElementById('shsess');if(!el)return;
     if(PINST&&PINST.role==='d'){el.innerHTML=padPanel();return}
     if(DPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+DSTAFF.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="dstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="dclose">Cancel</button></div>';return}
-    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'<div class="sm" style="margin-bottom:8px">Signed in as '+esc(DSESS.name)+' <button class="btn" data-sh="dsignout">Sign out</button></div>':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button></div>');
+    el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button></div>');
   }
   function signInD(name){DSESS={name:name,last:Date.now()};PINST=null;SHMSG='';DPICK=false;if(curMode==='g')renderSettings();else dataSess()}
   function needSignIn(){if(DSESS)return false;DPICK=true;DV.err='Sign in first.';dataSess();dvMsg();return true}
@@ -5654,7 +5687,7 @@ main{padding-top:12px}
     if(IV.tab==='stock'||IV.tab==='order'){if(!WOP){app.innerHTML='<div class="empty">Loading inventory...</div>';return}stView();return}
     var cats=uniq(INV.map(function(x){return x.c||''}).filter(Boolean)),pts=uniq(INV.map(function(x){return x.pt||''}).filter(Boolean)),mks=uniq(INV.map(function(x){return x.mk||x.m||''}).filter(Boolean));
     function ivSel(id,label,all,list,cur){return '<label>'+label+'<select id="'+id+'"><option value="">'+all+'</option>'+list.map(function(c){return '<option'+(cur===c?' selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select></label>'}
-    app.innerHTML=ivTabs()+'<div class="ivtop"><div class="filters"><label class="psearch">Search Inventory<input type="search" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Usage From<input type="date" id="ivf" value="'+esc(IV.from)+'"></label><label>To<input type="date" id="ivt" value="'+esc(IV.to)+'"></label><button type="button" class="btn'+(ivIsMonth()?' pri':'')+'" id="ivmon" data-ivmon="1" aria-pressed="'+(ivIsMonth()?'true':'false')+'">Current Month</button><div class="ivdd"><span>Category</span><button type="button" id="ivc" data-ivdd="1" aria-haspopup="listbox">'+esc(IV.cat||'All categories')+'</button><div class="ivddl" id="ivcl" role="listbox" hidden>'+[''].concat(cats).map(function(c){return '<button type="button" role="option" data-ivcat="'+esc(c)+'"'+(IV.cat===c?' class="on" aria-selected="true"':'')+'>'+esc(c||'All categories')+'</button>'}).join('')+'</div></div><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['wty','Has a warranty'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'+'<label>Part<input type="text" id="ivp" list="ivpl" value="'+esc(IV.pt)+'" placeholder="All parts" autocomplete="off"><datalist id="ivpl">'+pts.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label>'+ivSel('ivm','Make','All makes',mks,IV.mk)+'</div><div class="tiles tight flat" id="ivtiles">'+ivTiles()+'</div></div>'+
+    app.innerHTML='<div class="tiles tight flat" id="ivtiles">'+ivTiles()+'</div>'+ivTabs()+'<div class="ivtop"><div class="filters"><label class="psearch">Search Inventory<input type="search" id="ivq" value="'+esc(IV.q)+'" placeholder="Item #, part, size, make" autocomplete="off"></label><label>Usage From<input type="date" id="ivf" value="'+esc(IV.from)+'"></label><label>To<input type="date" id="ivt" value="'+esc(IV.to)+'"></label><button type="button" class="btn'+(ivIsMonth()?' pri':'')+'" id="ivmon" data-ivmon="1" aria-pressed="'+(ivIsMonth()?'true':'false')+'">Current Month</button><div class="ivdd"><span>Category</span><button type="button" id="ivc" data-ivdd="1" aria-haspopup="listbox">'+esc(IV.cat||'All categories')+'</button><div class="ivddl" id="ivcl" role="listbox" hidden>'+[''].concat(cats).map(function(c){return '<button type="button" role="option" data-ivcat="'+esc(c)+'"'+(IV.cat===c?' class="on" aria-selected="true"':'')+'>'+esc(c||'All categories')+'</button>'}).join('')+'</div></div><label>Show<select id="ivs">'+[['all','All items'],['used','Used on work orders'],['unused','Never used'],['wty','Has a warranty'],['stock','Quantity on hand recorded']].map(function(o){return '<option'+(IV.show===o[0]?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'+'<label>Part<input type="text" id="ivp" list="ivpl" value="'+esc(IV.pt)+'" placeholder="All parts" autocomplete="off"><datalist id="ivpl">'+pts.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label>'+ivSel('ivm','Make','All makes',mks,IV.mk)+'</div></div>'+
       '<div class="rpbar ivrp"><span class="sm" id="ivn"></span><label class="sm">Rows per page <select id="ivpg">'+[[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],['all','All (slow)']].map(function(o){return '<option value="'+o[0]+'"'+(String(IV.pg)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><span style="flex:1"></span><span class="sm" id="ivmsg"></span><details class="rpcols"><summary class="btn">Columns</summary><div class="rppick" id="ivpick"></div></details><button class="btn" data-ivx="copy">Copy for Excel</button><button class="btn pri" data-ivx="dl">Download CSV</button></div>'+
       '<div id="ivtab"></div>';
     if(!IV.bound){IV.bound=true;
