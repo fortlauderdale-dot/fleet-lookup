@@ -523,7 +523,10 @@ var du=pmDue('30').filter(function(u){return !openPM(u.a)});chk('units due for P
 var u0=du[0],before=Object.keys(KV.cache.newwo).length;chk('booking a date opens no work order',pmSchedule([u0],'2026-12-28','Drew Newstrom')===''&&sched(u0.a)&&Object.keys(KV.cache.newwo).length===before);
 var pn=pmCheckIn(u0,'Drew Newstrom'),pw=WOIDX[pn];chk('check in opens the PM work order',pw&&pw.pmk.length===u0.L.length&&!sched(u0.a)&&openPM(u0.a)===pw);
 pw.s='Completed';pw.ss='Ready for Pickup';pw.mi=50000;var k0=pw.pmk[0],dd0=u0.L[0].dd;chk('closing a PM work order',opClose(pn,'Drew Newstrom','Sam')==='');var after=pmBuild().filter(function(x){return x.k===k0})[0];chk('next PM moves forward',String(after.wo)===String(pn)&&(after.dd!==dd0||after.ml!==u0.L[0].ml));
-chk('morning summary',msData().length===3&&msBody(false).indexOf('undefined')<0&&msBody(false).indexOf('NaN')<0&&msText().indexOf('Light Duty')>0);
+chk('morning summary',msData().length===4&&msBody().indexOf('undefined')<0&&msBody().indexOf('NaN')<0&&msText().indexOf('Light Duty')>0);
+chk('yesterday skips weekends and holidays',dayStr(lastShopDay(new Date(2026,11,28)))===dayStr(new Date(2026,11,24))&&dayStr(lastShopDay(new Date(2026,11,30)))===dayStr(new Date(2026,11,29)));
+(function(){var D=msDates(),L=msData()[1],before=L.day[1].y,n;n=createWO({walk:1,a:'V10060',x:'PM',l:'Light Shop'},'Drew Newstrom');OVL='';applyOverlay();KV.cache.wostatus[String(n)]={s:'Closed',ss:'',doneAt:new Date(D.y.getFullYear(),D.y.getMonth(),D.y.getDate(),12).getTime()};OVL='';applyOverlay();var A=msData()[1];
+chk('a PM closed last shop day is counted',A.day[1].y===before+1&&A.day[3].y>=1&&A.test===true);delete KV.cache.wostatus[String(n)];delete KV.cache.newwo[String(n)];OVL='';applyOverlay()})();
 var ph=printWOHTML(pw);chk('printed work order',ph.indexOf('WO '+pn)>=0&&ph.indexOf('undefined')<0&&ph.indexOf('NaN')<0);
 var hv=Object.keys(WOBY).filter(function(a){return BY[a]&&WOBY[a].length>3})[0],vh=printVehHTML(hv);chk('printed history',vh.indexOf('service history')>0&&vh.indexOf('undefined')<0&&vh.indexOf('NaN')<0);
 // ---- stock

@@ -98,6 +98,8 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 24, 2026. Printing uses .25in margins, black on white, as few pages as possible (Drew). Work orders and vehicle history print from #printarea. Reports print landscape.
 - Added Dec 28, 2026. Drew wants every table's columns adjustable, with the width kept. `cwEnhance` handles all of them, so a new table needs a `thead` with `th` cells and nothing else. `ptab`, `wfix` and Parts detail tables keep their own layout until a column is dragged. A heading that carries a count needs `data-k` so the saved width keeps its key.
 - Added Dec 28, 2026. Manager View tech list is one block per shop in the shop color, with Show all shifts above it.
+- Added Dec 28, 2026. Boxes, panels and tables are only as wide as what is in them. Never stretch them to fill the page (Drew). The desktop rules sit just above the tablets and phones block in the CSS.
+- Added Dec 28, 2026. Morning Summary (#morning) is a high level scoreboard, not a second Manager View. Cards for All Shops, Light Duty, Heavy Duty and Fire show work orders and PMs opened and closed on the last shop day against the same day a week earlier, then goals for the day, week and month. Goals are on Settings (`GOALS`, Morning Summary Goals). Shop days skip weekends, Dec 25 and Jan 1. `scoreSeed()` adds closed test work orders so it has something to show until real data is current.
 - Go live checklist is for later (Drew will focus on it in a few weeks).
 - Drew said on Dec 24, 2026 not to ask him for data for 3 weeks (until Jan 14, 2027).
 
