@@ -156,7 +156,7 @@ chk('plan loaded '+PL.length,PL.length>1800&&PL.every(function(x){return /^V\\d+
 chk('fiscal year starts Oct 1',(function(){var R=Date;var out=[];[[2026,8,30],[2026,9,1],[2026,10,30],[2027,0,15],[2027,8,30]].forEach(function(d){Date=function(){return new R(d[0],d[1],d[2])};out.push(plCurFY())});Date=R;return out.join()==='2026,2027,2027,2027,2027'})());
 var pcsum=PLY.map(function(y,k){return PL.reduce(function(a,x){return a+x.c[k]},0)});chk('plan totals match export within rounding',Math.abs(pcsum[0]-28713475)<5&&Math.abs(pcsum[11]-19759295)<5);
 location.hash='reports';render();chk('hub lists replacement plan',app.innerHTML.indexOf('#reports/replacement')>=0&&app.innerHTML.indexOf('Replacement Plan')>=0);
-location.hash='reports/replacement';render();var ph=app.innerHTML;chk('replacement report renders',ph.indexOf('Replacement Plan')>=0&&ph.indexOf('Back to Reports')>0&&ph.indexOf('Exported')>0&&curMode==='r');
+location.hash='reports/replacement';render();var ph=app.innerHTML;chk('replacement report renders',ph.indexOf('Replacement Plan')>=0&&backUp('reports/replacement')==='reports'&&ph.indexOf('Exported')>0&&curMode==='r');
 plUpdate();var mx=htmlOut;
 var base=plRows(true);chk('summary builds',plMatrix(base).indexOf('FY27')>0&&plMatrix(base).indexOf('NaN')<0&&plMatrix(base).indexOf('undefined')<0&&plTiles(base).indexOf('NaN')<0&&plTiles(base).indexOf('undefined')<0);
 chk('table builds',plTable(plRows(false)).indexOf('NaN')<0&&plTable(plRows(false)).indexOf('undefined')<0);
@@ -174,7 +174,7 @@ var eu=[];EQ.forEach(function(x){(x.u||[]).forEach(function(u){eu.push(u)});if(x
 chk('equipment totals match published',eqSums(EQ).join()==='97410,72368,132751,97318,185300,176314,233151,89327,153355,148161');
 chk('non targeted and equipment out of vehicle plan',!PLANS.veh.PL.some(function(x){return isEq(x.a)||isNT(x.a)}));
 location.hash='reports';render();chk('hub lists equipment plan',app.innerHTML.indexOf('#reports/equipment')>=0&&app.innerHTML.indexOf('Equipment Replacement Plan')>=0);
-location.hash='reports/equipment';render();var eh=app.innerHTML;chk('equipment report renders',eh.indexOf('Equipment Replacement Plan')>=0&&eh.indexOf('inflation')>=0&&eh.indexOf('Back to Reports')>0);
+location.hash='reports/equipment';render();var eh=app.innerHTML;chk('equipment report renders',eh.indexOf('Equipment Replacement Plan')>=0&&eh.indexOf('inflation')>=0&&(backUp('reports/equipment')==='reports'?1:-1)>0);
 var er=eqRows(),et=eqTable(er);chk('unit numbers column shows',et.indexOf('Unit Numbers')>0&&et.indexOf('0110, 0112')>0);EQR.q='0239';var uq=eqRows();chk('search by unit number',uq.length===1&&uq[0].n==='Wheel Alignment Machine');EQR.q='';var ucv=eqCSV(false);chk('csv has unit numbers',ucv.indexOf('Unit Numbers')>0&&ucv.indexOf('0110, 0112')>0);chk('equipment table builds',et.indexOf('Vehicle Lift')>0&&et.indexOf('Gates/Motors*')>0&&et.indexOf('$97,410')>0&&et.indexOf('NaN')<0&&et.indexOf('undefined')<0&&eqTiles(er).indexOf('undefined')<0&&eqTiles(er).indexOf('NaN')<0);
 EQR.q='lift';var lr=eqRows();chk('equipment search '+lr.length,lr.length>=5&&lr.every(function(x){return /lift/i.test(x.n)})&&eqTable(lr).indexOf('$97,410')<0);
 EQR.q='';EQR.fy=2033;var fr2=eqRows();chk('equipment fy filter '+fr2.length,fr2.length>=4&&fr2.every(function(x){return x.c[6]>0}));
@@ -194,7 +194,7 @@ var rq0=KV.cache.preq;KV.cache.preq={z:{num:9001,wo:wj.n,job:'PM - Bucket Truck'
 location.hash='#wo/'+wj.n;render();var wdh=htmlOut,pe=wdh.indexOf('Engine'),pm=wdh.indexOf('PM - Bucket Truck'),af=wdh.indexOf('Air filter'),ol=wdh.indexOf('Oil 5W30');
 chk('multiple jobs listed',(wdh.match(/class="wdjob"/g)||[]).length===2&&pe>0&&pm>pe);
 chk('parts sit under their job',ol>pe&&ol<pm&&af>pm&&wdh.indexOf('$20.00')>0&&wdh.indexOf('Parts requested $50.00')>=0);
-WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut;ud=ud.slice(ud.indexOf('Work details'));var uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Used <')>0);
+WOP={};WOP[String(wj.n)]=[['AF9','OIL FILTER',5,2,10,'Filter'],['','Wiper blades',4.59,1,4.59,'']];render();var ud=htmlOut;ud=ud.slice(ud.indexOf('Work details'));var uf=ud.indexOf('OIL FILTER');chk('parts used listed under first job',uf>ud.indexOf('Engine')&&uf<ud.indexOf('PM - Bucket Truck')&&ud.indexOf('Wiper blades')>0&&ud.indexOf('Parts used $14.59')>0&&ud.indexOf('>Picked up<')>0);
 WOP={};render();chk('no parts used when none on file',htmlOut.indexOf('Parts used $')<0);
 wj.j=wjOld;if(wjOld===undefined)delete wj.j;KV.cache.preq=rq0;
 var pw=WO.filter(function(x){return x.s==='Parts On Order'})[0],pq0=KV.cache.preq;KV.cache.preq={};
@@ -535,6 +535,8 @@ KV.cache.vdmg={};NEWWO={a:'V10060',x:'PM',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',
 renderWONew();chk('new work order shows the vehicle and the drawing',htmlOut.indexOf('nwveh')>0&&htmlOut.indexOf('dmsvg')>0&&htmlOut.indexOf('Front left')>0&&htmlOut.indexOf('undefined')<0&&dmList('V10060').length===0);
 dmAdd('V10060',6099236,{x:50,y:90,t:'Scratch',n:'bumper'},'Drew Newstrom');var dm=dmList('V10060');chk('damage mark is kept with the vehicle',dm.length===1&&dmWhere(dm[0])==='Rear center'&&dmBox('V10060','',null).indexOf('bumper')>0);
 chk('damage carries to the next work order and only Fleet staff can clear it',(function(){var n=createWO({walk:1,a:'V10060',x:'PM',l:'Light Shop'},'Drew Newstrom'),h=dmBox('V10060',n,'Andre Young'),ok=h.indexOf('bumper')>0&&h.indexOf('WO 6099236')>0&&h.indexOf('No longer there')<0&&dmBox('V10060',n,'Drew Newstrom').indexOf('No longer there')>0;delete KV.cache.newwo[String(n)];OVL='';applyOverlay();return ok})());
+(function(){var keep=INV;INV=[{i:'ZZ1',pt:'Fuel Filter',sp:'',mk:'Fleetguard',md:'',c:'Filters'}];chk('old used parts read like part requests',partCells('ZZ1','FILTER; FUEL').indexOf('Fuel Filter')>0&&partCells('ZZ1','FILTER; FUEL').indexOf('FILTER;')<0&&instCell(1,'u0',true).indexOf('checked')>0&&usedInfo(['ZZ1','FILTER; FUEL',2,1,2,'Filter']).indexOf('No request or order dates')>0);INV=keep})();
+chk('back goes to the list above a page',backUp('wo/6099236')==='wo'&&backUp('data')===''&&backUp('dash')===null&&backUp('summary')==='mgr');
 dmAdd('V10060',6099236,{x:30,y:30,t:'Leak'},'Drew Newstrom');chk('a reported issue stays with its work order, damage carries',dmList('V10060',6099236).length===2&&dmList('V10060',7999999).length===1&&dmList('V10060').length===1);
 dmFix(dm[0].k,6099236,'Drew Newstrom');chk('fixed damage drops off',dmList('V10060').length===0&&dmBox('V10060','',null)==='');KV.cache.vdmg={};
 // ---- PM on a new work order
