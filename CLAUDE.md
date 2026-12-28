@@ -96,6 +96,8 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 24, 2026. Inventory has Stock and Reorder tabs (`stock` collection). Items used on `STOCK_WOS` or more work orders are stocked, min is 2 weeks of use and max 6 weeks until edited. On hand is Not Counted until entered.
 - Added Dec 24, 2026. Phone and tablet layout is very important to Drew. Check 390, 820 and 1180 wide after any screen change. No page may scroll sideways.
 - Added Dec 24, 2026. Printing uses .25in margins, black on white, as few pages as possible (Drew). Work orders and vehicle history print from #printarea. Reports print landscape.
+- Added Dec 28, 2026. Drew wants every table's columns adjustable, with the width kept. `cwEnhance` handles all of them, so a new table needs a `thead` with `th` cells and nothing else. `ptab`, `wfix` and Parts detail tables keep their own layout until a column is dragged. A heading that carries a count needs `data-k` so the saved width keeps its key.
+- Added Dec 28, 2026. Manager View tech list is one block per shop in the shop color, with Show all shifts above it.
 - Go live checklist is for later (Drew will focus on it in a few weeks).
 - Drew said on Dec 24, 2026 not to ask him for data for 3 weeks (until Jan 14, 2027).
 
