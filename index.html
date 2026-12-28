@@ -624,6 +624,10 @@ main{padding-top:12px}
   .dtiles>.dt{display:flex;flex-direction:column}.dtiles .dl{order:1;font-size:12px;color:var(--muted);margin:0}.dtiles .dn{order:2;font-size:22px;font-weight:750;line-height:1.1;margin:3px 0 0}.dtiles .ds{order:3;margin:2px 0 0}
   @media screen and (max-width:700px){#ivtiles .tile.tile{border:0;padding:0 4px}.wtop>a.btn.btn{align-self:flex-start}.wtop .tiles,.wtop .mqt{margin:0}.wtop .mqt,.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wtop .tw,.tiles.flat .tile,.dtiles>*,.mqt>.mq{border:0;padding:0 1px;align-items:center;text-align:center}.tiles.flat .tile .n,.dtiles .n,.mqt>.mq b,.wtop .tile .n,.wtop.wotop .tile .n{font-size:15px;text-align:center}.tiles.flat .tile .l,.mqt>.mq span,.wtop .tl{font-size:10px;white-space:normal;line-height:11px}}
   @media screen and (max-width:700px){.dtiles>.dt{min-width:0}.dtiles>.dt .dn{font-size:15px;overflow-wrap:anywhere}.dtiles>.dt .dl{font-size:10px;line-height:11px}}
+  /* dashboard: Period and the numbers share one row */
+  .dtop{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:10px}.dtop>.dhead{margin:0;flex:none}.dtop>.dtiles{margin:0;flex:1 1 0;min-width:0}
+  @media screen and (min-width:701px) and (max-width:900px){.dtop{gap:12px}.dtop .dtiles>*.dt{padding:0 10px;flex:1 1 0;min-width:0}.dtop .dtiles>*.dt:first-child{padding-left:0}.dtop .dtiles{flex-wrap:nowrap}}
+  @media screen and (max-width:700px){.dtop{gap:8px}.dtop>.dtiles{flex:1 1 100%;order:-1}}
   /* Manager View tech list: only as wide as it needs, green while on a ticket */
   .mtp{width:max-content;max-width:100%}.mshop{width:auto;overflow:hidden}.mshop .mtt{width:100%!important;min-width:0!important}.mshop .mtt th:first-child{width:auto!important}.mshop .mtt th.num{width:auto!important;white-space:nowrap}.mshop .mtt th.num,.mshop .mtt td.num{width:1%!important;padding-left:8px;padding-right:8px;white-space:nowrap}
   .mshop .mtt .mtr.on td{background:rgba(34,160,90,.18)}.mshop .mtt .mtr.on td:first-child{box-shadow:inset 5px 0 0 #1f9d55}.mshop .mtt .mtr.on .shon{font-weight:700}
@@ -1384,8 +1388,7 @@ main{padding-top:12px}
 
     var sel='<select id="dper">'+Object.keys(PERS).map(function(k){return '<option value="'+k+'"'+(k===dper?' selected':'')+'>'+PERS[k][0]+'</option>'}).join('')+'</select>';
     app.innerHTML=
-      '<div class="dtiles">'+now+'</div>'+
-      '<div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div>'+
+      '<div class="dtop"><div class="dhead"><h1>Dashboard</h1><label class="tog">Period '+sel+'</label></div><div class="dtiles">'+now+'</div></div>'+
       card('Out of Service scorecard',cnt(oosSc.n)+' vehicles with an open work order',oosScoreHTML(oosSc),'ooscard')+
       '<div class="dgrid dtwo"><div class="dstack">'+card('Needs attention','','<div class="att">'+att+'</div>')+card('Record cleanup','','<div class="att">'+clean+'</div>')+'</div>'+
       '<div class="dstack">'+
