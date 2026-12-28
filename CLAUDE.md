@@ -98,6 +98,12 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 24, 2026. Printing uses .25in margins, black on white, as few pages as possible (Drew). Work orders and vehicle history print from #printarea. Reports print landscape.
 - Added Dec 28, 2026. Drew wants every table's columns adjustable, with the width kept. `cwEnhance` handles all of them, so a new table needs a `thead` with `th` cells and nothing else. `ptab`, `wfix` and Parts detail tables keep their own layout until a column is dragged. A heading that carries a count needs `data-k` so the saved width keeps its key.
 - Added Dec 28, 2026. Manager View tech list is one block per shop in the shop color, with Show all shifts above it.
+- Added Dec 28, 2026. Top bar order is Dashboard, Vehicles, PM Schedules, Work Orders, Tech View, Manager View, Parts, Inventory, Reports, Settings. Supervisor View is hidden (Drew, it did not work for him). The nav button is hidden and #sup is not linked anywhere. Do not show it again unless he asks.
+- Added Dec 28, 2026. Every page has the same 12px gap between the top bar and the first thing on it.
+- Added Dec 28, 2026. Checkbox rows are clickable anywhere (`psrow`). Do the same for new checkbox lists.
+- Added Dec 28, 2026. Inventory Parts tab has On Hand, Min and Max columns (editable for stocked items) plus Stock Status, Used a Month and On Order in the Columns picker. The Stock and Reorder tabs stay. The Parts table scrolls sideways and is not squeezed.
+- Added Dec 28, 2026. Printed work orders always have a Notes: section, with None when there are no notes.
+- Added Dec 28, 2026. Manager View has a Columns button on the queue (`MQX`, localStorage fc_mqcols) and drag bars to widen either side (`.mgh`, fc_mgsplit, double click resets).
 - Added Dec 28, 2026. Boxes, panels and tables are only as wide as what is in them. Never stretch them to fill the page (Drew). The desktop rules sit just above the tablets and phones block in the CSS.
 - Added Dec 28, 2026. Morning Summary (#morning) is a high level scoreboard, not a second Manager View. Cards for All Shops, Light Duty, Heavy Duty and Fire show work orders and PMs opened and closed on the last shop day against the same day a week earlier, then goals for the day, week and month. Goals are on Settings (`GOALS`, Morning Summary Goals). Shop days skip weekends, Dec 25 and Jan 1. `scoreSeed()` adds closed test work orders so it has something to show until real data is current.
 - Go live checklist is for later (Drew will focus on it in a few weeks).

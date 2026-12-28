@@ -414,9 +414,22 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   #app .vlay{grid-template-columns:minmax(0,940px) minmax(0,320px);justify-content:start}
   #app .shgrid{grid-template-columns:repeat(3,minmax(0,380px))}
   #app .rplist{max-width:560px}
-  #app .mgrid{grid-template-columns:minmax(0,900px) 300px;justify-content:start}
+  #app .mgrid{grid-template-columns:minmax(0,var(--mql,900px)) 10px minmax(0,var(--mqr,300px)) 10px;column-gap:4px;justify-content:start}
+  #app .mgrid .mgh{display:block}
+  #app .mgrid .mqp{overflow-x:auto}
   #app .wsteps li{flex:0 0 auto;min-width:150px}
 }
+/* one gap under the top bar on every page */
+main{padding-top:12px}
+.vband{margin-top:-12px}
+.dhead{margin:0}
+.dhead+.dsec,#app>.dsec:first-child{margin-top:0}
+.wtop.wotop{margin-top:1px}
+.mbar{margin-top:-4px}.ivtabs{margin-top:-11px}.mbar:has(.msh){margin-top:2px}
+.psrow{cursor:pointer}.pstb input[type=checkbox]{width:18px;height:18px;cursor:pointer}
+.mqp td.mv{min-width:170px}.mqp .masg{width:120px;min-width:0}.ivtab .stin{width:68px;padding:3px 6px}
+.mqhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.mqhead h3{margin:0}
+.mgh{display:none;align-self:stretch;cursor:col-resize;border-radius:4px;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/2px 100% no-repeat}.mgh:hover{background:var(--accent)}
 /* tablets and phones */
 @media screen and (max-width:1250px){.tablewrap th,table.ptab th{top:0!important}}
 @media screen and (max-width:1250px){.tablewrap,.tablewrap.static{max-width:100%;overflow-x:auto}
@@ -517,7 +530,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     <input id="q" type="search" autocomplete="off" placeholder="Search Everything" title="Vehicles, work orders and parts" aria-label="Search everything">
     <div id="gs" class="gs" hidden></div>
   </div>
-  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navq">PM Schedules</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navu">Supervisor View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
+  <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navq">PM Schedules</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navu" style="display:none">Supervisor View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
 </header>
 <main id="app"><div class="empty">Loading vehicles...</div></main>
 <div id="printarea"></div>
@@ -2279,6 +2292,32 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     var T=(gi>=0?groupTechs(gi):roster()).filter(function(r){return shVis(r,cs,!!cl[slug(r.n)])});
     return '<select class="masg" data-asg="'+w.n+'" aria-label="Assign WO '+w.n+'"><option value="">Assign to&hellip;</option>'+T.map(function(r){return '<option value="'+esc(r.n)+'">'+esc(r.n)+(cl[slug(r.n)]?' (busy)':'')+'</option>'}).join('')+'</select>';
   }
+  var MQCM=false;
+  var MQX=[['dept','Department',function(w,v){return v.dept||''}],['div','Division',function(w,v){return v.division||''}],['shop','Shop',function(w){return w.l||''}],['opened','Opened',function(w){return fmtD(w.d)}],['contact','Contact',function(w,v){return w.ct||v.contact||''}],['phone','Phone',function(w,v){return w.cp||v.contactPhone||''}],['plate','Plate',function(w,v){return v.plate||''}],['meter','Miles or Hours In',function(w){return w.mi!=null?rnd(w.mi):''}],['eta','Parts ETA',function(w){var e=prEta(w);return e?fmtD(e):''}],['vendor','Vendor',function(w){var x=openVisit(w.n);return (x&&x.vendor)||woFlow(w.n).vendor||vendorOf(w)||''}]];
+  function mqSel(){try{return JSON.parse(localStorage.getItem('fc_mqcols')||'[]')||[]}catch(e){return []}}
+  function mqCols(){var s=mqSel();return MQX.filter(function(c){return s.indexOf(c[0])>=0})}
+  function mqToggle(k){var s=mqSel(),i=s.indexOf(k);if(i<0)s.push(k);else s.splice(i,1);try{localStorage.setItem('fc_mqcols',JSON.stringify(s))}catch(e){}}
+  function mgW(){try{return JSON.parse(localStorage.getItem('fc_mgsplit')||'{}')||{}}catch(e){return {}}}
+  function mgVars(){var w=mgW(),n=mqCols().length;return (w.l?'--mql:'+(+w.l)+'px;':n?'--mql:'+(900+n*130)+'px;':'')+(w.r?'--mqr:'+(+w.r)+'px;':'')}
+  /* drag the bar beside either side of Manager View to make it wider or narrower */
+  var MGD=null;
+  app.addEventListener('pointerdown',function(e){
+    var h=e.target&&e.target.getAttribute&&e.target.getAttribute('data-mgh');if(!h)return;
+    var g=e.target.parentNode,el=h==='l'?g.querySelector('.mqp'):g.querySelector('.mtp');if(!el)return;
+    MGD={k:h,g:g,x:e.clientX,w:el.getBoundingClientRect().width};e.preventDefault();
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!MGD)return;var W=MGD.g.getBoundingClientRect().width,w=mgW(),v=MGD.w+e.clientX-MGD.x;
+    var other=MGD.g.querySelector(MGD.k==='l'?'.mtp':'.mqp').getBoundingClientRect().width;
+    v=Math.round(Math.max(MGD.k==='l'?420:240,Math.min(v,W-(MGD.k==='l'?240:420)-44)));
+    if(MGD.k==='l')MGD.g.style.setProperty('--mql',v+'px');else{MGD.g.style.setProperty('--mqr',v+'px');if(v+other+44>W){MGD.g.style.setProperty('--mql',(W-v-44)+'px');w.l=W-v-44}}
+    w[MGD.k]=v;try{localStorage.setItem('fc_mgsplit',JSON.stringify(w))}catch(x){}
+  });
+  document.addEventListener('pointerup',function(){MGD=null});
+  app.addEventListener('dblclick',function(e){
+    var h=e.target&&e.target.getAttribute&&e.target.getAttribute('data-mgh');if(!h)return;
+    var w=mgW();delete w[h];try{localStorage.setItem('fc_mgsplit',JSON.stringify(w))}catch(x){}e.target.parentNode.style.removeProperty(h==='l'?'--mql':'--mqr');
+  });
   function mgrBoard(cs){
     var g=MTAB!=='All'?GROUPS.filter(function(x){return x.k===MTAB})[0]:null,S=mgrSets(g),cl=KV.cache.clocks,now=Date.now(),mine=openMine();
     var cur=MQ&&S[MQ]?MQ:(MQS.filter(function(q){return S[q[0]].length})[0]||MQS[0])[0];
@@ -2290,7 +2329,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     var LIM=50,all=!!ATTX['mq'],sh=all?L:L.slice(0,LIM);
     var last={qc:'',ready:'',appr:'Request',parts:'ETA',vendor:'Vendor',flag:'Why',closed:'Closed'}[cur];
     if(last===undefined)last='';
-    var noT=cur==='tech';
+    var noT=cur==='tech',XC=mqCols();
     var rows=sh.map(function(w){
       var t=effTech(w),f=flagOf(w),mid='',act='';
       if(cur==='tech')act=assignSel(w);
@@ -2301,9 +2340,10 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
       else if(cur==='vendor'){var vis=openVisit(w.n);mid=esc((vis&&vis.vendor)||woFlow(w.n).vendor||vendorOf(w)||'')}
       else if(cur==='flag')mid=f?esc(f.why):'';
       else if(cur==='closed')mid=esc(fmtD(w.c));
-      return '<tr><td class="mv"><button type="button" class="lnk" data-sh="mwo:'+w.n+'"><b>'+esc(w.a||'')+'</b></button> <a class="sm" data-sh="wo:'+w.n+'">WO '+w.n+'</a><div class="sm">'+esc(vdesc(w.a)||w.ad||'')+'</div></td><td class="mw"><div class="clip2">'+esc(w.x||w.cx||'')+'</div></td><td class="nw">'+badge(w.s)+(f&&cur!=='flag'&&cur!=='tech'?' <span class="flg" title="'+esc(f.why)+'">!</span>':'')+'</td><td class="num">'+fdays(w.days)+'</td>'+(noT?'':'<td class="mt">'+(t.length?esc(t.join(', ')):'<span class="sm">Unassigned</span>')+'</td>')+(last?'<td class="mm">'+mid+'</td>':'')+'<td class="ma">'+act+'</td></tr>'}).join('');
+      return '<tr><td class="mv"><button type="button" class="lnk" data-sh="mwo:'+w.n+'"><b>'+esc(w.a||'')+'</b></button> <a class="sm" data-sh="wo:'+w.n+'">WO '+w.n+'</a><div class="sm">'+esc(vdesc(w.a)||w.ad||'')+'</div></td><td class="mw"><div class="clip2">'+esc(w.x||w.cx||'')+'</div></td><td class="nw">'+badge(w.s)+(f&&cur!=='flag'&&cur!=='tech'?' <span class="flg" title="'+esc(f.why)+'">!</span>':'')+'</td><td class="num">'+fdays(w.days)+'</td>'+XC.map(function(c){return '<td class="nw">'+esc(c[2](w,BY[w.a]||{}))+'</td>'}).join('')+(noT?'':'<td class="mt">'+(t.length?esc(t.join(', ')):'<span class="sm">Unassigned</span>')+'</td>')+(last?'<td class="mm">'+mid+'</td>':'')+'<td class="ma">'+act+'</td></tr>'}).join('');
     var name=MQS.filter(function(q){return q[0]===cur})[0][1];
-    var queue='<div class="sdp mqp"><h3>'+name+' ('+L.length+')</h3>'+sts+(rows?'<table class="ptab mqtb"><thead><tr><th>Vehicle</th><th>Work</th><th>Status</th><th class="num">Days</th>'+(noT?'':'<th>Tech</th>')+(last?'<th>'+last+'</th>':'')+'<th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(L.length>LIM?'<button class="agm" data-sh="attx:mq">'+(all?'Show less':'Show all '+L.length)+'</button>':''):'<div class="sm">Nothing here</div>')+'</div>';
+    var pick='<span class="vcw"><button class="btn" data-sh="mqcm:">Columns</button>'+(MQCM?'<div class="vcp">'+MQX.map(function(c){return '<label class="ck"><input type="checkbox" data-sh="mqcol:'+c[0]+'"'+(mqSel().indexOf(c[0])>=0?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div>':'')+'</span>';
+    var queue='<div class="sdp mqp"><div class="mqhead"><h3>'+name+' ('+L.length+')</h3>'+pick+'</div>'+sts+(rows?'<table class="ptab mqtb"><thead><tr><th>Vehicle</th><th>Work</th><th>Status</th><th class="num">Days</th>'+XC.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+(noT?'':'<th>Tech</th>')+(last?'<th>'+last+'</th>':'')+'<th></th></tr></thead><tbody>'+rows+'</tbody></table>'+(L.length>LIM?'<button class="agm" data-sh="attx:mq">'+(all?'Show less':'Show all '+L.length)+'</button>':''):'<div class="sm">Nothing here</div>')+'</div>';
     var tn=0,on=0,tg=GROUPS.map(function(gr,gi){
       if(g&&gr.k!==g.k)return '';
       var gin=0,T=groupTechs(gi).filter(function(r){return shVis(r,cs,!!cl[slug(r.n)])}).sort(function(a,b){return (cl[slug(a.n)]?0:1)-(cl[slug(b.n)]?0:1)||a.n.localeCompare(b.n)});
@@ -2313,7 +2353,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
       var col=SC[SHOPS.indexOf(gr.shop)]||SC[5];
       return '<div class="mshop" style="--sh:'+col+'"><table class="ptab mtt"><thead><tr><th data-k="Tech">'+esc(gr.k)+' <span>'+gin+' of '+T.length+' in</span></th><th class="num">Open</th><th class="num">Today</th></tr></thead><tbody>'+trs+'</tbody></table></div>'}).join('');
     var techs='<div class="mtp"><div class="mthead"><h3>Techs <span class="sm">'+on+' of '+tn+' clocked in</span></h3><button class="btn" data-sh="shall:">'+(SHALL?'Show '+cs+' shift only':'Show all shifts')+'</button></div>'+tg+'</div>';
-    return tiles+(SHMSG&&!PINST?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+'<div class="mgrid">'+queue+techs+'</div>';
+    return tiles+(SHMSG&&!PINST?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+'<div class="mgrid" style="'+mgVars()+'">'+queue+'<div class="mgh" data-mgh="l" title="Drag to resize"></div>'+techs+'<div class="mgh" data-mgh="r" title="Drag to resize"></div></div>';
   }
   function mgrAct(k,v){
     if(!MSESS)return;var by=MSESS.name;SHMSG='';
@@ -2601,7 +2641,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
       else if(k==='ped'){var pz=v.split('|');partEdit(pz[0],pz[1],+pz[2])}
       else if(k==='pi'){var pa=v.split('|');if(PSESS){PSESS.last=Date.now();doItem(pa[0],pa[1],+pa[2])}else{PPICK=true;partsSess()}}
       else if(k==='ivsort'){if(IV.sort.k===v)IV.sort.d=-IV.sort.d;else IV.sort={k:v,d:(v==='i'||v==='pt'||v==='sp'||v==='tt'||v==='bg'||v==='mk'||v==='md'||v==='c')?1:-1};IV.page=0;ivTable()}
-      else if(k==='ivopen'){IV.open=IV.open===v?'':v;ivTable()}
+      else if(k==='ivopen'){if(e&&e.target&&e.target.tagName==='INPUT')return;IV.open=IV.open===v?'':v;ivTable()}
       else if(k==='ivpage'){IV.page=Math.max(0,IV.page+(+v));ivTable()}
       else if(k==='prtog'){PRV.open[v]=!PRV.open[v];prRerender()}
       else if(k==='billopen'){var bo=v.replace('|','~');PRV.open['bill:'+bo]=!PRV.open['bill:'+bo];prRerender()}
@@ -2610,6 +2650,8 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
       else if(k==='billclr'){var bq=v.split('|');setBill(bq[0],bq[1],{sip:''})}
       else if(k==='wafter'){var wb=v.split('|');if(!curSigner()){PPICK=true;partsSess()}else{if(wb[1]==='1')kvSet('woafter',wb[0],{wo:+wb[0],on:1,by:curSigner(),at:Date.now()});else kvDel('woafter',wb[0]);if(onWOPage())renderWODetail(wb[0])}}
       else if(k==='mtab'){MTAB=v||'All';SDST='';MQ='';delete ATTX.mq;shopBoard()}
+      else if(k==='mqcm'){MQCM=!MQCM;shopBoard()}
+      else if(k==='mqcol'){mqToggle(v);shopBoard()}
       else if(k==='mq'){MQ=v;SDST='';SHMSG='';delete ATTX.mq;shopBoard()}
       else if(k==='mqc'||k==='mnote'||k==='mapr'||k==='mden'){mgrAct(k,v)}
       else if(k==='sdst'){SDST=(SDST===v)?'':(v||'');shopBoard()}
@@ -3426,12 +3468,17 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     var el=document.getElementById('pslist');if(!el)return;
     var L=pmsRows(),sh=PS.all?L:L.slice(0,100),n=Object.keys(PS.sel).length,today=dayStr(new Date());
     el.innerHTML='<div class="psbar"><b>'+L.length.toLocaleString()+' units</b><label>Date<input type="date" id="psd" value="'+esc(PS.date)+'"></label><button class="btn pri" data-ps="book"'+(n?'':' disabled')+'>Schedule '+(n||'')+'</button><button class="btn" data-ps="now"'+(n?'':' disabled')+'>Check In Now</button>'+(PS.msg?'<span class="perr">'+esc(PS.msg)+'</span>':'')+'</div>'+
-      (L.length?'<div class="tablewrap static"><table class="ptab mqtb pstb"><thead><tr><th><input type="checkbox" data-ps="allrows" aria-label="Select all shown"'+(n&&sh.every(function(u){return PS.sel[u.a]||openPM(u.a)})?' checked':'')+'></th><th>Vehicle</th><th>PM Service</th><th>Department</th><th class="num">Days Left</th><th>Scheduled</th><th></th></tr></thead><tbody>'+sh.map(function(u){
+      (L.length?'<div class="tablewrap static"><table class="ptab mqtb pstb"><thead><tr><th class="psrow" data-ps="allcell"><input type="checkbox" data-ps="allrows" aria-label="Select all shown"'+(n&&sh.every(function(u){return PS.sel[u.a]||openPM(u.a)})?' checked':'')+'></th><th>Vehicle</th><th>PM Service</th><th>Department</th><th class="num">Days Left</th><th>Scheduled</th><th></th></tr></thead><tbody>'+sh.map(function(u){
         var s=sched(u.a),w=openPM(u.a),a=esc(u.a);
-        return '<tr><td>'+(w?'':'<input type="checkbox" data-ps="row" data-a="'+a+'" aria-label="Select '+a+'"'+(PS.sel[u.a]?' checked':'')+'>')+'</td><td class="mv"><a href="#'+a+'~Maintenance"><b>'+a+'</b></a><div class="sm">'+esc(vdesc(u.a))+'</div></td><td>'+esc(uniq(u.L.map(function(x){return x.tpl})).join(', '))+'</td><td>'+esc(u.v.dept||'')+'</td><td class="num">'+(u.k==='over'?'<span class="badge b-bad">'+(u.days!=null&&u.days<0?-u.days+' over':'Overdue')+'</span>':u.days==null?'':u.days)+'</td><td class="nw">'+(w?'<a href="#wo/'+w.n+'">WO '+w.n+'</a>':s?esc(fmtD(s.date))+(s.date<today?' <span class="badge b-warn">No Show</span>':''):'')+'</td><td class="ma">'+(w?'':(s?'<button class="btn pri" data-ps="in" data-a="'+a+'">Check In</button> <button class="btn" data-ps="drop" data-a="'+a+'">Remove</button>':''))+'</td></tr>'}).join('')+'</tbody></table></div>'+(L.length>100?'<button class="agm" data-ps="more">'+(PS.all?'Show less':'Show all '+L.length)+'</button>':''):'<div class="empty">Nothing here</div>');
+        return '<tr'+(w?'':' class="psrow" data-ps="tr" data-a="'+a+'"')+'><td>'+(w?'':'<input type="checkbox" data-ps="row" data-a="'+a+'" aria-label="Select '+a+'"'+(PS.sel[u.a]?' checked':'')+'>')+'</td><td class="mv"><a href="#'+a+'~Maintenance"><b>'+a+'</b></a><div class="sm">'+esc(vdesc(u.a))+'</div></td><td>'+esc(uniq(u.L.map(function(x){return x.tpl})).join(', '))+'</td><td>'+esc(u.v.dept||'')+'</td><td class="num">'+(u.k==='over'?'<span class="badge b-bad">'+(u.days!=null&&u.days<0?-u.days+' over':'Overdue')+'</span>':u.days==null?'':u.days)+'</td><td class="nw">'+(w?'<a href="#wo/'+w.n+'">WO '+w.n+'</a>':s?esc(fmtD(s.date))+(s.date<today?' <span class="badge b-warn">No Show</span>':''):'')+'</td><td class="ma">'+(w?'':(s?'<button class="btn pri" data-ps="in" data-a="'+a+'">Check In</button> <button class="btn" data-ps="drop" data-a="'+a+'">Remove</button>':''))+'</td></tr>'}).join('')+'</tbody></table></div>'+(L.length>100?'<button class="agm" data-ps="more">'+(PS.all?'Show less':'Show all '+L.length)+'</button>':''):'<div class="empty">Nothing here</div>');
   }
+  var psHit=null;
   function psClick(t){
     var op=t.getAttribute('data-ps'),a=t.getAttribute('data-a'),by=(DSESS&&DSESS.name)||(MSESS&&MSESS.name)||'',L=pmUnits(),sel=L.filter(function(u){return PS.sel[u.a]});
+    if(op==='tr'||op==='allcell'){
+      var hit=psHit&&psHit.tagName;if(hit==='A'||hit==='BUTTON'||hit==='INPUT'||(psHit&&psHit.className==='rzh'))return;
+      var box=t.querySelector('input[type=checkbox]');if(!box)return;box.checked=!box.checked;t=box;op=box.getAttribute('data-ps');a=box.getAttribute('data-a');
+    }
     if(op==='row'){if(t.checked)PS.sel[a]=1;else delete PS.sel[a];PS.msg='';pmSchedList();return}
     if(op==='allrows'){var on=t.checked;PS.sel={};if(on)(PS.all?pmsRows():pmsRows().slice(0,100)).forEach(function(u){if(!openPM(u.a))PS.sel[u.a]=1});pmSchedList();return}
     if(op==='more'){PS.all=!PS.all;pmSchedList();return}
@@ -3553,7 +3600,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     var t=e.target,a;
     while(t&&t!==app){
       if(t.getAttribute){
-        if(t.getAttribute('data-ps')!==null){psClick(t);return}
+        if(t.getAttribute('data-ps')!==null){psHit=e.target;psClick(t);return}
         if((a=t.getAttribute('data-ms'))!==null){
           if(a==='copy'){var m=document.getElementById('msmsg'),say=function(x){if(m)m.textContent=x};try{navigator.clipboard.writeText(msText()).then(function(){say('Copied')},function(){say('Copy is blocked here')})}catch(x){say('Copy is blocked here')}}
           else if(a==='goals'){location.hash='settings';setTimeout(function(){var g=document.getElementById('set-goals');if(g&&g.scrollIntoView)g.scrollIntoView()},250)}
@@ -3707,7 +3754,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   app.addEventListener('change',function(e){
     var t=e.target,f;if(!t||!t.getAttribute)return;
     if(t.id==='stshow'){SK.show=t.value;stDraw();return}
-    if((f=t.getAttribute('data-st'))!==null&&PSESS){SK.msg=stSet(t.getAttribute('data-i'),f,t.value,PSESS.name);setTimeout(function(){if(curMode==='i'&&IV.tab==='stock')stDraw()},250)}
+    if((f=t.getAttribute('data-st'))!==null&&PSESS){SK.msg=stSet(t.getAttribute('data-i'),f,t.value,PSESS.name);setTimeout(function(){if(curMode!=='i')return;if(IV.tab==='stock')stDraw();else if(IV.tab!=='order')ivTable()},250)}
   });
 
   /* ---------------- Printing ---------------- */
@@ -3734,7 +3781,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     return '<div class="phd"><b>WO '+w.n+'</b><span>'+esc(w.a+' '+vdesc(w.a))+'</span><i>City of Fort Lauderdale Fleet</i></div>'+
       '<div class="pgrid">'+pf('Status',w.s+(w.ss?' ('+w.ss+')':''))+pf('Opened',fmtD(w.d)+(w.cb?' by '+w.cb:''))+pf('Closed',fmtD(w.c))+pf('Days down',fdays(w.days))+pf('Shop',w.l)+pf('Technician',effTech(w).join(', '))+pf('VIN',v.vin)+pf('Plate',v.plate)+pf(v.meterType==='Engine Hours'?'Hours in':'Miles in',w.mi!=null?rnd(w.mi):'')+pf('Department',v.dept)+pf('Contact',w.ct||v.contact)+pf('Phone',w.cp)+'</div>'+
       psec('Work','<p>'+esc(w.x||w.cx||'No description')+'</p>')+
-      psec('Notes',ptbl(['When','Who','Note'],nrows))+
+      '<h3>Notes:</h3>'+(nrows?ptbl(['When','Who','Note'],nrows):'<p class="pnone">None</p>')+
       psec('Parts',ptbl(['Item #','Description','#Qty','Status','#Total'],prows))+
       '<div class="ptot">'+(w.h!=null?'<span>Labor '+esc(String(w.h))+' hrs '+money2(laborCost(w))+'</span>':'')+'<span>Total <b>'+money2(w.k||0)+'</b></span></div>'+
       psec('Inspection',ck)+psec('Status history',hist?'<p class="sm">'+hist+'</p>':'');
@@ -4919,7 +4966,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   }
   /* first view only, a table a little too wide gives up room in its widest columns */
   function cwSqueeze(t){
-    var p=t.parentNode;if(!p||!p.classList||!p.classList.contains('tablewrap'))return;
+    var p=t.parentNode;if(!p||!p.classList||!p.classList.contains('tablewrap')||/\bivtab\b/.test(t.className))return;
     var w=cwWidths(t),sum=0,i,avail=p.clientWidth,lo=0,hi=0,mid,tot;
     for(i=0;i<w.length;i++){sum+=w[i];if(w[i]>hi)hi=w[i]}
     if(!avail||sum<=avail||sum>avail*1.2)return;
@@ -4950,6 +4997,12 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     if(!/\brz\b/.test(t.className))t.className+=' rz';
     cwSet(t,w);
   }
+  /* a column of entry boxes is never narrower than the box */
+  function cwInputs(t){
+    var r=t.tBodies&&t.tBodies[0]&&t.tBodies[0].rows,w=cwWidths(t),hit=false,i,j;if(!r||!w.length)return;
+    for(j=0;j<w.length;j++)for(i=0;i<r.length&&i<100;i++){var c=r[i].cells[j];if(c&&c.querySelector('input[type=number]')){if(w[j]<86){w[j]=86;hit=true}break}}
+    if(hit)cwSet(t,w);
+  }
   function cwEnhance(root){
     var ts=root.querySelectorAll('table'),i,j;
     for(i=0;i<ts.length;i++){
@@ -4977,7 +5030,7 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
       t.setAttribute('data-rz','1');t.setAttribute('data-rzk',key);t.className=(t.className?t.className+' ':'')+'rz';
       cwSet(t,w.slice());
       for(j=0;j<ths.length;j++){cwHandle(ths[j],j);if(inA)ths[j].setAttribute('draggable','true')}
-      if(fresh&&t.rows.length>1){for(j=0;j<ths.length;j++)cwFit(t,j,true);cwSqueeze(t);CW.mem[key]=cwWidths(t)}
+      if(fresh&&t.rows.length>1){for(j=0;j<ths.length;j++)cwFit(t,j,true);cwSqueeze(t);cwInputs(t);CW.mem[key]=cwWidths(t)}
     }
   }
   function cwFresh(){var sv=cwLoad(),k;for(k in CW.mem)if(!sv[k])delete CW.mem[k]}
@@ -5104,11 +5157,14 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
       if(toks.length){var h=(x.i+' '+(x.d||'')+' '+ivType(x)+' '+(x.m||'')+' '+(x.c||'')+' '+(x.st||'')+' '+(x.pt||'')+' '+(x.sp||'')+' '+(x.tt||'')+' '+(x.mk||'')+' '+(x.md||'')+' '+(x.c0||'')+' '+(x.sub||'')+' '+(x.wty||'')).toLowerCase();for(var k=0;k<toks.length;k++)if(h.indexOf(toks[k])<0)return false}
       return true;
     }),k=IV.sort.k,d=IV.sort.d;
-    function val(x){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='tt'?(x.tt||''):k==='bg'?(x.bg||''):k==='cca'?(x.cca||0):k==='ah'?(x.ah||0):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='bu'?(x.bu||''):k==='sub'?(x.sub||''):k==='wty'?(x.wty||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
+    function val(x){var u=ivUnit(x)||{};if(/^s(oh|min|max|st|mo|on)$/.test(k)){var v=ivText(x,k);return k==='sst'?String(v):v===''?-1:+v}return k==='i'?x.i:k==='pt'?(x.pt||x.d||''):k==='sp'?(x.sp||''):k==='tt'?(x.tt||''):k==='bg'?(x.bg||''):k==='cca'?(x.cca||0):k==='ah'?(x.ah||0):k==='mk'?(x.mk||x.m||''):k==='md'?(x.md||''):k==='bu'?(x.bu||''):k==='sub'?(x.sub||''):k==='wty'?(x.wty||''):k==='c'?x.c:k==='q'?(x.q||0):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price||0):0}
     function nc(a,b){return String(a||'').localeCompare(String(b||''),undefined,{numeric:true})}
     return L.sort(function(a,b){var x=val(a),y=val(b),r=typeof x==='string'?nc(x,y):x-y;return r?r*d:(k==='sp'||k==='tt'?(nc(a.sp,b.sp)||nc(a.tt,b.tt)||nc(a.mk||a.m,b.mk||b.m)||nc(a.md,b.md)):0)||nc(a.i,b.i)});
   }
-  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['c','Category'],['wty','Warranty'],['sub','Subcategory'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price']];
+  var IVCOLS=[['i','Item #'],['pt','Part'],['sp','Size or Spec'],['soh','On Hand'],['smin','Min'],['smax','Max'],['tt','Tire Type'],['mk','Make'],['md','Model or Variant'],['c','Category'],['wty','Warranty'],['sub','Subcategory'],['uses',"WO's"],['qty','Qty Used'],['last','Last Used'],['price','Last Price'],['sst','Stock Status'],['smo','Used a Month'],['son','On Order']];
+  var IVOFF={sst:1,smo:1,son:1};
+  function ivStk(x){return x.i&&stStocked(x.i)?stItem(x.i,x):null}
+  function ivHidden(k){var h=ivHid();return h[k]===1||(h[k]===undefined&&!!IVOFF[k])}
   function ivOrd(cols){
     var ord=[];try{ord=JSON.parse(localStorage.getItem('fc_ivord')||'[]')}catch(e){}
     if(!ord.length)return cols;
@@ -5125,9 +5181,9 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   function ivIsBat(x){return x.pt==='Battery'||x.pt==='Battery Core'}
   function ivCols(bat){if(!bat)return IVCOLS;var o=[];IVCOLS.forEach(function(c){if(c[0]==='tt')return;if(c[0]==='md'){o.push(['md','Battery Type']);o.push(['bu','Use']);return}o.push(c);if(c[0]==='sp'){o.push(['bg','Group']);o.push(['cca','CCA']);o.push(['ah','Ah'])}});return o}
   function ivHid(){var o={};try{o=JSON.parse(localStorage.getItem('fc_ivhide')||'{}')||{}}catch(e){}return IV.hid||(IV.hid=o)}
-  function ivShown(){var h=ivHid();return ivOrd(ivCols(IV.bat)).filter(function(c){return !h[c[0]]})}
-  function ivHide(k,off){var h=ivHid();if(off)h[k]=1;else delete h[k];try{localStorage.setItem('fc_ivhide',JSON.stringify(h))}catch(e){}ivTable()}
-  function ivText(x,k){var u=ivUnit(x)||{};return k==='i'?x.i:k==='pt'?(x.pt||x.d||ivType(x)):k==='mk'?(x.mk||x.m||''):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price?u.price.toFixed(2):''):(x[k]||'')}
+  function ivShown(){return ivOrd(ivCols(IV.bat)).filter(function(c){return !ivHidden(c[0])})}
+  function ivHide(k,off){var h=ivHid();h[k]=off?1:0;try{localStorage.setItem('fc_ivhide',JSON.stringify(h))}catch(e){}ivTable()}
+  function ivText(x,k){var u=ivUnit(x)||{};if(/^s(oh|min|max|st|mo|on)$/.test(k)){var z=ivStk(x);if(!z)return '';return k==='soh'?(z.q==null?'':z.q):k==='smin'?z.min:k==='smax'?z.max:k==='sst'?STLAB[z.st][1]:k==='smo'?z.mo:(z.on||'')}return k==='i'?x.i:k==='pt'?(x.pt||x.d||ivType(x)):k==='mk'?(x.mk||x.m||''):k==='uses'?(u.wos||0):k==='qty'?(u.qty||0):k==='last'?(u.last||''):k==='price'?(u.price?u.price.toFixed(2):''):(x[k]||'')}
   function ivCSV(tab){
     var cols=ivShown().concat([['d','Original Description']]),sep=tab?'\t':',';
     function q(v){v=String(v==null?'':v);return tab?v.replace(/[\t\r\n]+/g,' '):(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)}
@@ -5153,11 +5209,14 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
     var L=ivFiltered(),PG=IV.pg==='all'?Math.max(1,L.length):(+IV.pg||100),pages=Math.max(1,Math.ceil(L.length/PG));if(IV.page>=pages)IV.page=pages-1;
     var sl=L.slice(IV.page*PG,IV.page*PG+PG);
     var bat=L.length>0&&L.every(ivIsBat);IV.bat=bat;var cols=ivShown();
-    var pick=document.getElementById('ivpick');if(pick){var hid=ivHid();pick.innerHTML=ivOrd(ivCols(bat)).map(function(c){return '<label><input type="checkbox" data-ivc="'+c[0]+'"'+(hid[c[0]]?'':' checked')+'> '+esc(c[1])+'</label>'}).join('')}
-    var th=cols.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price|cca|ah)$/.test(c[0])?' num':'')+'" draggable="true" data-ck="'+c[0]+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
+    var pick=document.getElementById('ivpick');if(pick){pick.innerHTML=ivOrd(ivCols(bat)).map(function(c){return '<label><input type="checkbox" data-ivc="'+c[0]+'"'+(ivHidden(c[0])?'':' checked')+'> '+esc(c[1])+'</label>'}).join('')}
+    var th=cols.map(function(c){var on=IV.sort.k===c[0];return '<th class="srt'+(/^(q|uses|qty|price|cca|ah|smo|son)$/.test(c[0])?' num':'')+'" draggable="true" data-ck="'+c[0]+'" data-sh="ivsort:'+c[0]+'">'+c[1]+(on?' <span class="arr">'+(IV.sort.d>0?'&#9650;':'&#9660;')+'</span>':'')+'</th>'}).join('');
     var rows=sl.map(function(x){
       var u=ivUnit(x),op=IV.open===x.i;
-      var cell={i:'<td class="asset nw">'+esc(x.i)+'</td>',pt:'<td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td>',sp:'<td class="nw">'+esc(x.sp||'')+'</td>',tt:'<td class="nw">'+esc(x.tt||'')+'</td>',bg:'<td class="nw">'+esc(x.bg||'')+'</td>',cca:'<td class="num">'+(x.cca||'')+'</td>',ah:'<td class="num">'+(x.ah||'')+'</td>',mk:'<td class="nw">'+esc(x.mk||x.m||'')+'</td>',md:'<td class="nw">'+esc(x.md||'')+'</td>',bu:'<td class="nw">'+esc(x.bu||'')+'</td>',sub:'<td class="nw">'+esc(x.sub||'')+'</td>',wty:'<td style="white-space:normal">'+esc(x.wty||'')+'</td>',c:'<td class="nw">'+esc(x.c||'')+'</td>',uses:'<td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td>',qty:'<td class="num">'+(u?rnd(u.qty):'')+'</td>',last:'<td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td>',price:'<td class="num">'+(u&&u.price?money2(u.price):'')+'</td>'};
+      var cell={i:'<td class="asset nw">'+esc(x.i)+'</td>',pt:'<td class="nw"><b>'+esc(x.pt||x.d||ivType(x))+'</b></td>',sp:'<td class="nw">'+esc(x.sp||'')+'</td>',tt:'<td class="nw">'+esc(x.tt||'')+'</td>',bg:'<td class="nw">'+esc(x.bg||'')+'</td>',cca:'<td class="num">'+(x.cca||'')+'</td>',ah:'<td class="num">'+(x.ah||'')+'</td>',mk:'<td class="nw">'+esc(x.mk||x.m||'')+'</td>',md:'<td class="nw">'+esc(x.md||'')+'</td>',bu:'<td class="nw">'+esc(x.bu||'')+'</td>',sub:'<td class="nw">'+esc(x.sub||'')+'</td>',wty:'<td style="white-space:normal;min-width:180px">'+esc(x.wty||'')+'</td>',c:'<td class="nw">'+esc(x.c||'')+'</td>',uses:'<td class="num">'+(u?u.wos:'<span class="sm">0</span>')+'</td>',qty:'<td class="num">'+(u?rnd(u.qty):'')+'</td>',last:'<td class="nw">'+(u&&u.last?esc(fmtD(u.last)):'')+'</td>',price:'<td class="num">'+(u&&u.price?money2(u.price):'')+'</td>'};
+      var z=ivStk(x);
+      cell.soh='<td>'+(z?stNum(z,'q',z.q,'On hand'):'')+'</td>';cell.smin='<td>'+(z?stNum(z,'min',z.min,'Minimum'):'')+'</td>';cell.smax='<td>'+(z?stNum(z,'max',z.max,'Maximum'):'')+'</td>';
+      cell.sst='<td class="nw">'+(z?'<span class="badge '+STLAB[z.st][0]+'">'+STLAB[z.st][1]+'</span>':'')+'</td>';cell.smo='<td class="num">'+(z&&z.mo?z.mo:'')+'</td>';cell.son='<td class="num">'+(z&&z.on?z.on:'')+'</td>';
       var r='<tr class="ivrow'+(op?' sel':'')+'" data-sh="ivopen:'+esc(x.i)+'">'+cols.map(function(c){return cell[c[0]]}).join('')+'</tr>';
       if(op&&u){
         var rr=u.rows.slice().sort(function(a,b){return a[1]<b[1]?1:a[1]>b[1]?-1:0}).slice(0,12);
