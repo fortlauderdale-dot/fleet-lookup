@@ -46,10 +46,10 @@ var none=Object.keys(BY).filter(function(a){return !WOBY[a]})[0];location.hash='
 tab='Comments/Notes';location.hash='#'+any;render();chk('comments stream',htmlOut.indexOf('cbody')>0&&htmlOut.indexOf('Work order')>0);
 var withNote=WO.filter(function(w){return w.m&&BY[w.a]})[0];tab='Comments/Notes';location.hash='#'+withNote.a;render();chk('wo note shown',htmlOut.indexOf('WO note')>=0);
 ['Overview','Life Cycle','Maintenance','Fuel and Meter','Files'].forEach(function(t){tab=t;render()});chk('other tabs',true);
-tab='Overview';location.hash='#V2000';render();chk('nhtsa overview',htmlOut.indexOf('Safety features')>0&&htmlOut.indexOf('Crash Imminent Braking')>0&&htmlOut.indexOf('6.8L V8')>0);
+tab='Overview';location.hash='#V2000';render();chk('nhtsa overview',htmlOut.indexOf('Safety Features')>0&&htmlOut.indexOf('Crash Imminent Braking')>0&&htmlOut.indexOf('6.8L V8')>0);
 f=newF();f.x.safety=['Crash Imminent Braking'];applyFilters();var cibN=filtered.length;chk('safety filter '+cibN,cibN>300&&SFN.length===3&&filtered.every(function(v){return nhSafe(nh(v)).indexOf('Crash Imminent Braking')>=0}));f=newF();applyFilters();
 tab='Maintenance';location.hash='#'+any;render();chk('maint has pm and wo',htmlOut.indexOf('PM Schedule')>0&&htmlOut.indexOf('Work Orders')>0);
-VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa columns',htmlOut.indexOf('Engine (NHTSA)')>0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('6.8L V8')>0);VCSEL=null;
+VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa columns',htmlOut.indexOf('(NHTSA)')<0&&htmlOut.indexOf('Engine')>0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('6.8L V8')>0);VCSEL=null;
 var rbd=rbNew();rbd.cols=['asset','nhEngine','sf0','nhSafeN'];rbd.filters=[{k:'sf0',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
 MAN=${JSON.stringify(require('../data/manuals.json'))};var ma=Object.keys(MAN.A)[0];tab='Overview';location.hash='#'+ma;render();chk('manual link '+ma,htmlOut.indexOf('class="btn vman"')>0&&htmlOut.indexOf('href="https://')>0);
 var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../data/tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
