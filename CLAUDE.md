@@ -188,3 +188,6 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Kelroy's idea not built yet. Business Central POs filling ETAs through an API once on a server.
 - Drew to adjust the vendor layout, vendor types and types of work.
 - Confirm the Vector Scorecard assumptions with Drew before the numbers are used.
+- Added Dec 28, 2026. New work order vehicle field is a search (number, plate, VIN, make, model, department, contact) with a drop-down, and the picked vehicle fills a box under it (`nwFind`, `nwVehBox`).
+- Added Dec 28, 2026. Overhead damage drawing (`dmHTML`, collection `vdmg`, key `<asset>~<time>`). Click the drawing, pick a type, add a note. Marks belong to the vehicle and stay on later work orders until marked Fixed. Shown on New Work Order, the work order page, the tech view, the vehicle Overview (only when there are marks) and the printed work order. Outlines are car, pickup, van, truck, trailer and other from Body Type.
+- Added Dec 28, 2026. The Summary button on Manager View is blue (Drew).

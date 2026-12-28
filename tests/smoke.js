@@ -529,6 +529,12 @@ chk('yesterday skips weekends and holidays',dayStr(lastShopDay(new Date(2026,11,
 chk('a PM closed last shop day is counted',A.day[1].y===before+1&&A.day[3].y>=1&&A.test===true);delete KV.cache.wostatus[String(n)];delete KV.cache.newwo[String(n)];OVL='';applyOverlay()})();
 var ph=printWOHTML(pw);chk('printed work order',ph.indexOf('WO '+pn)>=0&&ph.indexOf('undefined')<0&&ph.indexOf('NaN')<0);
 var hv=Object.keys(WOBY).filter(function(a){return BY[a]&&WOBY[a].length>3})[0],vh=printVehHTML(hv);chk('printed history',vh.indexOf('service history')>0&&vh.indexOf('undefined')<0&&vh.indexOf('NaN')<0);
+// ---- vehicle lookup and damage marks
+chk('new work order vehicle lookup',nwFind('10060')[0].asset==='V10060'&&nwFind('V10060').length>0&&nwFind('zzzzqq').length===0);
+KV.cache.vdmg={};NEWWO={a:'V10060',x:'PM',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:'',dm:[]};dmAdd('V10060','new',{x:20,y:20,t:'Dent'},'Drew Newstrom');
+renderWONew();chk('new work order shows the vehicle and the drawing',htmlOut.indexOf('nwveh')>0&&htmlOut.indexOf('dmsvg')>0&&htmlOut.indexOf('Front left')>0&&htmlOut.indexOf('undefined')<0&&dmList('V10060').length===0);
+dmAdd('V10060',6099236,{x:50,y:90,t:'Scratch',n:'bumper'},'Drew Newstrom');var dm=dmList('V10060');chk('damage mark is kept with the vehicle',dm.length===1&&dmWhere(dm[0])==='Rear center'&&dmBox('V10060','',null).indexOf('bumper')>0);
+dmFix(dm[0].k,6099236,'Drew Newstrom');chk('fixed damage drops off',dmList('V10060').length===0&&dmBox('V10060','',null)==='');KV.cache.vdmg={};
 // ---- stock
 INV=JSON.parse(require('fs').readFileSync('data/inventory.json','utf8'));WOP=JSON.parse(require('fs').readFileSync('data/wo_parts.json','utf8'));STU=null;
 var SL=stList();chk('stocked items with a min and max '+SL.length,SL.length>50&&SL.every(function(x){return x.max>=x.min&&x.min>=1&&x.st==='count'}));

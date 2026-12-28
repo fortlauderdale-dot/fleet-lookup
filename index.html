@@ -257,6 +257,11 @@
   .shp{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.55;vertical-align:middle}
   .shstripe td:first-child{box-shadow:inset 5px 0 0 var(--shc,transparent)}
   .badge.sub{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:500}
+  .nwgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.nwform{flex:1 1 460px;max-width:760px;margin:0}.nwdmg{flex:0 1 460px;min-width:0;max-width:100%}.nwdmg .vgt{margin-top:0}
+  .nwfind{margin-bottom:8px;position:relative;z-index:30}.nwfw{position:relative;display:block}.nwfw input{width:100%;box-sizing:border-box}.nwdd{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:320px;overflow:auto}.nwdd[hidden]{display:none}.nwdd button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}.nwdd button:hover{background:rgba(26,115,232,.1)}.nwdd em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+  .nwveh{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 10px}#nwv:empty{display:none}.nwform .dform{margin-bottom:10px}.nwform .dform.nwfind{margin-bottom:8px}
+  .dmg{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.dmsvg{width:200px;height:360px;flex:0 0 200px}.dmsvg.ed{cursor:crosshair}.dmpin circle{fill:#d93025;stroke:#fff;stroke-width:2}.dmpin text{fill:#fff;font-size:11px;font-weight:700}.dmpin.pend circle{fill:#f29900}.dmside{flex:1 1 180px;min-width:0;max-width:340px}
+  .dmrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.dmrow>b{background:#d93025;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}.dmrow>span{flex:1 1 calc(100% - 32px)}.dmrow input{flex:1 1 90px;min-width:0;font:inherit;font-size:13px;padding:5px 8px}.dmpick{margin-bottom:8px}.dmpick>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .flagnote{margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px}
   .grid.fit{display:flex;flex-wrap:wrap;gap:10px 12px}.f.fit{grid-column:auto;flex:0 0 auto;min-width:0}
   .prdet .titlebar{padding:9px 14px;margin-bottom:10px;gap:6px 10px}
@@ -903,7 +908,7 @@ main{padding-top:12px}
       var repBy=isE(v.replacedBy)?'':'<div class="kv"><span>Replaced by</span><b>'+(BY[v.replacedBy]?'<a class="vl" href="#'+esc(v.replacedBy)+'" target="_blank" rel="noopener">'+esc(v.replacedBy)+'</a>':esc(v.replacedBy))+'</b></div>';
       var vn=stream(v).filter(function(e){return e.kind==='Tech note'||e.kind==='WO note'||e.kind==='Collective Data'}).sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
       var vnh=vn.slice(0,3).map(function(e){return '<div class="wnote"><div class="sm">'+(e.wo?'<a class="vl" href="#wo/'+e.wo+'">WO '+e.wo+'</a> \u00b7 ':'')+esc(e.meta)+'</div><div class="blk">'+esc(e.text)+'</div></div>'}).join('')+(vn.length>3?'<div style="padding-top:6px"><a class="vl" href="#'+esc(v.asset)+'~Comments/Notes">All '+vn.length+' notes</a></div>':'');
-      return '<div class="vlay"><div class="vcol">'+vg('Notes',vnh)+
+      return '<div class="vlay"><div class="vcol">'+vg('Notes',vnh)+(dmList(v.asset).length?dmBox(v.asset,'',null):'')+
         vg('Vehicle',vgrid([kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),bodyRow(v),kv('Body detail',v.body,'body'),kvn('Cab type',nhCabOf(n,v),n&&!v.cab),kvn('Fuel type',fuelOf(n,v),n&&!v.fuel),kvn('Electrification',nhElecOf(n),n),kv('Category',v.category),kv('Type',v.type),kv('Sub type',v.subType),kv('Service class',v.serviceClass),kv('VIN / serial',v.vin,'',1)])+vmanualBtns(v))+
         vg('Specifications',vgrid([kvn('Engine',nhEng(n),n),kvn('Horsepower',n&&n.hp||'',n),kvn('Transmission',n&&n.tr||'',n),kvn('Drive type',nhDriveOf(n,v),n&&!v.drive),kvn('Brakes',n&&n.br||'',n),kv('Wheel configuration',v.wheelConfig),kvn('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':''),!v.wheelBase),kvn('Trim',n&&n.t||'',n),kvn('Seats',n&&n.se||'',n),kvn('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):'',n),kvn('GVWR class',n&&n.gc||'',n,'',1),kvn('Trailer hitch type',n&&n.tt||'',n),kvn('Trailer body',n&&n.tbd||'',n),kvn('Trailer length',n&&n.tl?n.tl+' ft':'',n),kv('Fuel tank size',v.fuelTank),kv('Warranty',(warrantyOf(v)||{}).text||''),kv('Oil type',oilUse(v)),kv('Oil capacity',String(v.oilCap||'').replace(/(\d)\.0\b/g,'$1')),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
         vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
@@ -1822,12 +1827,12 @@ main{padding-top:12px}
     var nbox=onThis?'<textarea id="shnote" class="shnote" rows="3" placeholder="What did you do on this vehicle?"></textarea><div style="margin-top:6px"><button class="btn pri" data-sh="note">Save note</button></div>':'';
     app.innerHTML='<div class="vband woband"><div class="vtop"><h1>WO '+w.n+'</h1>'+'<span class="vid"><a class="vname" href="#'+esc(w.a)+'" title="'+esc(w.a+(vd?' '+vd:''))+'">'+esc(w.a)+(vd?' '+esc(vd):'')+'</a></span>'+woTags(shopPill(w.l),warrTag(v))+'<span class="vnav"><a class="btn" href="#shop">Back to Tech View</a>'+woSwitch(w,'tech')+'</span></div></div>'+
       bar+msg+
-      '<div class="vlay"><div class="vcol">'+vg('What needs to get done',what)+vg('Notes',nl+nbox)+(reqs.length?vg('Parts',techParts(w,reqs)):'')+inspHTML(w.n,onThis?SESS.name:null)+'</div><div class="vcol">'+
+      '<div class="vlay"><div class="vcol">'+vg('What needs to get done',what)+vg('Notes',nl+nbox)+(reqs.length?vg('Parts',techParts(w,reqs)):'')+inspHTML(w.n,onThis?SESS.name:null)+dmBox(w.a,w.n,onThis?SESS.name:null)+'</div><div class="vcol">'+
       vg('Vehicle',kv('Vehicle',w.a+(vd?' '+vd:''))+vinRow(v)+kv('License plate',v.plate)+kv('Meter',usage(v))+kv('Status',w.s+(w.ss?' ('+w.ss+')':''))+kv('Open',fdays(w.days)+' days')+kv('Technician',t.join(', ')))+
       (reqs.length?'':vg('Parts',plist))+'</div></div>';
     var cw=carriedItems(w.a,w.n);
     if(cw.length&&!ACKW[w.n])app.innerHTML+='<div class="wmodal"><div><h3>Check before you start</h3><div class="sm" style="margin-bottom:8px">Marked last time</div>'+cw.map(function(c){return '<div style="padding:3px 0"><b>'+esc(c.name)+'</b> <span class="ichip '+c.s+'">'+(c.s==='fix'?'Fix':'Watch')+'</span>'+(c.n?'<div class="sm">'+esc(c.n)+'</div>':'')+'</div>'}).join('')+'<button class="btn pri" data-sh="ackw:'+w.n+'">Got it</button></div></div>';
-    bindShop();inspBind();window.scrollTo(0,0);
+    bindShop();inspBind();dmBind();window.scrollTo(0,0);
   }
   function partsHistHTML(w){
     if(WOP===null)return '<div class="tabempty"><b>Loading parts...</b></div>';
@@ -1880,7 +1885,7 @@ main{padding-top:12px}
         nextHTML(w,sig)+
         vg('Notes','<div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div>'+(sig?'<div class="nadd"><textarea id="wnn" class="shnote" rows="1" placeholder="Add a note"></textarea><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':''))+
         vg('Work details','<div class="tablewrap static"><table class="wdtbl wfix"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th><th class="bc">Installed</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+tot)+
-        inspHTML(w.n,sig)+contactFact(w)+
+        inspHTML(w.n,sig)+dmBox(w.a,w.n,sig)+contactFact(w)+
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
     }
     app.innerHTML=
@@ -1923,6 +1928,95 @@ main{padding-top:12px}
     SHMSG=msg||'';
     renderWODetail(String(wo));
   }
+  /* damage and problem marks on an overhead drawing, kept with the vehicle until someone marks them fixed */
+  var DMT=['Dent','Scratch','Glass','Broken','Missing','Leak','Tire','Light Out','Other'],DMP=null,DMBOUND=false;
+  function dmList(a){var c=KV.cache.vdmg||{},k,o=[];for(k in c)if(c[k]&&c[k].a===a&&!c[k].fx){var x=c[k];o.push({k:k,x:x.x,y:x.y,t:x.t,n:x.n||'',wo:x.wo,by:x.by,at:x.at})}return o.sort(function(p,q){return p.at-q.at})}
+  function dmWhere(m){var f=m.y<34?'Front':m.y>66?'Rear':'Middle',sd=m.x<38?'left':m.x>62?'right':'center';return f+' '+sd}
+  function dmKind(v){var b=v.bodyType||'';if(b==='Pickup')return 'pickup';if(b==='Trailer')return 'trailer';if(/Van|Bus|Ambulance|Box Truck/.test(b))return 'van';if(/Truck|Fire Apparatus|Sweeper/.test(b))return 'truck';if(/Sedan|SUV/.test(b)||!b)return 'car';return 'other'}
+  function dmShape(k){
+    var body='fill="#dadce0" stroke="#5f6368" stroke-width="2"',glass='fill="#8ab4f8" stroke="#5f6368"',flat='fill="#e8eaed" stroke="#9aa0a6"',dark='fill="#80868b"';
+    function r(x,y,w,h,rx,a){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" '+a+'/>'}
+    function wh(x,y){return r(x,y,13,40,5,dark)}
+    function mir(y){return r(36,y,13,14,4,dark)+r(151,y,13,14,4,dark)}
+    if(k==='car')return wh(39,62)+wh(148,62)+wh(39,232)+wh(148,232)+r(48,22,104,316,42,body)+'<path d="M62 102 Q100 86 138 102 L133 138 Q100 130 67 138 Z" '+glass+'/>'+r(66,138,68,104,4,flat)+'<path d="M66 242 L134 242 L140 270 Q100 282 60 270 Z" '+glass+'/>'+mir(118);
+    if(k==='pickup')return wh(39,58)+wh(148,58)+wh(39,250)+wh(148,250)+r(48,22,104,322,26,body)+'<path d="M60 96 Q100 84 140 96 L136 126 L64 126 Z" '+glass+'/>'+r(62,126,76,62,4,flat)+r(64,190,72,12,3,'fill="#8ab4f8" stroke="#5f6368"')+r(58,210,84,122,4,flat)+mir(108);
+    if(k==='van')return wh(39,58)+wh(148,58)+wh(39,252)+wh(148,252)+r(48,22,104,322,22,body)+'<path d="M58 58 Q100 44 142 58 L137 90 L63 90 Z" '+glass+'/>'+r(58,96,84,236,4,flat)+mir(74);
+    if(k==='truck')return wh(39,56)+wh(148,56)+wh(38,238)+wh(149,238)+wh(38,282)+wh(149,282)+r(52,22,96,104,18,body)+'<path d="M62 50 Q100 40 138 50 L135 74 L65 74 Z" '+glass+'/>'+r(68,126,64,18,2,flat)+r(48,144,104,200,6,body)+mir(62);
+    if(k==='trailer')return wh(39,206)+wh(148,206)+wh(39,250)+wh(148,250)+'<path d="M100 20 L72 92 M100 20 L128 92" fill="none" stroke="#5f6368" stroke-width="7"/>'+r(52,92,96,250,4,body)+r(62,102,76,230,2,flat);
+    return wh(39,66)+wh(148,66)+wh(39,246)+wh(148,246)+r(48,40,104,280,14,body)+r(64,70,72,90,8,flat);
+  }
+  function dmHTML(a,ctx,actor){
+    var v=BY[a];if(!v)return '';
+    var saved=dmList(a),add=ctx==='new'?(NEWWO.dm||[]):[],L=saved.concat(add.map(function(m,i){return {k:'+'+i,x:m.x,y:m.y,t:m.t,n:m.n||'',nw:1}})),ed=!!actor;
+    var pend=ed&&DMP&&DMP.a===a&&DMP.ctx===String(ctx)?DMP:null;
+    function pin(m,i,cls){var x=Math.round(m.x*2),y=Math.round(m.y*3.6);return '<g class="'+cls+'"><circle cx="'+x+'" cy="'+y+'" r="11"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+i+'</text></g>'}
+    var svg='<svg class="dmsvg'+(ed?' ed':'')+'" viewBox="0 0 200 360" role="img" aria-label="Overhead view of the vehicle"><text x="100" y="14" text-anchor="middle" font-size="11" fill="#5f6368">Front</text>'+dmShape(dmKind(v))+
+      L.map(function(m,i){return pin(m,i+1,'dmpin'+(m.nw?' nw':''))}).join('')+(pend?pin(pend,L.length+1,'dmpin pend'):'')+'</svg>';
+    var pick=pend?'<div class="dmpick"><b>'+esc(dmWhere(pend))+'</b><div>'+DMT.map(function(t){return '<button type="button" class="btn" data-dm="type:'+t+'">'+t+'</button>'}).join('')+'<button type="button" class="btn" data-dm="cancel">Cancel</button></div></div>':'';
+    var list=L.map(function(m,i){
+      return '<div class="dmrow"><b>'+(i+1)+'</b><span><strong>'+esc(m.t)+'</strong> '+esc(dmWhere(m))+(m.wo?' <a class="vl" href="#wo/'+m.wo+'">WO '+m.wo+'</a>':'')+(m.at?' <span class="sm">'+esc(fmtD(isoLocal(m.at)))+'</span>':'')+(ed?'':(m.n?'<div class="sm">'+esc(m.n)+'</div>':''))+'</span>'+
+        (ed?'<input class="dmn" data-dmn="'+esc(m.k)+'" value="'+esc(m.n)+'" placeholder="Note">'+(m.nw?'<button type="button" class="btn" data-dm="drop:'+m.k.slice(1)+'">Remove</button>':'<button type="button" class="btn" data-dm="fix:'+esc(m.k)+'">Fixed</button>'):'')+'</div>';
+    }).join('');
+    return '<div class="dmg" data-a="'+esc(a)+'" data-ctx="'+esc(ctx)+'" data-who="'+esc(actor||'')+'">'+svg+'<div class="dmside">'+pick+(list||(pend?'':'<div class="sm">No marks</div>'))+'</div></div>';
+  }
+  function dmBox(a,ctx,actor,title){var h=dmHTML(a,ctx,actor);return h&&(actor||dmList(a).length)?vg(title||'Damage',h):''}
+  function dmBind(){
+    if(DMBOUND)return;DMBOUND=true;
+    function box(el){var b=el&&el.closest&&el.closest('.dmg');return b?{b:b,a:b.getAttribute('data-a'),ctx:b.getAttribute('data-ctx'),who:b.getAttribute('data-who')}:null}
+    function draw(c){c.b.outerHTML=dmHTML(c.a,c.ctx,c.who)}
+    app.addEventListener('click',function(e){
+      var t=e.target,c=box(t);if(!c||!c.who)return;
+      var b=t.closest('[data-dm]');
+      if(!b){
+        var sv=t.closest('svg.dmsvg');if(!sv||!sv.getBoundingClientRect)return;
+        var r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+        DMP={a:c.a,ctx:c.ctx,x:Math.round(Math.max(3,Math.min(97,x))*10)/10,y:Math.round(Math.max(3,Math.min(97,y))*10)/10};draw(c);return;
+      }
+      var d=b.getAttribute('data-dm'),i=d.indexOf(':'),k=i<0?d:d.slice(0,i),val=i<0?'':d.slice(i+1);
+      if(k==='type'&&DMP){dmAdd(c.a,c.ctx,{x:DMP.x,y:DMP.y,t:val},c.who);DMP=null}
+      else if(k==='cancel')DMP=null;
+      else if(k==='drop')(NEWWO.dm||[]).splice(+val,1);
+      else if(k==='fix')dmFix(val,c.ctx,c.who);
+      draw(c);
+    });
+    app.addEventListener('change',function(e){
+      var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-dmn');if(k==null)return;var c=box(t);if(!c||!c.who)return;
+      var txt=String(t.value).slice(0,200);
+      if(k.charAt(0)==='+'){var m=(NEWWO.dm||[])[+k.slice(1)];if(m)m.n=txt;return}
+      var o=KV.cache.vdmg[k];if(o){o.n=txt;kvSet('vdmg',k,o)}
+    });
+  }
+  function dmAdd(a,ctx,m,who){
+    if(ctx==='new'){(NEWWO.dm=NEWWO.dm||[]).push({x:m.x,y:m.y,t:m.t,n:m.n||''});return}
+    var at=Date.now(),k=a+'~'+at;while((KV.cache.vdmg||{})[k])k=a+'~'+(++at);
+    kvSet('vdmg',k,{a:a,x:m.x,y:m.y,t:m.t,n:m.n||'',wo:+ctx||'',by:who,at:at});
+  }
+  function dmFix(k,ctx,who){var o=KV.cache.vdmg[k];if(!o)return;o.fx=Date.now();o.fb=who;o.fw=+ctx||'';kvSet('vdmg',k,o)}
+  /* vehicle lookup on the new work order form */
+  function nwFind(text){
+    var t=String(text||'').trim().toLowerCase();if(!t)return [];
+    var tok=t.split(/\s+/),hit=[],i,j,v,h,a,rank;
+    for(i=0;i<DATA.length;i++){
+      v=DATA[i];a=String(v.asset).toLowerCase();
+      h=[v.asset,v.year,v.make,v.model,v.vin,v.plate,v.dept,v.division,v.contact,v.bodyType].join(' ').toLowerCase();
+      for(j=0;j<tok.length;j++)if(h.indexOf(tok[j])<0)break;
+      if(j<tok.length)continue;
+      rank=(a===t||a==='v'+t)?0:(a.indexOf(t)===0||a.indexOf('v'+t)===0)?1:2;
+      if(/^retired/i.test(v.status||''))rank+=10;
+      hit.push({v:v,r:rank});
+    }
+    hit.sort(function(x,y){return x.r-y.r||String(x.v.asset).localeCompare(String(y.v.asset),undefined,{numeric:true})});
+    return hit.slice(0,8).map(function(x){return x.v});
+  }
+  function nwCut(t){return t.length>60?t.slice(0,60).replace(/\s+\S*$/,'')+'...':t}
+  function nwVehBox(v){
+    var L=(WOBY[v.asset]||[]).slice(),open=L.filter(function(x){return x.s!=='Closed'}),done=L.filter(function(x){return x.s==='Closed'}).sort(function(a,b){return a.d<b.d?1:-1}),last=done[0],pm=nextPmDue(v.asset);
+    function f(l,x){return x?'<span><em>'+l+'</em> '+x+'</span>':''}
+    return '<div class="nwveh"><div class="vbh"><a class="vbn vl" href="#'+esc(v.asset)+'" target="_blank" rel="noopener">'+esc(v.asset)+'</a><span>'+esc(vdesc(v.asset))+'</span>'+badge(v.status)+warrTag(v)+'</div><div class="vbf">'+
+      f('Department',esc(v.dept||''))+f('Division',esc(v.division||''))+f('Plate',esc(v.plate||''))+f('VIN',esc(v.vin||''))+f('Last meter',esc(usage(v)))+f('Oil',esc(oilUse(v)))+f('Next PM',esc(pm?fmtD(pm):''))+
+      f('Last work order',last?esc(fmtD(last.d)+' '+nwCut(last.x||last.cx||'')):'')+'</div>'+
+      (open.length?'<div class="flagnote">This vehicle already has '+open.length+' open work order'+(open.length>1?'s':'')+', most recently <a class="vl" href="#wo/'+open[open.length-1].n+'">'+open[open.length-1].n+'</a> ('+esc(open[open.length-1].s)+').</div>':'')+'</div>';
+  }
   /* open a work order */
   var NEWWO={a:'',x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};
   function lastContact(a){var c=KV.cache.vcontact||{},k,b=null;for(k in c)if(c[k]&&c[k].a===a&&(!b||c[k].at>b.at))b=c[k];return b}
@@ -1931,11 +2025,11 @@ main{padding-top:12px}
     setMode('w');document.title='New Work Order | Fleet Command';
     if(!WOLOADED||!VLOADED){app.innerHTML='<div class="empty">Loading...</div>';return}
     if(pre&&pre!==NEWWO.a){NEWWO={a:pre,x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''}}
-    var sig=curSigner(),v=BY[NEWWO.a],open=v?(WOBY[v.asset]||[]).filter(function(x){return x.s!=='Closed'}):[];
+    var sig=curSigner(),v=BY[NEWWO.a];
     var shopsel=NEWWO.l||(v?guessShop(v.asset):'Light Shop'),lc=v?lastContact(v.asset):null;
     app.innerHTML='<div class="dhead"><h1>New Work Order</h1></div><div id="shsess"></div>'+
-      '<div class="vbox" style="max-width:760px"><div class="dform">'+
-      '<label>Vehicle<input id="nwa" value="'+esc(NEWWO.a)+'" placeholder="V10060" autocomplete="off"></label>'+
+      '<div class="nwgrid"><div class="vbox nwform"><div class="dform nwfind"><label class="wide">Vehicle<span class="nwfw"><input id="nwa" value="'+esc(NEWWO.a)+'" placeholder="Number, plate, VIN, make or department" autocomplete="off"><span id="nwdd" class="nwdd" hidden></span></span></label></div>'+
+      '<div id="nwv">'+(v?nwVehBox(v):(NEWWO.a?'<span class="sm">No vehicle with that number.</span>':''))+'</div><div class="dform">'+
       '<label>Repair location<select id="nwl">'+['Light Shop','Heavy Shop','Fire Shop','Small Engine','Road Call'].map(function(x){return '<option'+(x===shopsel?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
       '<label class="wide">What needs to be done<input id="nwx" value="'+esc(NEWWO.x)+'" placeholder="Brakes grinding, PM, check engine light"></label>'+
       '<label class="wide">Details from the driver<textarea id="nwc" rows="3">'+esc(NEWWO.cx)+'</textarea></label>'+
@@ -1945,13 +2039,21 @@ main{padding-top:12px}
       '<label>Email<input id="nwe" type="email" value="'+esc(NEWWO.ce!==''?NEWWO.ce:(lc?lc.email:(v&&v.contactEmail)||''))+'" autocomplete="off"></label>'+
       '<label>Preferred contact<select id="nwk">'+['Call','Text','Email'].map(function(x){return '<option'+(x===(NEWWO.cm||(lc&&lc.pref)||'Call')?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
       '<label class="dck"><input type="checkbox" id="nwr"'+(NEWWO.rc?' checked':'')+'> Road call</label></div>'+
-      '<div id="nwv" style="margin:8px 0">'+(v?'<b>'+esc(v.asset)+'</b> '+esc(vdesc(v.asset))+(open.length?'<div class="flagnote">This vehicle already has '+open.length+' open work order'+(open.length>1?'s':'')+', most recently '+open[open.length-1].n+' ('+esc(open[open.length-1].s)+').</div>':''):(NEWWO.a?'<span class="sm">No vehicle with that number.</span>':''))+'</div>'+
       (SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+
-      '<button class="btn pri" data-sh="wnew:go">Open work order'+(sig?' as '+esc(sig):'')+'</button> <a class="btn" href="#wo">Cancel</a></div>';
-    bindShop();partsSess();
+      '<button class="btn pri" data-sh="wnew:go">Open work order'+(sig?' as '+esc(sig):'')+'</button> <a class="btn" href="#wo">Cancel</a></div>'+(v?'<div class="nwdmg">'+dmBox(v.asset,'new',sig||AUTHUSER)+'</div>':'')+'</div>';
+    bindShop();partsSess();dmBind();
+    if(v&&!PMD&&!PMERR)loadPM(function(){var el=document.getElementById('nwv');if(el&&NEWWO.a===v.asset)el.innerHTML=nwVehBox(v)});
     function grab(){NEWWO.a=normAsset(document.getElementById('nwa').value)||document.getElementById('nwa').value.trim();NEWWO.x=document.getElementById('nwx').value;NEWWO.cx=document.getElementById('nwc').value;NEWWO.l=document.getElementById('nwl').value;NEWWO.mi=document.getElementById('nwm').value;NEWWO.ct=document.getElementById('nwt').value;NEWWO.cp=document.getElementById('nwp').value;NEWWO.ce=document.getElementById('nwe').value;NEWWO.cm=document.getElementById('nwk').value;NEWWO.rc=document.getElementById('nwr').checked}
     window.__nwgrab=grab;
-    var na=document.getElementById('nwa');if(na)na.onchange=function(){grab();NEWWO.l='';NEWWO.ct='';NEWWO.cp='';NEWWO.ce='';NEWWO.cm='';renderWONew()};
+    var na=document.getElementById('nwa'),dd=document.getElementById('nwdd'),hits=[],prev=NEWWO.a;
+    function pick(a){grab();NEWWO.a=a;if(a!==prev){NEWWO.l='';NEWWO.mi='';NEWWO.ct='';NEWWO.cp='';NEWWO.ce='';NEWWO.cm='';NEWWO.dm=[];DMP=null}SHMSG='';if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'','#wo/new');renderWONew()}
+    if(na){
+      na.oninput=function(){hits=nwFind(na.value);if(!dd)return;dd.innerHTML=hits.map(function(x){return '<button type="button" data-nwp="'+esc(x.asset)+'"><b>'+esc(x.asset)+'</b> '+esc(vdesc(x.asset))+'<em>'+esc([x.plate,x.dept].filter(Boolean).join(' \u00b7 '))+'</em></button>'}).join('');dd.hidden=!hits.length};
+      na.onkeydown=function(e){if(e.key==='Enter'&&hits.length){e.preventDefault();pick(normAsset(na.value)||hits[0].asset)}else if(e.key==='Escape'&&dd)dd.hidden=true};
+      na.onchange=function(){var a=normAsset(na.value)||(hits.length===1?hits[0].asset:na.value.trim());if(a!==prev)pick(a)};
+      na.onblur=function(){if(dd)dd.hidden=true};
+    }
+    if(dd)dd.onmousedown=function(e){e.preventDefault();var b=e.target.closest&&e.target.closest('[data-nwp]');if(b)pick(b.getAttribute('data-nwp'))};
   }
   function woNewGo(){
     var who=curSigner();if(!who){if(window.__nwgrab)window.__nwgrab();PPICK=true;partsSess();return}
@@ -1960,6 +2062,7 @@ main{padding-top:12px}
     if(!v){SHMSG='Enter a vehicle number that exists';renderWONew();return}
     if(!String(N.x).trim()){SHMSG='Say what needs to be done';renderWONew();return}
     var n=createWO({a:v.asset,x:N.x,cx:N.cx,l:N.l,mi:N.mi,rc:N.rc,ct:N.ct,cp:N.cp,ce:N.ce,cm:N.cm},who);
+    (N.dm||[]).forEach(function(m){dmAdd(v.asset,n,m,who)});DMP=null;
     NEWWO={a:'',x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};SHMSG='';
     location.hash='wo/'+n;
   }
@@ -2186,8 +2289,8 @@ main{padding-top:12px}
   /* ---------------- Shop board ---------------- */
   var MTAB='All';
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore','vvisit','vendors','pmsched','stock'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},vvisit:{},vendors:{},pmsched:{},stock:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore','vvisit','vendors','pmsched','stock','vdmg'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},vvisit:{},vendors:{},pmsched:{},stock:{},vdmg:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -2451,7 +2554,7 @@ main{padding-top:12px}
         (nm?'<span class="shc warn">'+nm+' message'+(nm>1?'s':'')+'</span>':'');
       return '<tr class="shcard '+cls+(SESS&&SESS.name===r.n?' me':'')+'" data-sh="tech:'+esc(r.n)+'"><td class="shn">'+esc(r.n)+(SHALL&&sh?' <span class="shift">'+sh+'</span>':'')+'</td><td class="shw">'+doing+'</td><td class="num">'+(ts.dayTotal?hm(ts.dayTotal):'')+'</td><td class="num">'+(my.length||'')+'</td></tr>';
     }
-    if(curMode==='m'){el.innerHTML='<div class="mbar"><div class="tabs mtabs"><button class="tab'+(MTAB==='All'?' on':'')+'" data-sh="mtab:All">All</button>'+GROUPS.map(function(g){return '<button class="tab'+(MTAB===g.k?' on':'')+'" data-sh="mtab:'+esc(g.k)+'">'+esc(g.k)+'</button>'}).join('')+'</div><a class="btn" href="#summary">Summary</a></div>'+mgrBoard(cs);return}
+    if(curMode==='m'){el.innerHTML='<div class="mbar"><div class="tabs mtabs"><button class="tab'+(MTAB==='All'?' on':'')+'" data-sh="mtab:All">All</button>'+GROUPS.map(function(g){return '<button class="tab'+(MTAB===g.k?' on':'')+'" data-sh="mtab:'+esc(g.k)+'">'+esc(g.k)+'</button>'}).join('')+'</div><a class="btn pri" href="#summary">Summary</a></div>'+mgrBoard(cs);return}
     el.innerHTML='<div style="margin-bottom:10px"><button class="btn" data-sh="shall:">'+(SHALL?'Show '+cs+' shift only':'Show all shifts')+'</button></div><div class="shgrid">'+GROUPS.map(function(g,gi){
       var T=groupTechs(gi).filter(function(r){return shVis(r,cs,!!cl[slug(r.n)])}).sort(function(a,b){return a.n.localeCompare(b.n)}),q=queueFor(g.k).filter(needsTech),open=!!ATTX['shq'+gi],lim=25;
       var on=T.filter(function(r){return cl[slug(r.n)]}).length;
@@ -3910,7 +4013,7 @@ main{padding-top:12px}
       '<h3>Notes:</h3>'+(nrows?ptbl(['When','Who','Note'],nrows):'<p class="pnone">None</p>')+
       psec('Parts',ptbl(['Item #','Description','#Qty','Status','#Total'],prows))+
       '<div class="ptot">'+(w.h!=null?'<span>Labor '+esc(String(w.h))+' hrs '+money2(laborCost(w))+'</span>':'')+'<span>Total <b>'+money2(w.k||0)+'</b></span></div>'+
-      psec('Inspection',ck)+psec('Status history',hist?'<p class="sm">'+hist+'</p>':'');
+      psec('Inspection',ck)+psec('Damage',dmList(w.a).map(function(m,i){return esc((i+1)+'. '+m.t+', '+dmWhere(m)+(m.n?', '+m.n:''))}).join('<br>'))+psec('Status history',hist?'<p class="sm">'+hist+'</p>':'');
   }
   function printVehHTML(a){
     var v=BY[a]||{},L=(WOBY[a]||[]).slice().sort(function(x,y){return x.d<y.d?1:-1}),days=0,cost=0;
@@ -4176,7 +4279,7 @@ main{padding-top:12px}
   function walkReset(clearOnly){
     cwFresh();
     var k,n;
-    ['preq','wolog','wonotes','wostatus','assign','woflow','notif','woafter','pinst','pbill','woinsp','vvisit'].forEach(function(cname){var o=KV.cache[cname];Object.keys(o).forEach(function(id){var r=o[id],wo=r&&(r.wo!=null?r.wo:parseInt(id,10));if(r&&wo!=null&&isWalk(wo))kvDel(cname,id)})});
+    ['preq','wolog','wonotes','wostatus','assign','woflow','notif','woafter','pinst','pbill','woinsp','vvisit','vdmg'].forEach(function(cname){var o=KV.cache[cname];Object.keys(o).forEach(function(id){var r=o[id],wo=r&&(r.wo!=null?r.wo:parseInt(id,10));if(r&&wo!=null&&isWalk(wo))kvDel(cname,id)})});
     Object.keys(KV.cache.timelog).forEach(function(id){var r=KV.cache.timelog[id];if(r&&isWalk(r.wo))kvDel('timelog',id)});
     Object.keys(KV.cache.clocks).forEach(function(id){var r=KV.cache.clocks[id];if(r&&isWalk(r.wo))kvDel('clocks',id)});
     Object.keys(KV.cache.techs).forEach(function(id){var r=KV.cache.techs[id];if(r&&r.demo)kvDel('techs',id)});
