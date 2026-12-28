@@ -258,8 +258,8 @@
   .shstripe td:first-child{box-shadow:inset 5px 0 0 var(--shc,transparent)}
   .badge.sub{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:500}
   .nwgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.nwform{flex:1 1 460px;max-width:760px;margin:0}.nwdmg{flex:0 1 460px;min-width:0;max-width:100%}.nwdmg .vgt{margin-top:0}
-  .nwfind{margin-bottom:8px;position:relative;z-index:30}.nwfw{position:relative;display:block}.nwfw input{width:100%;box-sizing:border-box}.nwdd{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:320px;overflow:auto}.nwdd[hidden]{display:none}.nwdd button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}.nwdd button:hover{background:rgba(26,115,232,.1)}.nwdd em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-  .nwveh{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 10px}#nwv:empty{display:none}.nwform .dform{margin-bottom:10px}.nwform .dform.nwfind{margin-bottom:8px}
+  .dform.nwfind{display:flex;flex-wrap:wrap;gap:8px 12px;position:relative;z-index:30}.nwfind .nwvl{flex:1 1 140px;min-width:0}.nwfind>label:last-child{flex:0 0 140px}.nwfind input,.nwfind select{height:36px;box-sizing:border-box}.nwfw{position:relative;display:block}.nwfw input{width:100%;box-sizing:border-box}.nwdd{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:320px;overflow:auto}.nwdd[hidden]{display:none}.nwdd button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}.nwdd button:hover{background:rgba(26,115,232,.1)}.nwdd em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+  .nwveh{border:1px solid var(--line);border-radius:8px;padding:6px 12px 7px;margin:0 0 10px}.nwveh .vbf{margin:0;gap:2px 18px;align-items:center}.nwveh .nwid{align-items:center;gap:8px;flex-wrap:wrap}.nwveh .flagnote{margin-top:6px;padding:5px 10px}#nwv:empty{display:none}.nwform .dform{margin-bottom:10px}.nwform .dform.nwfind{margin-bottom:8px}
   .dmg{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.dmsvg{width:200px;height:360px;flex:0 0 200px}.dmsvg.ed{cursor:crosshair}.dmpin circle{fill:#d93025;stroke:#fff;stroke-width:2}.dmpin text{fill:#fff;font-size:11px;font-weight:700}.dmpin.pend circle{fill:#f29900}.dmside{flex:1 1 180px;min-width:0;max-width:340px}
   .dmrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.dmrow>b{background:#d93025;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}.dmrow>span{flex:1 1 calc(100% - 32px)}.dmrow input{flex:1 1 90px;min-width:0;font:inherit;font-size:13px;padding:5px 8px}.dmpick{margin-bottom:8px}.dmpick>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .flagnote{margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px}
@@ -1583,7 +1583,7 @@ main{padding-top:12px}
     var go=d.querySelector&&d.querySelector('button');if(go)go.onclick=function(){app.removeChild(d);var f=app.querySelector('.miss');if(f&&f.scrollIntoView)f.scrollIntoView({block:'center'})};
   }
   function contactLine(w){
-    var v=BY[w.a]||{},nm=w.ct||v.contact||'',own=!!(w.fc&&(w.cp||w.ce));
+    var v=BY[w.a]||{},own=!!(w.fc&&(w.cp||w.ce)),nm=w.ct||(own?'':v.contact)||'';
     return {name:nm,phone:own?(w.cp||''):(v.contactPhone||''),email:own?(w.ce||''):(v.contactEmail||''),pref:w.cm||''};
   }
   function nextHTML(w,sig){
@@ -1784,7 +1784,7 @@ main{padding-top:12px}
   function contactFact(w){
     var c=contactLine(w),tel=String(c.phone||'').replace(/[^0-9+]/g,'');
     if(isE(c.name)&&isE(c.phone)&&isE(c.email))return '';
-    return vg(w.fc?'Dropped off by':'Contact','<div class="woc"><b>'+esc(c.name||'')+'</b>'+(tel?'<a class="vl" href="tel:'+esc(tel)+'">'+esc(c.phone)+'</a>':'')+(c.email?'<a class="vl" href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+(c.pref?'<span class="sm">Prefers '+esc(c.pref.toLowerCase())+'</span>':'')+'</div>');
+    return vg(w.fc&&w.ct?'Dropped off by':'Contact','<div class="woc"><b>'+esc(c.name||'')+'</b>'+(tel?'<a class="vl" href="tel:'+esc(tel)+'">'+esc(c.phone)+'</a>':'')+(c.email?'<a class="vl" href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+(c.pref?'<span class="sm">Prefers '+esc(c.pref.toLowerCase())+'</span>':'')+'</div>');
   }
   function woSideHTML(w,v,lead,sn,fl,sig){
     var sg=woSegSum(w),segs='';
@@ -2012,8 +2012,10 @@ main{padding-top:12px}
   function nwVehBox(v){
     var L=(WOBY[v.asset]||[]).slice(),open=L.filter(function(x){return x.s!=='Closed'}),done=L.filter(function(x){return x.s==='Closed'}).sort(function(a,b){return a.d<b.d?1:-1}),last=done[0],pm=nextPmDue(v.asset);
     function f(l,x){return x?'<span><em>'+l+'</em> '+x+'</span>':''}
-    return '<div class="nwveh"><div class="vbh"><a class="vbn vl" href="#'+esc(v.asset)+'" target="_blank" rel="noopener">'+esc(v.asset)+'</a><span>'+esc(vdesc(v.asset))+'</span>'+badge(v.status)+warrTag(v)+'</div><div class="vbf">'+
-      f('Department',esc(v.dept||''))+f('Division',esc(v.division||''))+f('Plate',esc(v.plate||''))+f('VIN',esc(v.vin||''))+f('Last meter',esc(usage(v)))+f('Oil',esc(oilUse(v)))+f('Next PM',esc(pm?fmtD(pm):''))+
+    function who(n,ph){return n?esc(n)+(ph?' '+esc(ph):''):''}
+    var sup=who(v.supervisor,v.supervisorPhone),con=v.contact&&v.contact!==v.supervisor?who(v.contact,v.contactPhone):'';
+    return '<div class="nwveh"><div class="vbf"><span class="nwid"><a class="vbn vl" href="#'+esc(v.asset)+'" target="_blank" rel="noopener">'+esc(v.asset)+'</a><span>'+esc(vdesc(v.asset))+'</span>'+badge(v.status)+warrTag(v)+'</span>'+
+      f('Department',esc(v.dept||''))+f('Division',esc(v.division||''))+f('Plate',esc(v.plate||''))+f('VIN',esc(v.vin||''))+f('Supervisor',sup)+f('Contact',con)+f('Last meter',esc(usage(v)))+f('Oil',esc(oilUse(v)))+f('Next PM',esc(pm?fmtD(pm):''))+
       f('Last work order',last?esc(fmtD(last.d)+' '+nwCut(last.x||last.cx||'')):'')+'</div>'+
       (open.length?'<div class="flagnote">This vehicle already has '+open.length+' open work order'+(open.length>1?'s':'')+', most recently <a class="vl" href="#wo/'+open[open.length-1].n+'">'+open[open.length-1].n+'</a> ('+esc(open[open.length-1].s)+').</div>':'')+'</div>';
   }
@@ -2026,18 +2028,18 @@ main{padding-top:12px}
     if(!WOLOADED||!VLOADED){app.innerHTML='<div class="empty">Loading...</div>';return}
     if(pre&&pre!==NEWWO.a){NEWWO={a:pre,x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''}}
     var sig=curSigner(),v=BY[NEWWO.a];
-    var shopsel=NEWWO.l||(v?guessShop(v.asset):'Light Shop'),lc=v?lastContact(v.asset):null;
+    var shopsel=NEWWO.l||(v?guessShop(v.asset):'Light Shop');
     app.innerHTML='<div class="dhead"><h1>New Work Order</h1></div><div id="shsess"></div>'+
-      '<div class="nwgrid"><div class="vbox nwform"><div class="dform nwfind"><label class="wide">Vehicle<span class="nwfw"><input id="nwa" value="'+esc(NEWWO.a)+'" placeholder="Number, plate, VIN, make or department" autocomplete="off"><span id="nwdd" class="nwdd" hidden></span></span></label></div>'+
+      '<div class="nwgrid"><div class="vbox nwform"><div class="dform nwfind"><label class="nwvl">Vehicle<span class="nwfw"><input id="nwa" value="'+esc(NEWWO.a)+'" placeholder="Number, plate, VIN, make or department" autocomplete="off"><span id="nwdd" class="nwdd" hidden></span></span></label>'+
+      '<label>Repair location<select id="nwl">'+['Light Shop','Heavy Shop','Fire Shop','Small Engine','Road Call'].map(function(x){return '<option'+(x===shopsel?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+'</div>'+
       '<div id="nwv">'+(v?nwVehBox(v):(NEWWO.a?'<span class="sm">No vehicle with that number.</span>':''))+'</div><div class="dform">'+
-      '<label>Repair location<select id="nwl">'+['Light Shop','Heavy Shop','Fire Shop','Small Engine','Road Call'].map(function(x){return '<option'+(x===shopsel?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
       '<label class="wide">What needs to be done<input id="nwx" value="'+esc(NEWWO.x)+'" placeholder="Brakes grinding, PM, check engine light"></label>'+
       '<label class="wide">Details from the driver<textarea id="nwc" rows="3">'+esc(NEWWO.cx)+'</textarea></label>'+
       '<label>'+(v&&v.meterType==='Engine Hours'?'Hours in':'Miles in')+'<input id="nwm" inputmode="numeric" value="'+esc(NEWWO.mi)+'"></label>'+
-      '<label>Dropped off by<input id="nwt" value="'+esc(NEWWO.ct!==''?NEWWO.ct:(lc?lc.name:(v&&v.contact)||''))+'" autocomplete="off"></label>'+
-      '<label>Phone<input id="nwp" type="tel" value="'+esc(NEWWO.cp!==''?NEWWO.cp:(lc?lc.phone:(v&&v.contactPhone)||''))+'" autocomplete="off"></label>'+
-      '<label>Email<input id="nwe" type="email" value="'+esc(NEWWO.ce!==''?NEWWO.ce:(lc?lc.email:(v&&v.contactEmail)||''))+'" autocomplete="off"></label>'+
-      '<label>Preferred contact<select id="nwk">'+['Call','Text','Email'].map(function(x){return '<option'+(x===(NEWWO.cm||(lc&&lc.pref)||'Call')?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
+      '<label>Dropped off by<input id="nwt" value="'+esc(NEWWO.ct)+'" autocomplete="off"></label>'+
+      '<label>Phone<input id="nwp" type="tel" value="'+esc(NEWWO.cp)+'" autocomplete="off"></label>'+
+      '<label>Email<input id="nwe" type="email" value="'+esc(NEWWO.ce)+'" autocomplete="off"></label>'+
+      '<label>Preferred contact<select id="nwk">'+['Call','Text','Email'].map(function(x){return '<option'+(x===(NEWWO.cm||'Call')?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
       '<label class="dck"><input type="checkbox" id="nwr"'+(NEWWO.rc?' checked':'')+'> Road call</label></div>'+
       (SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+
       '<button class="btn pri" data-sh="wnew:go">Open work order'+(sig?' as '+esc(sig):'')+'</button> <a class="btn" href="#wo">Cancel</a></div>'+(v?'<div class="nwdmg">'+dmBox(v.asset,'new',sig||AUTHUSER)+'</div>':'')+'</div>';

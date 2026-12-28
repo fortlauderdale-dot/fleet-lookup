@@ -424,7 +424,7 @@ renderWONew();chk('intake form renders',htmlOut.indexOf('New Work Order')>=0&&ht
 var LC=lastContact(any0);chk('drop off contact saved on work order',NW.ct==='Pat Lee'&&NW.cp==='954-555-0101'&&NW.ce==='pat@example.com'&&NW.cm==='Text');
 chk('drop off contact pushed to vehicle history',!!LC&&LC.name==='Pat Lee'&&LC.wo===NW.n&&LC.pref==='Text'&&contactHist(any0).length===1);
 chk('vehicle page lists drop off contacts',contactHistBox(BY[any0]).indexOf('Pat Lee')>=0&&contactHistBox(BY[any0]).indexOf('Prefers text')>=0);
-NEWWO={a:any0,x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};renderWONew();chk('next intake prefills last drop off contact',htmlOut.indexOf('Pat Lee')>=0&&htmlOut.indexOf('954-555-0101')>=0);
+NEWWO={a:any0,x:'',cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};renderWONew();chk('drop off boxes start blank and the box shows the supervisor',htmlOut.indexOf('Pat Lee')<0&&/id="nwt" value=""/.test(htmlOut)&&(!BY[any0].supervisor||htmlOut.indexOf('<em>Supervisor</em>')>0));
 chk('work order next step offers text by preference',nextHTML(NW,'Drew Newstrom').length>0&&contactLine(NW).pref==='Text');
 kvDel('vcontact',any0+'~'+NW.n);
 kvDel('newwo',String(NW.n));applyOverlay();chk('removing an intake record removes it from the list',!WOIDX[NW.n]&&WO.every(function(w){return w.n!==NW.n}));
