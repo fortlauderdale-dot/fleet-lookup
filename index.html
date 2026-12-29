@@ -642,9 +642,9 @@ main{padding-top:12px}
   .mshop .mtt .mtr.on td{background:rgba(34,160,90,.18)}.mshop .mtt .mtr.on td:first-child{box-shadow:inset 5px 0 0 #1f9d55}.mshop .mtt .mtr.on .shon{font-weight:700}
   .trow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.trow .tb .btn{padding:5px 10px}
   @media screen and (max-width:700px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .tv{grid-column:1;grid-row:1}.trow .tb{grid-column:2;grid-row:1}.trow .tx,.trow .ts{grid-column:1/-1}}
-.mqv{display:flex;flex-direction:column;gap:2px}.mqv .vr{display:flex;justify-content:space-between;gap:10px;font:inherit;font-size:12px;color:var(--ink);background:none;border:0;border-radius:4px;padding:1px 4px;cursor:pointer;white-space:nowrap}.mqv .vr b{font-weight:750;font-size:15px}.mqv .vr{align-items:center}.mqt>.mq b{flex:1;display:flex;align-items:center;justify-content:center}.mqv .vr.on{background:var(--accent-soft)}
+.mqv{display:flex;flex-direction:column;align-items:center;gap:3px}.mqv .vrow{display:flex;justify-content:center}.mqv .vr{display:flex;align-items:baseline;gap:5px;font:inherit;font-size:12px;line-height:1.1;color:var(--muted);background:none;border:0;border-radius:4px;padding:0 8px;cursor:pointer;white-space:nowrap}.mqv .vr+.vr{border-left:1px solid var(--line);border-radius:0 4px 4px 0}.mqv .vr b{font-size:22px;font-weight:750;line-height:1.1;color:var(--ink)}.mqv .vr.on{background:var(--accent-soft)}
   .mqt>.mqv{border-left:1px solid var(--line);padding:0 12px}.mqv>.mq{background:none;border:0;border-radius:6px;padding:0;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-end;gap:3px;text-align:center}.mqv>.mq b{font-size:22px;line-height:1.1}.mqv>.mq span{font-size:12px}.mqv>.mq.on{background:var(--accent-soft);box-shadow:none}
-  @media (max-width:700px){.mqt>.mqv{border:0;padding:0 1px}.mqv>.mq{gap:0}.mqv>.mq b{font-size:15px}.mqv>.mq span{font-size:10px;line-height:11px}.mqv .vr{font-size:10px;flex-wrap:nowrap;gap:3px;justify-content:center;padding:0;min-width:0;line-height:12px}.mqv .vr span{font-size:10px}.mqv .vr b{font-size:12px}}
+  @media (max-width:700px){.mqt>.mqv{border:0;padding:0 1px}.mqv{gap:0}.mqv>.mq{gap:0}.mqv>.mq b{font-size:15px}.mqv>.mq span{font-size:10px;line-height:11px}.mqv .vr{flex-direction:column;align-items:center;font-size:10px;gap:0;padding:0 4px;min-width:0}.mqv .vr span{font-size:10px}.mqv .vr b{font-size:15px}}
   @media (max-width:700px){#wsm .mtab tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#wsm .mtab td{padding:2px 0}}
 </style>
 </head>
@@ -2678,12 +2678,12 @@ main{padding-top:12px}
   function mgrBoard(cs){
     var g=MTAB!=='All'?GROUPS.filter(function(x){return x.k===MTAB})[0]:null,S=mgrSets(g),cl=KV.cache.clocks,now=Date.now(),mine=openMine();
     var cur=MQ&&S[MQ]?MQ:(MQS.filter(function(q){return S[q[0]].length})[0]||MQS[0])[0];
-    function why(w){var x=openVisit(w.n),r=x&&x.reason;return r==='Accident Repair'||(!r&&w.ss==='Accident')?'Accident':'Service/Warranty'}
+    function why(w){var x=openVisit(w.n),r=x&&x.reason;return r==='Accident Repair'||(!r&&w.ss==='Accident')?'Accident':'Service'}
     function vunits(k){var u={};S.vendor.forEach(function(w){if(why(w)===k)u[w.a]=1});return Object.keys(u).length}
     var tiles='<div class="mqt">'+MQS.map(function(q){var n=S[q[0]].length,hot=n&&(q[0]==='qc'||q[0]==='ready'||q[0]==='appr'||q[0]==='tech'),h='<button class="mq'+(q[0]===cur?' on':'')+(hot?' hot':'')+(n?'':' zero')+'" data-sh="mq:'+q[0]+'"><b>'+n+'</b><span>'+q[1]+'</span></button>';
       if(q[0]!=='vendor')return h;
       h='<button class="mq'+(q[0]===cur?' on':'')+(n?'':' zero')+'" data-sh="mq:vendor"><span>'+q[1]+'</span></button>';
-      return '<div class="mqv">'+h+['Accident','Service/Warranty'].map(function(k){return '<button type="button" class="vr'+(cur==='vendor'&&VRS===k?' on':'')+'" data-sh="vrs:'+k+'"><span>'+k+'</span><b>'+vunits(k)+'</b></button>'}).join('')+'</div>'}).join('')+'</div><!--mqt-->';
+      return '<div class="mqv">'+h+'<div class="vrow">'+['Accident','Service'].map(function(k){return '<button type="button" class="vr'+(cur==='vendor'&&VRS===k?' on':'')+'" data-sh="vrs:'+k+'"><span>'+k+'</span><b>'+vunits(k)+'</b></button>'}).join('')+'</div></div>'}).join('')+'</div><!--mqt-->';
     var L=S[cur],sts=[],by={};
     if(cur==='open'){L.forEach(function(w){if(!by[w.s])sts.push(w.s);by[w.s]=(by[w.s]||0)+1});if(SDST&&!by[SDST])SDST='';
       sts='<div class="sdf"><button class="'+(SDST?'':'on')+'" data-sh="sdst:">All ('+L.length+')</button>'+sts.sort().map(function(k){return '<button class="'+(SDST===k?'on':'')+'" data-sh="sdst:'+esc(k)+'">'+esc(k)+' ('+by[k]+')</button>'}).join('')+'</div>';
