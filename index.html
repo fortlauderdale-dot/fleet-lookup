@@ -3469,6 +3469,22 @@ main{padding-top:12px}
   var VREASON=['Service','Warranty','Accident Repair'], VTYPES=['Dealership','Body Shop','Service Center'];
   var VWORK=['A/C and Heating','Body and Paint','Brakes','Diagnosis','Drivetrain','Electrical','Engine','Exhaust and Emissions','Glass','Hydraulics','Suspension and Steering','Tires and Alignment','Transmission','Upfit and Lights','Other'];
   var VDEF=[['Arrigo Margate','Dealership'],['Arrigo Sawgrass','Dealership'],['AutoNation Dodge','Dealership'],['Auto Glass Specialist','Service Center'],['Bobcat of Broward','Dealership'],['Ed Morse','Dealership'],['Everglades Farm Equipment','Dealership'],['Freightliner','Dealership'],["Gary's Auto Body",'Body Shop'],['Hector Turf','Service Center'],['Hendrickson Toyota','Dealership'],['Hollywood Collision','Body Shop'],['Lorenzo Nissan','Dealership'],['Plantation Ford','Dealership'],['Platinum Collision','Body Shop'],['Rechtien','Dealership'],['Sawgrass Ford','Dealership'],['Strobe R Us','Service Center']];
+  /* type of work offered depends on the vendor picked. Only the upfitter gets Upfit and Lights */
+  function workFor(name){
+    if(/strobe/i.test(name))return ['Diagnosis','Electrical','Upfit and Lights','Other'];
+    if(/glass/i.test(name))return ['Glass','Other'];
+    if(vendors().some(function(v){return v.name===name&&v.type==='Body Shop'}))return ['Body and Paint','Glass','Other'];
+    return VWORK.filter(function(x){return x!=='Upfit and Lights'});
+  }
+  function workPick(vendor,w){var g=guessWork(w);return workFor(vendor).indexOf(g)>=0?g:''}
+  function workFill(){
+    var v=document.getElementById('vfv'),s=document.getElementById('vfw');if(!v||!s)return;
+    var w=WOIDX[v.getAttribute('data-wo')],L=workFor(v.value),cur=s.value;
+    if(L.indexOf(cur)<0)cur=w?workPick(v.value,w):'';
+    s.innerHTML='<option value="">Choose</option>'+L.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
+    s.value=cur;
+  }
+  app.addEventListener('change',function(e){if(e.target&&e.target.id==='vfv')workFill()});
   var VFORM=0, VEDIT='', VMSG='', VSR={work:'',reason:'',type:''};
   function vendors(){
     var m={},k,o=KV.cache.vendors;
@@ -3501,7 +3517,7 @@ main{padding-top:12px}
     if(!/^\d{4}-\d\d-\d\d$/.test(out)||out>today10())return 'Pick the date it went out';
     if(est!==''&&isNaN(est))return 'Enter the estimate as a number';
     var id=w.n+'-'+Date.now()+'-'+(NSEQ++);
-    kvSet('vvisit',id,{id:id,wo:+w.n,a:w.a,vendor:d.vendor,reason:d.reason,work:d.work||guessWork(w)||'Other',out:out,outBy:by,at:Date.now(),est:est,note:String(d.note||'').slice(0,300),back:'',inv:'',cost:''});
+    kvSet('vvisit',id,{id:id,wo:+w.n,a:w.a,vendor:d.vendor,reason:d.reason,work:d.work||workPick(d.vendor,w)||'Other',out:out,outBy:by,at:Date.now(),est:est,note:String(d.note||'').slice(0,300),back:'',inv:'',cost:''});
     return '';
   }
   function visitSet(id,patch){
@@ -3523,8 +3539,8 @@ main{padding-top:12px}
   function vselect(id,list,cur,first){return '<select id="'+id+'">'+(first?'<option value="">'+first+'</option>':'')+list.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>'}
   function vendorFormHTML(w){
     var V=vendors(),out=w.s==='Vendor'?String(w.d).slice(0,10):today10(),g=w.s==='Vendor'?vendorOf(w):'';
-    var sel='<select id="vfv"><option value="">Choose a vendor</option>'+VTYPES.map(function(t){return '<optgroup label="'+t+'">'+V.filter(function(x){return x.type===t}).map(function(x){return '<option'+(x.name===g?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select>';
-    return '<div class="vbox"><div class="vbh"><b>'+(w.s==='Vendor'?'Vendor Details':'Go to Vendor')+'</b></div><div class="ped"><label>Vendor'+sel+'</label><label>Reason'+vselect('vfr',VREASON,w.ss==='Warranty'?'Warranty':w.ss==='Accident'?'Accident Repair':'','Choose a reason')+'</label><label>Type of work'+vselect('vfw',VWORK,guessWork(w),'Choose')+'</label><label>Date out<input type="date" id="vfd" value="'+esc(out)+'"></label><label class="nar">Estimate<input id="vfe" inputmode="decimal" autocomplete="off"></label><label class="grow">Note<input id="vfn" maxlength="300" autocomplete="off"></label><button class="btn pri" data-sh="vf:send|'+w.n+'">'+(w.s==='Vendor'?'Save':'Send to vendor')+'</button><button class="btn" data-sh="vf:cancel|'+w.n+'">Cancel</button></div>'+
+    var sel='<select id="vfv" data-wo="'+w.n+'"><option value="">Choose a vendor</option>'+VTYPES.map(function(t){return '<optgroup label="'+t+'">'+V.filter(function(x){return x.type===t}).map(function(x){return '<option'+(x.name===g?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select>';
+    return '<div class="vbox"><div class="vbh"><b>'+(w.s==='Vendor'?'Vendor Details':'Go to Vendor')+'</b></div><div class="ped"><label>Vendor'+sel+'</label><label>Reason'+vselect('vfr',VREASON,w.ss==='Warranty'?'Warranty':w.ss==='Accident'?'Accident Repair':'','Choose a reason')+'</label><label>Type of work'+vselect('vfw',workFor(g),workPick(g,w),'Choose')+'</label><label>Date out<input type="date" id="vfd" value="'+esc(out)+'"></label><label class="nar">Estimate<input id="vfe" inputmode="decimal" autocomplete="off"></label><label class="grow">Note<input id="vfn" maxlength="300" autocomplete="off"></label><button class="btn pri" data-sh="vf:send|'+w.n+'">'+(w.s==='Vendor'?'Save':'Send to vendor')+'</button><button class="btn" data-sh="vf:cancel|'+w.n+'">Cancel</button></div>'+
       '<details class="wxv"><summary>New vendor</summary><div class="ped"><label>Name<input id="vfnn" maxlength="60" autocomplete="off"></label><label>Vendor type'+vselect('vfnt',VTYPES,'Service Center')+'</label><button class="btn" data-sh="vf:newv|'+w.n+'">Add vendor</button></div></details></div>';
   }
   function vendorBoxHTML(w){
@@ -3550,11 +3566,11 @@ main{padding-top:12px}
     else if(op==='cancel')VFORM=0;
     else if(op==='newv'){var nn=vendorSave(pval('vfnn'),pval('vfnt'));
       if(!nn)VMSG='Enter the vendor name';
-      else{var keep={vfv:nn,vfr:pval('vfr'),vfw:pval('vfw'),vfd:pval('vfd'),vfe:pval('vfe'),vfn:pval('vfn')},k;renderWODetail(String(n));for(k in keep){var el=document.getElementById(k);if(el)el.value=keep[k]}return}}
+      else{var keep={vfv:nn,vfr:pval('vfr'),vfw:pval('vfw'),vfd:pval('vfd'),vfe:pval('vfe'),vfn:pval('vfn')},k;renderWODetail(String(n));for(k in keep){var el=document.getElementById(k);if(el)el.value=keep[k];if(k==='vfv')workFill()}return}}
     else if(op==='send'){
       var d={vendor:pval('vfv'),reason:pval('vfr'),work:pval('vfw'),out:pval('vfd'),est:pval('vfe'),note:pval('vfn')};
       VMSG=opVendor(n,who,'',d.vendor,d.note,d);
-      if(VMSG){var k2,m={vfv:d.vendor,vfr:d.reason,vfw:d.work,vfd:d.out,vfe:d.est,vfn:d.note};renderWODetail(String(n));for(k2 in m){var e2=document.getElementById(k2);if(e2)e2.value=m[k2]}return}
+      if(VMSG){var k2,m={vfv:d.vendor,vfr:d.reason,vfw:d.work,vfd:d.out,vfe:d.est,vfn:d.note};renderWODetail(String(n));for(k2 in m){var e2=document.getElementById(k2);if(e2)e2.value=m[k2];if(k2==='vfv')workFill()}return}
       VFORM=0}
     else if(op==='save'){VMSG=visitSet(arg,{est:pval('vve'+arg),inv:pval('vvi'+arg),cost:pval('vvc'+arg)});if(!VMSG)VEDIT=''}
     else if(op==='edit')VEDIT=arg;
