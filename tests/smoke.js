@@ -130,11 +130,11 @@ openReq();chk('request panel opens',!!TREQ&&TREQ.wo===wP.n);TREQ.q='oil filter';
 var ci=CAT.findIndex(function(c){return /oil/i.test(c.name)&&c.cost>0});TREQ.lines.push({pn:CAT[ci].pn,name:CAT[ci].name,qty:2,cost:CAT[ci].cost});TREQ.lines.push({pn:'',name:'weird bracket',qty:1,cost:0});
 shopSess();chk('panel renders lines',document.getElementById('shsess').innerHTML.indexOf('weird bracket')>=0&&document.getElementById('shsess').innerHTML.indexOf('price TBD')>=0);
 submitReq();var ids=Object.keys(KV.cache.preq),R1=KV.cache.preq[ids[0]];
-chk('request saved as Requested',ids.length===1&&R1.status==='Requested'&&R1.num===1&&R1.items.length===2);chk('wo awaiting parts, tech clocked out',WOIDX[wP.n].s==='Awaiting Parts'&&!KV.cache.clocks[slug('Andre Young')]&&!SESS&&!TREQ);
+chk('request saved as Requested',ids.length===1&&R1.status==='Requested'&&R1.num===1&&R1.items.length===2);chk('wo awaiting parts, tech clocked out',WOIDX[wP.n].s==='Awaiting Parts'&&!KV.cache.clocks[slug('Andre Young')]&&SESS&&SESS.name==='Andre Young'&&!TREQ);
 // big request needs approval
 SESS={name:'Andre Young',last:Date.now()};clockIn('Andre Young',wP.n);openReq();var big=CAT.filter(function(c){return c.cost>1000})[0];TREQ.lines.push({pn:big.pn,name:big.name,qty:1,cost:big.cost});submitReq();
 var R2=reqList().filter(function(r){return r.num===2})[0];chk('over limit pending approval',R2&&R2.status==='Pending Approval'&&R2.total>1000);
-location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.indexOf('id="prlist"')>0);PRV.sel=wP.n;PSESS={name:'Glen',last:Date.now()};prList();prDet();var ph=els.prdet.innerHTML;chk('review detail has request actions',ph.indexOf('Approve')>0&&ph.indexOf('Mark ordered')>0&&ph.indexOf('Not ordered yet')>0&&ph.indexOf('Waiting on approval for')>0&&ph.indexOf('Show more info')<0&&ph.indexOf('Set ETA')>0);PSESS=null;
+location.hash='#parts';render();chk('parts page mode',curMode==='p'&&htmlOut.indexOf('id="prlist"')>0);PRV.sel=wP.n;PSESS={name:'Glen',last:Date.now()};prList();prDet();var ph=els.prdet.innerHTML;chk('review detail has request actions',ph.indexOf('Approve')>0&&ph.indexOf('Mark ordered')>0&&ph.indexOf('Not ordered yet')>0&&ph.indexOf('Waiting on approval for')>0&&ph.indexOf('Show more info')<0&&ph.indexOf('+1 Day')>0);PSESS=null;
 doPQ('ord',R1.id);chk('no session no change',KV.cache.preq[R1.id].status==='Requested');
 PSESS={name:'Glen',last:Date.now()};doPQ('apr',R2.id);chk('glen cannot approve',KV.cache.preq[R2.id].status==='Pending Approval'&&SHMSG.indexOf('Only')>=0);
 PSESS={name:'Anthony Casale',last:Date.now()};doPQ('apr',R2.id);chk('anthony approves',KV.cache.preq[R2.id].status==='Requested'&&KV.cache.preq[R2.id].approvedBy==='Anthony Casale');
