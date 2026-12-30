@@ -140,6 +140,8 @@
   .filters .ck{flex-direction:row;align-items:center;gap:6px;padding-bottom:8px;color:var(--ink)}
   td.clip{max-width:380px;overflow:hidden;text-overflow:ellipsis}
   td.num,th.num{text-align:right}
+  .updlog{width:fit-content;max-width:100%}.updlog td{vertical-align:top}.updlog table{table-layout:auto!important;width:auto!important;min-width:0!important}.updlog td.ut{white-space:normal}.updlog td.ut div{max-width:620px}
+  @media(max-width:700px){.updlog th,.updlog td{padding-left:6px;padding-right:6px;font-size:12px}.updlog td.ut{overflow-wrap:break-word}.updlog td:last-child{white-space:normal}}
   a.vl{color:var(--accent);font-weight:600;text-decoration:none}a.vl:hover{text-decoration:underline}
   .blk{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.cline{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}.cline label{flex:1;min-width:0}.jled{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:6px 0}.jled label{flex:1 1 180px}.jled input{display:block;width:100%}.jlsum td{font-weight:650;white-space:normal!important}.jlrow td{white-space:normal!important}.lpk{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px;height:auto;white-space:normal}.wdtbl.wfix .jlsum td.num{white-space:nowrap!important;word-break:normal!important}.wodesc{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.wodesc label{flex:1 1 260px}.wodesc input{display:block;width:100%}.pno{font-weight:600;margin-right:4px}.wdjob td{background:var(--field);font-weight:650}.wdpart td:first-child{padding-left:26px}.wpr{cursor:pointer}.wpr .car{color:var(--muted)}.wpd>td{padding:4px 12px 10px 40px;background:var(--field)}.wpd[hidden]{display:none}.wpd .kv{margin:2px 0 4px}.wpd .kv b{display:inline;margin-left:4px}.wpd .kv>span{display:inline;font-size:12px}.car{display:inline-block}.wpr.open .car{transform:rotate(90deg)}.wdlife td{font-size:12px;color:var(--muted);padding-top:2px;padding-bottom:6px;border-top:0}.wdtot{display:flex;gap:18px;align-items:baseline;justify-content:flex-end;padding:8px 4px 0;font-size:16px}.wnote{padding:8px 0;border-top:1px solid var(--line)}.wnote:first-child{border-top:0;padding-top:0}.nadd{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.nadd .shnote{flex:1;min-width:0;height:38px;margin:0;box-sizing:border-box}.nadd .btn{flex:0 0 auto;height:38px}textarea.shnote{min-height:38px;resize:vertical;overflow:auto;box-sizing:border-box}.wnotes{max-height:360px;overflow-x:hidden;overflow-y:auto}details.grp summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}details.grp .kvg{margin-top:8px}
   .cmt+.cmt{border-top:1px solid var(--line)}
@@ -1103,6 +1105,7 @@ main{padding-top:12px}
     if(id==='sup'){renderSup();return}
     if(id==='reports/downtime'){renderDowntime();return}
     if(id==='reports/requests'){renderReqReport();return}
+    if(id==='reports/updates'){renderUpdates();return}
     if(id==='shop'||id==='mgr'){SHMODE=id==='mgr'?'m':'s';renderShop();return}
     setMode(wm?'w':'v');
     if(wm){ if(/^wo\/new(\/|$)/.test(id)){renderWONew(id.slice(7));return} if(id.length>3) renderWODetail(id.slice(3)); else renderWO(); return }
@@ -6706,6 +6709,18 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       if(t.id==='vsnew'&&t.value.trim()){vsPerson(t.value.trim().replace(/\s+/g,' ').replace(/[,;]/g,''),true);var nx=document.getElementById('vsnew');if(nx&&nx.focus)nx.focus()}
     });
   }
+  /* every change to the app, newest first. data/updates.json gets a line with each change */
+  var UPD=null,UPDERR=false;
+  function renderUpdates(){
+    setMode('r');document.title='Update Log | Fleet Command';
+    if(!UPD){
+      app.innerHTML='<div class="empty">'+(UPDERR?'The update log did not load':'Loading...')+'</div>';
+      if(!UPDERR&&typeof fetch!=='undefined')fetch('data/updates.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){UPD=d}).catch(function(){UPDERR=true}).then(function(){if(location.hash==='#reports/updates')renderUpdates()});
+      return;
+    }
+    app.innerHTML='<div class="tablewrap static updlog"><table class="ptab"><thead><tr><th>Date</th><th>Update</th><th>By</th></tr></thead><tbody>'+UPD.map(function(u){return '<tr><td>'+esc(fmtD(u.d))+'</td><td class="ut"><div>'+esc(u.t)+'</div></td><td>'+esc(u.by)+'</td></tr>'}).join('')+'</tbody></table></div>';
+    window.scrollTo(0,0);
+  }
   function renderReports(){
     setMode('r');document.title='Reports | Fleet Command';
         var sv=rbSaved();
@@ -6715,7 +6730,8 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       '<a class="rpitem" href="#reports/requests"><span class="rpt1">Part Requests</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/equipment"><span class="rpt1">Equipment Replacement Plan</span><span class="rpgo">Open</span></a>'+
       '<a class="rpitem" href="#reports/vector"><span class="rpt1">Vector Scorecard</span><span class="rpgo">Open</span></a>'+
-      '<a class="rpitem" href="#reports/vendors"><span class="rpt1">Vendor Scorecard</span><span class="rpgo">Open</span></a></div>'+
+      '<a class="rpitem" href="#reports/vendors"><span class="rpt1">Vendor Scorecard</span><span class="rpgo">Open</span></a>'+
+      '<a class="rpitem" href="#reports/updates"><span class="rpt1">Update Log</span><span class="rpgo">Open</span></a></div>'+
       '';
     window.scrollTo(0,0);
   }

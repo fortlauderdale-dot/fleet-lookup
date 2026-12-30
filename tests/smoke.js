@@ -552,6 +552,7 @@ subAdd(sw,'Two','Drew Newstrom',{vendor:'Tow Co',amt:'125'});subAdd(sw,'Two','Dr
 chk('a line takes several sublets',lineSums(sw,jobList(sw),1,[],[]).s===325.5&&sw.k===325.5&&lineSums(sw,jobList(sw),0,[],[]).s===0);
 chk('sublet needs an amount',subAdd(sw,'Two','D',{vendor:'X',amt:''})!=='');
 subList(sn).forEach(function(x){kvDel('wosub',x.id)});kvDel('newwo',String(sn));syncNew();
+var ul=require('../data/updates.json');chk('update log entries are complete and newest first',ul.length>0&&ul.every(function(u,i){return /^\\d{4}-\\d\\d-\\d\\d$/.test(u.d)&&u.by&&u.t&&(!i||u.d<=ul[i-1].d)}));
 var iw=WO.filter(function(w){return !w.fc&&w.k>0})[0],ik=iw.k;
 subAdd(iw,'','Drew Newstrom',{vendor:'tow co',inv:'A-1',amt:'50'});OVL='';applyOverlay();applyOverlay();
 chk('old work order cost includes the sublet once',iw.k===Math.round((ik+50)*100)/100);
