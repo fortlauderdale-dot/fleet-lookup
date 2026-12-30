@@ -15,7 +15,7 @@ const send = (res, code, body, type) => { res.writeHead(code, { 'Content-Type': 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname;
   if (p === '/api/ping') return send(res, 200, '{"ok":true}');
-  const m = p.match(/^\/api\/kv\/([a-z]{1,20})(?:\/([A-Za-z0-9_.%-]{1,160}))?$/);
+  const m = p.match(/^\/api\/kv\/([a-z]{1,20})(?:\/([A-Za-z0-9_.%~-]{1,160}))?$/);
   if (m) {
     const coll = m[1], id = m[2] && decodeURIComponent(m[2]);
     if (req.method === 'GET' && !id) {

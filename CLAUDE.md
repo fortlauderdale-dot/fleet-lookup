@@ -220,3 +220,17 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Dec 29, 2026. Manager View At Vendor tile shows Accident and Service/Warranty under the count, each with total days down (once per vehicle). Accident is an Accident Repair visit or the Accident sub status, everything else is Service/Warranty. This replaces the count by reason box.
 - Dec 29, 2026. Every page with a left and a right side has drag bars (`SPLS`, `splitUp`, localStorage fc_split, double click resets), shown only while the two are side by side. Manager View keeps its own (`data-mgh`). A new two sided page goes in `SPLS`. Parts has separate Jobs and Parts columns, and the list column is only as wide as its table so the detail sits beside it.
 - Dec 29, 2026. At Vendor tile shows the label with Accident and Service unit counts side by side under it (no total, no days). Say Service, not Service/Warranty (Drew). Its numbers line up with the other tile numbers.
+
+- Added Dec 30, 2026 (fixes from the operations review, approved by Drew).
+  - Local mode saves merge one record into what is stored, and a storage event refreshes other tabs. server.js ids allow `~`. When the server is built it must hand out work order and part request numbers, or two devices can create the same one.
+  - Clocks end on Completed, Closed and Vendor. `autoStop` ends a clock at `CLOCK_MAX` hours. Managers fix time entries (`timeFix`, reason kept).
+  - Cause and Correction are dropdowns (`CAUSES`, `FIXES`) that save on every change. One editable entry per tech per line until they leave the work order, then it is history. `CCCREQ` requires both to finish. PM lines fill in from the checklist.
+  - Add Repair (`addRepair`, `REPAIRS`) adds a line in `wojobs`.
+  - `releaseHold` blocks quality check and close for tires at replace level, Fix items and open parts. A manager can release with a reason.
+  - Tire entry limits are `TREAD_MAX_CAR` 12, `TREAD_MAX_TRUCK` 18, `TREAD_MAX_HEAVY` 32.
+  - Any work order with a PM line rolls the PM on close (`pmPick`).
+  - `meterFlag` checks intake readings (`METER_JUMP_MI`, `METER_JUMP_HR`). A good reading updates the vehicle.
+  - `applyShop` sets In Service or Out of Service from open work orders.
+  - Manager View Needs Review (`reviewMap`) shows only when something is in it.
+  - The dashboard team label is Shop, never Vector, in the same order (Drew).
+  - Drew plans to add EJ Ward and Samsara OBD meter feeds later.

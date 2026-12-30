@@ -378,7 +378,10 @@ button.lnk{font:inherit;border:0;background:none;padding:0;color:var(--accent);t
   .wofacts .vf{padding:8px 14px}.wofacts .vf>span{display:inline;margin-right:6px}.wofacts .vf b{font-size:16px}@media(max-width:1100px){.wofacts{margin-top:0}.wofacts .vf{padding:8px 9px}.wofacts .vf>span,.wofacts .vf i{font-size:11px;margin-right:4px}.wofacts .vf i{margin-left:4px}.wofacts .vf b{font-size:14px}}.wofacts .vfck{display:flex;gap:6px;align-items:center}
 .wsteps{flex-wrap:nowrap;overflow-x:auto}.wsteps li{flex:1 1 auto;white-space:nowrap}.wofacts+#shsess+.wsteps li,.wsteps li{min-width:0;padding-right:10px}
 .wsteps li.act{cursor:pointer}.wsteps li.act b{color:var(--band,#244a6e);text-decoration:underline}
-.irow.miss,.tbx.miss{outline:2px solid #c62f24;outline-offset:1px;background:#fdeceb}
+.insp .tin.bad{border-color:#c62f24;background:#fdeceb}
+  .jled select,.jled input{display:block;width:100%;height:36px;box-sizing:border-box;padding:0 8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.arrow{margin:8px 0 2px}
+  .arbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.arbtns .btn{min-height:40px}.mlbl{display:block;margin:10px 0 0;font-size:13px}.mlbl input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:7px 8px;margin-top:2px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}.mbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .irow.miss,.tbx.miss{outline:2px solid #c62f24;outline-offset:1px;background:#fdeceb}
 .wsteps li i{position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid #c3cad3;background:var(--panel);box-sizing:border-box}
   .wsteps li b{font-weight:600}.wsteps li span{font-size:12px}
   .wsteps li.done i{background:var(--ok);border-color:var(--ok)}.wsteps li.done b,.wsteps li.now b{color:var(--ink)}
@@ -648,6 +651,7 @@ main{padding-top:12px}
   .mqt>.mqv{border-left:1px solid var(--line);padding:0 12px}.mqv>.mq{background:none;border:0;border-radius:6px;padding:0;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-end;gap:3px;text-align:center}.mqv>.mq b{font-size:22px;line-height:1.1}.mqv>.mq span{font-size:12px}.mqv>.mq.on{background:var(--accent-soft);box-shadow:none}
   @media (max-width:700px){.mqt>.mqv{border:0;padding:0 1px}.mqv{gap:0}.mqv>.mq{gap:0}.mqv>.mq b{font-size:15px}.mqv>.mq span{font-size:10px;line-height:11px}.mqv .vr{flex-direction:column;align-items:center;font-size:10px;gap:0;padding:0 4px;min-width:0}.mqv .vr span{font-size:10px}.mqv .vr b{font-size:15px}}
   @media (max-width:700px){#wsm .mtab tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#wsm .mtab td{padding:2px 0}}
+@media (min-width:1001px){.mqt.ten>.mq{padding:0 9px}.mqt.ten>.mq:first-child{padding-left:0}.mqt.ten>.mqv{padding:0 8px}}
 </style>
 </head>
 <body>
@@ -1080,7 +1084,7 @@ main{padding-top:12px}
     if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=on.offsetLeft-nv.offsetLeft-(nv.clientWidth-on.offsetWidth)/2;
   }
   function render(){
-    ensureAuto();
+    ensureAuto();if(applyShop())applyFilters();
     if(typeof setTimeout!=='undefined')setTimeout(whoDraw,0);
     try{maybeSeedWO();maybeSeed()}catch(e){}
     var id=decodeURIComponent(location.hash.slice(1));
@@ -1311,7 +1315,6 @@ main{padding-top:12px}
 
     /* right now */
     var oos=DV.filter(function(v){return v.status==='Out of Service'});
-    var oosNoWO=oos.filter(function(v){return !openBy[v.asset]});
     var gV=goWO('work orders at a vendor',function(w){return w.s==='Vendor'},'Open');
     var flagged=open.filter(function(w){return !!flagOf(w)}),lateEta=flagged.filter(function(w){return flagOf(w).kind==='eta'});
     var openToday=WOD.filter(function(w){return w.d.slice(0,10)===today}),closedToday=WOD.filter(function(w){return w.c&&w.c.slice(0,10)===today}),openYest=WOD.filter(function(w){return w.d.slice(0,10)===yest});
@@ -1393,7 +1396,6 @@ main{padding-top:12px}
     var zeroMi=active.filter(function(v){return v.meterType==='Miles'&&!v.meter&&!noOdo(v)});
     var zeroCost=WOD.filter(function(w){return w.s==='Closed'&&!w.k});
     var orphan=WOD.filter(function(w){return !BY[w.a]});
-    var oosSet={};oosNoWO.forEach(function(v){oosSet[v.asset]=1});
     var nwSet={};noWO12.forEach(function(v){nwSet[v.asset]=1});
     var zmSet={};zeroMi.forEach(function(v){zmSet[v.asset]=1});
     var LIM=40;
@@ -1409,7 +1411,6 @@ main{padding-top:12px}
       return '<div class="tablewrap static"><table><thead>'+th2(['Vehicle','Description','Department','Division',extraCol])+'</thead><tbody>'+rows+'</tbody></table></div>'+(arr.length>LIM?'<div class="amore">Showing '+LIM+' of '+cnt(arr.length)+'. <button class="btn" data-go="'+all+'">See all '+cnt(arr.length)+' in the vehicle list</button></div>':'');
     }
     function ar(label,sub,n,panel){return '<div class="ar" data-tg="1"><div><b>'+esc(label)+'</b></div><b>'+cnt(n)+'</b></div><div class="apanel">'+panel+'</div>'}
-    var g1=goV('Out of Service vehicles with no open work order',function(v){return !!oosSet[v.asset]});
     var g2=goWO('open work orders older than 30 days',function(w){return isOpenW(w)&&ageDays(w)>30},'Open');
     var g3=goV('in service vehicles with no work order in 12 months',function(v){return !!nwSet[v.asset]});
     var g4=goV('active vehicles with zero or blank mileage',function(v){return !!zmSet[v.asset]});
@@ -1427,7 +1428,6 @@ main{padding-top:12px}
     var att=
       '<div class="ar" data-go="'+reg(goRework)+'" role="button"><div><b>Likely rework to review</b></div><b>'+cnt(rwL.length)+'</b></div>'+
       ar('Parts past their ETA','Ordered parts whose ETA has passed',lateEta.length,flagTable(lateEta,gE))+
-      ar('Out of Service with no open work order','The vehicle is marked down but nothing is open on it',oosNoWO.length,vTable(oosNoWO,g1,'Status',function(v){return v.status}))+
       ar('Status does not match assignment','',limbo.length,woTable(limbo,g7));
     var clean=
       ar('In service, no work order in 12 months','Could be unused, or work not getting recorded',noWO12.length,vTable(noWO12,g3,'Work orders',lastWO))+
@@ -1662,8 +1662,37 @@ main{padding-top:12px}
     if(CHKREQ)INSP_ITEMS.forEach(function(it){var x=b.querySelector('[data-ipb="it:'+it[0]+':ok"]');if(x&&!(I[it[0]]&&I[it[0]].s))x.closest('.irow').classList.add('miss')});
     INSP_POS.forEach(function(p){var x=b.querySelector('[data-ip="t:'+p[0]+':d"]');if(x&&!(T[p[0]]&&T[p[0]].d!=null))x.closest('.tbx').classList.add('miss')});
   }
+  /* nothing leaves with a tire at replace now or an item marked Fix unless a manager says why */
+  function unsafeList(w){
+    var o=inspGet(w.n),v=BY[w.a]||{},out=[];if(!o)return out;
+    if(!noTires(v))['LF','RF','LR','RR','LRI','RRI'].forEach(function(p){var t=o.tires&&o.tires[p];if(t&&t.d!=null&&t.d!==''&&treadState(t.d,treadLim(v,p))==='bad')out.push(POSN[p]+' tire '+t.d+'/32')});
+    INSP_ITEMS.forEach(function(it){var x=o.items&&o.items[it[0]];if(x&&x.s==='fix')out.push(it[1]+' marked Fix'+(x.n?' ('+x.n+')':''))});
+    return out;
+  }
+  function unsafeHeld(w){var L=unsafeList(w),a=woFlow(w.n).ok;return !L.length||(a&&a.sig===L.join('|'))?[]:L}
+  function releaseHold(w){
+    if(activeReqs(w.n).length)return 'Parts are still open on WO '+w.n;
+    var u=isWalk(w.n)?[]:unsafeHeld(w);return u.length?'Not safe to release: '+u.join(', '):'';
+  }
+  function releaseOk(w,by,why){
+    var L=unsafeList(w);why=String(why||'').trim().slice(0,200);
+    if(!by||!isMgr(by))return 'A manager accepts this';
+    if(!why)return 'Say why it can be released';
+    flowSet(w.n,{ok:{by:by,at:Date.now(),why:why,sig:L.join('|'),list:L.join(', ')}});
+    saveNote(by,w.n,'Released with '+L.join(', ')+'. '+why);
+    return '';
+  }
+  function safePopup(w,list){
+    var by=mgrName();
+    var m=popup('Not safe to release',list.map(function(x){return '<div style="padding:3px 0">'+esc(x)+'</div>'}).join('')+'<label class="mlbl">Reason to release anyway<input id="rlw" maxlength="200" autocomplete="off"></label><div class="mbtns"><button type="button" class="btn" id="rlok">Release Anyway</button><button type="button" class="btn pri" data-x="1">Go Back</button></div>');
+    var ok=m.q('#rlok');if(ok)ok.onclick=function(){
+      var msg=releaseOk(w,by,m.q('#rlw').value)||(w.s==='Completed'&&w.ss!=='Ready for Pickup'?opQC(w.n,by,true,''):'');
+      if(msg){m.err(msg);return}m.close();redraw(w.n)};
+  }
   function qcPopup(w){
-    var m=qcMissing(w),list=m.length?m.map(function(x){return x[1]}):['The work is not marked finished'];
+    var held=qcMissing(w).length?[]:unsafeHeld(w);
+    if(held.length&&w.s==='Completed'){safePopup(w,held);return}
+    var m=qcMissing(w),list=m.length?m.map(function(x){return x[1]}):activeReqs(w.n).length?['Parts are still open on this work order']:['The work is not marked finished'];
     QCMISS=m.length?w.n:'';
     var d=document.createElement('div');d.className='wmodal';d.innerHTML='<div><h3>Quality check is not ready</h3>'+list.map(function(x){return '<div style="padding:3px 0">'+esc(x)+'</div>'}).join('')+'<button type="button" class="btn pri">Got it</button></div>';
     app.appendChild(d);markMiss(w.n);
@@ -1779,15 +1808,24 @@ main{padding-top:12px}
     return out;
   }
   function carriedOpen(w){var cur=inspGet(w.n),I=(cur&&cur.items)||{};return carriedItems(w.a,w.n).filter(function(c){return !(I[c.k]&&I[c.k].s)})}
+  /* highest reading a new tire can have, anything else is a typo */
+  var TREAD_MAX_CAR=12,TREAD_MAX_TRUCK=18,TREAD_MAX_HEAVY=32;
+  function treadMax(v){
+    v=v||{};var tg=v.tags||[],i;
+    if(v.dept==='Fire'||tg.indexOf('Fire Apparatus')>=0)return TREAD_MAX_HEAVY;
+    for(i=0;i<HEAVYT.length;i++)if(tg.indexOf(HEAVYT[i])>=0)return TREAD_MAX_HEAVY;
+    return /Pickup|Van|Truck|Ambulance/.test(v.bodyType||'')?TREAD_MAX_TRUCK:TREAD_MAX_CAR;
+  }
+  function treadEntry(val,max){var s=String(val);return s===''?'':/^\d{1,2}$/.test(s)&&+s<=max?s:null}
   function inspHTML(wo,actor){
-    var w=WOIDX[wo]||{},o=inspGet(wo)||{tires:{},items:{}},ed=!!actor,pv=inspPrev(w.a,wo),v=BY[w.a]||{},dual=/dual/i.test(v.wheelConfig||''),i;
+    var w=WOIDX[wo]||{},mx=treadMax(BY[w.a]),o=inspGet(wo)||{tires:{},items:{}},ed=!!actor,pv=inspPrev(w.a,wo),v=BY[w.a]||{},dual=/dual/i.test(v.wheelConfig||''),i;
     var T=o.tires||{},I=o.items||{};
     function sv(pos){var t=T[pos];return t&&t.d!=null&&t.d!==''?t.d:''}
     function tbox(pos,label,x,y){
       var t=T[pos]||{},st=treadState(t.d,treadLim(v,pos)),pd=pv&&pv.tires&&pv.tires[pos]&&pv.tires[pos].d,dl='',dc='td';
       if(pd!=null&&t.d!=null&&t.d!==''){var df=t.d-pd;dl='was '+pd+(df<0?', down '+(-df):'');if(df<=-3)dc+=' dn'}else if(pd!=null)dl='was '+pd;
       return '<div class="tbx '+st+'" data-pos="'+pos+'" style="left:'+x+'px;top:'+y+'px"><div class="tl">'+label+'</div>'+
-        (ed?'<input class="tin" type="number" inputmode="numeric" min="0" max="32" step="1" placeholder="/32" data-ip="t:'+pos+':d" value="'+(t.d==null?'':t.d)+'">'+'':'<div class="tv">'+(t.d==null?'-':t.d)+'</div>')+
+        (ed?'<input class="tin" type="number" inputmode="numeric" min="0" max="'+mx+'" step="1" placeholder="/32" data-ip="t:'+pos+':d" value="'+(t.d==null?'':t.d)+'">'+'':'<div class="tv">'+(t.d==null?'-':t.d)+'</div>')+
         '<div class="'+dc+'">'+dl+'</div></div>';
     }
     var svg='<svg width="260" height="250" viewBox="0 0 260 250"><g transform="translate(2.5 1) scale(.75)"><rect x="115" y="14" width="110" height="302" rx="42" fill="#dadce0" stroke="#5f6368" stroke-width="2"/>'+
@@ -1796,7 +1834,7 @@ main{padding-top:12px}
       '<text x="170" y="40" text-anchor="middle" font-size="11" fill="#5f6368">FRONT</text>'+
       '</g></svg>';
     var diag='<div class="tdiag">'+svg+tbox('LF','Left front',0,22)+tbox('RF','Right front',182,22)+tbox('LR','Left rear',0,148)+tbox('RR','Right rear',182,148)+'</div>';
-    var tx='<div class="tx">'+(dual?(ed?'<span>Inner rear</span><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="L /32" data-ip="t:LRI:d" value="'+((T.LRI||{}).d==null?'':T.LRI.d)+'"><input class="tin" type="number" inputmode="numeric" min="0" max="32" placeholder="R /32" data-ip="t:RRI:d" value="'+((T.RRI||{}).d==null?'':T.RRI.d)+'">':'Inner rear L '+sv('LRI')+' R '+sv('RRI')+' '):'')+
+    var tx='<div class="tx">'+(dual?(ed?'<span>Inner rear</span><input class="tin" type="number" inputmode="numeric" min="0" max="'+mx+'" placeholder="L /32" data-ip="t:LRI:d" value="'+((T.LRI||{}).d==null?'':T.LRI.d)+'"><input class="tin" type="number" inputmode="numeric" min="0" max="'+mx+'" placeholder="R /32" data-ip="t:RRI:d" value="'+((T.RRI||{}).d==null?'':T.RRI.d)+'">':'Inner rear L '+sv('LRI')+' R '+sv('RRI')+' '):'')+
       (ed?'<label class="ck"><input type="checkbox" data-ip="pok"'+(o.pok?' checked':'')+'> Tire pressure checked and good</label>':(o.pok?'<span class="ichip ok">Tire pressure checked and good</span>':'<span class="sm">Tire pressure not marked</span>'))+'</div>';
     var cr=carriedItems(w.a,wo),crm={};cr.forEach(function(c){crm[c.k]=c});
     var list=INSP_ITEMS.map(function(it){
@@ -1828,11 +1866,17 @@ main{padding-top:12px}
   function inspBind(){
     if(INSPBOUND)return;INSPBOUND=true;
     function ctx(el){var b=el.closest&&el.closest('.insp');return b?{b:b,wo:b.getAttribute('data-wo'),who:b.getAttribute('data-who')}:null}
+    app.addEventListener('keydown',function(e){var el=e.target,k=el&&el.getAttribute&&el.getAttribute('data-ip');if(k&&k.indexOf('t:')===0&&/^[-+.eE,]$/.test(e.key))e.preventDefault()});
+    app.addEventListener('input',function(e){
+      var el=e.target,k=el&&el.getAttribute&&el.getAttribute('data-ip');if(!k||k.indexOf('t:')!==0)return;
+      var mx=+el.getAttribute('max')||32;
+      if((el.validity&&el.validity.badInput)||treadEntry(el.value,mx)===null){el.value='';el.classList.add('bad');el.placeholder='0-'+mx}else if(el.value!==''){el.classList.remove('bad');el.placeholder='/32'}
+    });
     app.addEventListener('change',function(e){
       var el=e.target,k=el&&el.getAttribute&&el.getAttribute('data-ip');if(!k)return;var c=ctx(el);if(!c||!c.who)return;
       var a=k.split(':');
       if(k==='pok'){inspSet(c.wo,function(o){o.pok=el.checked?1:0},c.who);c.b.outerHTML=inspHTML(c.wo,c.who);return}
-      if(a[0]==='t'){var val=el.value===''?null:Math.max(0,Math.min(a[2]==='p'?200:32,Math.round(+el.value)));if(val!=null&&isNaN(val))val=null;
+      if(a[0]==='t'){var tx=treadEntry(el.value,+el.getAttribute('max')||32),val=tx===''||tx===null?null:+tx;
         inspSet(c.wo,function(o){var t=o.tires[a[1]]||(o.tires[a[1]]={});if(val==null)delete t[a[2]];else t[a[2]]=val;if(t.d==null&&t.p==null)delete o.tires[a[1]]},c.who);
         inspLive(c);
         return}
@@ -1909,7 +1953,7 @@ main{padding-top:12px}
       if(mine.length)bar+='<div class="tbar">'+mine.map(function(r){return '<div class="shrow" style="flex:1 1 100%;border:0;padding:0;margin:0"><div><b>Parts are in</b> <span class="sm">PR '+esc(r.num)+' '+esc(itemsText(r))+'</span></div><button class="btn pri" data-sh="pick:'+r.id+'">Picked up</button></div>'}).join('')+'</div>'}
     var msg=SHMSG?'<div class="perr" style="margin-bottom:8px">'+esc(SHMSG)+'</div>':'';
     var jl=jobList(w),cur=onThis?reqJobIx(jl,mc):-1;
-    var what=jl.map(function(j,k){return '<div class="twhat">'+lineLetter(k)+'&ensp;'+esc(j.x)+'</div>'+(onThis&&jl.length>1?(k===cur?'<div class="sm shon">Clocked on this line</div>':'<button class="btn" data-sh="jsw:'+w.n+'|'+k+'">Work on line '+lineLetter(k)+'</button>'):'')+jlEdit(w,k,j.x,onThis)}).join('')+(w.cx&&w.cx!==w.x?'<div class="blk">Complaint: '+esc(w.cx)+'</div>':'')+(w.m?'<div class="blk">'+esc(w.m)+'</div>':'')+(w.rc?'<div class="sm" style="margin-top:4px">Road call</div>':'');
+    var what=jl.map(function(j,k){return '<div class="twhat">'+lineLetter(k)+'&ensp;'+esc(j.x)+addedBy(j)+'</div>'+(onThis&&jl.length>1?(k===cur?'<div class="sm shon">Clocked on this line</div>':'<button class="btn" data-sh="jsw:'+w.n+'|'+k+'">Work on line '+lineLetter(k)+'</button>'):'')+jlEdit(w,k,j.x,onThis)}).join('')+(onThis?'<div class="arrow"><button class="btn" data-sh="ar:'+w.n+'">Add Repair</button></div>':'')+(w.cx&&w.cx!==w.x?'<div class="blk">Complaint: '+esc(w.cx)+'</div>':'')+(w.m?'<div class="blk">'+esc(w.m)+'</div>':'')+(w.rc?'<div class="sm" style="margin-top:4px">Road call</div>':'');
     var plist=reqs.length?reqs.map(function(r){return '<div class="tpart"><div class="sm"><b>'+esc(plabelR(r))+'</b></div>'+(r.items||[]).map(function(i){return '<div>'+esc(i.qty)+' x '+esc((i.pn?i.pn+' ':'')+i.name)+'</div>'}).join('')+'</div>'}).join(''):'<div class="sm">No parts requested</div>';
     var nl=notes.length?notes.map(function(n){return noteHTML(n,SESS&&SESS.name)}).join(''):'<div class="sm">No notes yet</div>';
     var nbox=onThis?'<textarea id="shnote" class="shnote" rows="3" placeholder="What did you do on this vehicle?"></textarea><div style="margin-top:6px"><button class="btn pri" data-sh="note">Save note</button></div>':'';
@@ -1954,11 +1998,11 @@ main{padding-top:12px}
     var used=(WOP&&WOP[String(w.n)])||[],usedTot=0;used.forEach(function(u,i){if(!ncOn(w.n,'u'+i))usedTot+=u[4]});
     var wdRows=jobs.map(function(jb,k){
       var sm=lineSums(w,jobs,k,reqs,used),note=jlEdit(w,k,jb.x,!!sig&&w.s!=='Closed');
-      var h='<tr class="wdjob"><td>'+lineLetter(k)+'&ensp;'+esc(jb.x)+'</td><td>'+esc(jb.s||'')+(jb.lines?' '+jobChip(jb,true):'')+'</td><td></td><td class="num">'+(jb.k!=null?money2(jb.k):'')+'</td><td></td></tr>';
+      var h='<tr class="wdjob"><td>'+lineLetter(k)+'&ensp;'+esc(jb.x)+addedBy(jobList(w)[k])+'</td><td>'+esc(jb.s||'')+(jb.lines?' '+jobChip(jb,true):'')+'</td><td></td><td class="num">'+(jb.k!=null?money2(jb.k):'')+'</td><td></td></tr>';
       if(note)h+='<tr class="jlrow"><td colspan="5">'+note+'</td></tr>';
       if(w.fc)lineLabor(w,jobs,k).forEach(function(a){var key=w.n+'|'+k+'|'+a.name,op=LHOPEN[key];
         h+='<tr class="wdpart"><td><button class="prlnk" data-sh="lh:'+esc(key)+'" aria-expanded="'+!!op+'">Labor, '+esc(a.name)+(op?' \u25be':' \u25b8')+'</button></td><td></td><td class="num">'+a.h+' hr</td><td class="num">'+money2(a.amt)+'</td><td></td></tr>';
-        if(op)a.t.forEach(function(t){h+='<tr class="wdlife"><td colspan="2">'+esc(fmtDT(isoLocal(t.a)))+' to '+(t.b?esc(fmtDT(isoLocal(t.b))):'now')+'</td><td class="num">'+(Math.round(((t.b||Date.now())-t.a)/36e5*100)/100)+' hr</td><td></td><td></td></tr>'})});
+        if(op)a.t.forEach(function(t){h+='<tr class="wdlife"><td colspan="2">'+esc(fmtDT(isoLocal(t.a)))+' to '+(t.b?esc(fmtDT(isoLocal(t.b))):'now')+'</td><td class="num">'+(Math.round(((t.b||Date.now())-t.a)/36e5*100)/100)+' hr</td><td>'+(t.id&&sig&&isMgr(sig)?'<button class="prlnk" data-sh="tfix:'+esc(t.id)+'">Edit</button>':'')+'</td><td></td></tr>'})});
       lineSublet(w,jobs,k).forEach(function(x){h+='<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+dupChip(x)+'</td><td>'+(x.back?'Back':'At vendor')+'</td><td></td><td class="num">'+(x.cost===''?'Pending':money2(x.cost))+'</td><td></td></tr>'});
       h+=subRows(w,jobs,k,!!(sig&&isMgr(sig)));
       byJob[k].forEach(function(r){
@@ -1981,7 +2025,7 @@ main{padding-top:12px}
       body='<div class="vlay"><div class="vcol">'+
         nextHTML(w,sig)+
         vg('Notes','<div class="wnotes">'+(notes||'<div class="sm">No notes yet</div>')+'</div>'+(sig?'<div class="nadd"><textarea id="wnn" class="shnote" rows="1" placeholder="Add a note"></textarea><button class="btn pri" id="wna">Add note as '+esc(sig)+'</button></div>':''))+
-        vg('Work details','<div class="tablewrap static"><table class="wdtbl wfix"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th><th class="bc">Installed</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+tot)+
+        vg('Work details','<div class="tablewrap static"><table class="wdtbl wfix"><thead><tr><th>Details</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th><th class="bc">Installed</th></tr></thead><tbody>'+wdRows+'</tbody></table></div>'+(sig&&isMgr(sig)&&w.s!=='Closed'?'<div class="arrow"><button class="btn" data-sh="ar:'+w.n+'">Add Repair</button></div>':'')+tot)+
         inspHTML(w.n,sig)+dmBox(w.a,w.n,sig)+contactFact(w)+
         '</div><div class="vcol">'+woSideHTML(w,v,lead,sn,fl,sig)+'</div></div>';
     }
@@ -2009,7 +2053,7 @@ main{padding-top:12px}
   function woAct(op,wo){
     var who=curSigner(),w=WOIDX[wo],msg='';
     if(!w)return;
-    if(op==='qc'&&who&&onWOPage()&&(qcMissing(w).length||w.s!=='Completed')){qcPopup(w);return}
+    if(op==='qc'&&who&&onWOPage()&&(qcMissing(w).length||w.s!=='Completed'||activeReqs(w.n).length||unsafeHeld(w).length)){qcPopup(w);return}
     if(!who){PPICK=true;partsSess();return}
     if(!canDo(who,op)&&!AUTH&&MSESS&&canDo(MSESS.name,op))who=MSESS.name;
     if(!canDo(who,op)){SHMSG='A manager takes that step';renderWODetail(String(wo));return}
@@ -2157,23 +2201,54 @@ main{padding-top:12px}
   /* each complaint is a line with its own cause, correction, labor, parts and sublet */
   function jlList(w,x){var c=KV.cache.wojl,k,o=[];for(k in c)if(c[k]&&String(c[k].wo)===String(w.n)&&c[k].job===x)o.push(c[k]);return o.sort(function(p,q){return p.at-q.at})}
   var LHOPEN={},JLSEQ=0;
+  var CAUSES=['Normal wear','Part failed','Damage','Leak','Loose or broken connection','Corrosion','Scheduled maintenance','No problem found','Other'];
+  var FIXES=['Replaced','Repaired','Adjusted','Tightened or reconnected','Cleaned','Serviced or filled','Completed PM','Inspected, no repair needed','Sent to vendor','Other'];
+  /* what a tech picks saves as it is picked. It stays theirs to change until they leave the work order, then it is kept in the history */
+  var JLOPEN={};
+  function jlWho(){return SESS?SESS.name:curSigner()}
+  function jlOpenKey(w,x){return w.n+'|'+x+'|'+jlWho()}
   function jlSave(v){
-    var p=v.split('|'),w=WOIDX[p[0]];if(!w)return;var jb=jobList(w)[+p[1]],who=SESS?SESS.name:curSigner();if(!jb||!who)return;
-    var c=pval('jlc'+p[1]).trim().slice(0,400),f=pval('jlf'+p[1]).trim().slice(0,800);if(!c&&!f)return;
-    kvSet('wojl',w.n+'~'+Date.now()+'-'+(JLSEQ++),{wo:w.n,job:jb.x,cause:c,fix:f,by:who,at:Date.now()});
-    if(onTechWO())renderWOTech(String(w.n));else renderWODetail(String(w.n));
+    var p=v.split('|'),w=WOIDX[p[0]];if(!w)return;var jb=jobList(w)[+p[1]],who=jlWho();if(!jb||!who)return;
+    var c=pval('jlc'+p[1]).trim().slice(0,400),f=pval('jlf'+p[1]).trim().slice(0,800),d=pval('jld'+p[1]).slice(0,800),ok=jlOpenKey(w,jb.x),key=JLOPEN[ok];
+    if(!c&&!f&&!d.trim()){if(key){delete KV.cache.wojl[key];kvPush('del','wojl',key);delete JLOPEN[ok]}return}
+    if(!key)key=JLOPEN[ok]=w.n+'~'+Date.now()+'-'+(JLSEQ++);
+    var rec={wo:w.n,job:jb.x,cause:c,fix:f,det:d,by:who,at:Date.now()};
+    KV.cache.wojl[key]=rec;kvPush('set','wojl',key,rec);
+  }
+  function jlLeave(){var h=location.hash,k;for(k in JLOPEN)if(!new RegExp('^#wo/'+k.split('|')[0]+'(/|$)').test(h))delete JLOPEN[k]}
+  function jlPick(id,lbl,list,cur,key){
+    return '<label class="sm">'+lbl+'<select id="'+id+'" data-jl="'+key+'"><option value="">Pick one</option>'+(cur&&list.indexOf(cur)<0?[cur].concat(list):list).map(function(o){return '<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></label>';
   }
   /* every entry is kept with its name and time, so one tech never replaces another's */
   function jlEdit(w,k,x,edit){
-    var h=jlList(w,x).map(function(r){return '<div class="wnote"><div class="sm"><b>'+esc(r.by)+'</b> '+esc(fmtDT(isoLocal(r.at)))+'</div>'+(r.cause?'<div class="blk"><b>Cause:</b> '+esc(r.cause)+'</div>':'')+(r.fix?'<div class="blk"><b>Correction:</b> '+esc(r.fix)+'</div>':'')+'</div>'}).join('');
-    if(edit)h+='<div class="jled"><label class="sm">Cause<input id="jlc'+k+'" maxlength="400"></label><label class="sm">Correction<input id="jlf'+k+'" maxlength="800"></label><button class="btn" data-sh="jl:'+w.n+'|'+k+'">Add</button></div>';
+    var open=edit&&JLOPEN[jlOpenKey(w,x)],rec=(open&&KV.cache.wojl[open])||{};
+    var h=jlList(w,x).filter(function(r){return r!==KV.cache.wojl[open]}).map(function(r){return '<div class="wnote"><div class="sm"><b>'+esc(r.by)+'</b> '+esc(fmtDT(isoLocal(r.at)))+'</div>'+(r.cause?'<div class="blk"><b>Cause:</b> '+esc(r.cause)+'</div>':'')+(r.fix?'<div class="blk"><b>Correction:</b> '+esc(r.fix)+'</div>':'')+(r.det&&r.det.trim()?'<div class="blk"><b>Details:</b> '+esc(r.det)+'</div>':'')+'</div>'}).join('');
+    var key=w.n+'|'+k;
+    if(edit)h+='<div class="jled">'+jlPick('jlc'+k,'Cause',CAUSES,rec.cause,key)+jlPick('jlf'+k,'Correction',FIXES,rec.fix,key)+'<label class="sm">Details<input id="jld'+k+'" data-jl="'+key+'" maxlength="800" value="'+esc(rec.det||'')+'"></label></div>';
     return h;
+  }
+  function jlEvent(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-jl');if(k)jlSave(k)}
+  app.addEventListener('input',jlEvent);app.addEventListener('change',jlEvent);
+  if(window.addEventListener)window.addEventListener('hashchange',jlLeave);
+  var CCCREQ=true;
+  function isPMLine(t){t=String(t||'').trim();return /^PM(\s*(-|,|$|service)|\s*$)/i.test(t)||/,\s*PM$/.test(t)}
+  /* a PM line is written up for the tech once the checklist is done */
+  function autoPM(w,name){
+    jobList(w).forEach(function(j,k){
+      if(!isPMLine(j.x)||jlList(w,j.x).some(function(r){return r.cause&&r.fix}))return;
+      var key=w.n+'~'+Date.now()+'-'+(JLSEQ++);
+      kvSet('wojl',key,{wo:w.n,job:j.x,cause:'Scheduled maintenance',fix:'Completed PM',det:'',by:name,at:Date.now(),auto:1});
+    });
+  }
+  function cccMissing(w){
+    var o=[];jobList(w).forEach(function(j,k){var L=jlList(w,j.x);if(!(L.some(function(r){return r.cause})&&L.some(function(r){return r.fix})))o.push(lineLetter(k))});
+    return o;
   }
   function lineLabor(w,jobs,k){
     var m={},o=[];
-    function add(c,a,b){if(c&&String(c.wo)===String(w.n)&&reqJobIx(jobs,c)===k)(m[c.name]=m[c.name]||[]).push({a:a,b:b})}
+    function add(c,a,b,id){if(c&&String(c.wo)===String(w.n)&&reqJobIx(jobs,c)===k)(m[c.name]=m[c.name]||[]).push({a:a,b:b,id:id})}
     var tl=KV.cache.timelog,ck=KV.cache.clocks,i;
-    for(i in tl)if(tl[i])add(tl[i],tl[i].start,tl[i].end);
+    for(i in tl)if(tl[i])add(tl[i],tl[i].start,tl[i].end,i);
     for(i in ck)if(ck[i])add(ck[i],ck[i].since,0);
     for(i in m){var ms=0;m[i].forEach(function(t){ms+=(t.b||Date.now())-t.a});var h=Math.round(ms/36e5*100)/100;if(h>0)o.push({name:i,h:h,t:m[i].sort(function(p,q){return p.a-q.a}),amt:Math.round(h*laborRate(w)*100)/100})}
     return o;
@@ -2223,6 +2298,67 @@ main{padding-top:12px}
     return {p:p,l:l,s:sb,t:p+l+sb};
   }
   function lineLetter(k){return String.fromCharCode(65+k)}
+  function addedBy(j){return j&&j.add?' <span class="sm">added by '+esc(j.by)+'</span>':''}
+  var REPAIRS=['Brakes','Tires','Lights','Battery or starting','A/C or heat','Engine','Transmission','Cooling system','Steering or suspension','Leak','Wipers','Body or glass','Hydraulics','Electrical'];
+  function addRepair(wo,text,by){
+    var w=WOIDX[wo],t=String(text||'').trim().slice(0,150);if(!w||w.s==='Closed')return 'Work order not found';
+    if(!t)return 'Say what needs fixing';if(!by)return 'Sign in first';
+    var jl=jobList(w).map(function(j){var o={},k;for(k in j)o[k]=j[k];return o});
+    if(jl.some(function(j){return String(j.x).toLowerCase()===t.toLowerCase()}))return t+' is already on this work order';
+    if(jl.length>=12)return 'This work order is full';
+    jl.push({x:t,s:'',by:by,at:Date.now(),add:1});
+    kvSet('wojobs',String(w.n),{j:jl});
+    saveNote(by,w.n,'Repair added: '+t);
+    if(w.s==='Completed'){setWO(w.n,'In Shop','Assigned',by,'Repair added: '+t);flowSet(w.n,{qcAt:0,qcBy:'',noticeAt:0,noticeBy:''})}
+    return '';
+  }
+  /* small pop up used for the fixes below */
+  function popup(title,body){
+    var d=document.createElement('div');d.className='wmodal';d.innerHTML='<div><h3>'+title+'</h3>'+body+'<div class="perr" hidden></div></div>';app.appendChild(d);
+    var q=function(sel){return d.querySelector?d.querySelector(sel):null};
+    var o={el:d,q:q,close:function(){if(d.parentNode)d.parentNode.removeChild(d)},err:function(m){var e=q('.perr');if(e){e.textContent=m;e.hidden=false}}};
+    if(d.addEventListener)d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x]');if(b)o.close()});
+    return o;
+  }
+  function redraw(wo){if(onTechWO())renderWOTech(String(wo));else if(curMode==='w'&&/^#wo\/\d+/.test(location.hash))renderWODetail(String(wo));else if(document.getElementById('shboard'))shopBoard()}
+  function repairModal(wo){
+    var who=jlWho();if(!who)return;
+    var m=popup('What needs fixing?','<div class="arbtns">'+REPAIRS.map(function(r){return '<button type="button" class="btn" data-r="'+esc(r)+'">'+esc(r)+'</button>'}).join('')+'</div><label class="mlbl">Something else<input id="arx" maxlength="150" autocomplete="off"></label><div class="mbtns"><button type="button" class="btn pri" id="arok">Add</button><button type="button" class="btn" data-x="1">Cancel</button></div>');
+    function go(t){var msg=addRepair(+wo,t,who);if(msg){m.err(msg);return}m.close();redraw(wo)}
+    if(m.el.addEventListener)m.el.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-r]');if(b)go(b.getAttribute('data-r'));else if(e.target.id==='arok')go(m.q('#arx').value)});
+  }
+
+  /* forgotten clocks and time fixes (5) */
+  var CLOCK_MAX=12,STOPPING=false;
+  function autoStop(){
+    if(STOPPING)return;STOPPING=true;
+    var cl=KV.cache.clocks,k,c,now=Date.now();
+    for(k in cl){c=cl[k];if(c&&CLOCK_MAX>0&&now-c.since>CLOCK_MAX*36e5){kvSet('timelog',k+'-'+c.since,{name:c.name,wo:c.wo,asset:c.asset,start:c.since,end:c.since+CLOCK_MAX*36e5,job:c.job||'',auto:1});kvDel('clocks',k)}}
+    STOPPING=false;
+  }
+  function timeFix(id,a,b,why,by){
+    var t=KV.cache.timelog[id];if(!t)return 'Time entry not found';
+    if(!by||!isMgr(by))return 'A manager changes time';
+    if(isNaN(a)||isNaN(b))return 'Enter both times';
+    if(b<=a)return 'The end has to be after the start';
+    if(b>Date.now()+6e4)return 'The end cannot be in the future';
+    if(b-a>24*36e5)return 'One entry cannot be over 24 hours';
+    why=String(why||'').trim().slice(0,200);if(!why)return 'Say why the time changed';
+    var r={},k;for(k in t)r[k]=t[k];
+    r.hist=(t.hist||[]).concat([{start:t.start,end:t.end,by:by,at:Date.now(),why:why}]);r.start=a;r.end=b;delete r.auto;
+    kvSet('timelog',id,r);syncHours(WOIDX[r.wo]);
+    saveNote(by,r.wo,'Time changed for '+r.name+' to '+dur(b-a)+'. '+why);
+    return '';
+  }
+  function mgrName(){var n=(curMode==='m'&&MSESS&&MSESS.name)||curSigner();return n&&isMgr(n)?n:''}
+  function timeModal(id){
+    var t=KV.cache.timelog[id],by=mgrName();if(!t||!by)return;
+    var m=popup('Fix time for '+esc(t.name),'<label class="mlbl">Clock in<input type="datetime-local" id="tfa" value="'+isoLocal(t.start)+'"></label><label class="mlbl">Clock out<input type="datetime-local" id="tfb" value="'+isoLocal(t.end)+'"></label><label class="mlbl">Reason<input id="tfw" maxlength="200" autocomplete="off"></label><div class="mbtns"><button type="button" class="btn pri" id="tfok">Save</button><button type="button" class="btn" data-x="1">Cancel</button></div>');
+    var ok=m.q('#tfok');if(ok)ok.onclick=function(){
+      var av=m.q('#tfa').value,bv=m.q('#tfb').value,a=av===isoLocal(t.start)?t.start:Date.parse(av),b=bv===isoLocal(t.end)?t.end:Date.parse(bv);
+      var msg=timeFix(id,a,b,m.q('#tfw').value,by);if(msg){m.err(msg);return}m.close();redraw(t.wo)};
+  }
+
   function jobSwitch(v){
     var p=v.split('|'),w=WOIDX[p[0]],jb=w&&jobList(w)[+p[1]];if(!jb||!SESS)return;
     var sl=slug(SESS.name),c=KV.cache.clocks[sl];if(!c||String(c.wo)!==String(w.n))return;
@@ -2269,10 +2405,12 @@ main{padding-top:12px}
     if(window.__nwgrab)window.__nwgrab();
     var N=NEWWO,v=BY[N.a];
     if(!v){SHMSG='Enter a vehicle number that exists';renderWONew();return}
+    var mi=String(N.mi||'').replace(/[,\s]/g,''),mf=meterFlag(v,mi);
+    if(mf&&N.mfok!==v.asset+'|'+mi){N.mfok=v.asset+'|'+mi;SHMSG='Check the '+(v.meterType==='Engine Hours'?'hours':'miles')+'. '+mf+'. Press Open work order again to use it.';renderWONew();return}
     var P=N.pm&&!openPM(v.asset)?nwPM(v,N.mi):null,due=P?P.due:[],lines=cleanLines(N.xs);
     if(due.length){var pm=uniq(due.map(function(d){return d.tpl||'PM'})).join(', ');if(!isPM({x:pm}))pm+=', PM';lines.push(pm)}
     if(!lines.length){SHMSG='Enter at least one complaint';renderWONew();return}
-    var n=createWO({pmk:due.length?due.map(function(d){return d.k}):null,a:v.asset,lines:lines,cx:N.cx,l:N.l,mi:N.mi,rc:N.rc,ct:N.ct,cp:N.cp,ce:N.ce,cm:N.cm},who);
+    var n=createWO({pmk:due.length?due.map(function(d){return d.k}):null,a:v.asset,lines:lines,cx:N.cx,l:N.l,mi:mi,mf:mf,rc:N.rc,ct:N.ct,cp:N.cp,ce:N.ce,cm:N.cm},who);
     if(due.length&&sched(v.asset))pmUnschedule(v.asset);
     (N.dm||[]).forEach(function(m){dmAdd(v.asset,n,m,who)});DMP=null;
     NEWWO={a:'',xs:[''],cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};SHMSG='';
@@ -2509,7 +2647,7 @@ main{padding-top:12px}
     try{
       if(KV.mode==='db')dbWrite(op,c,id,o);
       else if(KV.mode==='api'){fetch('api/kv/'+c+'/'+encodeURIComponent(id),{method:op==='set'?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:op==='set'?JSON.stringify(o):undefined}).catch(function(){})}
-      else if(KV.mode==='local'){localStorage.setItem('fleetkv:'+c,JSON.stringify(KV.cache[c]))}
+      else if(KV.mode==='local'){var st;try{st=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(x){st=KV.cache[c]}if(op==='set')st[id]=o;else delete st[id];localStorage.setItem('fleetkv:'+c,JSON.stringify(st))}
     }catch(e){}
   }
   /* one write at a time for each record, and the newest value wins */
@@ -2533,12 +2671,24 @@ main{padding-top:12px}
     for(k in PEND)if(k.indexOf(c+'/')===0){id=k.slice(c.length+1);if(PEND[k].op==='set')o[id]=KV.cache[c][id];else delete o[id]}
     KV.cache[c]=o;
   }
+  /* another tab saved something, so take its copy and redraw */
+  var KVT=0;
+  function kvOther(e){
+    var k=String(e.key||''),c=k.slice(8);if(k.indexOf('fleetkv:')!==0||KVC.indexOf(c)<0)return;
+    try{KV.cache[c]=JSON.parse(e.newValue||'{}')}catch(x){return}
+    clearTimeout(KVT);KVT=setTimeout(function(){
+      shopRefresh();
+      var ae=document.activeElement;
+      if(curMode==='w'&&/^#wo\/\d+/.test(location.hash)&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||''))&&!(app.querySelector&&app.querySelector('.wmodal'))){var y=window.scrollY;render();window.scrollTo(0,y)}
+    },150);
+  }
   function kvSet(c,id,o){KV.cache[c][id]=o;kvPush('set',c,id,o);shopRefresh()}
   function kvDel(c,id){delete KV.cache[c][id];kvPush('del',c,id);shopRefresh()}
   function kvInit(){
     function viaApi(){
       fetch('api/ping').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){KV.mode='api';poll();setInterval(poll,4000)}).catch(function(){
-        KV.mode='local';KVC.forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh()});
+        KV.mode='local';KVC.forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh();
+        if(window.addEventListener)window.addEventListener('storage',kvOther);if(window.setInterval)setInterval(autoStop,60000)});
     }
     function poll(){KVC.forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
     if(window.claude&&window.claude.use){
@@ -2582,7 +2732,7 @@ main{padding-top:12px}
   function doInst(wo,key,on){
     var who=onTechWO()?(SESS&&SESS.name):curSigner();if(!who){if(onTechWO()){WSIGN=true;shopSess()}else{PPICK=true;partsSess()}return false}
     if(on)kvSet('pinst',wo+'~'+key,{wo:+wo,key:key,by:who,at:Date.now()});else kvDel('pinst',wo+'~'+key);return true}
-  function doWOStatus(n,idx,why){var who=curSigner();if(!who||!STATS[idx]){PPICK=true;partsSess();return false}why=String(why||'').trim();if(DSTAFF.indexOf(who)<0){SHMSG='Only an admin overrides a status';partsSess();return false}if(!why){SHMSG='Enter the reason for the override';partsSess();return false}SHMSG='';setWO(n,STATS[idx][0],STATS[idx][1],who,'Override. '+why);saveNote(who,n,'Status override to '+STATS[idx][0]+(STATS[idx][1]?' ('+STATS[idx][1]+')':'')+'. '+why);return true}
+  function doWOStatus(n,idx,why){var who=curSigner();if(!who||!STATS[idx]){PPICK=true;partsSess();return false}why=String(why||'').trim();if(DSTAFF.indexOf(who)<0){SHMSG='Only an admin overrides a status';partsSess();return false}if(!why){SHMSG='Enter the reason for the override';partsSess();return false}if((STATS[idx][0]==='Closed'||STATS[idx][0]==='Completed')&&activeReqs(n).length){SHMSG='Parts are still open on this work order. Cancel or finish them first';partsSess();return false}SHMSG='';setWO(n,STATS[idx][0],STATS[idx][1],who,'Override. '+why);saveNote(who,n,'Status override to '+STATS[idx][0]+(STATS[idx][1]?' ('+STATS[idx][1]+')':'')+'. '+why);return true}
   function noteList(wo){var o=[],n=KV.cache.wonotes;for(var k in n)if(n[k]&&String(n[k].wo)===String(wo))o.push(n[k]);return o.sort(function(a,b){return b.at-a.at})}
   function etaNote(r,it,from,to,by){
     var what=it?(it.name||'part')+' on PR '+r.num:'PR '+r.num;
@@ -2623,6 +2773,7 @@ main{padding-top:12px}
     var sa=cur.shopAt||(s==='In Shop'?now:0);if(sa)o.shopAt=sa;
     if(done)o.doneAt=cur.doneAt||now;
     kvSet('wostatus',String(n),o);
+    if(s==='Completed'||s==='Closed'||s==='Vendor')clockedOn(w).forEach(function(x){endClock(x)});
     kvSet('wolog',n+'-'+now,{wo:+n,from:w.s,fromSs:w.ss||'',to:s,toSs:ss||'',by:who,at:now,note:note||''});
     applyOverlay();
   }
@@ -2672,7 +2823,7 @@ main{padding-top:12px}
     app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
     bindShop();shopSess();shopBoard();
   }
-  function shopRefresh(){try{applySettings();ensureAuto()}catch(e){}pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
+  function shopRefresh(){try{applySettings();ensureAuto();autoStop()}catch(e){}pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(applyShop()){applyFilters();if(curMode==='v'||curMode==='d')render()}if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
     if(curMode==='p'&&(document.getElementById('prlist')||document.getElementById('prtires'))){prRefresh();return}
     if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote'),ae=document.activeElement;if(!(nt0&&nt0.value)&&!TREQ&&!(ae&&ae.closest&&ae.closest('.insp')))shopSess()}}}
   var SDST='', MQ='', VRS='';
@@ -2680,10 +2831,42 @@ main{padding-top:12px}
   /* work that a tech can be put on now */
   function atVendor(w){return /^at\s/i.test(w.x||w.cx||'')&&!!vendorOf(w)}
   function needsTech(w){return !effTech(w).length&&!isEq(w.a)&&!atVendor(w)&&['Awaiting Shop','In Shop','Parts Available'].indexOf(w.s)>=0}
-  var MQS=[['tech','Needs a Tech'],['qc','Quality Check'],['ready','Ready for Pickup'],['appr','Parts Approval'],['parts','Waiting on Parts'],['vendor','At Vendor'],['flag','Flagged'],['open','All Open'],['closed','Closed 7 Days']];
+  var MQS=[['tech','Needs a Tech'],['qc','Quality Check'],['ready','Ready for Pickup'],['appr','Parts Approval'],['parts','Waiting on Parts'],['vendor','At Vendor'],['flag','Flagged'],['open','All Open'],['closed','Closed 7 Days'],['check','Needs Review']];
+  /* things the system caught that a manager should look at and fix */
+  function reviewMap(){
+    var m={},k,r,w;
+    function add(n,o){(m[n]=m[n]||[]).push(o)}
+    for(k in KV.cache.preq){r=KV.cache.preq[k];w=r&&WOIDX[r.wo];if(w&&ACTIVEQ[r.status]&&(w.s==='Closed'||w.s==='Completed')&&!(m[w.n]||[]).some(function(x){return x.k==='parts'}))add(w.n,{k:'parts',t:'Parts still open on a '+(w.s==='Closed'?'closed':'finished')+' work order'})}
+    for(k in KV.cache.newwo){r=KV.cache.newwo[k];if(r&&r.mf&&!r.mfok)add(r.n,{k:'meter',t:'Meter: '+r.mf+(r.mi!=null?' (entered '+r.mi.toLocaleString()+')':'')})}
+    for(k in KV.cache.timelog){r=KV.cache.timelog[k];if(r&&r.auto)add(r.wo,{k:'time',id:k,t:r.name+' was left clocked in, stopped at '+dur(r.end-r.start)})}
+    for(k in KV.cache.woflow){r=KV.cache.woflow[k];if(r&&r.ok&&!r.ok.seen)add(r.wo,{k:'safe',t:'Released by '+r.ok.by+' with '+r.ok.list+'. '+r.ok.why})}
+    return m;
+  }
+  function seenOk(wo){var a=woFlow(wo).ok||{},o={},k;for(k in a)o[k]=a[k];o.seen=mgrName()||1;return o}
+  function reviewActs(n,L){
+    return (L||[]).map(function(x){return x.k==='parts'?'<button class="btn" data-sh="rvp:'+n+'">Cancel Parts</button>':x.k==='meter'?'<button class="btn" data-sh="rvm:'+n+'">Fix Reading</button>':x.k==='time'?'<button class="btn" data-sh="tfix:'+esc(x.id)+'">Fix Time</button>':'<button class="btn" data-sh="rvs:'+n+'">Reviewed</button>'}).join(' ');
+  }
+  function cancelParts(wo,why,by){
+    if(!by||!isMgr(by))return 'A manager cancels parts';
+    why=String(why||'').trim();if(!why)return 'Say why they are cancelled';
+    activeReqs(wo).forEach(function(r){var i=0,id=r.id;while(i++<60&&KV.cache.preq[id]&&(KV.cache.preq[id].items||[]).length&&ACTIVEQ[KV.cache.preq[id].status])opLineRemove(id,0,why,by)});
+    return '';
+  }
+  function partsCancelModal(wo){
+    var by=mgrName();if(!by)return;
+    var L=activeReqs(+wo);
+    var m=popup('Cancel open parts on WO '+wo,L.map(function(r){return '<div style="padding:3px 0">PR '+esc(r.num)+', '+esc(shortT(itemsText(r),80))+'</div>'}).join('')+'<label class="mlbl">Reason<input id="cpw" maxlength="200" autocomplete="off"></label><div class="mbtns"><button type="button" class="btn pri" id="cpok">Cancel Parts</button><button type="button" class="btn" data-x="1">Keep Them</button></div>');
+    var ok=m.q('#cpok');if(ok)ok.onclick=function(){var msg=cancelParts(+wo,m.q('#cpw').value,by);if(msg){m.err(msg);return}m.close();redraw(wo)};
+  }
+  function meterModal(wo){
+    var by=mgrName(),r=KV.cache.newwo[String(wo)];if(!by||!r)return;
+    var m=popup('Reading on WO '+wo,'<div style="padding:3px 0">'+esc(r.a)+'. '+esc(r.mf||'')+'</div><label class="mlbl">Reading<input id="mtv" inputmode="numeric" value="'+esc(r.mi==null?'':r.mi)+'"></label><div class="mbtns"><button type="button" class="btn pri" id="mtok">Save</button><button type="button" class="btn" data-x="1">Cancel</button></div>');
+    var ok=m.q('#mtok');if(ok)ok.onclick=function(){var msg=meterFix2(+wo,m.q('#mtv').value,by);if(msg){m.err(msg);return}m.close();redraw(wo)};
+  }
   function mgrSets(g){
-    var all=g?shopWOs(g):WO,wk=dayStr(new Date(Date.now()-7*864e5)),S={},late={};reqList().forEach(function(r){if(r.apprDue)late[r.wo]=1});MQS.forEach(function(q){S[q[0]]=[]});
+    var all=g?shopWOs(g):WO,wk=dayStr(new Date(Date.now()-7*864e5)),S={},late={};reqList().forEach(function(r){if(r.apprDue)late[r.wo]=1});MQS.forEach(function(q){S[q[0]]=[]});var rv=reviewMap();
     all.forEach(function(w){
+      if(rv[w.n])S.check.push(w);
       if(late[w.n])S.appr.push(w);
       if(w.s==='Closed'){if(w.c&&w.c.slice(0,10)>=wk)S.closed.push(w);return}
       S.open.push(w);
@@ -2789,7 +2972,7 @@ main{padding-top:12px}
     var cur=MQ&&S[MQ]?MQ:(MQS.filter(function(q){return S[q[0]].length})[0]||MQS[0])[0];
     function why(w){var x=openVisit(w.n),r=x&&x.reason;return r==='Accident Repair'||(!r&&w.ss==='Accident')?'Accident':'Service'}
     function vunits(k){var u={};S.vendor.forEach(function(w){if(why(w)===k)u[w.a]=1});return Object.keys(u).length}
-    var tiles='<div class="mqt">'+MQS.map(function(q){var n=S[q[0]].length,hot=n&&(q[0]==='qc'||q[0]==='ready'||q[0]==='appr'||q[0]==='tech'),h='<button class="mq'+(q[0]===cur?' on':'')+(hot?' hot':'')+(n?'':' zero')+'" data-sh="mq:'+q[0]+'"><b>'+n+'</b><span>'+q[1]+'</span></button>';
+    var tiles='<div class="mqt'+(cur==='check'||S.check.length?' ten':'')+'">'+MQS.filter(function(q){return q[0]!=='check'||cur==='check'||S.check.length}).map(function(q){var n=S[q[0]].length,hot=n&&(q[0]==='check'||q[0]==='qc'||q[0]==='ready'||q[0]==='appr'||q[0]==='tech'),h='<button class="mq'+(q[0]===cur?' on':'')+(hot?' hot':'')+(n?'':' zero')+'" data-sh="mq:'+q[0]+'"><b>'+n+'</b><span>'+q[1]+'</span></button>';
       if(q[0]!=='vendor')return h;
       h='<button class="mq'+(q[0]===cur?' on':'')+(n?'':' zero')+'" data-sh="mq:vendor"><span>'+q[1]+'</span></button>';
       return '<div class="mqv">'+h+'<div class="vrow">'+['Accident','Service'].map(function(k){return '<button type="button" class="vr'+(cur==='vendor'&&VRS===k?' on':'')+'" data-sh="vrs:'+k+'"><span>'+k+'</span><b>'+vunits(k)+'</b></button>'}).join('')+'</div></div>'}).join('')+'</div><!--mqt-->';
@@ -2800,7 +2983,7 @@ main{padding-top:12px}
     var total=L.length;
     if(cur==='vendor'&&VRS)L=L.filter(function(w){return why(w)===VRS});
     var LIM=50,all=!!ATTX['mq'],sh=all?L:L.slice(0,LIM);
-    var last={qc:'',ready:'',appr:'Request',parts:'ETA',vendor:'Vendor',flag:'Why',closed:'Closed'}[cur];
+    var last={qc:'',ready:'',appr:'Request',parts:'ETA',vendor:'Vendor',flag:'Why',closed:'Closed',check:'What Is Wrong'}[cur],RV=cur==='check'?reviewMap():null;
     if(last===undefined)last='';
     var noT=cur==='tech',XC=mqCols();
     var rows=sh.map(function(w){
@@ -2813,6 +2996,7 @@ main{padding-top:12px}
       else if(cur==='vendor'){var vis=openVisit(w.n);mid=esc((vis&&vis.vendor)||woFlow(w.n).vendor||vendorOf(w)||'')}
       else if(cur==='flag')mid=f?esc(f.why):'';
       else if(cur==='closed')mid=esc(fmtD(w.c));
+      else if(cur==='check'){mid=(RV[w.n]||[]).map(function(x){return '<div>'+esc(x.t)+'</div>'}).join('');act=reviewActs(w.n,RV[w.n])}
       return '<tr><td class="mv"><button type="button" class="lnk" data-sh="mwo:'+w.n+'"><b>'+esc(w.a||'')+'</b></button> <a class="sm" data-sh="wo:'+w.n+'">WO '+w.n+'</a><div class="sm">'+esc(vdesc(w.a)||w.ad||'')+'</div></td><td class="mw"><div class="clip2">'+esc(w.x||w.cx||'')+'</div></td><td class="nw">'+badge(w.s)+(f&&cur!=='flag'&&cur!=='tech'?' <span class="flg" title="'+esc(f.why)+'">!</span>':'')+'</td><td class="num">'+fdays(w.days)+'</td>'+XC.map(function(c){return '<td class="nw">'+esc(c[2](w,BY[w.a]||{}))+'</td>'}).join('')+(noT?'':'<td class="mt">'+(t.length?esc(t.join(', ')):'<span class="sm">Unassigned</span>')+'</td>')+(last?'<td class="mm">'+mid+'</td>':'')+'<td class="ma">'+act+'</td></tr>'}).join('');
     var name=MQS.filter(function(q){return q[0]===cur})[0][1];
     var pick='<span class="vcw"><button class="btn" data-sh="mqcm:">Columns</button>'+(MQCM?'<div class="vcp">'+MQX.map(function(c){return '<label class="ck"><input type="checkbox" data-sh="mqcol:'+c[0]+'"'+(mqSel().indexOf(c[0])>=0?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div>':'')+'</span>';
@@ -2830,7 +3014,7 @@ main{padding-top:12px}
   }
   function mgrAct(k,v){
     if(!MSESS)return;var by=MSESS.name;SHMSG='';
-    if(k==='mqc'){var w=WOIDX[v],m=qcMissing(w);if(m.length){SHMSG='WO '+v+' needs '+m.map(function(x){return x[1]}).join(' and ')+' before it passes'}else{var e=opQC(+v,by,true,'');if(e)SHMSG=e}}
+    if(k==='mqc'){var w=WOIDX[v],m=qcMissing(w);if(m.length){SHMSG='WO '+v+' needs '+m.map(function(x){return x[1]}).join(' and ')+' before it passes'}else if(unsafeHeld(w).length&&!activeReqs(w.n).length){shopBoard();safePopup(w,unsafeHeld(w));return}else{var e=opQC(+v,by,true,'');if(e)SHMSG=e}}
     else if(k==='mnote')opNotice(+v,by);
     else{var old=PSESS;PSESS={name:by,last:Date.now()};doPQ(k==='mapr'?'apr':'den',v);PSESS=old;mgrPanel()}
     shopBoard();
@@ -2959,7 +3143,12 @@ main{padding-top:12px}
     SETG=[
       {g:'Summary Goals',id:'set-goals',items:gl},
       {g:'Inspection',items:[
-        b('chkReq','Require every checklist item before Finished (not road calls)',function(){return CHKREQ},function(v){CHKREQ=v})]},
+        b('chkReq','Require every checklist item before Finished (not road calls)',function(){return CHKREQ},function(v){CHKREQ=v}),
+        b('cccReq','Require Cause and Correction on every line before Finished',function(){return CCCREQ},function(v){CCCREQ=v})]},
+      {g:'Meter and Time',items:[
+        n('METER_JUMP_MI','Flag a reading this many miles above the last one',function(){return METER_JUMP_MI},function(v){METER_JUMP_MI=v},100,200000),
+        n('METER_JUMP_HR','Flag a reading this many hours above the last one',function(){return METER_JUMP_HR},function(v){METER_JUMP_HR=v},10,20000),
+        n('CLOCK_MAX','Stop a forgotten clock after this many hours',function(){return CLOCK_MAX},function(v){CLOCK_MAX=v},1,24)]},
       {g:'Warranty',items:[
         n('warrYrs','Years',function(){return WARR_YRS},function(v){WARR_YRS=v},1,10),
         n('warrHi','Miles, trucks and police',function(){return WARR_HI},function(v){WARR_HI=v},1000,300000),
@@ -2980,6 +3169,9 @@ main{padding-top:12px}
         n('STOCK_MAXW','Stock maximum, weeks of use',function(){return STOCK_MAXW},function(v){STOCK_MAXW=v},1,104)]},
       {g:'Stalled work orders, days in a status before flagging',items:st},
       {g:'Tires, tread in 32nds',items:[
+        n('TREAD_MAX_CAR','Highest reading allowed, cars and SUVs',function(){return TREAD_MAX_CAR},function(v){TREAD_MAX_CAR=v},6,32),
+        n('TREAD_MAX_TRUCK','Highest reading allowed, pickups and vans',function(){return TREAD_MAX_TRUCK},function(v){TREAD_MAX_TRUCK=v},6,32),
+        n('TREAD_MAX_HEAVY','Highest reading allowed, heavy and fire',function(){return TREAD_MAX_HEAVY},function(v){TREAD_MAX_HEAVY=v},6,32),
         n('TREAD_GOOD','Good at or above',function(){return TREAD_GOOD},function(v){TREAD_GOOD=v},1,32),
         n('TREAD_PF','Police and Fire, replace now at or below',function(){return TREAD_PF},function(v){TREAD_PF=v},0,32),
         n('TREAD_ADMIN','All other vehicles, replace now at or below',function(){return TREAD_ADMIN},function(v){TREAD_ADMIN=v},0,32),
@@ -3115,14 +3307,14 @@ main{padding-top:12px}
       else if(k==='wsign'){WSIGN=true;SHMSG='';shopSess()}
       else if(k==='wclose'){WSIGN=false;PINST=null;SHMSG='';shopSess()}
       else if(k==='pincancel'){WSIGN=false;PINST=null;PEND=null;PPEND=null;SHMSG='';if(curMode==='m')mgrPanel();else shopSess()}
-      else if(k==='signout'){SESS=null;SHMSG='';shopSess();shopBoard()}
+      else if(k==='signout'){JLOPEN={};SESS=null;SHMSG='';shopSess();shopBoard()}
       else if(k==='note'&&SESS){var nb=document.getElementById('shnote'),c3=KV.cache.clocks[slug(SESS.name)];if(nb&&c3&&saveNote(SESS.name,c3.wo,nb.value)){nb.value='';if(onTechWO())renderWOTech(String(c3.wo));else{SHMSG='';shopSess()}}}
       else if(k==='wpart'){var tr=e.target;while(tr&&tr.nodeName!=='TR')tr=tr.parentNode;WPO[v]=!WPO[v];if(tr&&tr.nextSibling){tr.nextSibling.hidden=!WPO[v];tr.classList.toggle('open',!!WPO[v])}}
       else if(k==='wot')openNew('wo/'+v+'/tech');
       else if(k==='ackw'){ACKW[v]=1;if(onTechWO())renderWOTech(v)}
-      else if(k==='out'&&SESS){var c2=KV.cache.clocks[slug(SESS.name)],n2=document.getElementById('shnote');if(c2&&n2)saveNote(SESS.name,c2.wo,n2.value);endClock(SESS.name);SESS=null;shopSess();shopBoard()}
+      else if(k==='out'&&SESS){var c2=KV.cache.clocks[slug(SESS.name)],n2=document.getElementById('shnote');if(c2&&n2)saveNote(SESS.name,c2.wo,n2.value);endClock(SESS.name);JLOPEN={};SESS=null;shopSess();shopBoard()}
       else if(k==='parts'&&SESS)openReq()
-      else if(k==='finish'&&SESS){var c0=KV.cache.clocks[slug(SESS.name)],nt=document.getElementById('shnote');if(c0){var fm=opFinish(SESS.name,c0.wo,nt&&nt.value);if(fm){SHMSG=fm;shopSess();if(onTechWO())renderWOTech(String(c0.wo));return}}SESS=null;shopSess();shopBoard()}
+      else if(k==='finish'&&SESS){var c0=KV.cache.clocks[slug(SESS.name)],nt=document.getElementById('shnote');if(c0){var fm=opFinish(SESS.name,c0.wo,nt&&nt.value);if(fm){SHMSG=fm;shopSess();if(onTechWO())renderWOTech(String(c0.wo));return}}JLOPEN={};SESS=null;shopSess();shopBoard()}
       else if(k==='pick'&&SESS){pickUp(v,SESS.name);var pc=KV.cache.clocks[slug(SESS.name)];if(pc)goTechWO(pc.wo);else{SESS=null;shopSess();shopBoard()}}
       else if(k==='rq'&&TREQ){var rr=v.split('|'),ri=+rr[1],ln=TREQ.lines[ri];if(ln){if(rr[0]==='p')ln.qty++;else if(rr[0]==='m'){if(ln.qty>1)ln.qty--}else TREQ.lines.splice(ri,1)}shopSess()}
       else if(k==='rqadd'&&TREQ&&CAT){var cp=CAT[+v];if(cp){var ex=TREQ.lines.filter(function(l){return l.pn===cp.pn&&l.name===(cp.d||cp.name)})[0];if(ex)ex.qty++;else TREQ.lines.push({pn:cp.pn,name:cp.d||cp.name,qty:1,cost:cp.cost,cat:cp.cat,sub:cp.sub,t:cp.t,sp:cp.sp,v:cp.v,pos:cp.pos,br:cp.br})}shopSess();var sq=document.getElementById('shpq');if(sq)sq.focus()}
@@ -3158,7 +3350,7 @@ main{padding-top:12px}
       else if(k==='inst'){var ib=v.split('|');if(doInst(ib[0],ib[1],ib[2]==='1')){if(onTechWO())renderWOTech(ib[0]);else if(onWOPage())renderWODetail(ib[0])}else if(e.target&&e.target.type==='checkbox')e.target.checked=!(ib[2]==='1')}
       else if(k==='wostat'){var se2=document.getElementById('wost'),ro=document.getElementById('wxo');if(se2&&doWOStatus(v,+se2.value,ro&&ro.value)&&onWOPage())renderWODetail(v)}
       else if(k==='wfx'){var fx=v.split('|');woAct(fx[0],fx[1])}
-      else if(k==='wnew'){nwAct(v)}else if(k==='jl'){jlSave(v)}else if(k==='wd'){wdAct(v)}else if(k==='sb'){subAct(v)}else if(k==='lh'){LHOPEN[v]=!LHOPEN[v];renderWODetail(v.split('|')[0])}else if(k==='jsw'){jobSwitch(v)}
+      else if(k==='wnew'){nwAct(v)}else if(k==='ar'){repairModal(v)}else if(k==='tfix'){timeModal(v)}else if(k==='rvp'){partsCancelModal(v)}else if(k==='rvm'){meterModal(v)}else if(k==='rvs'){flowSet(v,{ok:seenOk(v)});shopBoard()}else if(k==='wd'){wdAct(v)}else if(k==='sb'){subAct(v)}else if(k==='lh'){LHOPEN[v]=!LHOPEN[v];renderWODetail(v.split('|')[0])}else if(k==='jsw'){jobSwitch(v)}
       else if(k==='walk'){var wp=v.split('|');walkAct(wp[0],wp[1])}
       else if(k==='nread'){notifSeen(v,SESS&&SESS.name);shopSess()}
       else if(k==='ncset'){var bn=v.split('|'),pt={nc:bn[2]==='1'};if(pt.nc)pt.sip='';setBill(bn[0],bn[1],pt)}
@@ -3531,6 +3723,7 @@ main{padding-top:12px}
     var cl=cleanLines(o.lines);
     if(cl.length){rec.x=cl.join('; ');if(cl.length>1)rec.j=cl.map(function(t){return {x:t,s:''}})}
     if(o.mi!=null&&o.mi!==''&&!isNaN(+o.mi))rec.mi=+o.mi;
+    if(o.mf)rec.mf=o.mf;
     var ct=String(o.ct||'').trim();if(ct)rec.ct=ct;
     var cp=String(o.cp||'').trim().slice(0,40),ce=String(o.ce||'').trim().slice(0,120),cm=o.cm||'';
     if(cp)rec.cp=cp;if(ce)rec.ce=ce;if(cm)rec.cm=cm;
@@ -3613,8 +3806,13 @@ main{padding-top:12px}
     var co=carriedOpen(w);if(co.length)return 'Check '+co.map(function(c){return c.name}).join(', ')+' in the inspection. '+(co.length>1?'They were':'It was')+' marked last time.';
     var tr=tireReason(w);if(tr&&!inspTiresDone(wo))return 'Enter all four tire depths in the inspection before finishing ('+tr+').';
     var left=inspOpen(wo);if(CHKREQ&&!w.rc&&left)return 'Mark every item in the inspection checklist before finishing ('+left+' left).';
+    if(!(isWalk(w.n)&&/\(demo\)$/.test(name))){
+      if(CHKREQ&&!w.rc)autoPM(w,name);
+      var cm=CCCREQ?cccMissing(w):[];if(cm.length)return 'Pick a Cause and Correction for line '+cm.join(', ')+'.';
+    }
     var c=KV.cache.clocks[slug(name)];if(c&&String(c.wo)===String(wo))endClock(name);
     if(note)saveNote(name,wo,note);
+    clockedOn(w).forEach(function(x){if(x!==name)notify(x,wo,'You were clocked out of WO '+wo+' because '+name+' marked it finished.',name)});
     setWO(wo,'Completed','Admin Review',name,'Tech finished');
     flowSet(wo,{qcAt:0,qcBy:'',noticeAt:0,noticeBy:'',pickedAt:0,pickedBy:''});
     syncHours(w);
@@ -3623,6 +3821,7 @@ main{padding-top:12px}
   function opQC(wo,by,pass,note){
     var w=WOIDX[wo];if(!w||w.s!=='Completed')return 'Quality check applies to a completed work order';
     var miss=pass?qcMissing(w):[];if(miss.length)return 'Quality check needs '+miss.map(function(x){return x[1]}).join(' and ');
+    var hold=pass&&!(isWalk(w.n)&&/\(demo\)$/.test(by))?releaseHold(w):'';if(hold)return hold;
     if(pass){setWO(wo,'Completed','Ready for Pickup',by,'Quality check passed'+(note?'. '+note:''));flowSet(wo,{qcAt:Date.now(),qcBy:by});if(note)saveNote(by,wo,note)}
     else{
       if(!note)return 'Say what needs another look so the tech knows';
@@ -3635,6 +3834,7 @@ main{padding-top:12px}
   function opClose(wo,by,pickedBy){
     var w=WOIDX[wo];if(!w)return 'Work order not found';
     if(!(w.s==='Completed'&&w.ss==='Ready for Pickup'))return 'The quality check has to pass before the work order closes';
+    var hold=/\(demo\)$/.test(by)&&isWalk(w.n)?'':releaseHold(w);if(hold)return hold;
     if(!pickedBy)return 'Enter who picked up the vehicle';
     setWO(wo,'Closed','',by,'Vehicle picked up by '+pickedBy);flowSet(wo,{pickedAt:Date.now(),pickedBy:pickedBy});pmRoll(w,by);
     return '';
@@ -4013,10 +4213,11 @@ main{padding-top:12px}
   }
   /* closing a PM work order that came from the schedule moves the next due date and meter */
   function pmRoll(w,by){
-    if(!w||!w.pmk||!w.pmk.length||isWalk(w.n))return;
+    if(!w||isWalk(w.n)||!((w.pmk&&w.pmk.length)||jobList(w).some(function(j){return isPMLine(j.x)})))return;
     loadPM(function(){
       var v=BY[w.a]||{},done=0;
-      pmBuild().filter(function(it){return w.pmk.indexOf(it.k)>=0}).forEach(function(it){
+      var keys=w.pmk&&w.pmk.length?w.pmk:pmPick(w),tag='WO '+w.n+' closed';
+      pmBuild().filter(function(it){return keys.indexOf(it.k)>=0&&!((KV.cache.pmed[it.k]||{}).hist||[]).some(function(h){return h.why===tag})}).forEach(function(it){
         var f={wo:String(w.n),wod:dayStr(new Date())},now=Date.now(),hrs=it.mt==='eng hr',m=w.mi!=null&&(hrs===(v.meterType==='Engine Hours'))?w.mi:(hrs?(v.meterType==='Engine Hours'?v.meter:v.engineHours):v.meter),iv=hrs?it.hr:it.mi,k,d,p;
         if(it.mo){d=new Date();d.setMonth(d.getMonth()+(+it.mo));f.dd=dayStr(d)}else f.dd='';
         if(iv&&m!=null&&!isNaN(+m)){f.lm=+m;f.dm=+m+(+iv);f.ml=+iv}else if(iv){f.ml=+iv}
@@ -4027,6 +4228,14 @@ main{padding-top:12px}
       });
       if(done)pmReset();
     });
+  }
+
+  /* a PM typed on a work order without a PM picked still counts. A service named in the line wins, then whatever is due, then the next one up */
+  function pmPick(w){
+    pmBuild();var L=((PMBY&&PMBY[w.a])||[]).filter(function(it){return !it.ph&&it.tpl}),t=jobList(w).filter(function(j){return isPMLine(j.x)}).map(function(j){return j.x}).join(' ').toLowerCase();
+    var named=L.filter(function(it){return t.indexOf(String(it.tpl).toLowerCase())>=0});if(named.length)return named.map(function(it){return it.k});
+    var due=L.filter(function(it){var k=pmCalc(it).k;return k==='over'||k==='soon'});if(due.length)return due.map(function(it){return it.k});
+    var n=L.slice().sort(function(a,b){return String(a.dd||'9999').localeCompare(String(b.dd||'9999'))})[0];return n?[n.k]:[];
   }
 
   /* ---------------- Morning summary ---------------- */
@@ -4764,6 +4973,49 @@ main{padding-top:12px}
     if(hrsOnly(v))v.milesEq=(+v.meter||+v.engineHours||0)*HRMI;
     else if(v.meterType!=='No Meter')v.milesEq=(+v.meter||0)+(+v.engineHours||0)*HRMI;
     v.currentValue=v.currentValue||0;
+  }
+  /* a reading has to be believable. The last one typed again, a lower one, or a big jump gets a second look */
+  var METER_JUMP_MI=15000,METER_JUMP_HR=1000;
+  function meterLast(v){var m=v.meterType==='Engine Hours'?(+v.meter||+v.engineHours||0):(+v.meter||0);return m}
+  function meterFlag(v,val){
+    if(!v||v.meterType==='No Meter'||noOdo(v)||isEq(v.asset))return '';
+    var hrs=v.meterType==='Engine Hours',last=meterLast(v),s=String(val==null?'':val).replace(/[,\s]/g,''),n=+s,L=Math.round(last).toLocaleString();
+    if(s==='')return 'No reading entered';
+    if(isNaN(n)||n<0)return 'Not a number';
+    if(n>(hrs?60000:500000))return 'Too high to be real';
+    if(last>0){if(Math.round(n)===Math.round(last))return 'Same as the last reading, '+L;if(n<last)return 'Lower than the last reading, '+L;if(n-last>(hrs?METER_JUMP_HR:METER_JUMP_MI))return 'Far above the last reading, '+L}
+    return '';
+  }
+  function meterFix2(wo,val,by){
+    var r=KV.cache.newwo[String(wo)];if(!r||!by||!isMgr(by))return 'A manager changes the reading';
+    var s=String(val||'').replace(/[,\s]/g,''),o={},k;if(s!==''&&(isNaN(+s)||+s<0))return 'Enter a number';
+    for(k in r)o[k]=r[k];
+    if(s===''){delete o.mi}else{if(r.mi!==+s)o.mfh=(r.mfh||[]).concat([{mi:r.mi==null?'':r.mi,by:by,at:Date.now()}]);o.mi=+s}
+    o.mfok=by;kvSet('newwo',String(wo),o);
+    if(WOIDX[wo])WOIDX[wo].mi=o.mi;
+    return '';
+  }
+  /* Out of Service means a work order is open. The last good reading from a work order is the meter. Nobody keys either one */
+  var MTRD={};
+  function applyShop(){
+    if(!VLOADED||!WOLOADED)return false;
+    var open={},ch=false,i,v,k,r,best={},want,nv=KV.cache.newveh;
+    for(i=0;i<WO.length;i++)if(WO[i].s!=='Closed'&&WO[i].a)open[WO[i].a]=1;
+    for(i=0;i<DATA.length;i++){
+      v=DATA[i];if(v.status!=='In Service'&&v.status!=='Out of Service')continue;
+      want=open[v.asset]?'Out of Service':'In Service';if(v.status!==want){v.status=want;ch=true}
+    }
+    for(k in KV.cache.newwo){
+      r=KV.cache.newwo[k];if(!r||r.mi==null||isWalk(r.n)||(r.mf&&!r.mfok)||!BY[r.a])continue;
+      if(!best[r.a]||r.d>best[r.a].d)best[r.a]=r;
+    }
+    for(k in MTRD)if(!best[k]&&BY[k]){BY[k].meter=MTRD[k].m0;fixVeh(BY[k],false);delete MTRD[k];ch=true}
+    for(k in best){
+      v=BY[k];r=best[k];if(v.meterType==='No Meter')continue;
+      var man=nv[vKey(k)];if(man&&man.f&&man.f.meter!=null&&man.at>Date.parse(r.d))continue;
+      if(+v.meter!==+r.mi){if(!MTRD[k])MTRD[k]={m0:v.meter};v.meter=+r.mi;fixVeh(v,false);ch=true}
+    }
+    return ch;
   }
   function applyVeh(){
     if(!VLOADED)return false;
@@ -6440,7 +6692,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     return ord.map(function(k){return [k,o[k]]});
   }
   /* Out of Service scorecard. Days every current Out of Service vehicle has spent in each status on its oldest open work order, and which team owns that status. A work order with no status history counts from the day it was opened. */
-  var OOSTEAM={'Awaiting Shop':'Vector','In Shop':'Vector','Parts Available':'Vector','Completed':'Vector','Awaiting Parts':'Parts','Parts On Order':'Parts','Vendor':'Outside'};
+  var OOSTEAM={'Awaiting Shop':'Shop','In Shop':'Shop','Parts Available':'Shop','Completed':'Shop','Awaiting Parts':'Parts','Parts On Order':'Parts','Vendor':'Outside'};
   function oosScore(vehicles){
     var byA={},by={},teams={};
     WO.forEach(function(w){if(w.s!=='Closed'&&(!byA[w.a]||w.d<byA[w.a].d))byA[w.a]=w});
@@ -6459,7 +6711,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
       var cur=w.s==='Completed'&&w.ss==='Ready for Pickup'?'Ready for Pickup':w.s;
       if(by[cur]){by[cur].now.push(w.n);by[cur].max=Math.max(by[cur].max,(Date.now()-prSince(w).at)/864e5)}
     });
-    return {n:n,rows:Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.days-a.days}),teams:['Vector','Parts','Outside','Department'].map(function(k){return teams[k]}).filter(Boolean)};
+    return {n:n,rows:Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.days-a.days}),teams:['Shop','Parts','Outside','Department'].map(function(k){return teams[k]}).filter(Boolean)};
   }
   function oosScoreHTML(sc){
     if(!sc.rows.length)return '<div class="note">No open work orders on Out of Service vehicles.</div>';
