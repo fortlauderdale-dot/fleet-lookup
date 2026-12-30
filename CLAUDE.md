@@ -119,6 +119,9 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 28, 2026. Morning Summary (#morning) is a high level scoreboard, not a second Manager View. Cards for All Shops, Light Duty, Heavy Duty and Fire show work orders and PMs opened and closed on the last shop day against the same day a week earlier, then goals for the day, week and month. Goals are on Settings (`GOALS`, Morning Summary Goals). Shop days skip weekends, Dec 25 and Jan 1. `scoreSeed()` adds closed test work orders so it has something to show until real data is current.
 - Go live checklist is for later (Drew will focus on it in a few weeks).
 - Drew said on Dec 24, 2026 not to ask him for data for 3 weeks (until Jan 14, 2027).
+- Added Dec 29, 2026. Work order lines. New Work Order has one box per complaint (`cleanLines`, `nwAct`), saved in `j` when 2 or more. Work details letters them A, B, C with cause and correction (`wojl`, one signed entry per save, never overwritten), labor rows that open their start and stop times, labor by tech (`job` on clocks and timelog), parts, sublet (`job` on vvisit) and a line total (`lineSums`). Unassigned time, parts and sublet fall on line A. Clocking in on 2 or more lines asks which one (`startLine`), the bar shows it, Need parts starts on it, and clocking back in keeps the last line. Techs switch lines with `jobSwitch`. No invoice printing.
+- Added Dec 29, 2026. Work order Description (`wodesc`, `woDesc`) is the summary shown in vehicle history, printed history and reports. It starts as the complaints, only a manager edits it, and status updates and notes never change it.
+- Added Dec 29, 2026. Add sublet on each work order line (`wosub`, `subAct`, managers only), any number of bills, works after closing, no status change. They count in the line, `vendorCost` and totals, not yet in the Vendor Scorecard.
 
 ## Routes
 

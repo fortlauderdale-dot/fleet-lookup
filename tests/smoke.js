@@ -412,7 +412,7 @@ chk('test work orders: some closed today',WO.filter(function(w){return isWalk(w.
 wgoRun('unseed');chk('clear test work orders removes them',walkCount()===0);
 // intake
 walkReset();PSESS={name:'Drew Newstrom',last:Date.now()};window.__nwgrab=null;
-NEWWO={a:any0,x:'Check engine light',cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:'Pat Lee',cp:'954-555-0101',ce:'pat@example.com',cm:'Text'};
+NEWWO={a:any0,xs:['Check engine light'],cx:'Came on this morning',l:'Light Shop',mi:'1234',rc:false,ct:'Pat Lee',cp:'954-555-0101',ce:'pat@example.com',cm:'Text'};
 woNewGo();
 var NW=WO.filter(function(w){return w._nw&&!isWalk(w.n)})[0];
 chk('intake creates a work order in the Fleet Command number range',!!NW&&NW.n>=FC_WO0&&NW.n<WALK0&&NW.s==='Awaiting Shop'&&NW.cb==='Drew Newstrom'&&WOIDX[NW.n]===NW&&WOBY[any0].indexOf(NW)>=0);
@@ -528,6 +528,31 @@ chk('yesterday skips weekends and holidays',dayStr(lastShopDay(new Date(2026,11,
 (function(){var D=msDates(),L=msData()[1],before=L.day[1].y,n;n=createWO({walk:1,a:'V10060',x:'PM',l:'Light Shop'},'Drew Newstrom');OVL='';applyOverlay();KV.cache.wostatus[String(n)]={s:'Closed',ss:'',doneAt:new Date(D.y.getFullYear(),D.y.getMonth(),D.y.getDate(),12).getTime()};OVL='';applyOverlay();var A=msData()[1];
 chk('a PM closed last shop day is counted',A.day[1].y===before+1&&A.day[3].y>=1&&A.test===true);delete KV.cache.wostatus[String(n)];delete KV.cache.newwo[String(n)];OVL='';applyOverlay()})();
 var ph=printWOHTML(pw);chk('printed work order',ph.indexOf('WO '+pn)>=0&&ph.indexOf('undefined')<0&&ph.indexOf('NaN')<0);
+var cn=createWO({a:u0.a,lines:['Brakes grinding','A/C not cold']},'Drew Newstrom');syncNew();var cw=WOIDX[cn],J=jobList(cw);
+kvSet('timelog','t-l',{name:'T',wo:cn,start:0,end:36e5,job:'A/C not cold'});kvSet('vvisit','v-l',{id:'v-l',wo:cn,a:u0.a,vendor:'V',job:'A/C not cold',cost:100,out:'2026-12-01',back:'2026-12-02',at:1});
+var m=lineSums(cw,J,1,[],[]);chk('labor and sublet land on their line',J.length===2&&m.s===100&&m.l===laborRate(cw)&&lineSums(cw,J,0,[],[]).t===0);
+kvDel('timelog','t-l');kvDel('vvisit','v-l');kvDel('newwo',String(cn));syncNew();
+var pn=createWO({a:u0.a,lines:['One','Two']},'Drew Newstrom');syncNew();clockIn('Line Tester',pn,'Two');endClock('Line Tester');clockIn('Line Tester',pn);
+chk('clocking back in keeps the line',KV.cache.clocks[slug('Line Tester')].job==='Two');
+SESS={name:'Line Tester',last:Date.now()};chk('parts list starts on the line with letters',jobPick({wo:pn,job:'Two'}).indexOf('selected>B. Two')>=0);
+endClock('Line Tester');for(var lk in KV.cache.timelog)if(KV.cache.timelog[lk].name==='Line Tester')kvDel('timelog',lk);SESS=null;kvDel('newwo',String(pn));kvDel('assign',String(pn));syncNew();
+var mn=createWO({a:u0.a,lines:['One','Two']},'Drew Newstrom');syncNew();var mw=WOIDX[mn];
+[['A',0,36e5],['A',72e5,90e5],['B',0,72e5]].forEach(function(e,i){kvSet('timelog','m'+i,{name:e[0],wo:mn,start:e[1],end:e[2],job:'Two'})});
+var ml=lineLabor(mw,jobList(mw),1);chk('each tech keeps every clock-in on a line',ml.length===2&&ml[0].h===1.5&&ml[0].t.length===2&&ml[1].h===2);
+kvSet('wojl',mn+'~1',{wo:mn,job:'Two',fix:'First fix',by:'A',at:1});kvSet('wojl',mn+'~2',{wo:mn,job:'Two',fix:'Second fix',by:'B',at:2});
+var je=jlEdit(mw,1,'Two',false);chk('both corrections stay',je.indexOf('First fix')>=0&&je.indexOf('Second fix')>=0);
+['m0','m1','m2'].forEach(function(i){kvDel('timelog',i)});kvDel('wojl',mn+'~1');kvDel('wojl',mn+'~2');kvDel('newwo',String(mn));syncNew();
+var dn=createWO({a:u0.a,lines:['Dead battery']},'Drew Newstrom');syncNew();var dw=WOIDX[dn];
+chk('description starts as the complaint',woDesc(dw)==='Dead battery');
+kvSet('wodesc',String(dn),{t:'Battery replaced under warranty',by:'D',at:1});setWO(dn,'Completed','Admin Review','Drew Newstrom','waiting on post inspection');
+chk('status updates leave the description alone',woDesc(dw)==='Battery replaced under warranty');
+kvDel('wodesc',String(dn));kvDel('newwo',String(dn));kvDel('wostatus',String(dn));syncNew();
+var sn=createWO({a:u0.a,lines:['One','Two']},'Drew Newstrom');syncNew();var sw=WOIDX[sn];
+subAdd(sw,'Two','Drew Newstrom',{vendor:'Tow Co',amt:'125'});subAdd(sw,'Two','Drew Newstrom',{vendor:'Glass Co',amt:'200.50'});
+chk('a line takes several sublets',lineSums(sw,jobList(sw),1,[],[]).s===325.5&&sw.k===325.5&&lineSums(sw,jobList(sw),0,[],[]).s===0);
+chk('sublet needs an amount',subAdd(sw,'Two','D',{vendor:'X',amt:''})!=='');
+subList(sn).forEach(function(x){kvDel('wosub',x.id)});kvDel('newwo',String(sn));syncNew();
+var pc=partCells('ZZ-123','Widget','');chk('part number comes before the description',pc.indexOf('ZZ-123')>=0&&pc.indexOf('ZZ-123')<pc.indexOf('Widget'));
 var hv=Object.keys(WOBY).filter(function(a){return BY[a]&&WOBY[a].length>3})[0],vh=printVehHTML(hv);chk('printed history',vh.indexOf('service history')>0&&vh.indexOf('undefined')<0&&vh.indexOf('NaN')<0);
 // ---- vehicle lookup and damage marks
 chk('new work order vehicle lookup',nwFind('10060')[0].asset==='V10060'&&nwFind('V10060').length>0&&nwFind('zzzzqq').length===0);
