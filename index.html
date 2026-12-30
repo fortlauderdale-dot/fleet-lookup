@@ -1956,7 +1956,7 @@ main{padding-top:12px}
       if(w.fc)lineLabor(w,jobs,k).forEach(function(a){var key=w.n+'|'+k+'|'+a.name,op=LHOPEN[key];
         h+='<tr class="wdpart"><td><button class="prlnk" data-sh="lh:'+esc(key)+'" aria-expanded="'+!!op+'">Labor, '+esc(a.name)+(op?' \u25be':' \u25b8')+'</button></td><td></td><td class="num">'+a.h+' hr</td><td class="num">'+money2(a.amt)+'</td><td></td></tr>';
         if(op)a.t.forEach(function(t){h+='<tr class="wdlife"><td colspan="2">'+esc(fmtDT(isoLocal(t.a)))+' to '+(t.b?esc(fmtDT(isoLocal(t.b))):'now')+'</td><td class="num">'+(Math.round(((t.b||Date.now())-t.a)/36e5*100)/100)+' hr</td><td></td><td></td></tr>'})});
-      lineSublet(w,jobs,k).forEach(function(x){h+='<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+'</td><td>'+(x.back?'Back':'At vendor')+'</td><td></td><td class="num">'+(x.cost===''?'Pending':money2(x.cost))+'</td><td></td></tr>'});
+      lineSublet(w,jobs,k).forEach(function(x){h+='<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+dupChip(x)+'</td><td>'+(x.back?'Back':'At vendor')+'</td><td></td><td class="num">'+(x.cost===''?'Pending':money2(x.cost))+'</td><td></td></tr>'});
       h+=subRows(w,jobs,k,!!(sig&&isMgr(sig)));
       byJob[k].forEach(function(r){
         (r.items||[]).forEach(function(it,ix){var st=itState(r,it),bk='r'+r.id+'.'+ix,nc=ncOn(w.n,bk);h+=wpRow(w.n+'|'+bk,'<td>'+partCells(it.pn||'',it.name,r.num)+'</td><td>'+esc(st.label)+(st.label==='Partial'?' <span class="sm">'+st.got+' of '+st.q+'</span>':'')+((it.eta||r.eta)&&st.got<st.q?' <span class="sm">ETA '+esc(fmtD(it.eta||r.eta))+'</span>':'')+(bRec(w.n,bk)?' '+billMark(w.n,bk,false):'')+'</td><td class="num">'+esc(it.qty)+'</td><td class="num">'+money2(nc?0:(it.qty||0)*(it.cost||0))+'</td>'+instCell(w.n,bk,true),reqInfo(r,it),5)});
@@ -1966,7 +1966,7 @@ main{padding-top:12px}
       h+='<tr class="jlsum"><td colspan="3">Parts '+money2(sm.p)+' &middot; Labor '+money2(sm.l)+' &middot; Sublet '+money2(sm.s)+'</td><td class="num">'+money2(sm.t)+'</td><td></td></tr>';
       return h;
     }).join('');
-    var tot='<div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(partsTot)+'</span>':'')+(used.length?'<span class="sm">Parts used '+money2(usedTot)+'</span>':'')+(w.h!=null?'<span class="sm">Labor '+esc(String(w.h))+' hrs at '+money2(laborRate(w))+'/hr '+money2(laborCost(w))+'</span>':'')+(w.b!=null?'<span class="sm">Billable '+money2(w.b)+'</span>':'')+(w.fc&&vendorCost(w.n)?'<span class="sm">Vendor '+money2(vendorCost(w.n))+'</span>':'')+'<span>Grand Total <b>'+money2((w.k||0)+(w.fc?0:subCost(w.n)))+'</b></span></div>';
+    var tot='<div class="wdtot">'+(reqs.length?'<span class="sm">Parts requested '+money2(partsTot)+'</span>':'')+(used.length?'<span class="sm">Parts used '+money2(usedTot)+'</span>':'')+(w.h!=null?'<span class="sm">Labor '+esc(String(w.h))+' hrs at '+money2(laborRate(w))+'/hr '+money2(laborCost(w))+'</span>':'')+(w.b!=null?'<span class="sm">Billable '+money2(w.b)+'</span>':'')+(w.fc&&vendorCost(w.n)?'<span class="sm">Vendor '+money2(vendorCost(w.n))+'</span>':'')+'<span>Grand Total <b>'+money2(w.k||0)+'</b></span></div>';
     var TABS_W=['Overview','Parts History','Activity'];
     var tabs=TABS_W.map(function(t){return '<button class="tab'+(t===WOTAB?' on':'')+'" data-wt="'+t+'">'+t+'</button>'}).join('');
     var body;
@@ -2179,9 +2179,12 @@ main{padding-top:12px}
   var SUBF='',SUBMSG='',SUBSEQ=0;
   function subList(n){var c=KV.cache.wosub,k,o=[];for(k in c)if(c[k]&&String(c[k].wo)===String(n))o.push(c[k]);return o.sort(function(p,q){return p.at-q.at})}
   function subCost(n){return subList(n).reduce(function(a,x){return a+x.amt},0)}
+  function billKey(x){var v=String(x.vendor||'').toLowerCase().replace(/[^a-z0-9]/g,''),i=String(x.inv||'').toLowerCase().replace(/[^a-z0-9]/g,'');return i?v+'|'+i:''}
+  function dupBill(x){var k=billKey(x);return !!k&&woVisits(x.wo).concat(subList(x.wo)).filter(function(y){return billKey(y)===k}).length>1}
+  function dupChip(x){return dupBill(x)?' <span class="badge b-warn">Duplicate</span>':''}
   function lineBills(w,jobs,k){return subList(w.n).filter(function(x){return reqJobIx(jobs,x)===k})}
   function subRows(w,jobs,k,can){
-    var h=lineBills(w,jobs,k).map(function(x){return '<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+(x.desc?' <span class="sm">'+esc(x.desc)+'</span>':'')+'</td><td>'+(can?'<button class="prlnk" data-sh="sb:del|'+esc(x.id)+'">Remove</button>':'')+'</td><td></td><td class="num">'+money2(x.amt)+'</td><td></td></tr>'}).join('');
+    var h=lineBills(w,jobs,k).map(function(x){return '<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+(x.desc?' <span class="sm">'+esc(x.desc)+'</span>':'')+dupChip(x)+'</td><td>'+(can?'<button class="prlnk" data-sh="sb:del|'+esc(x.id)+'">Remove</button>':'')+'</td><td></td><td class="num">'+money2(x.amt)+'</td><td></td></tr>'}).join('');
     if(!can)return h;
     if(SUBF!==w.n+'|'+k)return h+'<tr class="jlrow"><td colspan="5"><button class="btn" data-sh="sb:open|'+w.n+'|'+k+'">Add sublet</button></td></tr>';
     return h+'<tr class="jlrow"><td colspan="5">'+(SUBMSG?'<div class="perr">'+esc(SUBMSG)+'</div>':'')+'<div class="jled"><label class="sm">Vendor<input id="sbv" maxlength="60" list="sbvl" autocomplete="off"><datalist id="sbvl">'+vendors().map(function(v){return '<option value="'+esc(v.name)+'">'}).join('')+'</datalist></label><label class="sm">Invoice #<input id="sbi" maxlength="40"></label><label class="sm">Amount<input id="sba" inputmode="decimal"></label><label class="sm">Description<input id="sbd" maxlength="120"></label><button class="btn pri" data-sh="sb:save|'+w.n+'|'+k+'">Save</button><button class="btn" data-sh="sb:cancel|'+w.n+'">Cancel</button></div></td></tr>';
@@ -2189,6 +2192,7 @@ main{padding-top:12px}
   function subAdd(w,job,by,d){
     var v=String(d.vendor||'').trim().slice(0,60),amt=money0(d.amt);
     if(!v)return 'Enter the vendor';
+    vendors().forEach(function(x){if(x.name.toLowerCase()===v.toLowerCase())v=x.name});
     if(amt===''||isNaN(amt))return 'Enter the amount as a number';
     var id=w.n+'-'+Date.now()+'-'+(SUBSEQ++);
     kvSet('wosub',id,{id:id,wo:w.n,job:job,vendor:v,inv:String(d.inv||'').trim().slice(0,40),amt:amt,desc:String(d.desc||'').trim().slice(0,120),by:by,at:Date.now()});syncHours(w);return '';
@@ -2596,7 +2600,7 @@ main{padding-top:12px}
   function isoLocal(ms){var d=new Date(ms),z=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
   function applyOverlay(){
     if(!WOLOADED)return false;
-    var key=JSON.stringify(KV.cache.wostatus)+JSON.stringify(KV.cache.assign)+JSON.stringify(KV.cache.woflow)+Object.keys(KV.cache.newwo).sort().join(',')+Object.keys(KV.cache.timelog).length;if(key===OVL)return false;OVL=key;
+    var key=JSON.stringify(KV.cache.wostatus)+JSON.stringify(KV.cache.assign)+JSON.stringify(KV.cache.woflow)+Object.keys(KV.cache.newwo).sort().join(',')+Object.keys(KV.cache.timelog).length+JSON.stringify(KV.cache.wosub);if(key===OVL)return false;OVL=key;
     syncNew();
     WO.forEach(function(w){if(w._o){w.s=w._o.s;w.ss=w._o.ss;w.t=w._o.t;w.c=w._o.c;w.qc=w._o.qc;w.qb=w._o.qb;w.pe=w._o.pe;w._o=null}});
     var touched=[];
@@ -2605,7 +2609,8 @@ main{padding-top:12px}
     for(k in as){w=WOIDX[k];if(w&&as[k]&&as[k].tech){cap(w);w.t=as[k].tech}}
     for(k in st){w=WOIDX[k];if(w&&st[k]&&st[k].s){cap(w);w.s=st[k].s;w.ss=st[k].ss||'';if(st[k].s==='Closed'&&st[k].doneAt)w.c=isoLocal(st[k].doneAt)}}
     var fl=KV.cache.woflow;for(k in fl){w=WOIDX[k];if(w&&fl[k]){cap(w);if(fl[k].qcAt){w.qc=1;w.qb=fl[k].qcBy}else if(w.fc||fl[k].qcAt===0){w.qc=0;w.qb=''}if(fl[k].noticeAt)w.pe=1;else if(w.fc)w.pe=0}}
-    WO.forEach(function(w){if(w.fc)syncHours(w)});
+    var subbed={},sk;for(sk in KV.cache.wosub)if(KV.cache.wosub[sk])subbed[KV.cache.wosub[sk].wo]=1;
+    WO.forEach(function(w){if(w.fc||subbed[w.n]||w._k0!==undefined)syncHours(w)});
     touched.forEach(function(w){var end=w.c?new Date(w.c).getTime():Date.now();w.days=Math.max(0,(end-new Date(w.d).getTime())/864e5);w._h=norm([w.n,w.a,w.ad,w.x,w.cx,w.m,w.t,w.l,w.s,w.ss,w.cb,w.qb].join(' '))});
     return true;
   }
@@ -3542,7 +3547,7 @@ main{padding-top:12px}
     for(k in ck)if(ck[k]&&String(ck[k].wo)===String(n))ms+=Date.now()-ck[k].since;
     return Math.round(ms/36e5*100)/100;
   }
-  function syncHours(w){if(!w||!w.fc)return;var h=trackedHrs(w.n),k=0;if(h>0)w.h=h;else delete w.h;woReqs(w.n).forEach(function(r){if(r.status!=='Denied')k+=reqTotal(r)});if(w.h!=null)k+=laborCost(w);k+=vendorCost(w.n);w.k=Math.round(k*100)/100}
+  function syncHours(w){if(!w)return;if(!w.fc){if(w._k0===undefined)w._k0=w.k;var sc=subCost(w.n);w.k=sc?Math.round(((+w._k0||0)+sc)*100)/100:w._k0;return}var h=trackedHrs(w.n),k=0;if(h>0)w.h=h;else delete w.h;woReqs(w.n).forEach(function(r){if(r.status!=='Denied')k+=reqTotal(r)});if(w.h!=null)k+=laborCost(w);k+=vendorCost(w.n);w.k=Math.round(k*100)/100}
   function activeReqs(wo){return woReqs(wo).filter(function(r){return ACTIVEQ[r.status]})}
   function clockedOn(w){var cl=KV.cache.clocks,k,o=[];for(k in cl)if(cl[k]&&String(cl[k].wo)===String(w.n))o.push(cl[k].name);return o}
   function woStarted(w){var o=KV.cache.wostatus[String(w.n)];return !!(o&&o.shopAt)||['In Shop','Awaiting Parts','Parts On Order','Parts Available'].indexOf(w.s)>=0}
@@ -3769,6 +3774,7 @@ main{padding-top:12px}
     vendors().forEach(function(v){m[v.name]={name:v.name,type:v.type,n:0,now:0,days:0,back:0,cb:0,cost:0,costN:0,est:0,estCost:0,past:0,pastDays:0,pastN:0}});
     function row(n){return m[n]||(m[n]={name:n,type:'Service Center',n:0,now:0,days:0,back:0,cb:0,cost:0,costN:0,est:0,estCost:0,past:0,pastDays:0,pastN:0})}
     L.forEach(function(x){var r=row(x.vendor);r.n++;if(!x.back)r.now++;else{r.back++;r.days+=visitDays(x);if(cb[x.id])r.cb++}if(x.cost!==''){r.cost+=x.cost;r.costN++;if(x.est!==''&&x.est>0){r.est+=x.est;r.estCost+=x.cost}}});
+    if(!VSR.work&&!VSR.reason)Object.keys(KV.cache.wosub).forEach(function(k){var x=KV.cache.wosub[k];if(!x||isWalk(x.wo))return;var r=row(x.vendor);r.cost+=x.amt;r.costN++});
     var has={};all.forEach(function(x){has[x.wo]=1});
     if(!VSR.work&&!VSR.reason)WO.forEach(function(w){
       if(isWalk(w.n)||has[w.n])return;var v=vendorOf(w);if(!v)return;var r=row(v);

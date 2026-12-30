@@ -552,6 +552,13 @@ subAdd(sw,'Two','Drew Newstrom',{vendor:'Tow Co',amt:'125'});subAdd(sw,'Two','Dr
 chk('a line takes several sublets',lineSums(sw,jobList(sw),1,[],[]).s===325.5&&sw.k===325.5&&lineSums(sw,jobList(sw),0,[],[]).s===0);
 chk('sublet needs an amount',subAdd(sw,'Two','D',{vendor:'X',amt:''})!=='');
 subList(sn).forEach(function(x){kvDel('wosub',x.id)});kvDel('newwo',String(sn));syncNew();
+var iw=WO.filter(function(w){return !w.fc&&w.k>0})[0],ik=iw.k;
+subAdd(iw,'','Drew Newstrom',{vendor:'tow co',inv:'A-1',amt:'50'});OVL='';applyOverlay();applyOverlay();
+chk('old work order cost includes the sublet once',iw.k===Math.round((ik+50)*100)/100);
+var vr=vsData().rows.filter(function(r){return r.name.toLowerCase()==='tow co'})[0];chk('vendor scorecard counts sublets',!!vr&&vr.cost===50&&vr.costN===1);
+chk('one bill is not a duplicate',!dupBill(subList(iw.n)[0]));
+subAdd(iw,'','Drew Newstrom',{vendor:'Tow Co',inv:'a1',amt:'50'});chk('same vendor and invoice is flagged',dupBill(subList(iw.n)[0])&&dupBill(subList(iw.n)[1]));
+subList(iw.n).forEach(function(x){kvDel('wosub',x.id)});OVL='';applyOverlay();chk('removing sublets restores the cost',iw.k===ik);
 var pc=partCells('ZZ-123','Widget','');chk('part number comes before the description',pc.indexOf('ZZ-123')>=0&&pc.indexOf('ZZ-123')<pc.indexOf('Widget'));
 var hv=Object.keys(WOBY).filter(function(a){return BY[a]&&WOBY[a].length>3})[0],vh=printVehHTML(hv);chk('printed history',vh.indexOf('service history')>0&&vh.indexOf('undefined')<0&&vh.indexOf('NaN')<0);
 // ---- vehicle lookup and damage marks
