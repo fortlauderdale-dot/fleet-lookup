@@ -2270,9 +2270,43 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function billKey(x){var v=String(x.vendor||'').toLowerCase().replace(/[^a-z0-9]/g,''),i=String(x.inv||'').toLowerCase().replace(/[^a-z0-9]/g,'');return i?v+'|'+i:''}
   function dupBill(x){var k=billKey(x);return !!k&&woVisits(x.wo).concat(subList(x.wo)).filter(function(y){return billKey(y)===k}).length>1}
   function dupChip(x){return dupBill(x)?' <span class="badge b-warn">Duplicate</span>':''}
+  /* vendor invoices. Every vendor line needs its invoice file before the work order closes, and only SUBDEL removes a line */
+  var SUBDEL=['Drew Newstrom','Anthony Casale'],INVMSG='';
+  function canSubDel(who){return SUBDEL.indexOf(who)>=0}
+  function invCell(t,x){
+    var f=x.f,h=f?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener" download="'+esc(f.name)+'">View invoice</a> ':'<span class="badge b-warn">No invoice</span> ';
+    return h+'<label class="prlnk">'+(f?'Replace':'Upload invoice')+'<input type="file" accept="application/pdf,image/*" data-inv="'+t+'|'+esc(x.id)+'" style="display:none"></label>';
+  }
+  /* a visit with no cost entered still counts, so a blank cost cannot skip the invoice. A cost of 0 needs none */
+  function invMissing(n){
+    var o=[];
+    subList(n).forEach(function(x){if(x.amt&&!x.f)o.push(x.vendor)});
+    woVisits(n).forEach(function(x){if(!x.f&&(x.cost===''||x.cost==null||+x.cost))o.push(x.vendor)});
+    return o;
+  }
+  function invHold(n){var m=invMissing(n);return m.length?'Upload the vendor invoice for '+m.join(', ')+' before closing':''}
+  function invSave(t,id,file,by){
+    var c=t==='sub'?'wosub':'vvisit',x=KV.cache[c][id];if(!x||!by||!isMgr(by))return;
+    var wo=x.wo;
+    function done(err){INVMSG=err||'';if(onWOPage())renderWODetail(String(wo))}
+    function keep(ref){
+      var cur=KV.cache[c][id],o={},k;if(!cur)return done('That line was removed');
+      for(k in cur)o[k]=cur[k];
+      if(cur.f)o.fh=(cur.fh||[]).concat([cur.f]);
+      o.f={id:ref.id||'',url:ref.url,name:String(file.name||'invoice').slice(0,120),by:by,at:Date.now()};
+      kvSet(c,id,o);done('');
+    }
+    function local(){
+      if(KV.mode==='db'||file.size>1000000)return done('The invoice could not be uploaded');
+      var r=new FileReader();r.onload=function(){keep({url:r.result})};r.onerror=function(){done('The file could not be read')};r.readAsDataURL(file);
+    }
+    if(window.claude&&window.claude.use)window.claude.use('assets').then(function(a){if(!a)return local();a.upload(file).then(keep,function(e){done((e&&e.message)||'The invoice could not be uploaded')})},local);
+    else local();
+  }
+  app.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-inv');if(k&&t.files&&t.files[0]){var p=k.split('|');invSave(p[0],p[1],t.files[0],curSigner())}});
   function lineBills(w,jobs,k){return subList(w.n).filter(function(x){return reqJobIx(jobs,x)===k})}
   function subRows(w,jobs,k,can){
-    var h=lineBills(w,jobs,k).map(function(x){return '<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+(x.desc?' <span class="sm">'+esc(x.desc)+'</span>':'')+dupChip(x)+'</td><td>'+(can?'<button class="prlnk" data-sh="sb:del|'+esc(x.id)+'">Remove</button>':'')+'</td><td></td><td class="num">'+money2(x.amt)+'</td><td></td></tr>'}).join('');
+    var h=lineBills(w,jobs,k).map(function(x){return '<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+(x.desc?' <span class="sm">'+esc(x.desc)+'</span>':'')+dupChip(x)+' '+(can?invCell('sub',x):x.f?'':'<span class="badge b-warn">No invoice</span>')+'</td><td>'+(can&&canSubDel(curSigner())?'<button class="prlnk" data-sh="sb:del|'+esc(x.id)+'">Remove</button>':'')+'</td><td></td><td class="num">'+money2(x.amt)+'</td><td></td></tr>'}).join('');
     if(!can)return h;
     if(SUBF!==w.n+'|'+k)return h+'<tr class="jlrow"><td colspan="5"><button class="btn" data-sh="sb:open|'+w.n+'|'+k+'">Add sublet</button></td></tr>';
     return h+'<tr class="jlrow"><td colspan="5">'+(SUBMSG?'<div class="perr">'+esc(SUBMSG)+'</div>':'')+'<div class="jled"><label class="sm">Vendor<input id="sbv" maxlength="60" list="sbvl" autocomplete="off"><datalist id="sbvl">'+vendors().map(function(v){return '<option value="'+esc(v.name)+'">'}).join('')+'</datalist></label><label class="sm">Invoice #<input id="sbi" maxlength="40"></label><label class="sm">Amount<input id="sba" inputmode="decimal"></label><label class="sm">Description<input id="sbd" maxlength="120"></label><button class="btn pri" data-sh="sb:save|'+w.n+'|'+k+'">Save</button><button class="btn" data-sh="sb:cancel|'+w.n+'">Cancel</button></div></td></tr>';
@@ -2290,7 +2324,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var x=p[0]==='del'?KV.cache.wosub[p[1]]:null,w=WOIDX[x?x.wo:p[1]];if(!w)return;
     SUBMSG='';
     if(p[0]==='open')SUBF=w.n+'|'+p[2];
-    else if(p[0]==='del'){if(x){kvDel('wosub',p[1]);syncHours(w)}}
+    else if(p[0]==='del'){if(x&&canSubDel(who)){kvDel('wosub',p[1]);syncHours(w)}}
     else if(p[0]==='save'){var jb=jobList(w)[+p[2]];SUBMSG=subAdd(w,jb.x,who,{vendor:pval('sbv'),inv:pval('sbi'),amt:pval('sba'),desc:pval('sbd')});if(SUBMSG)return renderSubErr(w);SUBF=''}
     else SUBF='';
     renderWODetail(String(w.n));
@@ -2939,7 +2973,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function doInst(wo,key,on){
     var who=onTechWO()?(SESS&&SESS.name):curSigner();if(!who){if(onTechWO()){WSIGN=true;shopSess()}else{PPICK=true;partsSess()}return false}
     if(on)kvSet('pinst',wo+'~'+key,{wo:+wo,key:key,by:who,at:Date.now()});else kvDel('pinst',wo+'~'+key);return true}
-  function doWOStatus(n,idx,why){var who=curSigner();if(!who||!STATS[idx]){PPICK=true;partsSess();return false}why=String(why||'').trim();if(DSTAFF.indexOf(who)<0){SHMSG='Only an admin overrides a status';partsSess();return false}if(!why){SHMSG='Enter the reason for the override';partsSess();return false}if((STATS[idx][0]==='Closed'||STATS[idx][0]==='Completed')&&activeReqs(n).length){SHMSG='Parts are still open on this work order. Cancel or finish them first';partsSess();return false}SHMSG='';setWO(n,STATS[idx][0],STATS[idx][1],who,'Override. '+why);saveNote(who,n,'Status override to '+STATS[idx][0]+(STATS[idx][1]?' ('+STATS[idx][1]+')':'')+'. '+why);return true}
+  function doWOStatus(n,idx,why){var who=curSigner();if(!who||!STATS[idx]){PPICK=true;partsSess();return false}why=String(why||'').trim();if(STATS[idx][0]==='Closed'&&invHold(n)){SHMSG=invHold(n);return false}if(DSTAFF.indexOf(who)<0){SHMSG='Only an admin overrides a status';partsSess();return false}if(!why){SHMSG='Enter the reason for the override';partsSess();return false}if((STATS[idx][0]==='Closed'||STATS[idx][0]==='Completed')&&activeReqs(n).length){SHMSG='Parts are still open on this work order. Cancel or finish them first';partsSess();return false}SHMSG='';setWO(n,STATS[idx][0],STATS[idx][1],who,'Override. '+why);saveNote(who,n,'Status override to '+STATS[idx][0]+(STATS[idx][1]?' ('+STATS[idx][1]+')':'')+'. '+why);return true}
   function noteList(wo){var o=[],n=KV.cache.wonotes;for(var k in n)if(n[k]&&String(n[k].wo)===String(wo))o.push(n[k]);return o.sort(function(a,b){return b.at-a.at})}
   function etaNote(r,it,from,to,by){
     var what=it?(it.name||'part')+' on PR '+r.num:'PR '+r.num;
@@ -4060,6 +4094,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var w=WOIDX[wo];if(!w)return 'Work order not found';
     if(!(w.s==='Completed'&&w.ss==='Ready for Pickup'))return 'The quality check has to pass before the work order closes';
     var hold=/\(demo\)$/.test(by)&&isWalk(w.n)?'':releaseHold(w);if(hold)return hold;
+    var inv=/\(demo\)$/.test(by)&&isWalk(w.n)?'':invHold(w.n);if(inv)return inv;
     if(!pickedBy)return 'Enter who picked up the vehicle';
     setWO(wo,'Closed','',by,'Vehicle picked up by '+pickedBy);flowSet(wo,{pickedAt:Date.now(),pickedBy:pickedBy});pmRoll(w,by);
     return '';
@@ -4163,14 +4198,14 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
       '<details class="wxv"><summary>New vendor</summary><div class="ped"><label>Name<input id="vfnn" maxlength="60" autocomplete="off"></label><label>Vendor type'+vselect('vfnt',VTYPES,'Service Center')+'</label><button class="btn" data-sh="vf:newv|'+w.n+'">Add vendor</button></div></details></div>';
   }
   function vendorBoxHTML(w){
-    var L=woVisits(w.n).reverse(),h=VMSG?'<div class="perr" style="margin-bottom:8px">'+esc(VMSG)+'</div>':'';
+    var L=woVisits(w.n).reverse(),h=VMSG||INVMSG?'<div class="perr" style="margin-bottom:8px">'+esc(VMSG||INVMSG)+'</div>':'';
     if(VFORM===w.n)h+=vendorFormHTML(w);
     else if(w.s==='Vendor'&&!openVisit(w.n)){var g=vendorOf(w);h+='<div class="vbox"><div class="vbh"><b>At Vendor</b>'+(g?'<span class="vbn">'+esc(g)+'</span>':'')+'<button class="btn pri" data-sh="vf:open|'+w.n+'">Add vendor details</button></div></div>'}
     h+=L.map(function(x){
       var open=!x.back,ed=open||VEDIT===x.id,id=esc(x.id);
       function f(l,v){return v===''||v==null?'':'<span><em>'+l+'</em><b>'+v+'</b></span>'}
       return '<div class="vbox'+(open?' out':'')+'"><div class="vbh"><b>'+(open?'At Vendor':'Vendor Visit')+'</b><span class="vbn">'+esc(x.vendor)+'</span><span class="badge '+(x.reason==='Accident Repair'?'b-bad':x.reason==='Warranty'?'b-info':'b-gray')+'">'+esc(x.reason)+'</span></div><div class="vbf">'+
-        f('Work',esc(x.work))+f('Date out',esc(fmtD(x.out)))+f('Date back',x.back?esc(fmtD(x.back)):'')+f('Days out',visitDays(x))+(ed?'':f('Estimate',x.est===''?'':money2(x.est))+f('Invoice #',esc(x.inv))+f('Final cost',x.cost===''?'':money2(x.cost)))+f('Note',esc(x.note))+'</div>'+
+        f('Work',esc(x.work))+f('Date out',esc(fmtD(x.out)))+f('Date back',x.back?esc(fmtD(x.back)):'')+f('Days out',visitDays(x))+(ed?'':f('Estimate',x.est===''?'':money2(x.est))+f('Invoice #',esc(x.inv))+f('Final cost',x.cost===''?'':money2(x.cost)))+f('Note',esc(x.note))+f('Invoice file',invCell('vis',x))+'</div>'+
         (ed?'<div class="ped">'+lineSel('vvj'+id,w,x.job)+'<label class="nar">Estimate<input id="vve'+id+'" inputmode="decimal" value="'+esc(x.est)+'"></label><label>Invoice #<input id="vvi'+id+'" maxlength="40" value="'+esc(x.inv)+'"></label><label class="nar">Final cost<input id="vvc'+id+'" inputmode="decimal" value="'+esc(x.cost)+'"></label><button class="btn" data-sh="vf:save|'+id+'">Save</button>'+(open&&w.s==='Vendor'&&curSigner()&&isMgr(curSigner())?'<span class="vbk"><button class="btn pri" data-sh="wfx:vbackd|'+w.n+'">Back, work is done</button><button class="btn" data-sh="wfx:vback|'+w.n+'">Back, needs shop work</button></span>':'')+'</div>':'<div class="ptools"><button class="prlnk" data-sh="vf:edit|'+id+'">Edit cost and invoice</button></div>')+'</div>';
     }).join('');
     return h?'<div id="vboxes">'+h+'</div>':'';
@@ -4242,6 +4277,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     if(activeReqs(w.n).some(function(r){return r.status==='On Order'||r.status==='Ready'||(r.items||[]).some(function(x){return itState(r,x).got>0})}))return 'Parts are on order or here. Move them or cancel them first';
     cancelParts(w.n,'Work order canceled. '+why,by);
     var on=clockedOn(w);
+    var ih=invHold(w.n);if(ih)return ih;
     setWO(w.n,'Closed','Canceled',by,'Canceled by '+name+'. '+why);
     flowSet(w.n,{cxAt:Date.now(),cxName:name,cxBy:by,cxWhy:why});
     saveNote(by,w.n,'Canceled by '+name+'. '+why);

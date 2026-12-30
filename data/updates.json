@@ -1,4 +1,5 @@
 [
+{"d": "2026-12-30", "by": "Anthony Casale", "t": "Vendor lines now take an invoice upload, a work order cannot close until each vendor cost has one, and only Drew or Anthony can remove a sublet."},
 {"d":"2026-12-30","by":"Drew Newstrom","t":"Parts requests now list the parts that have been used on similar vehicles first, with how many times each was used."},
 {"d":"2026-12-30","by":"Drew Newstrom","t":"Parts staff can mark a part Fits or Does Not Fit for a vehicle, and unconfirmed parts are tagged Check Fit."},
 {"d":"2026-12-30","by":"Drew Newstrom","t":"Opening a parts request on a PM, brake, tire or battery job offers the parts usually used for it."},

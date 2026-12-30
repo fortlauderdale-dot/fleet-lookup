@@ -131,6 +131,8 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 30, 2026. Shop Board (#reports/board, no top tab). Full Screen for a TV, redraws every minute. Tech Ranking counts jobs closed without a confirmed comeback. Time to Start (`startWaits`) runs from assigned to clock in, from when the tech was free, and skips earlier day assignments with nothing clocked that day. Live data on a TV needs the server.
 - Added Dec 30, 2026. Tab counts (`navCounts`), Messages Sent (#reports/messages, `msglog`, records that a text or email was opened, not that it was delivered) and End of Shift (#shift, button by Show all shifts on Manager View).
 
+- Added Dec 30, 2026. Vendor invoices (Anthony). Each sublet bill and vendor visit takes a file (`invCell`, `invSave`, assets capability). `invHold` blocks close, the Closed override and Cancel WO until every vendor cost has one (a visit with a blank cost counts, 0 does not). Only `SUBDEL` removes a sublet.
+
 ## Routes
 
 #dash (start page when no route is given), #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts, also #parts/review), #reports (report list), #reports/replacement (Replacement Plan, vehicles), #reports/equipment (Equipment Replacement Plan), #reports/vector (Vector Scorecard), #reports/vendors (Vendor Scorecard), #reports/downtime, #reports/requests, #reports/updates (Update Log), #reports/board (Shop Board), #reports/messages (Messages Sent), #shift (End of Shift), #sup (Supervisor View), #inventory, #data (staff add or upload vehicles, no nav tab, reached from the Add Vehicle and Upload File buttons on the Vehicles list), #data/upload, #data/V10060 (edit that vehicle), #data/clone/V10060 (new vehicle prefilled from that one), #wo/new and #wo/new/V10060 (open a work order), #walk (walkthrough), #pm (PM Schedules), #pm/V10132 (one vehicle's PM rows, editable by admins), #reports/custom and #reports/custom/<saved name> (Custom Report builder), #V10060~Tab (vehicle).
@@ -147,7 +149,7 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 A chat can only change an artifact it created itself. Do not look for the old artifact. Create a new one from the files in this repo.
 
 1. Call publish_files with no slug, a title, and these sixteen files from the clone, each served at the same path: index.html, data/vehicles.json, data/workorders.json, data/tags.json, data/tagtpl.json, data/parts.json, data/inventory.json, data/wo_parts.json, data/pm.json, data/vector_pm.json, data/replacement_plan.json, data/equipment_plan.json, data/manuals.json, data/nhtsa.json, data/demo_seed.json, data/updates.json.
-2. Then call declare_capabilities with the new slug and version and {db:{},user:{},downloads:{}}. It needs an existing artifact, so it comes after the first publish. Reports download needs downloads.
+2. Then call declare_capabilities with the new slug and version and {db:{},user:{},downloads:{},assets:{}}. It needs an existing artifact, so it comes after the first publish. Reports download needs downloads.
 3. For later updates in the same chat, call get_artifact for the current version, then publish_files in patch mode with that base_version and only the files that changed.
 4. Never share the artifact. It stays private to Drew.
 5. A new artifact starts with empty saved data (clocks, assignments, parts requests, statuses). That is expected.
