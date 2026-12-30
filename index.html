@@ -4275,9 +4275,9 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     if(!why)return 'Enter the reason';
     if(name.replace(/[^a-z]/gi,'').length<3)return 'Type your name';
     if(activeReqs(w.n).some(function(r){return r.status==='On Order'||r.status==='Ready'||(r.items||[]).some(function(x){return itState(r,x).got>0})}))return 'Parts are on order or here. Move them or cancel them first';
+    var ih=invHold(w.n);if(ih)return ih;
     cancelParts(w.n,'Work order canceled. '+why,by);
     var on=clockedOn(w);
-    var ih=invHold(w.n);if(ih)return ih;
     setWO(w.n,'Closed','Canceled',by,'Canceled by '+name+'. '+why);
     flowSet(w.n,{cxAt:Date.now(),cxName:name,cxBy:by,cxWhy:why});
     saveNote(by,w.n,'Canceled by '+name+'. '+why);

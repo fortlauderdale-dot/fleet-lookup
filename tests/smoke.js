@@ -647,6 +647,7 @@ MSESS={name:'Drew Newstrom',last:Date.now()};renderShift();chk('end of shift ren
 shiftOut('Andre Young');chk('manager can clock them out',!KV.cache.clocks[slug('Andre Young')]);
 var cx=createWO({a:car2.asset,lines:['Wrong unit']},'Drew Newstrom');var cxw=WOIDX[cx];
 chk('cancel needs a reason and a typed name',opCancel(cx,'Drew Newstrom','Drew Newstrom','')!==''&&opCancel(cx,'Drew Newstrom','','Wrong vehicle')==='Type your name'&&opCancel(cx,'Andre Young','Andre Young','x')!=='');
+subAdd(cxw,'','Drew Newstrom',{vendor:'Tow Co',inv:'c9',amt:'10'});var cxc=cancelParts,cxn=0;cancelParts=function(){cxn++;return cxc.apply(this,arguments)};chk('a missing invoice blocks cancel before parts are touched',opCancel(cx,'Drew Newstrom','Jane Doe','x').indexOf('invoice')>0&&cxn===0);cancelParts=cxc;subList(cx).forEach(function(x){kvDel('wosub',x.id)});
 clockIn('Andre Young',cx);chk('manager cancels',opCancel(cx,'Drew Newstrom','Jane Doe','Wrong vehicle')===''&&cxw.s==='Closed'&&cxw.ss==='Canceled'&&cxw.cxl===1&&woFlow(cx).cxName==='Jane Doe'&&!KV.cache.clocks[slug('Andre Young')]);
 chk('canceled work stays out of the numbers',!vsWOs().some(function(w){return w.n===cx})&&msDone([cxw],[0,Date.now()+864e5]).length===0&&nextStep(cxw).title==='Canceled');
 chk('it can be reopened',opReopen(cx,'Drew Newstrom','Cancelled by mistake')===''&&!cxw.cxl&&cxw.s==='In Shop');
