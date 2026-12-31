@@ -3004,7 +3004,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function tagNotify(by,wo,text){tagged(text).forEach(function(n){if(n!==by)notify(n,wo,by+' tagged you to review WO '+wo+': '+(text.length>120?text.slice(0,120)+'...':text),by)});bellDraw()}
   function tagPick(){return '<select id="wntag" aria-label="Tag someone"><option value="">Tag someone</option>'+tagPeople().map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select> '}
   function bellName(){var k='';try{k=localStorage.getItem('fc-bell')||''}catch(e){}return BELLWHO||(SESS&&SESS.name)||(AUTH&&curSigner())||k||'Drew Newstrom'}
-  function bellDraw(){var b=document.getElementById('bell');if(!b)return;var n=notifFor(bellName()).length;b.setAttribute('data-n',n||'');b.setAttribute('aria-label','Messages'+(n?', '+n+' new':''))}
+  function bellDraw(){var b=document.getElementById('bell');if(!b||!b.setAttribute)return;var n=notifFor(bellName()).length;b.setAttribute('data-n',n||'');b.setAttribute('aria-label','Messages'+(n?', '+n+' new':''))}
   function bellOpen(){
     var name=bellName(),L=notifFor(name);
     var m=popup('Messages','<label class="mlbl">For<select id="bwho">'+tagPeople().map(function(n){return '<option'+(n===name?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></label>'+(L.length?L.map(function(x){return '<div class="wnote"><div class="blk">'+esc(x.n.text)+'</div><button type="button" class="btn pri" data-bo="'+esc(x.id)+'">Open</button> <button type="button" class="btn" data-bs="'+esc(x.id)+'">Got it</button></div>'}).join(''):'<div class="sm">Nothing to review</div>')+'<div class="mbtns"><button type="button" class="btn" data-x="1">Close</button></div>');
