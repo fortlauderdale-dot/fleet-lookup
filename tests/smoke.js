@@ -467,6 +467,7 @@ opLineRemove(pr.id,0,'','Glen');chk('a request with no lines is removed',pr.stat
 // vendor visits
 KV.cache.vvisit={};KV.cache.vendors={};
 var vw=WO.filter(function(w){return w.s==='Awaiting Shop'&&!isWalk(w.n)}),v1=vw[0],v2n=vw.filter(function(w){return w.a!==v1.a})[0];
+saveNote('Drew Newstrom',v2n.n,'@Anthony Casale please look. @Chris Brazis too');chk('tagged people get a notice',notifFor('Anthony Casale').some(function(m){return m.n.wo===+v2n.n})&&tagged('@Chris too').length===0&&tagged('no tags here').length===0);
 chk('a vendor trip needs a reason',opVendor(v1.n,'Drew Newstrom','','Sawgrass Ford','',{vendor:'Sawgrass Ford',reason:''})!==''&&v1.s==='Awaiting Shop'&&!openVisit(v1.n));
 chk('go to vendor records the visit',opVendor(v1.n,'Drew Newstrom','','Sawgrass Ford','',{vendor:'Sawgrass Ford',reason:'Accident Repair',work:'Body and Paint',est:'1,000'})===''&&v1.s==='Vendor'&&v1.ss==='Accident'&&openVisit(v1.n).est===1000&&vendorOf(v1)==='Sawgrass Ford');
 var vid=openVisit(v1.n).id;visitSet(vid,{cost:'$1,100',inv:'A7'});opVendorBack(v1.n,'Drew Newstrom',true);chk('back from vendor closes the visit',!openVisit(v1.n)&&KV.cache.vvisit[vid].back&&v1.s==='Awaiting Shop');chk('return from vendor adds a reinspection line',jobList(v1).slice(-1)[0].x==='Vendor reinspection, Sawgrass Ford');
