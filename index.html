@@ -4111,11 +4111,20 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     flowSet(wo,{vendor:vendor,vendorAt:!d.out||d.out===today10()?Date.now():Date.parse(d.out+'T12:00')});
     return '';
   }
+  /* every return from a vendor gets its own reinspection line. It goes on the end so the other lines keep their places */
+  function reinspectLine(w,from,by){
+    var jl=jobList(w).map(function(j){var o={},k;for(k in j)o[k]=j[k];return o}),base='Vendor reinspection, '+from,t=base,i=2;
+    while(jl.some(function(j){return j.x===t}))t=base+' ('+(i++)+')';
+    jl.push({x:t,s:'',by:by,at:Date.now(),add:1});
+    kvSet('wojobs',String(w.n),{j:jl});
+  }
   function opVendorBack(wo,by,done){
     var w=WOIDX[wo];if(!w||w.s!=='Vendor')return 'This work order is not at a vendor';
     var vis=openVisit(wo);if(vis)visitSet(vis.id,{back:today10(),backBy:by,done:done?1:0});
-    if(done){setWO(wo,'Completed','Admin Review',by,'Back from '+(woFlow(wo).vendor||'vendor')+', work done');flowSet(wo,{qcAt:0,qcBy:''})}
-    else setWO(wo,'Awaiting Shop',effTech(w).length?'Assigned':'',by,'Back from '+(woFlow(wo).vendor||'vendor')+', needs more shop work');
+    var from=woFlow(wo).vendor||(vis&&vis.vendor)||'vendor';
+    reinspectLine(w,from,by);
+    setWO(wo,'Awaiting Shop',effTech(w).length?'Assigned':'',by,'Back from '+from+(done?', work done':', needs more shop work')+'. Vendor reinspection added');
+    flowSet(wo,{qcAt:0,qcBy:''});
     return '';
   }
   /* ---------------- Vendor visits ---------------- */
@@ -5092,7 +5101,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
       {a:'mgr',t:'Assigns it to a tech',d:'',run:function(c){opAssign(c.wo,WA.t1,WA.mgr)},exp:['Awaiting Shop','Assigned']},
       {a:'t1',t:'Clocks in and diagnoses',d:'',run:function(c){walkIn(WA.t1,c,1)},exp:['In Shop','Assigned']},
       {a:'mgr',t:'Sends it to a vendor',d:'The transmission is under warranty. The manager picks the vendor and the reason. The work order moves to Vendor.',run:function(c){endClock(WA.t1);opVendor(c.wo,WA.mgr,'Warranty','Ford dealer','')},exp:['Vendor','Warranty']},
-      {a:'mgr',t:'Vendor returns it, work done',d:'Marking the work as done sends it to the quality check.',run:function(c){opVendorBack(c.wo,WA.mgr,true)},exp:['Completed','Admin Review']},
+      {a:'mgr',t:'Vendor returns it, work done',d:'A vendor reinspection line is added and the work order goes back to the shop.',run:function(c){opVendorBack(c.wo,WA.mgr,true)},exp:['Awaiting Shop','Assigned']},
+      {a:'t1',t:'Does the vendor reinspection',d:'',run:function(c){walkIn(WA.t1,c,0.5);opFinish(WA.t1,c.wo,'Vendor reinspection done.')},exp:['Completed','Admin Review']},
       {a:'mgr',t:'Quality check fails',d:'The manager finds a leak and sends it back with a note. The status goes back to In Shop and the tech is told what to look at.',run:function(c){opQC(c.wo,WA.mgr,false,'Fluid leak at the cooler line.')},exp:['In Shop','Assigned']},
       {a:'t1',t:'Fixes it and finishes',d:'',run:function(c){walkIn(WA.t1,c,0.5);opFinish(WA.t1,c.wo,'Reseated and clamped the cooler line. No leaks.')},exp:['Completed','Admin Review']},
       {a:'mgr',t:'Passes the quality check and closes',d:'',run:function(c){opQC(c.wo,WA.mgr,true,'');opNotice(c.wo,WA.mgr);opClose(c.wo,WA.mgr,'Driver')},exp:['Closed','']}
