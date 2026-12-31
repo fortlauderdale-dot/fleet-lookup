@@ -1,4 +1,6 @@
 [
+{"d":"2026-12-31","by":"Drew Newstrom","t":"Built personal logins, roles and faster syncing for the City server version."},
+{"d":"2026-12-31","by":"Drew Newstrom","t":"Fixed the top bar tabs running under the Messages icon on mid size screens."},
 {"d": "2026-12-31", "by": "Anthony Casale", "t": "Tag people in work order notes with @name. They see it under Messages at the top of the app."},
 {"d": "2026-12-31", "by": "Anthony Casale", "t": "Returning a vehicle from a vendor now adds a vendor reinspection line and sends the work order back to the shop."},
 {"d": "2026-12-30", "by": "Anthony Casale", "t": "Vendor lines now take an invoice upload, a work order cannot close until each vendor cost has one, and only Drew or Anthony can remove a sublet."},

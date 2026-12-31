@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logins | Fleet Command</title>
+<style>
+body{margin:0;background:#eef2f6;font:15px system-ui,sans-serif;color:#16232f;padding:12px}
+h1{font-size:20px;color:#0b4a7d;margin:8px 0}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;width:max-content;max-width:100%;box-sizing:border-box;overflow-x:auto}
+table{border-collapse:collapse}th,td{text-align:left;padding:6px 12px 6px 0;white-space:nowrap}
+textarea{display:block;width:340px;max-width:100%;box-sizing:border-box;margin:6px 0;font:inherit;padding:8px}
+button,select{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #b9c4ce;background:#fff;cursor:pointer}
+.pri{background:#0b6bb8;border-color:#0b6bb8;color:#fff}.err{color:#b3261e}
+</style></head><body>
+<a href="/#settings">Back</a>
+<h1>Logins</h1>
+<div class="card"><label for="list">Name, role, shop (one per line)</label><textarea id="list" rows="6"></textarea><button class="pri" id="add">Add logins</button><div class="err" id="err"></div></div>
+<div class="card" id="made" hidden></div>
+<div class="card"><table id="users"></table></div>
+<script>
+var ROLES=['admin','manager','parts','tech'],MADE=[];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(body){
+  document.getElementById('err').textContent='';
+  return fetch('/api/users',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined)
+    .then(function(r){if(r.status===401){location.href='/login'}return r.json().then(function(d){if(!r.ok)throw new Error(d.error);return d})})
+    .catch(function(e){document.getElementById('err').textContent=e.message;throw e});
+}
+function showMade(rows){
+  var box=document.getElementById('made');MADE=rows.filter(function(r){return r.password});
+  box.hidden=false;
+  box.innerHTML='<table><tr><th>Name</th><th>Username</th><th>Temporary password</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td>'+(r.error?'<td class="err" colspan="2">'+esc(r.error)+'</td>':'<td>'+esc(r.username)+'</td><td><code>'+esc(r.password)+'</code></td>')+'</tr>'}).join('')+'</table>'+(MADE.length?'<button id="copy">Copy</button>':'');
+  var c=document.getElementById('copy');if(c)c.onclick=function(){navigator.clipboard.writeText(MADE.map(function(r){return r.name+'\t'+r.username+'\t'+r.password}).join('\n'));c.textContent='Copied'};
+}
+function list(){
+  api().then(function(us){
+    document.getElementById('users').innerHTML='<tr><th>Name</th><th>Username</th><th>Role</th><th>Shop</th><th></th></tr>'+us.map(function(u){
+      return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.username)+'</td><td><select data-u="'+esc(u.username)+'">'+ROLES.map(function(r){return '<option'+(r===u.role?' selected':'')+'>'+r+'</option>'}).join('')+'</select></td><td>'+(u.role==='tech'?esc(u.shop):'')+'</td><td><button data-reset="'+esc(u.username)+'">Reset password</button> <button data-on="'+esc(u.username)+'" data-v="'+(u.active?0:1)+'">'+(u.active?'Turn off':'Turn on')+'</button></td></tr>'}).join('');
+  });
+}
+document.getElementById('add').onclick=function(){
+  var users=document.getElementById('list').value.split('\n').map(function(l){var p=l.split(/[,\t]/);return {name:(p[0]||'').trim(),role:(p[1]||'').trim(),shop:(p[2]||'').trim()}}).filter(function(u){return u.name});
+  if(!users.length)return;
+  api({op:'add',users:users}).then(function(r){showMade(r);document.getElementById('list').value='';list()});
+};
+document.getElementById('users').onclick=function(e){
+  var t=e.target,u;
+  if((u=t.getAttribute('data-reset'))&&confirm('Reset the password for '+u+'?'))api({op:'reset',username:u}).then(showMade);
+  if((u=t.getAttribute('data-on')))api({op:'active',username:u,on:t.getAttribute('data-v')==='1'}).then(list);
+};
+document.getElementById('users').onchange=function(e){var u=e.target.getAttribute('data-u');if(u)api({op:'role',username:u,role:e.target.value}).then(list,list)};
+list();
+</script></body></html>

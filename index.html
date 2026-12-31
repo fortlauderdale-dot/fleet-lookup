@@ -661,6 +661,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
 .shf{margin-bottom:12px;width:fit-content;max-width:100%;overflow-x:auto}.shf h3{margin:0 0 8px}.msgt td{vertical-align:top}
 #bell{position:relative;flex:none;order:0;margin:0 -8px 0 -6px;width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--nav-line);border-radius:999px;color:inherit;cursor:pointer}#bell+.who{margin-left:0}#bell{margin-left:auto}#bell[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#c62f25;color:#fff;font-size:10px;line-height:15px;font-weight:700}
 @media screen and (min-width:1291px) and (max-width:1700px){header.top .nav button{padding-left:7px;padding-right:7px}}
+@media screen and (min-width:1181px) and (max-width:1345px){header.top .nav button{padding-left:5px;padding-right:5px;font-size:13px}}
+@media screen and (min-width:1181px) and (max-width:1259px){header.top .nav button{padding-left:3px;padding-right:3px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -1550,7 +1552,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   }
   var WOSEEDING=false,WOSEEDDAY='';
   function maybeSeedWO(){
-    if(WOSEEDING||typeof fetch==='undefined'||!KV.mode||!VLOADED||!WOLOADED)return;
+    if(FCME||WOSEEDING||typeof fetch==='undefined'||!KV.mode||!VLOADED||!WOLOADED)return;
     var td=todayISO(),fl=null;try{fl=localStorage.getItem('fleetkv:woSeeded2')}catch(e){}
     if((fl===td||WOSEEDDAY===td)&&walkCount())return;WOSEEDING=true;
     setTimeout(function(){
@@ -2890,8 +2892,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
     try{
-      if(KV.mode==='db')dbWrite(op,c,id,o);
-      else if(KV.mode==='api'){fetch('api/kv/'+c+'/'+encodeURIComponent(id),{method:op==='set'?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:op==='set'?JSON.stringify(o):undefined}).catch(function(){})}
+      if(KV.mode==='db'||KV.mode==='api')dbWrite(op,c,id,o);
       else if(KV.mode==='local'){var st;try{st=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(x){st=KV.cache[c]}if(op==='set')st[id]=o;else delete st[id];localStorage.setItem('fleetkv:'+c,JSON.stringify(st))}
     }catch(e){}
   }
@@ -2906,7 +2907,13 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var q=PEND[k];if(!q)return;q.busy=true;q.dirty=false;
     var d=KV.db.doc(k),p=q.op==='set'?d.set(q.val):d.delete();
     function done(){q.busy=false;q.tries=0;if(q.dirty)dbFlush(k);else delete PEND[k]}
-    function fail(){q.busy=false;if(q.dirty||++q.tries<5)setTimeout(function(){if(PEND[k]===q&&!q.busy)dbFlush(k)},1000*(q.tries+1));else delete PEND[k]}
+    function fail(e){
+      q.busy=false;
+      /* the server keeps being tried while it is unreachable, and only a refusal gives up */
+      var no=e&&e.refused,again=KV.mode==='api'?!no:++q.tries<5;
+      if(q.dirty||again){if(KV.mode==='api')q.tries=Math.min(q.tries+1,9);setTimeout(function(){if(PEND[k]===q&&!q.busy)dbFlush(k)},1000*(q.tries+1))}
+      else{delete PEND[k];if(no&&window.alert)window.alert('A change was not saved')}
+    }
     if(p&&p.then)p.then(done,fail);else done();
   }
   /* database records arrive frozen, so keep a copy that can be edited, and keep anything still being saved */
@@ -2915,6 +2922,24 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     docs.forEach(function(d){o[d.id]=JSON.parse(JSON.stringify(d.data?d.data():d))});
     for(k in PEND)if(k.indexOf(c+'/')===0){id=k.slice(c.length+1);if(PEND[k].op==='set')o[id]=KV.cache[c][id];else delete o[id]}
     KV.cache[c]=o;
+  }
+  /* server.js speaks the same set and delete as the shared database */
+  var apiDb={doc:function(k){
+    var i=k.indexOf('/'),url='api/kv/'+k.slice(0,i)+'/'+encodeURIComponent(k.slice(i+1));
+    function call(method,body){return fetch(url,{method:method,headers:{'Content-Type':'application/json'},body:body}).then(function(r){
+      if(r.status===401){location.href='/login'}
+      if(!r.ok){var e=new Error(r.status);e.refused=r.status===400||r.status===403||r.status===413;throw e}
+    })}
+    return {set:function(v){return call('PUT',JSON.stringify(v))},delete:function(){return call('DELETE')}};
+  }};
+  var SEQ=0;
+  function apiSync(){
+    function next(){setTimeout(apiSync,4000)}
+    fetch('api/sync?since='+SEQ).then(function(r){if(r.status===401){location.href='/login'}if(!r.ok)throw 0;return r.json()}).then(function(d){
+      var n=0;
+      d.changes.forEach(function(x){var c=x[0],id=x[1];if(KVC.indexOf(c)<0||PEND[c+'/'+id])return;n++;if(x[2]===null)delete KV.cache[c][id];else KV.cache[c][id]=x[2]});
+      var first=!SEQ;SEQ=d.seq;if(n||first)shopRefresh();next();
+    }).catch(next);
   }
   /* another tab saved something, so take its copy and redraw */
   var KVT=0;
@@ -2931,11 +2956,10 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function kvDel(c,id){delete KV.cache[c][id];kvPush('del',c,id);shopRefresh()}
   function kvInit(){
     function viaApi(){
-      fetch('api/ping').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){KV.mode='api';poll();setInterval(poll,4000)}).catch(function(){
+      fetch('api/ping').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(){KV.mode='api';KV.db=apiDb;apiSync();setInterval(function(){autoStop();if(location.hash==='#reports/board')renderBoard()},60000)}).catch(function(){
         KV.mode='local';KVC.forEach(function(c){try{KV.cache[c]=JSON.parse(localStorage.getItem('fleetkv:'+c)||'{}')}catch(e){KV.cache[c]={}}});shopRefresh();
         if(window.addEventListener)window.addEventListener('storage',kvOther);if(window.setInterval)setInterval(function(){autoStop();if(location.hash==='#reports/board')renderBoard()},60000)});
     }
-    function poll(){KVC.forEach(function(c){fetch('api/kv/'+c).then(function(r){return r.json()}).then(function(o){KV.cache[c]=o||{};shopRefresh()}).catch(function(){})})}
     if(window.claude&&window.claude.use){
       window.claude.use('db').then(function(db){
         if(!db){viaApi();return}
@@ -3003,7 +3027,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   }
   function tagNotify(by,wo,text){tagged(text).forEach(function(n){if(n!==by)notify(n,wo,by+' tagged you to review WO '+wo+': '+(text.length>120?text.slice(0,120)+'...':text),by)});bellDraw()}
   function tagPick(){return '<select id="wntag" aria-label="Tag someone"><option value="">Tag someone</option>'+tagPeople().map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select> '}
-  function bellName(){var k='';try{k=localStorage.getItem('fc-bell')||''}catch(e){}return BELLWHO||(SESS&&SESS.name)||(AUTH&&curSigner())||k||'Drew Newstrom'}
+  function bellName(){if(FCME)return FCME.name;var k='';try{k=localStorage.getItem('fc-bell')||''}catch(e){}return BELLWHO||(SESS&&SESS.name)||(AUTH&&curSigner())||k||'Drew Newstrom'}
   function bellDraw(){var b=document.getElementById('bell');if(!b||!b.setAttribute)return;var n=notifFor(bellName()).length;b.setAttribute('data-n',n||'');b.setAttribute('aria-label','Messages'+(n?', '+n+' new':''))}
   function bellOpen(){
     var name=bellName(),L=notifFor(name);
@@ -3051,6 +3075,9 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function roster(){
     var R=rosterReal(),tk=KV.cache.techs,kk,gi,o=R.slice();
     for(kk in tk)if(tk[kk]&&tk[kk].demo&&!R.some(function(r){return r.n===tk[kk].name})){gi=0;GROUPS.forEach(function(g,i){if(g.k===tk[kk].group)gi=i});o.push({n:tk[kk].name,g:gi,sh:tk[kk].shift||'Day'})}
+    ((FCME&&FCME.techs)||[]).forEach(function(t){
+      if(!o.some(function(r){return r.n===t.name})){var g=0;GROUPS.forEach(function(x,i){if(x.k===t.shop)g=i});o.push({n:t.name,g:g,sh:'Day'})}
+    });
     return o.sort(function(a,b){return a.n.localeCompare(b.n)});
   }
   function rosterReal(){
@@ -3395,8 +3422,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
       '<div class="waitq"><h3>Waiting for a tech</h3>'+(q.length?q.map(row).join(''):'<div class="sm">Nothing waiting</div>')+'</div>'+
       '<h3>Another work order</h3><div class="shrow"><input id="shother" class="tagin" style="width:160px" inputmode="numeric" placeholder="WO number"><button class="btn" data-sh="other">Clock in</button></div></div>';
   }
-  function signInM(name){MSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PICK=false;if(PEND){var pe=PEND;if(pe.tech)doAssign(pe.wo,pe.tech);else doStatus(pe.wo,pe.idx)}else{shopBoard();mgrPanel()}}
-  function signIn(name){SESS={name:name,last:Date.now()};PINST=null;WSIGN=false;SHMSG='';shopSess();shopBoard()}
+  function signInM(name){if(!mayAs(name,'m')){mgrPanel();return}MSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PICK=false;if(PEND){var pe=PEND;if(pe.tech)doAssign(pe.wo,pe.tech);else doStatus(pe.wo,pe.idx)}else{shopBoard();mgrPanel()}}
+  function signIn(name){if(!mayAs(name,'s')){shopSess();return}SESS={name:name,last:Date.now()};PINST=null;WSIGN=false;SHMSG='';shopSess();shopBoard()}
   var SETG=null,SETKEY='';
   function setDefs(){
     if(SETG)return SETG;
@@ -3462,6 +3489,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var o=KV.cache.settings&&KV.cache.settings.main,key=JSON.stringify(o&&o.v||{});
     if(key===SETKEY&&SETG)return;SETKEY=key;
     setDefs().forEach(function(g){g.items.forEach(function(it){var v=o&&o.v&&o.v.hasOwnProperty(it.k)?o.v[it.k]:it.def;it.set(v)})});
+    serverUser();
   }
   function tpChips(arr){return arr.map(function(t){return '<span class="chip">'+esc(t)+'<span class="x" data-sh="tpdel:'+esc(t)+'" title="Remove">&times;</span></span>'}).join('')||'<span class="sm">None</span>'}
   function tpHTML(k,arr){
@@ -3491,7 +3519,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     h+=G.map(function(g){return '<section class="setsec"'+(g.id?' id="'+g.id+'"':'')+'><h3>'+esc(g.g)+'</h3><div class="setg">'+g.items.map(function(it){
       var cur=it.get(),inp=it.t==='l'?tpHTML(it.k,cur):it.t==='b'?'<input type="checkbox" data-sk="'+it.k+'"'+(cur?' checked':'')+'>':it.t==='n'?'<input class="tagin" type="number" style="width:90px" data-sk="'+it.k+'" min="'+it.min+'" max="'+it.max+'" value="'+esc(cur)+'">':'<input class="tagin" style="width:100%;max-width:520px" data-sk="'+it.k+'" value="'+esc(cur)+'">';
       return '<label class="setr"><span>'+esc(it.l)+'</span>'+inp+'</label>'}).join('')+'</div></section>'}).join('');
-    h+='<div style="margin:12px 0"><button class="btn pri" data-sh="setsave">Save settings</button> <button class="btn" data-sh="setreset">Reset to defaults</button></div>';
+    h+='<div style="margin:12px 0"><button class="btn pri" data-sh="setsave">Save settings</button> <button class="btn" data-sh="setreset">Reset to defaults</button>'+(FCME?' <a class="btn" href="/users">Logins</a>':'')+'</div>';
     var lg=(o.log||[]).slice().reverse().slice(0,30);
     h+='<section class="setsec"><h3>Recent changes</h3>'+(lg.length?'<div class="tablewrap static"><table class="ptab"><thead><tr><th>When</th><th>Who</th><th>Setting</th><th>Was</th><th>Now</th></tr></thead><tbody>'+lg.map(function(x){return '<tr><td class="nw">'+esc(fmtDT(isoLocal(x.at)))+'</td><td class="nw">'+esc(x.by)+'</td><td>'+esc(x.l)+'</td><td>'+esc(String(x.o))+'</td><td>'+esc(String(x.n))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="sm">No changes yet</div>')+'</section>';
     app.innerHTML=h;dataSess();
@@ -3514,6 +3542,22 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     kvSet('settings','main',{v:nv,log:lg.slice(-200)});applySettings();renderSettings();
   }
   var DEFPIN='1111',AUTH=false,AUTHUSER='Drew Newstrom';
+  /* set by server.js for the signed in login. It is not there on GitHub Pages or in an artifact */
+  var FCME=(typeof window!=='undefined'&&window.FC_ME)||null;
+  function mayAs(name,role){
+    if(!FCME)return true;
+    var ok=name===FCME.name&&(role==='s'||FCME.role==='admin'||(role==='m'&&FCME.role==='manager')||(role==='p'&&FCME.role==='parts'));
+    if(!ok){PINST=null;SHMSG='You are signed in as '+FCME.name}
+    return ok;
+  }
+  /* the role on the login decides which of the name lists this person is on */
+  function serverUser(){
+    if(!FCME)return;
+    var n=FCME.name,r=FCME.role;
+    function put(list,on){var i=list.indexOf(n);if(on&&i<0)list.push(n);if(!on&&i>=0)list.splice(i,1)}
+    put(DSTAFF,r==='admin');put(MGRS,r==='admin'||r==='manager');put(PSTAFF,r==='admin'||r==='parts');
+    AUTH=false;AUTHUSER=n;
+  }
   function finSign(P){if(P.role==='m')signInM(P.name);else if(P.role==='p')signInP(P.name);else if(P.role==='d')signInD(P.name);else signIn(P.name)}
   function autoPin(){if(AUTH||!PINST)return;var P=PINST;PINST=null;finSign(P)}
   /* who is signed in sits at the far right of the top bar on every page */
@@ -3521,11 +3565,23 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var el=document.getElementById('who');if(!el)return;
     var s=curMode==='p'?PSESS:curMode==='m'?MSESS:(curMode==='x'||curMode==='q'||curMode==='g')?DSESS:(SESS||null),nm=s?s.name:curSigner()||(AUTH?'':AUTHUSER);
     if(!nm){el.innerHTML='';return}
-    el.innerHTML='<span class="wn" title="Signed in as '+esc(nm)+'"><small>Signed in as</small><b>'+esc(nm)+'</b><i>'+esc(nm.split(/\s+/).map(function(x){return x.charAt(0)}).join('').slice(0,3))+'</i></span>'+(s&&!s.auto?'<button type="button" class="btn" data-out="1">Sign out</button>':'');
+    el.innerHTML='<span class="wn" title="Signed in as '+esc(nm)+'"><small>Signed in as</small><b>'+esc(nm)+'</b><i>'+esc(nm.split(/\s+/).map(function(x){return x.charAt(0)}).join('').slice(0,3))+'</i></span>'+(FCME||(s&&!s.auto)?'<button type="button" class="btn" data-out="1">Sign out</button>':'');
   }
-  (function(){var el=document.getElementById('who');if(el)el.onclick=function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute('data-out')){SESS=null;DSESS=null;MSESS=null;PSESS=null;ensureAuto();render()}}})();
+  (function(){var el=document.getElementById('who');if(el)el.onclick=function(e){var b=e.target;if(FCME&&b&&b.tagName==='I'&&window.confirm('Sign out?')){location.href='/logout';return}if(b&&b.getAttribute&&b.getAttribute('data-out')){if(FCME){location.href='/logout';return}SESS=null;DSESS=null;MSESS=null;PSESS=null;ensureAuto();render()}}})();
+  if(FCME){
+    var SEEN=Date.now();
+    ['pointerdown','keydown','scroll','touchstart'].forEach(function(n){window.addEventListener(n,function(){SEEN=Date.now()},true)});
+    setInterval(function(){if(location.hash==='#reports/board')SEEN=Date.now();if(Date.now()-SEEN>20*60000)location.href='/logout'},30000);
+  }
   function ensureAuto(){
     var now=Date.now();
+    if(FCME){
+      serverUser();
+      if(FCME.role==='admin'&&!DSESS)DSESS={name:AUTHUSER,last:now,auto:1};
+      if((FCME.role==='admin'||FCME.role==='manager')&&!MSESS)MSESS={name:AUTHUSER,last:now,auto:1};
+      if((FCME.role==='admin'||FCME.role==='parts')&&!PSESS)PSESS={name:AUTHUSER,last:now,auto:1};
+      return;
+    }
     if(AUTH){if(DSESS&&DSESS.auto)DSESS=null;if(MSESS&&MSESS.auto)MSESS=null;if(PSESS&&PSESS.auto)PSESS=null;return}
     if(!DSESS)DSESS={name:AUTHUSER,last:now,auto:1};if(!MSESS)MSESS={name:AUTHUSER,last:now,auto:1};if(!PSESS)PSESS={name:AUTHUSER,last:now,auto:1};
   }
@@ -3978,7 +4034,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     }
     kvSet('preq',id,r);reqAfter(r,prev1,by);partsSess();prRefresh();
   }
-  function signInP(name){PSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PPICK=false;if(onWOPage()){if(/^#wo\/new/.test(location.hash))renderWONew();else renderWODetail(location.hash.slice(4));return}if(PPEND){var pe=PPEND;PPEND=null;doPQ(pe.op,pe.id)}else{partsSess();prRefresh()}}
+  function signInP(name){if(!mayAs(name,'p')){PPICK=false;partsSess();return}PSESS={name:name,last:Date.now()};PINST=null;SHMSG='';PPICK=false;if(onWOPage()){if(/^#wo\/new/.test(location.hash))renderWONew();else renderWODetail(location.hash.slice(4));return}if(PPEND){var pe=PPEND;PPEND=null;doPQ(pe.op,pe.id)}else{partsSess();prRefresh()}}
 
 
 
@@ -5375,7 +5431,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     if(DPICK){el.innerHTML='<div class="shpanel"><div class="pt">Who are you?</div>'+DSTAFF.map(function(n){return '<button class="pk" style="width:100%;margin-bottom:6px;font-size:16px" data-sh="dstaff:'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'<button class="pk" style="width:100%;font-size:16px" data-sh="dclose">Cancel</button></div>';return}
     el.innerHTML=(SHMSG?'<div class="perr" style="text-align:left">'+esc(SHMSG)+'</div>':'')+(DSESS?'':'<div style="margin-bottom:8px"><button class="btn pri" data-sh="dpick">Sign in</button></div>');
   }
-  function signInD(name){DSESS={name:name,last:Date.now()};PINST=null;SHMSG='';DPICK=false;if(curMode==='g')renderSettings();else dataSess()}
+  function signInD(name){if(!mayAs(name,'d')){DPICK=false;if(curMode==='g')renderSettings();else dataSess();return}DSESS={name:name,last:Date.now()};PINST=null;SHMSG='';DPICK=false;if(curMode==='g')renderSettings();else dataSess()}
   function needSignIn(){if(DSESS)return false;DPICK=true;DV.err='Sign in first.';dataSess();dvMsg();return true}
   function dvMsg(){var e=document.getElementById('dvmsg');if(e)e.innerHTML=(DV.err?'<div class="perr" style="text-align:left;margin:8px 0">'+esc(DV.err)+'</div>':'')+(DV.msg?'<div class="prebar" style="margin:8px 0;background:var(--okbg,#e6f4ea);color:var(--ink)">'+DV.msg+'</div>':'')}
   function dvOptList(k){var seen={};if(k==='hitch')['Bumper Pull','Gooseneck','Pintle','Fifth Wheel'].forEach(function(x){seen[x]=1});DATA.forEach(function(v){if(v[k])seen[v[k]]=1});return Object.keys(seen).sort()}
@@ -6806,7 +6862,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
   }
   var PRSEEDING=false;
   function seedNow(){
-    if(PRSEEDING||PRBUSY||demoCount())return;
+    if(FCME||PRSEEDING||PRBUSY||demoCount())return;
     if(reqList().some(function(r){return !r.demo}))return;
     PRSEEDING=true;loadDemo();
   }

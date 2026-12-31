@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign In | Fleet Command</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eef2f6;font:16px system-ui,sans-serif;color:#16232f}
+form{background:#fff;padding:24px;border-radius:10px;width:290px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+h1{margin:0 0 16px;font-size:20px;color:#0b4a7d}
+label{display:block;font-size:13px;margin-bottom:10px}
+input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px;font-size:16px;border:1px solid #b9c4ce;border-radius:6px}
+button{width:100%;margin-top:6px;padding:11px;font-size:16px;border:0;border-radius:6px;background:#0b6bb8;color:#fff;cursor:pointer}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin-top:8px}
+</style></head><body>
+<form id="f"></form>
+<script>
+var f=document.getElementById('f'),change=location.pathname==='/password';
+function box(id,label,type,auto){return '<label>'+label+'<input id="'+id+'" type="'+type+'" autocomplete="'+auto+'" autocapitalize="none" required></label>'}
+f.innerHTML='<h1>Fleet Command</h1>'+(change?box('a','New password','password','new-password')+box('b','New password again','password','new-password'):box('a','Username','text','username')+box('b','Password','password','current-password'))+'<button>'+(change?'Save password':'Sign in')+'</button><div class="err" id="e"></div>';
+f.onsubmit=function(ev){
+  ev.preventDefault();
+  var a=document.getElementById('a').value,b=document.getElementById('b').value,e=document.getElementById('e');
+  if(change&&a!==b){e.textContent='The passwords do not match';return}
+  fetch(change?'/api/password':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(change?{password:a}:{username:a,password:b})})
+    .then(function(r){return r.json().then(function(d){if(!r.ok){e.textContent=d.error||'Sign in again';if(r.status===401&&change)location.href='/login';return}location.href=d.temp?'/password':'/'})})
+    .catch(function(){e.textContent='The server did not answer'});
+};
+</script></body></html>
