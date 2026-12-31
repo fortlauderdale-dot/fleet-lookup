@@ -132,6 +132,8 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 30, 2026. Tab counts (`navCounts`), Messages Sent (#reports/messages, `msglog`, records that a text or email was opened, not that it was delivered) and End of Shift (#shift, button by Show all shifts on Manager View).
 
 - Added Dec 30, 2026. Vendor invoices (Anthony). Each sublet bill and vendor visit takes a file (`invCell`, `invSave`, assets capability). `invHold` blocks close, the Closed override and Cancel WO until every vendor cost has one (a visit with a blank cost counts, 0 does not). Only `SUBDEL` removes a sublet.
+- Added Dec 31, 2026 (Anthony). Return from vendor always adds a `Vendor reinspection, <vendor>` line (`reinspectLine`) and goes to Awaiting Shop, even when the work was done.
+- Added Dec 31, 2026 (Anthony). `@name` in a work order note notifies that person (`tagged`, `tagNotify`). The top bar envelope (`#bell`) opens their messages. Keep it icon size so the bar does not grow. Messages stay in one browser until there is a server.
 
 ## Routes
 

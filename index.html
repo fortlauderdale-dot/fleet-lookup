@@ -659,6 +659,8 @@ main{padding-top:12px}
 table.brt{table-layout:auto!important;width:100%}table.brt td{white-space:normal!important;overflow:visible!important}table.brt col{width:auto!important}table.brt td.nw{white-space:nowrap!important}
 body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt td{font-size:19px}body.tv .brstats b{font-size:44px}
 .shf{margin-bottom:12px;width:fit-content;max-width:100%;overflow-x:auto}.shf h3{margin:0 0 8px}.msgt td{vertical-align:top}
+#bell{position:relative;flex:none;order:0;margin:0 -8px 0 -6px;width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--nav-line);border-radius:999px;color:inherit;cursor:pointer}#bell+.who{margin-left:0}#bell{margin-left:auto}#bell[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#c62f25;color:#fff;font-size:10px;line-height:15px;font-weight:700}
+@media screen and (min-width:1291px) and (max-width:1700px){header.top .nav button{padding-left:7px;padding-right:7px}}
 </style>
 </head>
 <body>
@@ -670,7 +672,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     <div id="gs" class="gs" hidden></div>
   </div>
   <nav class="nav"><button id="navd">Dashboard</button><button id="navv">Vehicles</button><button id="navw">Work Orders</button><button id="navs">Tech View</button><button id="navm">Manager View</button><button id="navu" style="display:none">Supervisor View</button><button id="navp">Parts</button><button id="navi">Inventory</button><button id="navq">PM Schedules</button><button id="navr">Reports</button><button id="navg">Settings</button></nav>
-  <button class="btn" id="bell" type="button">Messages</button>
+  <button id="bell" type="button" title="Messages" aria-label="Messages"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg></button>
   <div id="who" class="who"></div>
 </header>
 <div class="prslot"><button class="btn" id="topprint" type="button" style="display:none">Print</button></div>
@@ -3001,10 +3003,10 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   }
   function tagNotify(by,wo,text){tagged(text).forEach(function(n){if(n!==by)notify(n,wo,by+' tagged you to review WO '+wo+': '+(text.length>120?text.slice(0,120)+'...':text),by)});bellDraw()}
   function tagPick(){return '<select id="wntag" aria-label="Tag someone"><option value="">Tag someone</option>'+tagPeople().map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select> '}
-  function bellName(){var k='';try{k=localStorage.getItem('fc-bell')||''}catch(e){}return curSigner()||BELLWHO||k||'Drew Newstrom'}
-  function bellDraw(){var b=document.getElementById('bell');if(!b)return;var n=notifFor(BELLWHO||bellName()).length;b.textContent='Messages'+(n?' ('+n+')':'');b.className=n?'btn pri':'btn'}
+  function bellName(){var k='';try{k=localStorage.getItem('fc-bell')||''}catch(e){}return BELLWHO||(SESS&&SESS.name)||(AUTH&&curSigner())||k||'Drew Newstrom'}
+  function bellDraw(){var b=document.getElementById('bell');if(!b)return;var n=notifFor(bellName()).length;b.setAttribute('data-n',n||'');b.setAttribute('aria-label','Messages'+(n?', '+n+' new':''))}
   function bellOpen(){
-    var name=BELLWHO||bellName(),L=notifFor(name);
+    var name=bellName(),L=notifFor(name);
     var m=popup('Messages','<label class="mlbl">For<select id="bwho">'+tagPeople().map(function(n){return '<option'+(n===name?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></label>'+(L.length?L.map(function(x){return '<div class="wnote"><div class="blk">'+esc(x.n.text)+'</div><button type="button" class="btn pri" data-bo="'+esc(x.id)+'">Open</button> <button type="button" class="btn" data-bs="'+esc(x.id)+'">Got it</button></div>'}).join(''):'<div class="sm">Nothing to review</div>')+'<div class="mbtns"><button type="button" class="btn" data-x="1">Close</button></div>');
     if(!m.el.addEventListener)return;
     m.el.addEventListener('change',function(e){if(e.target.id==='bwho'){BELLWHO=e.target.value;try{localStorage.setItem('fc-bell',BELLWHO)}catch(x){}m.close();bellDraw();bellOpen()}});
