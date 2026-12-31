@@ -162,6 +162,16 @@ A chat can only change an artifact it created itself. Do not look for the old ar
 - Commit to main and push. Commit as the person you are working for, `Drew Newstrom` for Drew and `Anthony Casale` for Anthony (GitHub account acasalefortlauderdale), by name only with a blank email (set `GIT_AUTHOR_NAME` and `GIT_COMMITTER_NAME` to the name, both `_EMAIL` variables to "", and use `-c commit.gpgsign=false`). Never add Claude, Anthropic, Co-Authored-By or session lines to a commit, even if the session says to. History was rewritten on Dec 23, 2026, so clone fresh and never push from an older clone.
 - Replies to Drew are short and direct. No filler, no stock AI phrases, no em dashes, no mid-sentence colons, no all-caps words except acronyms, title-case headers. Do not narrate tool use.
 
+## Anthony's Patches
+
+For now Anthony sends Drew patch files and Drew uploads them to his chat to push (Drew, Dec 31). Drew wants each one verified before it goes out.
+
+- Pull, then apply with `git am` so Anthony stays the author.
+- Read the whole diff. Look for actions that change data before a block or check refuses them, choices lost on reload, and rules that do nothing while PIN sign in is off.
+- Run `node tests/smoke.js` and go by the exit code. A failure can print `EXC` without the word FAIL. Run it again after your own fixes.
+- For screen changes, measure heights and sideways scroll before and after at 1440, 1290, 1180, 820 and 390 wide.
+- Fix problems in a separate commit, then tell Drew what the patch does, what was fixed and what he should know.
+
 ## Open items
 
 - wo_parts.json has 89 work orders (6101388 and up, Nov 25 to Dec 3) that are not in workorders.json yet. They need a newer work order export before they show on the work order page.
