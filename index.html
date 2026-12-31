@@ -2654,6 +2654,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     if(due.length){var pm=uniq(due.map(function(d){return d.tpl||'PM'})).join(', ');if(!isPM({x:pm}))pm+=', PM';lines.push(pm)}
     if(!lines.length){SHMSG='Enter at least one complaint';renderWONew();return}
     var n=createWO({pmk:due.length?due.map(function(d){return d.k}):null,a:v.asset,lines:lines,cx:N.cx,l:N.l,mi:mi,mf:mf,rc:N.rc,ct:N.ct,cp:N.cp,ce:N.ce,cm:N.cm},who);
+    if(!n)return;
     if(due.length&&sched(v.asset))pmUnschedule(v.asset);
     (N.dm||[]).forEach(function(m){dmAdd(v.asset,n,m,who)});DMP=null;
     NEWWO={a:'',xs:[''],cx:'',l:'',mi:'',rc:false,ct:'',cp:'',ce:'',cm:''};SHMSG='';
@@ -2905,14 +2906,25 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   }
   function dbFlush(k){
     var q=PEND[k];if(!q)return;q.busy=true;q.dirty=false;
-    var d=KV.db.doc(k),p=q.op==='set'?d.set(q.val):d.delete();
-    function done(){q.busy=false;q.tries=0;if(q.dirty)dbFlush(k);else delete PEND[k]}
+    var d=KV.db.doc(k),op=q.op,sent=q.val,p=op==='set'?d.set(sent):d.delete();
+    function done(j){
+      q.busy=false;q.tries=0;
+      var other=KV.mode==='api'&&op==='set'&&j&&j.v!==undefined;
+      if(KV.mode==='api'){if(op!=='set')delete BASE[k];else BASE[k]=JSON.stringify(sent)}
+      if(q.dirty){dbFlush(k);return}
+      delete PEND[k];
+      if(other){apiTake(k,j.v);kvDraw()}
+    }
     function fail(e){
       q.busy=false;
       /* the server keeps being tried while it is unreachable, and only a refusal gives up */
       var no=e&&e.refused,again=KV.mode==='api'?!no:++q.tries<5;
       if(q.dirty||again){if(KV.mode==='api')q.tries=Math.min(q.tries+1,9);setTimeout(function(){if(PEND[k]===q&&!q.busy)dbFlush(k)},1000*(q.tries+1))}
-      else{delete PEND[k];if(no&&window.alert)window.alert('A change was not saved')}
+      else{
+        delete PEND[k];
+        if(no&&KV.mode==='api'&&e.v!==undefined){apiTake(k,e.v);kvDraw()}
+        if(no&&window.alert)window.alert(e.why?e.why+'. That change was not saved.':'A change was not saved')
+      }
     }
     if(p&&p.then)p.then(done,fail);else done();
   }
@@ -2924,21 +2936,46 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     KV.cache[c]=o;
   }
   /* server.js speaks the same set and delete as the shared database */
+  var BASE={};
   var apiDb={doc:function(k){
     var i=k.indexOf('/'),url='api/kv/'+k.slice(0,i)+'/'+encodeURIComponent(k.slice(i+1));
+    /* a save says what it started from, so the server can keep what someone else changed meanwhile */
     function call(method,body){return fetch(url,{method:method,headers:{'Content-Type':'application/json'},body:body}).then(function(r){
       if(r.status===401){location.href='/login'}
-      if(!r.ok){var e=new Error(r.status);e.refused=r.status===400||r.status===403||r.status===413;throw e}
+      return r.json().then(function(j){return j},function(){return {}}).then(function(j){
+        if(!r.ok){var e=new Error(j.error||r.status);e.refused=r.status===400||r.status===403||r.status===413;e.v=j.v;e.why=r.status===403?j.error:'';throw e}
+        return j;
+      });
     })}
-    return {set:function(v){return call('PUT',JSON.stringify(v))},delete:function(){return call('DELETE')}};
+    return {set:function(v){return call('PUT',JSON.stringify({v:v,b:BASE[k]?JSON.parse(BASE[k]):null}))},delete:function(){return call('DELETE')}};
   }};
+  /* put the server's copy of one record on this screen */
+  function apiTake(k,v){
+    var i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1);
+    if(v===null||v===undefined){delete BASE[k];delete KV.cache[c][id]}else{BASE[k]=JSON.stringify(v);KV.cache[c][id]=v}
+  }
+  /* work order and part request numbers come from the server */
+  function serverNum(kind){
+    try{
+      var x=new XMLHttpRequest();x.open('POST','api/number',false);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({kind:kind}));
+      if(x.status===200)return +JSON.parse(x.responseText).n||0;
+    }catch(e){}
+    if(window.alert)window.alert('The server did not answer, so nothing was saved. Try again.');
+    return 0;
+  }
   var SEQ=0;
   function apiSync(){
     function next(){setTimeout(apiSync,4000)}
     fetch('api/sync?since='+SEQ).then(function(r){if(r.status===401){location.href='/login'}if(!r.ok)throw 0;return r.json()}).then(function(d){
-      var n=0;
-      d.changes.forEach(function(x){var c=x[0],id=x[1];if(KVC.indexOf(c)<0||PEND[c+'/'+id])return;n++;if(x[2]===null)delete KV.cache[c][id];else KV.cache[c][id]=x[2]});
-      var first=!SEQ;SEQ=d.seq;if(n||first)shopRefresh();next();
+      var n=0,held=false;
+      d.changes.forEach(function(x){
+        var c=x[0],id=x[1],k=c+'/'+id;if(KVC.indexOf(c)<0)return;
+        /* still being saved from here, so ask for it again next time */
+        if(PEND[k]){held=true;return}
+        if(x[2]===null?!(id in KV.cache[c]):BASE[k]===JSON.stringify(x[2]))return;
+        n++;apiTake(k,x[2]);
+      });
+      var first=!SEQ;if(!held)SEQ=d.seq;if(n||first)shopRefresh();next();
     }).catch(next);
   }
   /* another tab saved something, so take its copy and redraw */
@@ -2946,8 +2983,12 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function kvOther(e){
     var k=String(e.key||''),c=k.slice(8);if(k.indexOf('fleetkv:')!==0||KVC.indexOf(c)<0)return;
     try{KV.cache[c]=JSON.parse(e.newValue||'{}')}catch(x){return}
+    kvDraw();
+  }
+  function kvDraw(){
     clearTimeout(KVT);KVT=setTimeout(function(){
       shopRefresh();
+      if(curMode==='p'&&onPR())prRefresh();
       var ae=document.activeElement;
       if(curMode==='w'&&/^#wo\/\d+/.test(location.hash)&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||''))&&!(app.querySelector&&app.querySelector('.wmodal'))){var y=window.scrollY;render();window.scrollTo(0,y)}
     },150);
@@ -3821,7 +3862,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function submitReq(){
     var T=TREQ;if(!T||!T.lines.length){SHMSG='Add at least one part';shopSess();return}
     var pn=document.getElementById('shpn');
-    opRequest(SESS.name,T.wo,T.lines,pn?pn.value.trim():'',T.job);
+    if(!opRequest(SESS.name,T.wo,T.lines,pn?pn.value.trim():'',T.job))return;
     TREQ=null;SHMSG='';goTechWO(T.wo);
   }
   function pickUp(id,name){
@@ -3928,6 +3969,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     if(+to===+from)return 'It is already on that work order';
     if(w.s==='Closed')return 'Work order '+to+' is closed';
     if(!(r.items||[]).length)return 'There are no parts to move';
+    var split=!(ix<0||r.items.length===1),num=split?nextPR(to):0;
+    if(split&&(!r.items[ix]||!num))return r.items[ix]?'':'Part not found';
     var prev=r.status;reqFreeze(r);
     var marks=lineMarks(r);dropMarks(marks,from,r.id);
     if(ix<0||r.items.length===1){
@@ -3938,8 +3981,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
       reqAfter(r,r.status,by);return '';
     }
     var it=r.items[ix];if(!it)return 'Part not found';
-    var num=1;reqList().forEach(function(x){if(x.num>=num)num=x.num+1});
-    var nr=JSON.parse(JSON.stringify(r)),nid='r'+Date.now()+(NSEQ++),p;
+    var nr=JSON.parse(JSON.stringify(r)),nid='r'+Date.now()+(NSEQ++)+(KV.mode==='api'?Math.floor(Math.random()*1e6):''),p;
     nr.id=nid;nr.num=num;nr.wo=+to;nr.asset=w.a;nr.items=[it];nr.removed=[];delete nr.job;
     nr.hist=[];reqLog(nr,by,'Moved '+it.name+' here from PR '+r.num+' on WO '+from);
     r.items=r.items.filter(function(x){return x!==it});
@@ -4060,7 +4102,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function guessShop(a){var l=WOBY[a]||[],i,s;for(i=l.length-1;i>=0;i--){s=l[i].l;if(s==='Light Shop'||s==='Heavy Shop'||s==='Fire Shop'||s==='Small Engine')return s}
     var v=BY[a];return v&&/fire/i.test((v.dept||'')+' '+(v.category||''))?'Fire Shop':'Light Shop'}
   function createWO(o,by){
-    var walk=!!o.walk,n=nextWO(walk),now=Date.now(),v=BY[o.a]||{};
+    var walk=!!o.walk,n=KV.mode==='api'&&!walk?serverNum('wo'):nextWO(walk),now=Date.now(),v=BY[o.a]||{};
+    if(!n)return 0;
     var rec={n:n,a:o.a,d:isoLocal(now),s:'Awaiting Shop',ss:'',l:o.l||guessShop(o.a),x:String(o.x||'').slice(0,300),cx:String(o.cx||'').slice(0,1000),cb:by,rc:o.rc?1:0,k:0,fc:1};
     var cl=cleanLines(o.lines);
     if(cl.length){rec.x=cl.join('; ');if(cl.length>1)rec.j=cl.map(function(t){return {x:t,s:''}})}
@@ -4116,10 +4159,14 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     syncStatus(r.wo,by,'Parts update');
     if(w)syncHours(w);
   }
+  function nextPR(wo){
+    if(KV.mode==='api'&&!isWalk(wo))return serverNum('pr');
+    var num=1;reqList().forEach(function(r){if(r.num>=num)num=r.num+1});return num;
+  }
   function opRequest(name,wo,lines,note,job){
     var w=WOIDX[wo];if(!w||!lines||!lines.length)return null;
-    var num=1;reqList().forEach(function(r){if(r.num>=num)num=r.num+1});
-    var now=Date.now(),id='r'+now+(NSEQ++);
+    var num=nextPR(wo);if(!num)return null;
+    var now=Date.now(),id='r'+now+(NSEQ++)+(KV.mode==='api'?Math.floor(Math.random()*1e6):'');
     var r={id:id,num:num,wo:+wo,asset:w.a,tech:name,items:lines.map(function(l){return {pn:l.pn||'',name:l.name,qty:l.qty||1,cost:l.cost||0,cat:l.cat||'',sub:l.sub||'',t:l.t||'',sp:l.sp||'',v:l.v||'',pos:l.pos||'',br:l.br||'',unc:l.unc?1:0}}),note:note||'',at:now,by:name};
     if(job)r.job=job;
     r.total=Math.round(reqTotal(r)*100)/100;r.status=r.total>APPROVE_LIMIT?'Pending Approval':'Requested';
@@ -4536,6 +4583,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function pmCheckIn(u,by){
     if(openPM(u.a))return 0;var s=sched(u.a),svc=s?s.svc:u.L.map(function(x){return x.tpl});
     var n=createWO({a:u.a,x:svc.join(', '),by:by,pmk:s?s.keys:u.L.map(function(x){return x.k}),appt:s?s.date:''},by);
+    if(!n)return 0;
     if(s)pmUnschedule(u.a);return n;
   }
   /* a unit that was booked stays on the list even if it falls outside the window */
@@ -6950,6 +6998,7 @@ app.addEventListener('input',function(e){var t=e.target,id=t&&t.id;if(id==='ivq'
     var by=PSESS.name;
     if(!/^tires?\b/i.test(n.name))n.name='Tire '+n.name;
     if(!wo)wo=createWO({a:a,x:'Tire replacement',cx:'Tire replacement'},by);
+    if(!wo)return 'The server did not answer';
     var r=opRequest(by,+wo,[{pn:n.pn,name:n.name,qty:n.qty,cost:n.cost,cat:'Tires'}],'');
     if(!r)return 'Work order not found';
     r.tire=1;kvSet('preq',r.id,r);

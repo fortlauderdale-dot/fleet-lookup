@@ -3,6 +3,7 @@
 //   node server.js adduser "First Last" admin   make a login and print its temporary password
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
+const rules = require('./server/rules');
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
 const ROLES = ['admin', 'manager', 'parts', 'tech'];
@@ -17,6 +18,7 @@ if (!db.prepare('pragma table_info(kv)').all().some(c => c.name === 'seq')) db.e
 db.exec('create index if not exists kv_seq on kv(seq)');
 db.exec('create table if not exists users(username text primary key, name text not null unique, role text not null, shop text not null, salt text not null, hash text not null, active integer not null default 1, temp integer not null default 1, created integer not null)');
 db.exec('create table if not exists sessions(token text primary key, username text not null, expires integer not null)');
+db.exec('create table if not exists counters(kind text primary key, n integer not null)');
 
 let SEQ = db.prepare('select coalesce(max(seq),0) n from kv').get().n;
 const qSince = db.prepare('select coll,id,data,seq from kv where seq>? order by seq');
@@ -24,6 +26,36 @@ const qList = db.prepare("select id,data from kv where coll=? and data<>''");
 const qSet = db.prepare('insert into kv(coll,id,data,updated,seq) values(?,?,?,?,?) on conflict(coll,id) do update set data=excluded.data, updated=excluded.updated, seq=excluded.seq');
 const qUser = db.prepare('select * from users where username=?');
 const qSess = db.prepare('select u.* from sessions s join users u on u.username=s.username where s.token=? and s.expires>? and u.active=1');
+
+const qOne = db.prepare('select data from kv where coll=? and id=?');
+const stored = (coll, id) => { const r = qOne.get(coll, id); return r && r.data !== '' ? JSON.parse(r.data) : undefined; };
+
+/* work order and part request numbers are handed out here, so two people never get the same one */
+const NUMBERS = { wo: { coll: 'newwo', field: 'n', first: 7000000, under: 9000000 }, pr: { coll: 'preq', field: 'num', first: 1, under: 9000000 } };
+function nextNumber(kind) {
+  const k = NUMBERS[kind], have = db.prepare('select n from counters where kind=?').get(kind);
+  let n = have ? have.n + 1 : k.first;
+  if (!have) for (const r of qList.all(k.coll)) { const v = +JSON.parse(r.data)[k.field]; if (v >= n && v < k.under) n = v + 1; }
+  db.prepare('insert into counters(kind,n) values(?,?) on conflict(kind) do update set n=excluded.n').run(kind, n);
+  return n;
+}
+
+/* one save: combine it with what arrived since that screen last looked, then check the role */
+function write(u, coll, id, body) {
+  const cur = stored(coll, id);
+  const free = k => { const b = stored('pbill', k); return !!(b && b.nc); };
+  let next = null;
+  if (body) {
+    const b = body.b === null ? undefined : body.b;
+    if (cur === undefined) next = b === undefined ? body.v : null;          // removed by someone else in the meantime
+    else next = rules.same(cur, b) ? body.v : rules.combine(coll, b, body.v, cur, free);
+  }
+  const set = stored('settings', 'main'), lim = set && set.v && +set.v.APPROVE_LIMIT;
+  const why = rules.refuse(u, coll, id, cur, next, { limit: lim >= 0 ? lim : 1000, free });
+  if (why) return { code: 403, out: { error: why, v: cur === undefined ? null : cur } };
+  if (!rules.same(cur === undefined ? null : cur, next)) qSet.run(coll, id, next === null ? '' : JSON.stringify(next), Date.now(), ++SEQ);
+  return { code: 200, out: body && !rules.same(next, body.v) ? { ok: true, v: next } : { ok: true } };
+}
 
 /* ---------------- users ---------------- */
 const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, (e, k) => e ? no(e) : ok(k.toString('hex'))));
@@ -177,15 +209,21 @@ async function handle(req, res) {
     for (const r of rows) if (since || r.data !== '') changes.push([r.coll, r.id, r.data === '' ? null : JSON.parse(r.data)]);
     return json(req, res, { seq: SEQ, changes });
   }
+  if (p === '/api/number' && m === 'POST') {
+    const b = await readBody(req);
+    if (!NUMBERS[b.kind]) return json(req, res, { error: 'bad request' }, 400);
+    return json(req, res, { n: nextNumber(b.kind) });
+  }
   const k = p.match(/^\/api\/kv\/([a-z]{1,20})(?:\/([^/]{1,300}))?$/);
   if (k) {
     const coll = k[1], id = k[2] && decodeURIComponent(k[2]);
     if (m === 'GET' && !id) { const o = {}; for (const r of qList.all(coll)) o[r.id] = JSON.parse(r.data); return json(req, res, o); }
     if (!id || (m !== 'PUT' && m !== 'DELETE')) return json(req, res, { error: 'method' }, 405);
-    if (coll === 'settings' && u.role !== 'admin') return json(req, res, { error: 'admins only' }, 403);
-    const data = m === 'PUT' ? JSON.stringify(await readBody(req)) : '';
-    qSet.run(coll, id, data, Date.now(), ++SEQ);
-    return json(req, res, { ok: true });
+    if (!rules.COLLS.includes(coll)) return json(req, res, { error: 'bad request' }, 400);
+    let body = null;
+    if (m === 'PUT') { body = await readBody(req); if (!body || body.v === null || typeof body.v !== 'object') return json(req, res, { error: 'bad request' }, 400); }
+    const r = write(u, coll, id, body);
+    return json(req, res, r.out, r.code);
   }
   if (p === '/' || p === '/index.html') return appPage(req, res, u);
   const f = /^\/data\/([A-Za-z0-9_-]+\.json)$/.exec(p);
