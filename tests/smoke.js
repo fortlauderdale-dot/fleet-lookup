@@ -57,6 +57,8 @@ chk('model cleaned',bv&&bv.model==='F250'&&bv.cab==='Crew');
 var dov=DATA.filter(function(v){return (v.tags||[]).indexOf('Department Owned')>=0})[0];location.hash='#'+dov.asset;tab='Overview';render();chk('dept owned badge',htmlOut.indexOf('b-own')>0&&htmlOut.indexOf('Miles equivalent')>0);
 var b2=DATA.filter(function(v){return v.asset==='V12185'})[0],r4=DATA.filter(function(v){return v.asset==='V10839'})[0],hy=DATA.filter(function(v){return v.asset==='V11645'})[0];chk('body and wheels',b2.model==='F550'&&b2.body==='Enclosed Utility Body'&&b2.wheelConfig==='Dual Rear Wheel'&&b2.bodyType==='Utility Truck');chk('rav4 awd, hybrid fuel',nhDriveOf(nh(r4),r4)==='AWD'&&r4.model==='RAV4'&&fuelOf(nh(hy),hy)==='Gasoline / Electric'&&hy.model==='Escape');
 chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===7);
+spPut('V12185','key','K1');chk('specs save',spRec('V12185').key==='K1');delete KV.cache.specs.V12185;
+chk('warranty limit with comma',spStatus({meter:5000,meterType:'Miles'},{'w.Engine.miles':'1,000'},'Engine').over===true&&spStatus({},{'w.Engine.years':'5'},'Engine')===null);
 WOLOADED=false;tab='Maintenance';location.hash='#'+any;render();chk('maint loading',htmlOut.indexOf('Loading work orders')>=0);
 location.hash='';render();chk('vehicle list',htmlOut.indexOf('>Vehicles<')>=0);
 console.log('days sample',WOIDX[6101385].days.toFixed(3));
