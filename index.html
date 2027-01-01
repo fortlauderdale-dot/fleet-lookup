@@ -665,6 +665,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
 @media screen and (min-width:1181px) and (max-width:1259px){header.top .nav button{padding-left:3px;padding-right:3px;font-size:12px}}
 .spgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:12px}.spbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:330px;max-width:100%;box-sizing:border-box}.spbox h3{margin:0 0 6px;font-size:14px}.spbox label{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.spbox label span{flex:0 0 140px;color:var(--muted)}.spbox input{flex:1;min-width:0}.spbox input,.sptb input{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}.sptb{table-layout:auto!important;width:auto!important}.sptb input{width:100%;min-width:64px;box-sizing:border-box}
 .invpop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center}.invpop>div{background:var(--panel);border-radius:10px;width:94vw;height:92vh;display:flex;flex-direction:column;overflow:hidden}.invbar{display:flex;gap:8px;align-items:center;padding:8px 12px}.invbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.invbody{flex:1;min-height:0;overflow:auto;text-align:center}.invbody iframe{width:100%;height:100%;border:0}.invbody img{max-width:100%}
+.wbox{position:fixed;right:12px;bottom:12px;z-index:5;width:300px;max-width:calc(100vw - 24px);background:var(--panel);border:2px solid var(--accent);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.2);overflow:hidden}.wbox>button{width:100%;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:8px 12px;text-align:left;cursor:pointer}.wbox>div{max-height:40vh;overflow:auto;font-size:13px}.wbox p{margin:0;padding:7px 12px;border-top:1px solid var(--line)}.wbox p.hit{background:var(--accent-soft)}.wbox.shut>div{display:none}@media print{.wbox{display:none}}
 </style>
 </head>
 <body>
@@ -850,6 +851,26 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   var SPFIRE=['Cab','Front Axle','Rear Axle (Single)','Rear Axle (Tandem)','Steering Gear','Alternator','Belts, A/C','Belts, FDW','Belts, Alternator','Cab Tilt Cylinder','Fire Pump','Generator','PTO, Aerial','PTO, Generator','Hydraulic Pump, Generator','A/C Compressor','A/C Roof Unit','A/C Hood Unit','A/C Condenser','Ladder Rack','Deck Gun','Deck Gun Nozzle','Water Tank','Foam System'];
   function spRec(a){return ((KV.cache.specs||{})[a]||{}).f||{}}
   function spIn(k,val,ph){return '<input type="text" data-spk="'+esc(k)+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'">'}
+  function spStatus(v,f,n){var p='w.'+n+'.',st=f[p+'start']!=null?f[p+'start']:(v.receivedDate||v.inServiceDate||''),d=Date.parse(st),y=+f[p+'years'],mi=+f[p+'miles'],hr=+f[p+'hours'],end=null;
+    if(!(y||mi||hr))return null;
+    if(y&&!isNaN(d)){end=new Date(d);end.setMonth(end.getMonth()+Math.round(y*12))}
+    var over=(end&&end<new Date())||(mi&&v.meterType!=='Engine Hours'&&+v.meter>mi)||(hr&&+v.engineHours>hr);
+    return {over:!!over,to:end?(end.getMonth()+1)+'/'+end.getDate()+'/'+end.getFullYear():'',mi:mi,hr:hr,est:!!(y&&f[p+'start']==null&&!v.receivedDate),by:f[p+'provider']||'',covers:f[p+'covers']||''}}
+  var SPWORDS={'Engine':/engine|coolant|oil leak|turbo|overheat|misfire/i,'Transmission':/transmission|trans\b|shift|gear/i,'Cab':/\bcab\b|door|window/i,'Frame':/frame/i,'Fire Pump':/pump|prime/i,'Water Tank':/tank/i},WBSHUT=null;
+  function warrBox(w){
+    var v=BY[w.a],o=app.querySelector&&app.querySelector('.wbox');if(o&&o.parentNode)o.parentNode.removeChild(o);
+    if(!v||w.s==='Closed')return;
+    var f=spRec(w.a),text=[woDesc(w),w.cx].concat(jobList(w).map(function(j){return j.x})).join(' '),rows=[];
+    ['Bumper to Bumper','Engine','Transmission','Cab','Frame','Fire Pump','Water Tank','Other'].forEach(function(n){var s=spStatus(v,f,n);if(s&&!s.over)rows.push({n:n,s:s,hit:!!(SPWORDS[n]&&SPWORDS[n].test(text))})});
+    if(!rows.length)return;
+    rows.sort(function(a,b){return b.hit-a.hit});
+    var shut=WBSHUT===null?window.innerWidth<700:WBSHUT,d=document.createElement('div');d.className='wbox'+(shut?' shut':'');
+    d.innerHTML='<button type="button">Warranty Coverage ('+rows.length+')</button><div>'+rows.map(function(r){var s=r.s,lim=[s.to?'to '+s.to+(s.est?' (est.)':''):'',s.mi?s.mi.toLocaleString()+' mi':'',s.hr?s.hr.toLocaleString()+' hr':''].filter(Boolean).join(', ');
+      return '<p class="'+(r.hit?'hit':'')+'"><b>'+esc(r.n)+'</b>'+(r.hit?' <span class="badge b-warn">Matches complaint</span>':'')+'<br>'+esc([s.by,lim].filter(Boolean).join(', '))+(s.covers?'<br>'+esc(s.covers):'')+'</p>'}).join('')+'</div>';
+    d.onclick=function(e){if(e.target.tagName==='BUTTON'){WBSHUT=d.className.indexOf('shut')<0;d.className='wbox'+(WBSHUT?' shut':'')}};
+    app.appendChild(d);
+  }
+  function renderWODetail(id){renderWODetail0(id);var w=WOIDX[String(id).replace(/\/tech$/,'')];if(w&&WOLOADED)warrBox(w)}
   function spWarr(v,f,n){var p='w.'+n+'.',g=function(k){return f[p+k]},st=g('start')!=null?g('start'):(v.receivedDate||v.inServiceDate||''),d=Date.parse(st),y=+g('years'),mi=+g('miles'),hr=+g('hours'),out='',end;
     if(y||mi||hr){if(y&&!isNaN(d)){end=new Date(d);end.setMonth(end.getMonth()+Math.round(y*12))}
       var over=(end&&end<new Date())||(mi&&v.meterType!=='Engine Hours'&&+v.meter>mi)||(hr&&+v.engineHours>hr);
@@ -2017,7 +2038,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     return vg('Parts used on '+esc(w.a),'<div class="tablewrap static"><table><thead><tr><th>Opened</th><th>Work Order</th><th>Item #</th><th>Description</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>'+
       rows.slice(0,300).map(function(r){return '<tr><td class="nw">'+esc(fmtD(r[0]))+'</td><td><a class="vl" href="#wo/'+r[1]+'">'+r[1]+'</a></td><td class="nw">'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td class="num">'+esc(r[4])+'</td><td class="num">'+money2(r[5])+'</td></tr>'}).join('')+'</tbody></table></div><div class="wdtot"><span>'+rows.length+' lines</span><span>Total <b>'+money2(tot)+'</b></span></div>');
   }
-  function renderWODetail(id){
+  function renderWODetail0(id){
     if(/\/tech$/.test(String(id))){renderWOTech(String(id).replace(/\/tech$/,''));return}
     var w=WOIDX[id];
     if(!WOLOADED){app.innerHTML='<div class="empty">'+esc(WOERR||'Loading work orders...')+'</div>';return}

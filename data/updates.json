@@ -1,4 +1,5 @@
 [
+{"d":"2026-12-31","by":"Anthony Casale","t":"Open work orders now show a box listing warranty coverage still in effect on the vehicle."},
 {"d":"2026-12-31","by":"Anthony Casale","t":"Vendor invoices now open in a preview window on the work order instead of a new tab."},
 {"d":"2026-12-31","by":"Anthony Casale","t":"Added a Specifications tab to vehicle pages for codes, components, tires and warranties."},
 {"d":"2026-12-31","by":"Drew Newstrom","t":"On the City server version, two people can no longer get the same work order number or overwrite each other's saves, and the server blocks changes a role is not allowed to make."},
