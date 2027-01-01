@@ -664,6 +664,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
 @media screen and (min-width:1181px) and (max-width:1345px){header.top .nav button{padding-left:5px;padding-right:5px;font-size:13px}}
 @media screen and (min-width:1181px) and (max-width:1259px){header.top .nav button{padding-left:3px;padding-right:3px;font-size:12px}}
 .spgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:12px}.spbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:330px;max-width:100%;box-sizing:border-box}.spbox h3{margin:0 0 6px;font-size:14px}.spbox label{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.spbox label span{flex:0 0 140px;color:var(--muted)}.spbox input{flex:1;min-width:0}.spbox input,.sptb input{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}.sptb{table-layout:auto!important;width:auto!important}.sptb input{width:100%;min-width:64px;box-sizing:border-box}
+.invpop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center}.invpop>div{background:var(--panel);border-radius:10px;width:94vw;height:92vh;display:flex;flex-direction:column;overflow:hidden}.invbar{display:flex;gap:8px;align-items:center;padding:8px 12px}.invbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.invbody{flex:1;min-height:0;overflow:auto;text-align:center}.invbody iframe{width:100%;height:100%;border:0}.invbody img{max-width:100%}
 </style>
 </head>
 <body>
@@ -2304,7 +2305,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   var SUBDEL=['Drew Newstrom','Anthony Casale'],INVMSG='';
   function canSubDel(who){return SUBDEL.indexOf(who)>=0}
   function invCell(t,x){
-    var f=x.f,h=f?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener" download="'+esc(f.name)+'">View invoice</a> ':'<span class="badge b-warn">No invoice</span> ';
+    var f=x.f,h=f?'<button type="button" class="prlnk" data-invview="'+t+'|'+esc(x.id)+'">View invoice</button> ':'<span class="badge b-warn">No invoice</span> ';
     return h+'<label class="prlnk">'+(f?'Replace':'Upload invoice')+'<input type="file" accept="application/pdf,image/*" data-inv="'+t+'|'+esc(x.id)+'" style="display:none"></label>';
   }
   /* a visit with no cost entered still counts, so a blank cost cannot skip the invoice. A cost of 0 needs none */
@@ -2334,6 +2335,20 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     else local();
   }
   app.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-inv');if(k&&t.files&&t.files[0]){var p=k.split('|');invSave(p[0],p[1],t.files[0],curSigner())}});
+  function invView(t,id){
+    var x=KV.cache[t==='sub'?'wosub':'vvisit'][id],f=x&&x.f;if(!f)return;
+    var url=f.url,blob='';
+    /* a file kept as a data address is shown through a blob address, which every viewer can frame */
+    if(/^data:/.test(url)&&window.Blob&&window.atob){var p=url.split(','),bin=atob(p[1]),u=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=url=URL.createObjectURL(new Blob([u],{type:p[0].slice(5).split(';')[0]}))}
+    var img=/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name)||/^data:image/.test(f.url);
+    var d=document.createElement('div');d.className='invpop';
+    d.innerHTML='<div><div class="invbar"><b>'+esc(f.name)+'</b><a class="btn" href="'+esc(url)+'" download="'+esc(f.name)+'">Download</a><button type="button" class="btn pri">Close</button></div><div class="invbody">'+(img?'<img src="'+esc(url)+'" alt="Invoice">':'<iframe src="'+esc(url)+'" title="Invoice"></iframe>')+'</div></div>';
+    function key(e){if(e.key==='Escape')close()}
+    function close(){if(d.parentNode)d.parentNode.removeChild(d);document.removeEventListener('keydown',key);if(blob)URL.revokeObjectURL(blob)}
+    d.onclick=function(e){if(e.target===d||e.target.tagName==='BUTTON')close()};
+    document.addEventListener('keydown',key);document.body.appendChild(d);
+  }
+  app.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-invview]');if(b){e.preventDefault();var p=b.getAttribute('data-invview').split('|');invView(p[0],p[1])}});
   function lineBills(w,jobs,k){return subList(w.n).filter(function(x){return reqJobIx(jobs,x)===k})}
   function subRows(w,jobs,k,can){
     var h=lineBills(w,jobs,k).map(function(x){return '<tr class="wdpart"><td>Sublet, '+esc(x.vendor)+(x.inv?' inv '+esc(x.inv):'')+(x.desc?' <span class="sm">'+esc(x.desc)+'</span>':'')+dupChip(x)+' '+(can?invCell('sub',x):x.f?'':'<span class="badge b-warn">No invoice</span>')+'</td><td>'+(can&&canSubDel(curSigner())?'<button class="prlnk" data-sh="sb:del|'+esc(x.id)+'">Remove</button>':'')+'</td><td></td><td class="num">'+money2(x.amt)+'</td><td></td></tr>'}).join('');
