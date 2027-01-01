@@ -663,6 +663,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
 @media screen and (min-width:1291px) and (max-width:1700px){header.top .nav button{padding-left:7px;padding-right:7px}}
 @media screen and (min-width:1181px) and (max-width:1345px){header.top .nav button{padding-left:5px;padding-right:5px;font-size:13px}}
 @media screen and (min-width:1181px) and (max-width:1259px){header.top .nav button{padding-left:3px;padding-right:3px;font-size:12px}}
+.spgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:12px}.spbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:330px;max-width:100%;box-sizing:border-box}.spbox h3{margin:0 0 6px;font-size:14px}.spbox label{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.spbox label span{flex:0 0 140px;color:var(--muted)}.spbox input{flex:1;min-width:0}.spbox input,.sptb input{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}.sptb{table-layout:auto!important;width:auto!important}.sptb input{width:100%;min-width:64px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -761,8 +762,9 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function mfVals(k){var d=mfDef(k),c={},o=[];if(!d)return o;DATA.forEach(function(v){if(hiddenAsset(v.asset,showEq,showNT))return;var g=d[2](v);(g instanceof Array?(g.length?g:['']):[g]).forEach(function(y){var x=String(y==null?'':y);c[x]=(c[x]||0)+1})});for(var x in c)o.push([x,c[x]]);o.sort(function(a,b){if(k==='year')return String(b[0]).localeCompare(String(a[0]));return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});return o}
   var f=newF(), query='', tab='Overview', showEmpty=false;
   var app=document.getElementById('app'), q=document.getElementById('q');
+  app.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-spk');if(k){var a=decodeURIComponent(location.hash.slice(1).split('~')[0]);spSave(a,k,t.value.trim());if(/^w\./.test(k))setTimeout(render,0)}});
 
-  var TABS=['Overview','Life Cycle','Maintenance','Fuel and Meter','Comments/Notes','Files'];
+  var TABS=['Overview','Specifications','Life Cycle','Maintenance','Fuel and Meter','Comments/Notes','Files'];
   var OLDTAB={'Scheduling':'Maintenance','Part Usage':'Maintenance','Recalls':'Maintenance','Fuel':'Fuel and Meter','Meter Updates':'Fuel and Meter','Documents':'Files','Pictures':'Files','Occupants':'Overview','Purchase Orders':'Life Cycle'};
   var TABNOTE={'Files':'Documents and pictures for this vehicle will live here, in one place.'};
   var WO=[], WOIDX={}, WOBY={}, WOLOADED=false, WOERR='', curMode='v';
@@ -843,6 +845,28 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function isEq(a){return !/^V\d+$/i.test(a||'')}
   function isNT(a){return /^z(?!\d)/i.test(a||'')}
   function hiddenAsset(a,fe,nt){return isEq(a)&&(isNT(a)?!nt:!fe)}
+  var SPNOENG=['Trailer','Shop Equipment','Shop Tools'];
+  var SPFIRE=['Cab','Front Axle','Rear Axle (Single)','Rear Axle (Tandem)','Steering Gear','Alternator','Belts, A/C','Belts, FDW','Belts, Alternator','Cab Tilt Cylinder','Fire Pump','Generator','PTO, Aerial','PTO, Generator','Hydraulic Pump, Generator','A/C Compressor','A/C Roof Unit','A/C Hood Unit','A/C Condenser','Ladder Rack','Deck Gun','Deck Gun Nozzle','Water Tank','Foam System'];
+  function spRec(a){return ((KV.cache.specs||{})[a]||{}).f||{}}
+  function spIn(k,val,ph){return '<input type="text" data-spk="'+esc(k)+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'">'}
+  function spWarr(v,f,n){var p='w.'+n+'.',g=function(k){return f[p+k]},st=g('start')!=null?g('start'):(v.receivedDate||v.inServiceDate||''),d=Date.parse(st),y=+g('years'),mi=+g('miles'),hr=+g('hours'),out='',end;
+    if(y||mi||hr){if(y&&!isNaN(d)){end=new Date(d);end.setMonth(end.getMonth()+Math.round(y*12))}
+      var over=(end&&end<new Date())||(mi&&v.meterType!=='Engine Hours'&&+v.meter>mi)||(hr&&+v.engineHours>hr);
+      out=over?'<b class="vsr">Expired</b>':'<b class="vsg">Covered</b>';
+      if(end)out+=' to '+(end.getMonth()+1)+'/'+end.getDate()+'/'+end.getFullYear();
+      if(g('start')==null&&!v.receivedDate&&y)out+=' (est.)'}
+    return '<tr><td>'+esc(n)+'</td><td>'+spIn(p+'provider',g('provider'))+'</td><td>'+spIn(p+'start',st)+'</td><td>'+spIn(p+'years',g('years'))+'</td><td>'+spIn(p+'miles',g('miles'))+'</td><td>'+spIn(p+'hours',g('hours'))+'</td><td>'+spIn(p+'covers',g('covers'))+'</td><td class="nw">'+out+'</td></tr>'}
+  function spTab(v){var f=spRec(v.asset),fire=v.bodyType==='Fire Apparatus',eng=SPNOENG.indexOf(v.bodyType)<0;
+    function box(t,rows){return '<div class="spbox"><h3>'+t+'</h3>'+rows.map(function(r){return '<label><span>'+r[1]+'</span>'+spIn(r[0],f[r[0]]!=null?f[r[0]]:r[2])+'</label>'}).join('')+'</div>'}
+    function unit(p,t,hp,oil,qty){var r=[[p+'make','Manufacturer'],[p+'model','Model']];if(hp)r.push([p+'hp','Horsepower']);return box(t,r.concat([[p+'serial','Serial #'],[p+'oil','Oil Type',oil],[p+'qty','Oil Quantity',qty]]))}
+    var h='<div class="spgrid">'+box('Codes &amp; Colors',[['key','Key Code / Start Code'],['fuel','EJ Ward Fuel Card #'],['sam','Samsara GPS ID'],['ccode','Exterior Color Code'],['cname','Exterior Color Name']]);
+    if(eng)h+=unit('e.','Engine',1,oilUse(v),v.oilCap)+unit('t.','Transmission');
+    h+=box('Tires',[['tf','Front Tire Size'],['tr','Rear Axle Tire Size'],['t3','3rd Axle Tire Size']])+'</div>';
+    var W=['Bumper to Bumper'].concat(eng?['Engine','Transmission']:[],fire?['Cab','Frame','Fire Pump','Water Tank']:[],['Other']);
+    h+='<h3 class="sech">Warranties</h3><div class="tablewrap static"><table class="ptab sptb"><thead><tr><th>Component</th><th>Provider</th><th>Start Date</th><th>Years</th><th>Miles</th><th>Hours</th><th>Covers</th><th>Status</th></tr></thead><tbody>'+W.map(function(n){return spWarr(v,f,n)}).join('')+'</tbody></table></div>';
+    if(fire)h+='<h3 class="sech">Fire Apparatus</h3><div class="tablewrap static"><table class="ptab sptb"><thead><tr><th>Component</th><th>Manufacturer</th><th>Model / Size</th><th>Serial / Part #</th></tr></thead><tbody>'+SPFIRE.map(function(n){var p='f.'+n+'.';return '<tr><td>'+n+'</td><td>'+spIn(p+'make',f[p+'make'])+'</td><td>'+spIn(p+'model',f[p+'model'])+'</td><td>'+spIn(p+'serial',f[p+'serial'])+'</td></tr>'}).join('')+'</tbody></table></div>';
+    return h}
+  function spSave(a,k,val){var old=(KV.cache.specs||{})[a]||{},f={},x;for(x in old.f)f[x]=old.f[x];f[k]=val;kvSet('specs',a,{a:a,f:f,by:(FCME&&FCME.name)||curSigner()||AUTHUSER,at:Date.now()})}
   function fmtD(iso){return iso?iso.slice(5,7)+'/'+iso.slice(8,10)+'/'+iso.slice(0,4):''}
   function fmtDT(iso){if(!iso)return '';var h=+iso.slice(11,13),ap=h>=12?'PM':'AM';h=h%12||12;return fmtD(iso)+' '+h+':'+iso.slice(14,16)+' '+ap}
   function fdays(d){return d==null?'':d.toFixed(1)}
@@ -975,7 +999,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
       var bits=[x.phone,x.email,x.pref?'Prefers '+x.pref.toLowerCase():''].filter(Boolean).join(', ');
       return '<div class="vper"><div class="pn">'+esc(x.name||'No name')+'</div><div class="sm">'+esc(fmtDT(isoLocal(x.at)))+' on <a class="vl" href="#wo/'+x.wo+'">WO '+x.wo+'</a>'+(bits?'<br>'+esc(bits):'')+'</div></div>'}).join(''));
   }
-  var TABFN={
+  var TABFN={'Specifications':spTab,
     'Overview':function(v){
       var n=nh(v);
       var plate=(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0)?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':kv('License plate',v.plate);
@@ -2887,8 +2911,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   /* ---------------- Shop board ---------------- */
   var MTAB='All';
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore','vvisit','vendors','pmsched','stock','vdmg','wojl','wodesc','wosub','partfit','msglog'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},vvisit:{},vendors:{},pmsched:{},stock:{},vdmg:{},wojl:{},wodesc:{},wosub:{},partfit:{},msglog:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore','vvisit','vendors','pmsched','stock','vdmg','wojl','wodesc','wosub','partfit','msglog','specs'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},vvisit:{},vendors:{},pmsched:{},stock:{},vdmg:{},wojl:{},wodesc:{},wosub:{},partfit:{},msglog:{},specs:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){

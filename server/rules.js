@@ -69,11 +69,11 @@ function combine(coll, b, mine, theirs, free) {
 const APPROVERS = ['Anthony Casale', 'Drew Newstrom'];
 const OWNER = 'Drew Newstrom';
 const DAMAGE = ['Dent', 'Scratch', 'Scuff', 'Chip', 'Crack', 'Missing Trim'];
-const COLLS = 'techs clocks timelog assign wostatus wolog wonotes preq pbill wojobs newveh pmed pmtpl rptdef pinst woafter newwo notif woflow vcontact woinsp settings tirefu vscore vvisit vendors pmsched stock vdmg wojl wodesc wosub partfit msglog'.split(' ');
+const COLLS = 'techs clocks timelog assign wostatus wolog wonotes preq pbill wojobs newveh pmed pmtpl rptdef pinst woafter newwo notif woflow vcontact woinsp settings tirefu vscore vvisit vendors pmsched stock vdmg wojl wodesc wosub partfit msglog specs'.split(' ');
 const ADMIN = ['admin'], MGR = ['admin', 'manager'], PARTS = ['admin', 'parts'];
 const ONLY = {
   settings: ADMIN, newveh: ADMIN, pmtpl: ADMIN, vscore: ADMIN, techs: ADMIN,
-  pmed: MGR, pmsched: MGR, vendors: MGR, vvisit: MGR, wosub: MGR, wodesc: MGR,
+  pmed: MGR, pmsched: MGR, vendors: MGR, vvisit: MGR, wosub: MGR, wodesc: MGR, specs: MGR,
   stock: PARTS, partfit: PARTS, pbill: ['admin', 'manager', 'parts']
 };
 const WHO = { admin: 'an admin', 'admin,manager': 'a manager', 'admin,parts': 'parts staff', 'admin,manager,parts': 'a manager or parts staff' };
