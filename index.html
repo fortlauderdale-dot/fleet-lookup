@@ -488,6 +488,14 @@ main{padding-top:12px}
 #app .rwgrid.splon{grid-template-columns:var(--cl,320px) 10px var(--cr,minmax(0,1fr)) 10px;column-gap:4px;justify-content:start}
 #app .dgrid.dtwo.splon{grid-template-columns:var(--cl,minmax(0,600px)) 10px var(--cr,minmax(0,520px)) 10px;column-gap:4px;justify-content:start}
 @media print{.spl{display:none!important}}
+/* vehicle photo takes the room left of the two columns */
+#app .vlay.haspic{grid-template-columns:minmax(0,940px) minmax(0,320px) minmax(240px,1fr)}
+#app .vlay.haspic.splon{grid-template-columns:var(--cl,minmax(0,940px)) 10px var(--cr,minmax(0,320px)) 10px minmax(240px,1fr)}
+.vpic{min-width:0;text-align:center}.vpic .vgt{text-align:left}.vpic img{display:block;margin:0 auto;max-width:100%;max-height:calc(100vh - var(--tophh,58px) - 60px);border-radius:10px;cursor:zoom-in}
+.vpnone{border:1px dashed var(--line);border-radius:10px;padding:40px 12px}.vpbar{display:flex;justify-content:center;gap:16px;padding-top:6px}
+@media (max-width:1100px){#app .vlay.haspic{grid-template-columns:minmax(0,940px) minmax(0,320px)}#app .vlay.haspic.splon{grid-template-columns:var(--cl,minmax(0,940px)) 10px var(--cr,minmax(0,320px)) 10px}#app .vlay.haspic>.vpic{grid-column:1/-1;order:-1}.vpic img{max-height:260px}.vpnone{padding:8px}}
+@media (max-width:920px){#app .vlay.haspic{grid-template-columns:minmax(0,1fr)}}
+@media print{.vpbar,.vpnone{display:none!important}}
 /* numbers without boxes, centered under their names */
 .tiles.flat{display:flex;flex-wrap:wrap;gap:0;margin:0 0 12px}.tiles.flat .tile{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 18px;min-width:0;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center;text-align:center}.tiles.flat .tile:first-child{border-left:0;padding-left:0}.tiles.flat .tile .n{font-size:22px;font-weight:750;text-align:center}.tiles.flat .tile .l{font-size:12px}
 .nhc{display:inline-block;margin-left:4px;vertical-align:-1px;color:#188038}.nhc svg{width:12px;height:12px}
@@ -718,13 +726,13 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function eqFact(v){var h=hoursOf(v),mi=hrsOnly(v)||v.meterType==='No Meter'?0:(+v.meter||0),p=[];
     var big=v.milesEq?rnd(v.milesEq)+' miles':(mi?rnd(mi)+' miles':'');
     if(h){if(mi)p.push(rnd(mi)+' miles');p.push(rnd(h)+' hours')}
-    return vfact('Miles equivalent',big||(h?rnd(h)+' hours':''),'',big&&p.length?esc(big)+'<span class="eqp">'+p.map(function(x){return '<span>'+x+'</span>'}).join('')+'</span>':'')}
+    return vfact('Miles Equivalent',big||(h?rnd(h)+' hours':''),'',big&&p.length?esc(big)+'<span class="eqp">'+p.map(function(x){return '<span>'+x+'</span>'}).join('')+'</span>':'')}
   function meterFix(v){v.bodyType=bodyOf(v.tags);var r=meterRule(v.tags);if(v._mtr!==undefined&&v.meterType!==v._mtr)v._mt0=v.meterType;else if(v._mt0===undefined)v._mt0=v.meterType;if(r){v.meterType=r;v._mtr=r}else{v.meterType=v._mt0;v._mtr=undefined}}
   function noOdo(v){return (v.tags||[]).indexOf('No Odometer')>=0||v.meterType==='No Meter'}
   var MFD=[['make','Make',function(v){return v.make}],['year','Year',function(v){return v.year}],['category','Category',function(v){return v.category}],['bodyType','Body Type',function(v){return v.bodyType}],['type','Type',function(v){return v.type}],['subType','Sub Type',function(v){return v.subType}],['classCode','Class Code',function(v){return v.classCode}],['contact','Contact',function(v){return v.contact}],['fund','Fund',function(v){return v.fund}],['meterType','Meter Type',function(v){return v.meterType}],['lifeCycle','Life Cycle',function(v){return v.lifeCycle}],['fy','Replacement FY',function(v){return fyOf(v.projDate)}],['gps','GPS',function(v){return v.hasGPS?'Installed':'Not installed'}],['cam','Camera',function(v){return v.hasCamera?'Installed':'Not installed'}],['cnc','Canceiver',function(v){return v.hasCanceiver?'Installed':'Not installed'}],['odo','Meter Reading',function(v){var hr=v.meterType==='Engine Hours';return noOdo(v)?'No meter':(hr?'Hours':'Miles')+(v.meter?' has a reading':' zero or blank')}],['safety','Safety Feature',function(v){return nhSafe(nh(v))}],['nhDrive','Drive Type',function(v){return nhDriveOf(nh(v),v)}],['nhFuel','Fuel Type',function(v){return fuelOf(nh(v),v)}],['body','Body Detail',function(v){return v.body}],['nhBody','Body Style',function(v){return nhBodyOf(nh(v))}],['nhCab','Cab Type',function(v){return nhCabOf(nh(v),v)}],['nhTrans','Transmission',function(v){var n=nh(v);return n&&n.tr||''}],['nhEngine','Engine',function(v){return nhEng(nh(v))}],['nhTrim','Trim',function(v){var n=nh(v);return n&&n.t||''}]];
   var NH={}, NHLOADED=false, MAN={L:[],A:{}};
 
-  function vg(title,body,nh){return body?'<section><h3 class="vgt">'+title+(nh?'<span class="src">NHTSA</span>':'')+'</h3><div class="vbox">'+body+'</div></section>':''}
+  function vg(title,body,nh){return body?'<section><h3 class="vgt">'+hc(title)+(nh?'<span class="src">NHTSA</span>':'')+'</h3><div class="vbox">'+body+'</div></section>':''}
   function vgrid(items,cls){var h=items.join('');return h?'<div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div>':''}
   function vper(role,name,email,phone,dk){if(isE(name)&&isE(email)&&isE(phone))return '';return '<div class="vper"><div class="pn">'+(isE(name)?'<i class="none">&mdash;</i>':drl(dk,name))+'</div><div class="pr">'+esc(role)+'</div><div class="pc">'+(isE(phone)?'':'<span>'+esc(phone)+'</span>')+(isE(email)?'':'<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>')+'</div></div>'}
   var VCK='<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',VCX='<svg width="11" height="11" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -738,12 +746,12 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     return [pmDate(it.dd)||(it.dm==null?'':Math.round(it.dm).toLocaleString()+(it.mt==='eng hr'?' hr':' mi')),pmMeterLeft(it)?pmMeterLeft(it)+' left':'']
   }
   function openWoList(v){if(!WOLOADED)return null;return (WOBY[v.asset]||[]).filter(function(w){return w.s!=='Closed'}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})}
-  function openWoFact(v){var L=openWoList(v);if(!L)return vfact('Open work orders','');if(!L.length)return vfact('Open work orders','0');
-    if(L.length===1)return vfact('Open work orders',L[0].n,L[0].s,'<a class="vl" href="#wo/'+L[0].n+'">'+L[0].n+'</a>',' data-wo="'+L[0].n+'" style="cursor:pointer"');
+  function openWoFact(v){var L=openWoList(v);if(!L)return vfact('Open Work Orders','');if(!L.length)return vfact('Open Work Orders','0');
+    if(L.length===1)return vfact('Open Work Orders',L[0].n,L[0].s,'<a class="vl" href="#wo/'+L[0].n+'">'+L[0].n+'</a>',' data-wo="'+L[0].n+'" style="cursor:pointer"');
     var lk=L.slice(0,3).map(function(w){return '<a class="vl" href="#wo/'+w.n+'">'+w.n+'</a>'}).join(', ')+(L.length>3?' +'+(L.length-3):'');
-    return vfact('Open work orders',String(L.length),'',L.length+'<i>'+lk+'</i>')}
+    return vfact('Open Work Orders',String(L.length),'',L.length+'<i>'+lk+'</i>')}
   function vfact(l,val,sub,extra,attr){return '<div class="vf"'+(attr||'')+'><span>'+esc(l)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(extra||esc(val)))+(sub?'<i>'+esc(sub)+'</i>':'')+'</b></div>'}
-  function manualBox(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section class="grp"><h3>Owner\'s manual</h3>'+ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join('')+'</section>'}
+  function manualBox(v){var ix=MAN.A[v.asset];if(!ix||!ix.length)return '';return '<section class="grp"><h3>Owner\'s Manual</h3>'+ix.map(function(i){var l=MAN.L[i];return '<div style="margin:2px 0"><a class="vl" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a></div>'}).join('')+'</section>'}
   var SFN=['Crash Imminent Braking','Blind Spot Warning','Backup Camera'];
   function nh(v){return NH[v.asset]||null}
   function nhEng(n){if(!n||!n.dc&&!n.cy)return '';var c=/V-Shaped/i.test(n.cfg||'')?'V':/In-Line|Inline/i.test(n.cfg||'')?'I':'';return (n.dc?n.dc+'L ':'')+(n.cy?(c?c+n.cy:n.cy+'-cyl'):'')+(n.tb&&n.tb!=='No'?' Turbo':'')}
@@ -878,7 +886,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function spWarr(v,f,n){var p='w.'+n+'.',g=function(k){return f[p+k]},st=g('start')!=null?g('start'):(v.receivedDate||v.inServiceDate||''),r=spStatus(v,f,n),out=r?(r.over?'<b class="vsr">Expired</b>':'<b class="vsg">Covered</b>')+(r.to?' to '+r.to:'')+(r.est?' (est.)':''):'';
     return '<tr><td>'+esc(n)+'</td><td>'+spIn(p+'provider',g('provider'))+'</td><td>'+spIn(p+'start',st)+'</td><td>'+spIn(p+'years',g('years'))+'</td><td>'+spIn(p+'miles',g('miles'))+'</td><td>'+spIn(p+'hours',g('hours'))+'</td><td>'+spIn(p+'covers',g('covers'))+'</td><td class="nw">'+out+'</td></tr>'}
   function spTab(v){var f=spRec(v.asset),fire=v.bodyType==='Fire Apparatus',eng=SPNOENG.indexOf(v.bodyType)<0;
-    function box(t,rows){return '<div class="spbox"><h3>'+t+'</h3>'+rows.map(function(r){return '<label><span>'+r[1]+'</span>'+spIn(r[0],f[r[0]]!=null?f[r[0]]:r[2])+'</label>'}).join('')+'</div>'}
+    function box(t,rows){return '<div class="spbox"><h3>'+hc(t)+'</h3>'+rows.map(function(r){return '<label><span>'+hc(r[1])+'</span>'+spIn(r[0],f[r[0]]!=null?f[r[0]]:r[2])+'</label>'}).join('')+'</div>'}
     function unit(p,t,hp,oil,qty){var r=[[p+'make','Manufacturer'],[p+'model','Model']];if(hp)r.push([p+'hp','Horsepower']);return box(t,r.concat([[p+'serial','Serial #'],[p+'oil','Oil Type',oil],[p+'qty','Oil Quantity',qty]]))}
     var h='<div class="spgrid">'+box('Codes &amp; Colors',[['key','Key Code / Start Code'],['fuel','EJ Ward Fuel Card #'],['sam','Samsara GPS ID'],['ccode','Exterior Color Code'],['cname','Exterior Color Name']]);
     if(eng)h+=unit('e.','Engine',1,oilUse(v),v.oilCap)+unit('t.','Transmission');
@@ -913,11 +921,11 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function chk2(label,on){return '<div class="f s6"><div class="checks"><label><input type="checkbox" disabled'+(on?' checked':'')+'> '+esc(label)+'</label></div></div>'}
   function qf(ph){return '<div class="qf"><input disabled placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'"></div>'}
   function tblRows(cols,rows){
-    return '<div class="tablewrap static"><table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+
+    return '<div class="tablewrap static"><table><thead><tr>'+cols.map(function(c){return '<th>'+esc(hc(c))+'</th>'}).join('')+'</tr></thead><tbody>'+
       rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
   }
   function tbl(cols){
-    return '<div class="tablewrap static"><table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead></table><div class="empty">No records to display.</div></div>';
+    return '<div class="tablewrap static"><table><thead><tr>'+cols.map(function(c){return '<th>'+esc(hc(c))+'</th>'}).join('')+'</tr></thead></table><div class="empty">No records to display.</div></div>';
   }
 
   function fy2(y){return String(y).slice(-2)}
@@ -925,19 +933,19 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function eqBox(v){function it(l,on){return '<div class="eqi'+(on?' on':'')+'"><span>'+l+'</span><b>'+(on?'Installed':'Not installed')+'</b></div>'}return '<section class="grp"><h3>Equipment</h3><div class="eqrow">'+it('GPS',v.hasGPS)+it('Camera',v.hasCamera)+it('Canceiver',v.hasCanceiver)+'</div></section>'}
   function lbs(n){return isE(n)||!Number(n)?'':Number(n).toLocaleString()+' lb'}
   function isE(x){return x===undefined||x===null||x===''}
-  function kv(label,val,dk,w){ if(isE(val)&&!showEmpty) return ''; return '<div class="kv'+(w?' w':'')+'"><span>'+esc(label)+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(dk?drl(dk,val):esc(val)))+'</b></div>' }
+  function kv(label,val,dk,w){ if(isE(val)&&!showEmpty) return ''; return '<div class="kv'+(w?' w':'')+'"><span>'+esc(hc(label))+'</span><b>'+(isE(val)?'<i class="none">&mdash;</i>':(dk?drl(dk,val):esc(val)))+'</b></div>' }
   function kvn(label,val,from,dk,w){var h=kv(label,val,dk,w);return from&&!isE(val)?h.replace('</span>','<i class="nhc">'+VCK+'</i></span>'):h}
-  function grpN(title,items,cls){var h=items.join('');if(!h)return '';return '<section class="grp"><h3>'+esc(title)+'<span class="src">NHTSA</span></h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>'}
+  function grpN(title,items,cls){var h=items.join('');if(!h)return '';return '<section class="grp"><h3>'+esc(hc(title))+'<span class="src">NHTSA</span></h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>'}
   function safetyBox(v){var n=nh(v);if(!n||!n.sf)return '';var h='';
     nhSafe(n).forEach(function(x){h+='<span class="chip drl" data-dk="safety" data-dv="'+esc(x)+'" title="Show only vehicles with '+esc(x)+'" style="margin:0 4px 4px 0">'+esc(x)+'</span>'});
     return '<section class="grp"><h3>Safety Features<span class="src">NHTSA</span></h3>'+h+'</section>'}
-  function grp(title,items,cls){ var h=items.join(''); if(!h) return ''; return '<section class="grp"><h3>'+esc(title)+'</h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>' }
-  function stat(label,val,sub){ return '<div class="stat"><div class="sl">'+esc(label)+'</div><div class="sv">'+(isE(val)?'&mdash;':esc(val))+'</div>'+(sub?'<div class="ss">'+esc(sub)+'</div>':'')+'</div>' }
+  function grp(title,items,cls){ var h=items.join(''); if(!h) return ''; return '<section class="grp"><h3>'+esc(hc(title))+'</h3><div class="kvg'+(cls?' '+cls:'')+'">'+h+'</div></section>' }
+  function stat(label,val,sub){ return '<div class="stat"><div class="sl">'+esc(hc(label))+'</div><div class="sv">'+(isE(val)?'&mdash;':esc(val))+'</div>'+(sub?'<div class="ss">'+esc(sub)+'</div>':'')+'</div>' }
   function yn(b){return b?'Yes':''}
   function rnd(n){return Math.round(Number(n)).toLocaleString('en-US')}
   function usage(v){ if(v.meter==null)return ''; if(v.meterType==='No Meter'&&!v.meter)return ''; return rnd(v.meter)+(v.meterType==='Engine Hours'?' hours':' miles') }
   function eqShown(v){ return v.milesEq&&Math.round(v.milesEq)!==Math.round(v.meter||0) }
-  function toggle(){return '<label class="tog"><input type="checkbox" id="se"'+(showEmpty?' checked':'')+'> Show empty fields</label>'}
+  function toggle(){return '<label class="tog"><input type="checkbox" id="se"'+(showEmpty?' checked':'')+'> Show Empty Fields</label>'}
 
   function mRows(v){
     var toks=norm(mq).split(/\s+/).filter(Boolean);
@@ -982,7 +990,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var L=stream(v).filter(function(e){var h=norm(e.text+' '+e.kind+' '+(e.wo||''));return toks.every(function(t){return h.indexOf(t)!==-1})});
     if(!L.length) return '<div class="empty">'+(cq?'Nothing matches.':'No comments yet.')+'</div>';
     return L.map(function(e){
-      return '<div class="cmt"><div class="cmeta"><span class="ck2">'+esc(e.kind)+'</span>'+(e.wo?'<a class="vl" href="#wo/'+e.wo+'">WO '+e.wo+'</a> \u00b7 ':'')+esc(e.meta)+'</div><div>'+esc(e.text)+'</div></div>';
+      return '<div class="cmt"><div class="cmeta"><span class="ck2">'+esc(tc(e.kind))+'</span>'+(e.wo?'<a class="vl" href="#wo/'+e.wo+'">WO '+e.wo+'</a> \u00b7 ':'')+esc(e.meta)+'</div><div>'+esc(e.text)+'</div></div>';
     }).join('');
   }
 
@@ -1027,12 +1035,12 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
       var plate=(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0)?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':kv('License plate',v.plate);
       if(isE(v.plate)&&noOdo(v)&&(v.tags||[]).indexOf('Trailer')<0)plate='';
       var same=!isE(v.contact)&&v.contact===v.supervisor;
-      var people=same?vper('Contact and supervisor',v.contact,v.contactEmail||v.supervisorEmail,v.contactPhone||v.supervisorPhone,'contact'):vper('Contact',v.contact,v.contactEmail,v.contactPhone,'contact')+vper('Supervisor',v.supervisor,v.supervisorEmail,v.supervisorPhone,'supervisor');
+      var people=same?vper('Contact and Supervisor',v.contact,v.contactEmail||v.supervisorEmail,v.contactPhone||v.supervisorPhone,'contact'):vper('Contact',v.contact,v.contactEmail,v.contactPhone,'contact')+vper('Supervisor',v.supervisor,v.supervisorEmail,v.supervisorPhone,'supervisor');
       var rep=isE(v.replaced)?'':'<div class="kv"><span>Replaced</span><b>'+(BY[v.replaced]?'<a class="vl" href="#'+esc(v.replaced)+'" target="_blank" rel="noopener">'+esc(v.replaced)+'</a>':esc(v.replaced))+'</b></div>';
       var repBy=isE(v.replacedBy)?'':'<div class="kv"><span>Replaced by</span><b>'+(BY[v.replacedBy]?'<a class="vl" href="#'+esc(v.replacedBy)+'" target="_blank" rel="noopener">'+esc(v.replacedBy)+'</a>':esc(v.replacedBy))+'</b></div>';
       var vn=stream(v).filter(function(e){return e.kind==='Tech note'||e.kind==='WO note'||e.kind==='Collective Data'}).sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
       var vnh=vn.slice(0,3).map(function(e){return '<div class="wnote"><div class="sm">'+(e.wo?'<a class="vl" href="#wo/'+e.wo+'">WO '+e.wo+'</a> \u00b7 ':'')+esc(e.meta)+'</div><div class="blk">'+esc(e.text)+'</div></div>'}).join('')+(vn.length>3?'<div style="padding-top:6px"><a class="vl" href="#'+esc(v.asset)+'~Comments/Notes">All '+vn.length+' notes</a></div>':'');
-      return '<div class="vlay"><div class="vcol">'+vg('Notes',vnh)+dmBox(v.asset,'',null)+
+      return '<div class="vlay haspic"><div class="vcol">'+vg('Notes',vnh)+dmBox(v.asset,'',null)+
         vg('Vehicle',vgrid([kv('Year',v.year),kv('Make',v.make,'make'),kv('Model',v.model),bodyRow(v),kv('Body detail',v.body,'body'),kvn('Cab type',nhCabOf(n,v),n&&!v.cab),kvn('Fuel type',fuelOf(n,v),n&&!v.fuel),kvn('Electrification',nhElecOf(n),n),kv('Category',v.category),kv('Type',v.type),kv('Sub type',v.subType),kv('Service class',v.serviceClass),kv('VIN / serial',v.vin,'',1)])+vmanualBtns(v))+
         vg('Specifications',vgrid([kvn('Engine',nhEng(n),n),kvn('Horsepower',n&&n.hp||'',n),kvn('Transmission',n&&n.tr||'',n),kvn('Drive type',nhDriveOf(n,v),n&&!v.drive),kvn('Brakes',n&&n.br||'',n),kv('Wheel configuration',v.wheelConfig),kvn('Wheel base',v.wheelBase||(n&&n.wb?n.wb+' in':''),!v.wheelBase),kvn('Trim',n&&n.t||'',n),kvn('Seats',n&&n.se||'',n),kvn('Curb weight',n&&n.cw?lbs(nhNum(n.cw)):'',n),kvn('GVWR class',n&&n.gc||'',n,'',1),kvn('Trailer hitch type',n&&n.tt||'',n),kvn('Trailer body',n&&n.tbd||'',n),kvn('Trailer length',n&&n.tl?n.tl+' ft':'',n),kv('Fuel tank size',v.fuelTank),kv('Warranty',(warrantyOf(v)||{}).text||''),kv('Oil type',oilUse(v)),kv('Oil capacity',String(v.oilCap||'').replace(/(\d)\.0\b/g,'$1')),kv('Hydraulic fluid',v.hydraulicType),kv('Oil tank size',''),kv('Class code',v.classCode,'',1),kv('FEMA code',v.fema),plate]))+
         vg('Size and capacity',vgrid([kv('GVWR',lbs(v.gvwr)),kv('Capacity',lbs(v.capacity)),kv('Length',isE(v.length)?'':v.length+' ft'),kv('Width',isE(v.width)?'':v.width+' in'),kv('Axles',v.axles),kv('Hitch',v.hitch)]))+
@@ -1043,7 +1051,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
         contactHistBox(v)+
         veqBox(v)+
         vg('Life cycle',vgrid([kv('In service',v.inServiceDate),rep,repBy,kv('Life cycle',v.lifeCycle>0?v.lifeCycle+' years':''),kv('Planned replacement',fyOf(v.projDate)),kv('Purchase price',v.purchaseAmount?money(v.purchaseAmount):''),kv('Replacement cost',v.projCost?money(v.projCost):''),kv('Replacement model',v.replacementModel==='Standard Replacement Model'?'':v.replacementModel)],'two'))+
-      '</div></div>';
+      '</div><div class="vpic" data-vpic="'+esc(v.asset)+'">'+vpicHTML(v.asset)+'</div></div>';
     },
     'Life Cycle':function(v){
       return '<div class="cols2"><div>'+
@@ -1066,7 +1074,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
         '<h3 class="sech">Fuel Transactions</h3>'+tbl(['Fuel #','Fuel Type','Meter 1','Meter 2','Transaction Date']);
     },
     'Comments/Notes':function(v){
-      return sec('Comments','<div class="f s6"><label>Add a comment</label><div class="box tall" style="min-height:90px"></div></div>')+
+      return sec('Comments','<div class="f s6"><label>Add a Comment</label><div class="box tall" style="min-height:90px"></div></div>')+
         '<div class="qf"><input id="cf" value="'+esc(cq)+'" placeholder="Search this vehicle\'s comments and work order notes" aria-label="Search comments"></div>'+
         '<div class="tablewrap static" id="cbody">'+cRows(v)+'</div>';
     }
@@ -1216,7 +1224,9 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function niceStep(x){var p=Math.pow(10,Math.floor(Math.log(x||1)/Math.LN10)),r=x/p,n=r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10;return n*p}
 
   function dtile(label,val,sub,go,cls){return '<div class="dt'+(cls?' '+cls:'')+(go!=null?' clk':'')+'"'+(go!=null?' data-go="'+go+'" role="button"':'')+'><div class="dn">'+val+'</div><div class="dl">'+esc(label)+'</div>'+(sub?'<div class="ds">'+esc(sub)+'</div>':'')+'</div>'}
-  function tc(t){var minor={a:1,an:1,and:1,as:1,at:1,by:1,for:1,in:1,of:1,on:1,or:1,per:1,the:1,to:1};return String(t).split(' ').map(function(w,i){var l=w.toLowerCase();if(i>0&&minor[l])return l;return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
+  function tc(t){var minor={a:1,an:1,and:1,as:1,at:1,by:1,for:1,in:1,of:1,on:1,or:1,per:1,the:1,to:1};return String(t).split(' ').map(function(w,i){var l=w.toLowerCase();if(i>0&&minor[l])return l;return w.replace(/^(\(?)([a-z])/,function(m,p,c){return p+c.toUpperCase()})}).join(' ')}
+  /* asset page headings are title case; other pages keep their wording */
+  function hc(t){return curMode==='v'?tc(t):t}
   function card(title,sub,inner,cls){return '<section class="dcard'+(cls?' '+cls:'')+'"><h3>'+esc(tc(title))+(sub?'<span>'+esc(sub)+'</span>':'')+'</h3>'+inner+'</section>'}
   function hbars(items){
     if(!items.length)return '<div class="note">Nothing to show for this period.</div>';
@@ -1464,7 +1474,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var nwSet={};noWO12.forEach(function(v){nwSet[v.asset]=1});
     var zmSet={};zeroMi.forEach(function(v){zmSet[v.asset]=1});
     var LIM=40;
-    function th2(cols){return '<tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>'}
+    function th2(cols){return '<tr>'+cols.map(function(c){return '<th>'+esc(hc(c))+'</th>'}).join('')+'</tr>'}
     function woTable(arr,all,sortFn){
       arr=arr.slice().sort(sortFn||function(x,y){return y.d<x.d?-1:y.d>x.d?1:0});
       var rows=arr.slice(0,LIM).map(function(w){return '<tr data-wo="'+w.n+'"><td class="asset">'+w.n+'</td><td>'+esc(w.a||'(none)')+'</td><td>'+fmtD(w.d)+'</td><td class="num">'+fdays(w.days)+'</td><td>'+badge(w.s)+'</td><td class="clip" style="max-width:420px">'+esc(woDesc(w))+'</td><td class="num">'+money(w.k)+'</td></tr>'}).join('');
@@ -2356,6 +2366,63 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     else local();
   }
   app.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-inv');if(k&&t.files&&t.files[0]){var p=k.split('|');invSave(p[0],p[1],t.files[0],curSigner())}});
+  /* one main photo per vehicle, shown beside the Overview. It scales with the screen and is never cropped */
+  var VPMSG='',VPMAX=1600;
+  function vpicWho(){return (FCME&&FCME.name)||curSigner()||(AUTH?'':AUTHUSER)}
+  function vpicHTML(a){
+    var f=((KV.cache.vphoto||{})[a]||{}).f,can=isMgr(vpicWho()),h=VPMSG?'<div class="perr">'+esc(VPMSG)+'</div>':'';
+    function pick(t,c){return '<label class="'+c+'">'+t+'<input type="file" accept="image/*" data-vpfile="'+esc(a)+'" style="display:none"></label>'}
+    var t='<h3 class="vgt">Asset Photo</h3>';
+    if(!f)return can?t+h+'<div class="vpnone">'+pick('Add Photo','btn')+'</div>':h;
+    return t+h+'<img src="'+esc(f.url)+'" alt="Photo of '+esc(a)+'" data-vpview="'+esc(a)+'">'+(can?'<div class="vpbar">'+pick('Replace','prlnk')+'<button type="button" class="prlnk" data-vpdel="'+esc(a)+'">Remove</button></div>':'');
+  }
+  function vpicDraw(){var el=app.querySelector&&app.querySelector('.vpic');if(!el||!el.getAttribute)return;var h=vpicHTML(el.getAttribute('data-vpic'));if(el._h!==h){el._h=h;el.innerHTML=h}}
+  function vpicPut(a,f,by){
+    var old=(KV.cache.vphoto||{})[a]||{},hist=(old.fh||[]).concat(old.f&&!/^data:/.test(old.f.url)?[old.f]:[]);
+    VPMSG='';kvSet('vphoto',a,{a:a,f:f,fh:hist,by:by,at:Date.now()});vpicDraw();
+  }
+  function vpicFail(m){VPMSG=m;vpicDraw()}
+  /* phone pictures are large, so they are scaled down before saving */
+  function vpicShrink(file,ok,bad){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var k=Math.min(1,VPMAX/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      var d=c.toDataURL('image/jpeg',0.85);
+      c.toBlob(function(b){if(b)ok(b,d);else bad()},'image/jpeg',0.85);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);bad()};
+    img.src=url;
+  }
+  function vpicSave(a,file,by){
+    if(!by||!isMgr(by))return;
+    var name=String(file.name||'photo').slice(0,120);
+    vpicShrink(file,function(blob,data){
+      function keep(ref){vpicPut(a,{id:ref.id||'',url:ref.url,name:name,by:by,at:Date.now()},by)}
+      function local(){if(KV.mode==='db'||data.length>1400000)return vpicFail('The photo could not be uploaded');keep({url:data})}
+      if(window.claude&&window.claude.use)window.claude.use('assets').then(function(s){if(!s)return local();s.upload(new File([blob],name.replace(/\.[^.]*$/,'')+'.jpg',{type:'image/jpeg'})).then(keep,function(e){vpicFail((e&&e.message)||'The photo could not be uploaded')})},local);
+      else local();
+    },function(){vpicFail('That picture could not be read. Use a JPG or PNG')});
+  }
+  function vpicView(a){
+    var f=((KV.cache.vphoto||{})[a]||{}).f;if(!f)return;
+    var d=document.createElement('div');d.className='invpop';
+    d.innerHTML='<div><div class="invbar"><b>'+esc(a)+'</b><button type="button" class="btn pri">Close</button></div><div class="invbody"><img src="'+esc(f.url)+'" alt="Photo of '+esc(a)+'"></div></div>';
+    function key(e){if(e.key==='Escape')close()}
+    function close(){if(d.parentNode)d.parentNode.removeChild(d);document.removeEventListener('keydown',key)}
+    d.onclick=function(e){if(e.target===d||e.target.tagName==='BUTTON')close()};
+    document.addEventListener('keydown',key);document.body.appendChild(d);
+  }
+  app.addEventListener('change',function(e){var t=e.target,a=t&&t.getAttribute&&t.getAttribute('data-vpfile');if(a&&t.files&&t.files[0])vpicSave(a,t.files[0],vpicWho())});
+  app.addEventListener('click',function(e){
+    var t=e.target,a=t&&t.getAttribute&&t.getAttribute('data-vpview');if(a)return vpicView(a);
+    a=t&&t.getAttribute&&t.getAttribute('data-vpdel');if(!a)return;
+    /* two clicks, so one slip does not take the photo off */
+    if(t.textContent!=='Confirm Remove'){t.textContent='Confirm Remove';return}
+    var who=vpicWho();if(isMgr(who))vpicPut(a,null,who);
+  });
   function invView(t,id){
     var x=KV.cache[t==='sub'?'wosub':'vvisit'][id],f=x&&x.f;if(!f)return;
     var url=f.url,blob='';
@@ -2855,8 +2922,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     app.innerHTML=
       '<div class="vband"><div class="vtop"><h1>'+esc(v.asset)+'</h1><span class="vname">'+esc(desc)+'</span>'+badge(v.status)+warrTag(v)+((v.tags||[]).indexOf('Department Owned')>=0?'<span class="badge b-own">Department owned</span>':'')+(v._u?'<span class="badge b-info">Added in Fleet Command</span>':'')+
       '<span class="vtags">'+tagEdit(v)+tagAdd()+'</span>'+
-      '<span class="vnav"><button class="btn" id="back">All vehicles</button><button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button><span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span><button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></span></div></div>'+
-      '<div class="vfacts">'+vfact('Department',v.dept,'',v.dept?drl('dept',v.dept):'')+eqFact(v)+vfact('Next PM due',pm[0],pm[1])+owo+
+      '<span class="vnav"><button class="btn" id="back">All Vehicles</button><button class="btn" id="pv"'+(prev?'':' disabled')+'>&lsaquo; Previous</button><span class="pos">'+(i+1).toLocaleString()+' of '+list.length.toLocaleString()+'</span><button class="btn" id="nx"'+(next?'':' disabled')+'>Next &rsaquo;</button></span></div></div>'+
+      '<div class="vfacts">'+vfact('Department',v.dept,'',v.dept?drl('dept',v.dept):'')+eqFact(v)+vfact('Next PM Due',pm[0],pm[1])+owo+
       '<span class="vact">'+((tab==='Overview'||tab==='Life Cycle')?toggle():'')+'<a class="btn" href="#wo/new/'+esc(v.asset)+'">New Work Order</a><a class="btn" href="#data/'+esc(v.asset)+'">Edit</a><a class="btn" href="#data/clone/'+esc(v.asset)+'">Clone</a></span></div>'+
       '<div class="tabs vtabs">'+tabs+'</div>'+body;
     Array.prototype.forEach.call(app.querySelectorAll('[data-wo]'),function(el){el.onclick=function(e){if(e.target.tagName==='A')return;location.hash='wo/'+el.getAttribute('data-wo')}});
@@ -2948,8 +3015,8 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   /* ---------------- Shop board ---------------- */
   var MTAB='All';
   var GROUPS=[{k:'Light Duty',shop:'Light Shop'},{k:'Heavy Duty',shop:'Heavy Shop'},{k:'Fire',shop:'Fire Shop'}];
-  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore','vvisit','vendors','pmsched','stock','vdmg','wojl','wodesc','wosub','partfit','msglog','specs'];
-  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},vvisit:{},vendors:{},pmsched:{},stock:{},vdmg:{},wojl:{},wodesc:{},wosub:{},partfit:{},msglog:{},specs:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
+  var KVC=['techs','clocks','timelog','assign','wostatus','wolog','wonotes','preq','pbill','wojobs','newveh','pmed','pmtpl','rptdef','pinst','woafter','newwo','notif','woflow','vcontact','woinsp','settings','tirefu','vscore','vvisit','vendors','pmsched','stock','vdmg','wojl','wodesc','wosub','partfit','msglog','specs','vphoto'];
+  var SHMODE='s', KV={mode:'',db:null,cache:{techs:{},clocks:{},timelog:{},assign:{},wostatus:{},wolog:{},wonotes:{},preq:{},pbill:{},wojobs:{},newveh:{},pmed:{},pmtpl:{},rptdef:{},pinst:{},woafter:{},woinsp:{},settings:{},tirefu:{},vscore:{},vvisit:{},vendors:{},pmsched:{},stock:{},vdmg:{},wojl:{},wodesc:{},wosub:{},partfit:{},msglog:{},specs:{},vphoto:{},newwo:{},notif:{},woflow:{},vcontact:{}}}, MSESS=null, MPANEL=null, PICK=false, PEND=null, MGRS=['Drew Newstrom','Anthony Casale','Chris Brazis','Ben Willard','Brett Hasty','Omar'], SESS=null, PINST=null, SHMSG='', ROST=null, SHBOUND=false, IDLE=120000;
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function pinHash(name,pin){var s='fleet:'+name+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
   function kvPush(op,c,id,o){
@@ -3221,7 +3288,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     app.innerHTML='<div class="shop">'+warn+'<div id="shsess"></div><div id="shboard"></div></div>';
     bindShop();shopSess();shopBoard();
   }
-  function shopRefresh(){try{applySettings();ensureAuto();autoStop();bellDraw()}catch(e){}pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(applyShop()){applyFilters();if(curMode==='v'||curMode==='d')render()}if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
+  function shopRefresh(){try{applySettings();ensureAuto();autoStop();bellDraw();vpicDraw()}catch(e){}pmReset();if(curMode==='q'&&PMD&&!document.getElementById('pmwhy')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName||'')))renderPM(undefined);if(curMode==='d'){var dtc=document.getElementById('dtechs');if(dtc&&TECHGO>=0)dtc.innerHTML=techTile(TECHGO)}if(VLOADED&&applyVeh()){applyFilters();if(curMode==='v'||curMode==='d')render()}var ch=applyOverlay();if(applyShop()){applyFilters();if(curMode==='v'||curMode==='d')render()}if(ch&&curMode!=='s'&&curMode!=='m'&&curMode!=='p'&&WOLOADED){var ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName||'')))render()}
     if(curMode==='p'&&(document.getElementById('prlist')||document.getElementById('prtires'))){prRefresh();return}
     if((curMode==='s'||curMode==='m')&&document.getElementById('shboard')){shopBoard();if(SESS||curMode==='m'){var nt0=document.getElementById('shnote'),ae=document.activeElement;if(!(nt0&&nt0.value)&&!TREQ&&!(ae&&ae.closest&&ae.closest('.insp')))shopSess()}}}
   var SDST='', MQ='', VRS='';
@@ -6123,9 +6190,9 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function pmVehTable(v){
     if(!PMD){loadPM(function(){if(curMode==='v'&&tab==='Maintenance')render()});return '<div class="empty">'+esc(PMERR||'Loading PM schedules...')+'</div>'}
     pmBuild();var its=PMBY[v.asset]||[];
-    var head='<div class="dact" style="margin-bottom:8px"><a class="btn" href="#pm/'+encodeURIComponent(v.asset)+'">Edit PM schedules</a><span class="sm">Imported from '+esc(PMD.source)+', as of '+esc(pmDate(PMD.run))+'.</span></div>';
+    var head='<div class="dact" style="margin-bottom:8px"><a class="btn" href="#pm/'+encodeURIComponent(v.asset)+'">Edit PM Schedules</a><span class="sm">Imported from '+esc(PMD.source)+', as of '+esc(pmDate(PMD.run))+'.</span></div>';
     if(!its.length)return head+'<div class="tabempty"><b>No PM schedule</b>This vehicle has no PM service on file.</div>';
-    return head+'<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM service</th><th>Interval</th><th>Last service</th><th>Last meter</th><th>Due meter</th><th>Due date</th><th>Days left</th><th>Meter left</th><th>Status</th></tr></thead><tbody>'+its.map(function(it){
+    return head+'<div class="tablewrap static"><table class="mtab"><thead><tr><th>PM Service</th><th>Interval</th><th>Last Service</th><th>Last Meter</th><th>Due Meter</th><th>Due Date</th><th>Days Left</th><th>Meter Left</th><th>Status</th></tr></thead><tbody>'+its.map(function(it){
       var c=pmCalc(it);return '<tr><td class="nw">'+esc(it.tpl)+'</td><td class="nw">'+esc(it.opts)+'</td><td class="nw">'+(it.wo?'<a href="#wo/'+esc(it.wo)+'">'+esc(pmDate(it.wod)||'WO '+it.wo)+'</a>':'')+'</td><td class="num">'+(it.lm==null?'':Math.round(it.lm).toLocaleString())+'</td><td class="num">'+(it.dm==null?'':Math.round(it.dm).toLocaleString())+'</td><td class="nw">'+esc(pmDate(it.dd))+'</td><td class="num">'+(c.days==null?'':c.days)+'</td><td class="num nw">'+esc(pmMeterLeft(it))+'</td><td>'+pmPill(c.k)+'</td></tr>'}).join('')+'</tbody></table></div>';
   }
 

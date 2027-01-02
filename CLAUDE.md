@@ -135,6 +135,10 @@ City of Fort Lauderdale Public Works fleet management app, built by Drew Newstro
 - Added Dec 31, 2026 (Anthony). Return from vendor always adds a `Vendor reinspection, <vendor>` line (`reinspectLine`) and goes to Awaiting Shop, even when the work was done.
 - Added Dec 31, 2026 (Anthony). `@name` in a work order note notifies that person (`tagged`, `tagNotify`). The top bar envelope (`#bell`) opens their messages. Keep it icon size so the bar does not grow. Messages stay in one browser until there is a server.
 
+- Added Jan 1, 2027 (Anthony). Vehicle Overview photo (`vpicHTML`, collection `vphoto` keyed by asset, managers only). Third column right of Department and contacts, scales with the screen and is never cropped, moves above the columns at 1100px and under. Pictures are scaled to 1600px JPEG before saving.
+
+- Added Jan 1, 2027 (Anthony). Vehicle page headings are title case (`hc()` in the shared heading helpers). Write new ones that way.
+
 ## Routes
 
 #dash (start page when no route is given), #wo, #wo/N, #shop (Tech View), #mgr (Manager View), #parts (Parts, also #parts/review), #reports (report list), #reports/replacement (Replacement Plan, vehicles), #reports/equipment (Equipment Replacement Plan), #reports/vector (Vector Scorecard), #reports/vendors (Vendor Scorecard), #reports/downtime, #reports/requests, #reports/updates (Update Log), #reports/board (Shop Board), #reports/messages (Messages Sent), #shift (End of Shift), #sup (Supervisor View), #inventory, #data (staff add or upload vehicles, no nav tab, reached from the Add Vehicle and Upload File buttons on the Vehicles list), #data/upload, #data/V10060 (edit that vehicle), #data/clone/V10060 (new vehicle prefilled from that one), #wo/new and #wo/new/V10060 (open a work order), #walk (walkthrough), #pm (PM Schedules), #pm/V10132 (one vehicle's PM rows, editable by admins), #reports/custom and #reports/custom/<saved name> (Custom Report builder), #V10060~Tab (vehicle).

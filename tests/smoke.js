@@ -40,11 +40,11 @@ wf.from='2026-11-01';wf.to='2026-11-10';renderWO();console.log('nov1-10',(htmlOu
 location.hash='#wo/6101387';render();chk('wo detail',htmlOut.indexOf('WO 6101387')>=0&&htmlOut.indexOf('Work details')>=0&&htmlOut.indexOf('class="wdjob"')>=0&&htmlOut.indexOf('No parts requested')>=0);
 location.hash='#wo/999';render();chk('wo missing',htmlOut.indexOf('not found')>=0);
 var any=Object.keys(WOBY).filter(function(a){return BY[a]}).sort()[0];
-tab='Maintenance';location.hash='#'+any;render();chk('maint tab '+any,htmlOut.indexOf('mbody')>0&&htmlOut.indexOf('Work orders')>0);
+tab='Maintenance';location.hash='#'+any;render();chk('maint tab '+any,htmlOut.indexOf('mbody')>0&&htmlOut.indexOf('Work Orders')>0);
 mq='zzzzqq';render();chk('maint nomatch',htmlOut.indexOf('No work orders match')>=0);mq='';
 var none=Object.keys(BY).filter(function(a){return !WOBY[a]})[0];location.hash='#'+none;render();chk('maint none '+none,htmlOut.indexOf('No work orders on file')>=0);
-tab='Comments/Notes';location.hash='#'+any;render();chk('comments stream',htmlOut.indexOf('cbody')>0&&htmlOut.indexOf('Work order')>0);
-var withNote=WO.filter(function(w){return w.m&&BY[w.a]})[0];tab='Comments/Notes';location.hash='#'+withNote.a;render();chk('wo note shown',htmlOut.indexOf('WO note')>=0);
+tab='Comments/Notes';location.hash='#'+any;render();chk('comments stream',htmlOut.indexOf('cbody')>0&&htmlOut.indexOf('Work Order')>0);
+var withNote=WO.filter(function(w){return w.m&&BY[w.a]})[0];tab='Comments/Notes';location.hash='#'+withNote.a;render();chk('wo note shown',htmlOut.indexOf('WO Note')>=0);
 ['Overview','Life Cycle','Maintenance','Fuel and Meter','Files'].forEach(function(t){tab=t;render()});chk('other tabs',true);
 tab='Overview';location.hash='#V2000';render();chk('nhtsa overview',htmlOut.indexOf('Safety Features')>0&&htmlOut.indexOf('Crash Imminent Braking')>0&&htmlOut.indexOf('6.8L V8')>0);
 f=newF();f.x.safety=['Crash Imminent Braking'];applyFilters();var cibN=filtered.length;chk('safety filter '+cibN,cibN>300&&SFN.length===3&&filtered.every(function(v){return nhSafe(nh(v)).indexOf('Crash Imminent Braking')>=0}));f=newF();applyFilters();
@@ -52,9 +52,9 @@ tab='Maintenance';location.hash='#'+any;render();chk('maint has pm and wo',htmlO
 VCSEL=['nhEngine','nhSafety','nhHP'];location.hash='';render();chk('nhtsa columns',htmlOut.indexOf('(NHTSA)')<0&&htmlOut.indexOf('Engine')>0&&htmlOut.indexOf('undefined')<0&&htmlOut.indexOf('6.8L V8')>0);VCSEL=null;
 var rbd=rbNew();rbd.cols=['asset','nhEngine','sf0','nhSafeN'];rbd.filters=[{k:'sf0',op:'eq',v:'Standard'}];var rbo=rbRun?rbRun(rbd):null;console.log('report rows',rbo.total);chk('report nhtsa fields',rbo.total>300&&rbo.total<DATA.length);
 MAN=${JSON.stringify(require('../data/manuals.json'))};var ma=Object.keys(MAN.A)[0];tab='Overview';location.hash='#'+ma;render();chk('manual link '+ma,htmlOut.indexOf('class="btn vman"')>0&&htmlOut.indexOf('href="https://')>0);
-var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../data/tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
+var bv=DATA.filter(function(v){return v.asset==='V2000'})[0];SEED=${JSON.stringify(require('../data/tags.json').assets)};rebuildTags();bv=DATA.filter(function(v){return v.asset==='V2000'})[0];chk('body type V2000',!!bv&&bv.bodyType==='Pickup');tab='Overview';location.hash='#V2000';render();chk('body type row, not in tags',htmlOut.indexOf('Body Type')>0&&htmlOut.indexOf('data-dk="tag" data-dv="Pickup"')<0);
 chk('model cleaned',bv&&bv.model==='F250'&&bv.cab==='Crew');
-var dov=DATA.filter(function(v){return (v.tags||[]).indexOf('Department Owned')>=0})[0];location.hash='#'+dov.asset;tab='Overview';render();chk('dept owned badge',htmlOut.indexOf('b-own')>0&&htmlOut.indexOf('Miles equivalent')>0);
+var dov=DATA.filter(function(v){return (v.tags||[]).indexOf('Department Owned')>=0})[0];location.hash='#'+dov.asset;tab='Overview';render();chk('dept owned badge',htmlOut.indexOf('b-own')>0&&htmlOut.indexOf('Miles Equivalent')>0);
 var b2=DATA.filter(function(v){return v.asset==='V12185'})[0],r4=DATA.filter(function(v){return v.asset==='V10839'})[0],hy=DATA.filter(function(v){return v.asset==='V11645'})[0];chk('body and wheels',b2.model==='F550'&&b2.body==='Enclosed Utility Body'&&b2.wheelConfig==='Dual Rear Wheel'&&b2.bodyType==='Utility Truck');chk('rav4 awd, hybrid fuel',nhDriveOf(nh(r4),r4)==='AWD'&&r4.model==='RAV4'&&fuelOf(nh(hy),hy)==='Gasoline / Electric'&&hy.model==='Escape');
 chk('old tab names map',OLDTAB['Scheduling']==='Maintenance'&&TABS.length===7);
 spPut('V12185','key','K1');chk('specs save',spRec('V12185').key==='K1');delete KV.cache.specs.V12185;
@@ -663,6 +663,9 @@ var sw=startWaits(30).rows[0];chk('time to start counts from when the tech was f
 var s2=createWO({a:car2.asset,lines:['Mirror']},'Drew Newstrom');opAssign(s2,'Andre Sinanan','Drew Newstrom');
 chk('assigned and not started is listed',startWaits(30).open.some(function(x){return x.wo===s2&&x.n==='Andre Sinanan'}));
 renderBoard();chk('board shows time to start',htmlOut.indexOf('Time to Start')>0&&htmlOut.indexOf('Assigned, Not Started')>0);
+location.hash='#'+car2.asset;tab='Overview';render();chk('vehicle overview has a photo spot',htmlOut.indexOf('class="vpic"')>0&&htmlOut.indexOf('Add Photo')>0&&htmlOut.indexOf('Asset Photo')>0);
+vpicPut(car2.asset,{id:'',url:'data:image/jpeg;base64,AA',name:'a.jpg'},'Drew Newstrom');render();chk('saved photo shows on the overview',htmlOut.indexOf('data:image/jpeg;base64,AA')>0&&htmlOut.indexOf('Replace')>0);
+vpicPut(car2.asset,null,'Drew Newstrom');render();chk('removed photo is gone',htmlOut.indexOf('base64,AA')<0&&htmlOut.indexOf('Add Photo')>0);
 process.exit(0);
 })();
 `;
