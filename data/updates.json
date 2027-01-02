@@ -1,4 +1,5 @@
 [
+{"d":"2027-01-02","by":"Drew Newstrom","t":"Vehicle photos now stop with a message when the browser is out of room, so other entries keep saving."},
 {"d":"2027-01-01","by":"Anthony Casale","t":"Capitalized the headings on every tab of the vehicle page."},
 {"d":"2027-01-01","by":"Anthony Casale","t":"Added a vehicle photo to the Overview of each vehicle page, sized to fit the screen."},
 {"d":"2026-12-31","by":"Drew Newstrom","t":"Fixed entries on the Specifications tab so they save and warranty limits typed with commas count."},

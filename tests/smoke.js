@@ -666,6 +666,7 @@ renderBoard();chk('board shows time to start',htmlOut.indexOf('Time to Start')>0
 location.hash='#'+car2.asset;tab='Overview';render();chk('vehicle overview has a photo spot',htmlOut.indexOf('class="vpic"')>0&&htmlOut.indexOf('Add Photo')>0&&htmlOut.indexOf('Asset Photo')>0);
 vpicPut(car2.asset,{id:'',url:'data:image/jpeg;base64,AA',name:'a.jpg'},'Drew Newstrom');render();chk('saved photo shows on the overview',htmlOut.indexOf('data:image/jpeg;base64,AA')>0&&htmlOut.indexOf('Replace')>0);
 vpicPut(car2.asset,null,'Drew Newstrom');render();chk('removed photo is gone',htmlOut.indexOf('base64,AA')<0&&htmlOut.indexOf('Add Photo')>0);
+chk('photos stay within browser room',vpicRoom('V2000',150000)===true&&vpicRoom('V2000',VPROOM+1)===false);
 process.exit(0);
 })();
 `;

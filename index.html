@@ -1032,7 +1032,7 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   var TABFN={'Specifications':spTab,
     'Overview':function(v){
       var n=nh(v);
-      var plate=(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0)?'<div class="kv"><span>License plate</span><b><i class="none">&mdash;</i></b></div>':kv('License plate',v.plate);
+      var plate=(isE(v.plate)&&(v.tags||[]).indexOf('Trailer')>=0)?'<div class="kv"><span>License Plate</span><b><i class="none">&mdash;</i></b></div>':kv('License plate',v.plate);
       if(isE(v.plate)&&noOdo(v)&&(v.tags||[]).indexOf('Trailer')<0)plate='';
       var same=!isE(v.contact)&&v.contact===v.supervisor;
       var people=same?vper('Contact and Supervisor',v.contact,v.contactEmail||v.supervisorEmail,v.contactPhone||v.supervisorPhone,'contact'):vper('Contact',v.contact,v.contactEmail,v.contactPhone,'contact')+vper('Supervisor',v.supervisor,v.supervisorEmail,v.supervisorPhone,'supervisor');
@@ -2367,10 +2367,12 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   }
   app.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-inv');if(k&&t.files&&t.files[0]){var p=k.split('|');invSave(p[0],p[1],t.files[0],curSigner())}});
   /* one main photo per vehicle, shown beside the Overview. It scales with the screen and is never cropped */
-  var VPMSG='',VPMAX=1600;
+  var VPMSG='',VPFOR='',VPMAX=1600,VPSMALL=1000,VPROOM=2000000;
+  /* without a server, photos share the browser storage with every other save, so they get only part of it */
+  function vpicRoom(a,len){var c=KV.cache.vphoto||{},n=len,k;for(k in c)if(k!==a)n+=JSON.stringify(c[k]).length;return n<=VPROOM}
   function vpicWho(){return (FCME&&FCME.name)||curSigner()||(AUTH?'':AUTHUSER)}
   function vpicHTML(a){
-    var f=((KV.cache.vphoto||{})[a]||{}).f,can=isMgr(vpicWho()),h=VPMSG?'<div class="perr">'+esc(VPMSG)+'</div>':'';
+    var f=((KV.cache.vphoto||{})[a]||{}).f,can=isMgr(vpicWho()),h=VPMSG&&VPFOR===a?'<div class="perr">'+esc(VPMSG)+'</div>':'';
     function pick(t,c){return '<label class="'+c+'">'+t+'<input type="file" accept="image/*" data-vpfile="'+esc(a)+'" style="display:none"></label>'}
     var t='<h3 class="vgt">Asset Photo</h3>';
     if(!f)return can?t+h+'<div class="vpnone">'+pick('Add Photo','btn')+'</div>':h;
@@ -2381,12 +2383,12 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
     var old=(KV.cache.vphoto||{})[a]||{},hist=(old.fh||[]).concat(old.f&&!/^data:/.test(old.f.url)?[old.f]:[]);
     VPMSG='';kvSet('vphoto',a,{a:a,f:f,fh:hist,by:by,at:Date.now()});vpicDraw();
   }
-  function vpicFail(m){VPMSG=m;vpicDraw()}
+  function vpicFail(a,m){VPFOR=a;VPMSG=m;vpicDraw()}
   /* phone pictures are large, so they are scaled down before saving */
-  function vpicShrink(file,ok,bad){
+  function vpicShrink(file,max,ok,bad){
     var url=URL.createObjectURL(file),img=new Image();
     img.onload=function(){
-      var k=Math.min(1,VPMAX/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
       c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
       var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
       URL.revokeObjectURL(url);
@@ -2399,12 +2401,21 @@ body.tv header,body.tv .prslot,body.tv .nav{display:none!important}body.tv .brt 
   function vpicSave(a,file,by){
     if(!by||!isMgr(by))return;
     var name=String(file.name||'photo').slice(0,120);
-    vpicShrink(file,function(blob,data){
-      function keep(ref){vpicPut(a,{id:ref.id||'',url:ref.url,name:name,by:by,at:Date.now()},by)}
-      function local(){if(KV.mode==='db'||data.length>1400000)return vpicFail('The photo could not be uploaded');keep({url:data})}
-      if(window.claude&&window.claude.use)window.claude.use('assets').then(function(s){if(!s)return local();s.upload(new File([blob],name.replace(/\.[^.]*$/,'')+'.jpg',{type:'image/jpeg'})).then(keep,function(e){vpicFail((e&&e.message)||'The photo could not be uploaded')})},local);
-      else local();
-    },function(){vpicFail('That picture could not be read. Use a JPG or PNG')});
+    function unread(){vpicFail(a,'That picture could not be read. Use a JPG or PNG')}
+    function failed(){vpicFail(a,'The photo could not be uploaded')}
+    function put(ref){vpicPut(a,{id:ref.id||'',url:ref.url,name:name,by:by,at:Date.now()},by)}
+    function local(){
+      if(KV.mode==='db')return failed();
+      vpicShrink(file,VPSMALL,function(blob,data){
+        if(KV.mode!=='api'&&!vpicRoom(a,data.length))return vpicFail(a,'This browser has no room for more photos');
+        put({url:data});
+      },unread);
+    }
+    if(window.claude&&window.claude.use)window.claude.use('assets').then(function(st){
+      if(!st)return local();
+      vpicShrink(file,VPMAX,function(blob){st.upload(new File([blob],name.replace(/\.[^.]*$/,'')+'.jpg',{type:'image/jpeg'})).then(put,function(e){vpicFail(a,(e&&e.message)||'The photo could not be uploaded')})},unread);
+    },local);
+    else local();
   }
   function vpicView(a){
     var f=((KV.cache.vphoto||{})[a]||{}).f;if(!f)return;
